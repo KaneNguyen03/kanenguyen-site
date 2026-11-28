@@ -3,6 +3,7 @@
 // ============================================================
 
 import type { D1Database, KVNamespace } from '@cloudflare/workers-types';
+import type { MagicLinkMailer } from './providers/email';
 import type { ProviderEnv } from './providers/types';
 
 /** A normalized, authenticated user as embedded in a session. */
@@ -201,6 +202,12 @@ export interface CreateAuthConfigOptions extends CredentialsAuthorizeOptions {
     appName?: string;
     /** App path of the second-factor page OAuth and magic-link sign-ins redirect to (default: `/login/two-factor`). */
     twoFactorPage?: string;
+    /**
+     * Builds the mailer sign-in links go through. Default: the transactional provider
+     * `@ottabase/email` picks from env. An app with a mail policy of its own (a public demo that
+     * holds mail to strangers) passes its own resolver so sign-in links follow that policy too.
+     */
+    mailer?: (env: AuthEnv) => ReturnType<MagicLinkMailer>;
     /** Called after a user signs out (session revoked). Use to clear app-level caches. */
     onSignOut?: (userId: string) => Promise<void> | void;
     /**

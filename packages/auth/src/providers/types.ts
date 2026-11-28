@@ -2,8 +2,13 @@
 // @ottabase/auth - Provider Type Definitions
 // ============================================================
 
-/** Environment variables read by the built-in OAuth + email provider presets. */
-export interface ProviderEnv {
+import type { EmailEnv } from '@ottabase/email/streams';
+
+/**
+ * Environment variables read by the built-in OAuth presets, plus what the mail provider that
+ * sends sign-in links is read from (`EmailEnv`: the same env the app's own mailer reads).
+ */
+export interface ProviderEnv extends EmailEnv {
     GOOGLE_CLIENT_ID?: string;
     GOOGLE_CLIENT_SECRET?: string;
 
@@ -21,14 +26,7 @@ export interface ProviderEnv {
     AUTH0_CLIENT_SECRET?: string;
     AUTH0_ISSUER?: string;
 
-    EMAIL_RESEND_API_KEY?: string;
-    EMAIL_SERVER?: string;
-    EMAIL_FROM?: string;
-
-    DEV_EMAIL_TRAP_ENABLED?: string;
-    DEV_EMAIL_TRAP_MAX_EMAILS?: string;
     ENVIRONMENT?: string;
-    OBCF_KV?: unknown;
 }
 
 export interface ProviderOptions {

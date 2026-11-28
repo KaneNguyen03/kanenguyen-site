@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { pickEmailProvider } from '@ottabase/email/streams';
 import type { ProviderEnv } from '../providers';
 
 /**
@@ -9,17 +10,6 @@ export interface SocialProvider {
     id: string;
     name: string;
     icon?: ReactNode;
-}
-
-function isDevEmailTrapConfiguredForClient(env: ProviderEnv): boolean {
-    const raw = env.DEV_EMAIL_TRAP_ENABLED;
-
-    if (typeof raw !== 'string') {
-        return false;
-    }
-
-    const value = raw.trim().toLowerCase();
-    return ['1', 'true', 'yes', 'on'].includes(value) && !!env.OBCF_KV;
 }
 
 /**
@@ -120,34 +110,19 @@ export function isCredentialsConfigured(env?: ProviderEnv): boolean {
 }
 
 /**
- * Check if email (magic link) provider is configured
- *
- * @param env - Environment variables
- * @returns true if either Resend or Nodemailer is configured
+ * Whether a mail provider can send sign-in links: any provider that carries transactional mail
+ * (the dev trap, Cloudflare Email Service, SMTP, SES or Resend). The rule is `pickEmailProvider`
+ * in `@ottabase/email/streams`, the same one the mailer itself follows.
  *
  * @example
  * ```typescript
  * import { isEmailProviderConfigured } from "@ottabase/auth/config";
  *
- * const showMagicLink = isEmailProviderConfigured(process.env);
+ * const showMagicLink = isEmailProviderConfigured(env);
  * ```
  */
 export function isEmailProviderConfigured(env: ProviderEnv): boolean {
-    if (isDevEmailTrapConfiguredForClient(env)) {
-        return true;
-    }
-
-    // Check for Resend
-    if (env.EMAIL_RESEND_API_KEY) {
-        return true;
-    }
-
-    // Check for Nodemailer/SMTP
-    if (env.EMAIL_SERVER && env.EMAIL_FROM) {
-        return true;
-    }
-
-    return false;
+    return pickEmailProvider(env).provider !== null;
 }
 
 /**

@@ -545,7 +545,8 @@ async function handleMagicLinkSend(
         return errorResponse('A valid email is required', 400, { code: 'VALIDATION_ERROR' });
     }
 
-    const sender = resolveMagicLinkSender(env);
+    const appMailer = options.mailer;
+    const sender = resolveMagicLinkSender(env, appMailer ? { mailer: () => appMailer(env) } : {});
     if (!sender) {
         return errorResponse('Magic link sign-in is not configured', 500, {
             code: 'MAGIC_LINK_UNAVAILABLE',

@@ -13,8 +13,8 @@ third-party crypto, JWT or WebAuthn library.
 - **CSRF protection** - Double-submit cookie for every state-changing endpoint
 - **OAuth2 + PKCE** - One generic Authorization-Code client, five built-in presets: Google, GitHub, Discord, Azure AD,
   Auth0
-- **Magic link sign-in** - Short-lived (15 min) passwordless email links, with dev-trap / SMTP / Resend senders
-  auto-selected from env vars
+- **Magic link sign-in** - Short-lived (15 min) passwordless email links, sent through the app's transactional mail
+  provider (Cloudflare Email Service, SMTP, SES, Resend, or the local dev trap) auto-selected from env vars
 - **Passkeys** - WebAuthn sign-in with the device's fingerprint, face or PIN (ES256, RS256, Ed25519)
 - **Two-factor sign-in** - Authenticator-app codes (TOTP, RFC 6238) with recovery codes, asked for after every password,
   magic-link and OAuth sign-in; a package can make it mandatory for some people (an organization policy)
@@ -573,11 +573,18 @@ can't be replayed to mint a session. Consumption is a single atomic `DELETE ... 
 single-use even under concurrent clicks, and the link origin is derived from the configured `AUTH_URL` rather than the
 request `Host` (no host-header poisoning). Sending a new link invalidates any prior outstanding one for that address.
 
-`resolveMagicLinkSender(env)` (from `@ottabase/auth/providers`) picks a sender using this priority order:
+A sign-in link is transactional mail, so `resolveMagicLinkSender(env)` (from `@ottabase/auth/providers`) sends it
+through whichever provider carries the transactional stream. Auth keeps no provider list of its own: the rule is
+`pickEmailProvider` in `@ottabase/email`, the same one the app's mailer follows. In order:
 
 1. **Local KV dev-email-trap** - if `DEV_EMAIL_TRAP_ENABLED` is set and `OBCF_KV` is bound
-2. **SMTP** - via `@ottabase/email`'s Nodemailer mailer, if `EMAIL_SERVER` + `EMAIL_FROM` are set
-3. **Resend** - if `EMAIL_RESEND_API_KEY` is set
+2. **The provider `EMAIL_PROVIDER` names** - when set; never swapped for another if it is not configured
+3. **Cloudflare Email Service** - if the `OBCF_EMAIL` `send_email` binding is present (no API key)
+4. **AWS SES** - if `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY` are set
+5. **Resend** - if `EMAIL_RESEND_API_KEY` is set
+6. **SMTP** - via `@ottabase/email`'s Nodemailer mailer, if `EMAIL_SERVER` is set (Node hosts only)
+
+It returns `null` when nothing carries transactional mail, and the route answers `MAGIC_LINK_UNAVAILABLE`.
 
 ```typescript
 import { resolveMagicLinkSender } from '@ottabase/auth/providers';
@@ -722,7 +729,8 @@ const config = getLoginConfig(env);
 ```
 
 - `getConfiguredSocialProviders(env)` - social providers with credentials configured
-- `isEmailProviderConfigured(env)` - true if the dev trap, SMTP, or Resend is configured
+- `isEmailProviderConfigured(env)` - true if any provider carries transactional mail (the dev trap, Cloudflare Email
+  Service, SMTP, SES or Resend)
 - `isCredentialsConfigured(env)` - true unless `AUTH_DISABLE_CREDENTIALS` is set
 - `getLoginConfig(env)` - all of the above combined into one config object
 
@@ -795,8 +803,8 @@ const human = useTurnstile('signin'); // from @ottabase/ui/turnstile
 | `DISCORD_CLIENT_ID` / `_SECRET`                         | For Discord OAuth                             |                                                                                                                                                                                                                                                           |
 | `AZURE_AD_CLIENT_ID` / `_SECRET` / `AZURE_AD_TENANT_ID` | For Azure AD OAuth                            |                                                                                                                                                                                                                                                           |
 | `AUTH0_CLIENT_ID` / `_SECRET` / `AUTH0_ISSUER`          | For Auth0 OAuth                               |                                                                                                                                                                                                                                                           |
-| `EMAIL_RESEND_API_KEY`                                  | For Resend magic links                        |                                                                                                                                                                                                                                                           |
-| `EMAIL_SERVER` / `EMAIL_FROM`                           | For SMTP magic links                          |                                                                                                                                                                                                                                                           |
+| `EMAIL_RESEND_API_KEY`                                  | For magic links through Resend                |                                                                                                                                                                                                                                                           |
+| `EMAIL_SERVER` / `EMAIL_FROM`                           | SMTP magic links; the sender address          |                                                                                                                                                                                                                                                           |
 | `DEV_EMAIL_TRAP_ENABLED`                                | For local dev email capture (needs `OBCF_KV`) |                                                                                                                                                                                                                                                           |
 
 `AUTH_SECRET` resolution **fails closed**: it is required unless **both** `ENVIRONMENT` is an explicit dev value
@@ -834,7 +842,7 @@ app's `cloudflare-config.json` or `--env` says otherwise.)
 ├── providers/
 │   ├── oauth-client.ts    Generic Authorization-Code + PKCE client
 │   ├── presets.ts         Google/GitHub/Discord/Azure AD/Auth0 endpoint + claim-mapping data
-│   ├── email.ts           Magic-link senders (dev trap / Nodemailer / Resend)
+│   ├── email.ts           The magic-link sender (through @ottabase/email's transactional provider)
 │   └── types.ts           Shared provider types
 ├── client-api.ts          fetch-based frontend client
 ├── react-hooks.ts         useSession + useSessionBootstrap (Jotai-backed)

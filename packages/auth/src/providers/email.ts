@@ -1,12 +1,18 @@
 // ============================================================
-// @ottabase/auth - Magic Link (Email) Senders
+// @ottabase/auth - Magic Link (Email) Sender
+// ============================================================
+// A sign-in link is transactional mail, so it goes through whichever provider carries the
+// transactional stream: `resolveMailer` in `@ottabase/email/resolve` reads the env the same way the
+// app's own mailer does (the dev trap locally, then Cloudflare Email Service, SES, Resend, SMTP;
+// `EMAIL_PROVIDER` names one). There is no provider list of auth's own to keep in step.
 // ============================================================
 
 import { sendTemplatedEmail } from '@ottabase/email/mailer';
-import { createDevEmailTrapMailer, type DevEmailTrapStore } from '@ottabase/email/providers/dev-trap';
-import { createResendMailer } from '@ottabase/email/providers/resend';
+import { resolveMailer, type ResolvedMailer } from '@ottabase/email/resolve';
+import { pickEmailProvider } from '@ottabase/email/streams';
 import type { ProviderEnv } from './types';
 
+export { isDevEmailTrapConfigured } from '@ottabase/email/streams';
 export type { DevEmailTrapAddress, DevEmailTrapMessage, DevEmailTrapStore } from '@ottabase/email/providers/dev-trap';
 
 export interface MagicLinkSendParams {
@@ -20,10 +26,18 @@ export interface MagicLinkSender {
     send: (params: MagicLinkSendParams) => Promise<void>;
 }
 
+/** The mailer a sign-in link goes through, and its sender. */
+export type MagicLinkMailer = () => Promise<Pick<ResolvedMailer, 'mailer' | 'from' | 'error'>>;
+
 export interface MagicLinkTemplateOptions {
     from?: string;
     subject?: string;
     appName?: string;
+    /**
+     * Builds the mailer. Default: `resolveMailer(env)`. An app with a mail policy of its own (a
+     * public demo that holds mail to strangers) passes its own resolver so sign-in links follow it.
+     */
+    mailer?: MagicLinkMailer;
 }
 
 function renderMagicLinkEmail(url: string, expires: Date | undefined, appName: string) {
@@ -35,62 +49,25 @@ function renderMagicLinkEmail(url: string, expires: Date | undefined, appName: s
     };
 }
 
-function parseBoolean(value: string | boolean | undefined): boolean {
-    if (typeof value === 'boolean') return value;
-    if (typeof value !== 'string') return false;
-    return ['1', 'true', 'yes', 'on'].includes(value.trim().toLowerCase());
-}
-
-export function isDevEmailTrapConfigured(env: ProviderEnv): boolean {
-    return parseBoolean(env.DEV_EMAIL_TRAP_ENABLED) && !!env.OBCF_KV;
-}
-
-export function createResendMagicLinkSender(env: ProviderEnv, options: MagicLinkTemplateOptions = {}): MagicLinkSender {
-    const from = options.from || env.EMAIL_FROM || 'noreply@example.com';
-    const appName = options.appName || 'Ottabase';
-    const mailer = createResendMailer({ apiKey: env.EMAIL_RESEND_API_KEY || '' });
-
-    return {
-        id: 'email',
-        async send({ identifier, url, expires }) {
-            const result = await sendTemplatedEmail(mailer, {
-                from,
-                to: identifier,
-                template: 'default',
-                subject: options.subject || `Sign in to ${appName}`,
-                variables: { url, email: identifier, appName },
-                content: renderMagicLinkEmail(url, expires, appName),
-            });
-            if (!result.success) {
-                throw new Error(result.error || 'Failed to send magic link email');
-            }
-        },
-    };
-}
-
-export function createNodemailerMagicLinkSender(
+/**
+ * The sender of sign-in links for this env, or `null` when no provider carries transactional
+ * mail. The mailer is built on the first send, so asking whether sign-in links are available
+ * never loads a provider.
+ */
+export function resolveMagicLinkSender(
     env: ProviderEnv,
     options: MagicLinkTemplateOptions = {},
-): MagicLinkSender {
-    const from = options.from || env.EMAIL_FROM || 'noreply@example.com';
+): MagicLinkSender | null {
+    if (!pickEmailProvider(env).provider) return null;
     const appName = options.appName || 'Ottabase';
-
-    // Lazily import Nodemailer only when a magic link is actually sent over SMTP, so the
-    // (Node-only, heavy) Nodemailer chain is never bundled into Workers that use Resend
-    // or the dev trap. The import is memoized per sender instance.
-    const loadNodemailer = async () => {
-        const { createNodemailerMailer } = await import('@ottabase/email/providers/nodemailer');
-        return createNodemailerMailer({ server: env.EMAIL_SERVER || '' });
-    };
-    let mailerPromise: ReturnType<typeof loadNodemailer> | null = null;
 
     return {
         id: 'email',
         async send({ identifier, url, expires }) {
-            if (!mailerPromise) mailerPromise = loadNodemailer();
-            const mailer = await mailerPromise;
-            const result = await sendTemplatedEmail(mailer, {
-                from,
+            const resolved = await (options.mailer ? options.mailer() : resolveMailer(env));
+            if (!resolved.mailer) throw new Error(resolved.error || 'No mail provider is configured');
+            const result = await sendTemplatedEmail(resolved.mailer, {
+                from: options.from || resolved.from,
                 to: identifier,
                 template: 'default',
                 subject: options.subject || `Sign in to ${appName}`,
@@ -99,32 +76,6 @@ export function createNodemailerMagicLinkSender(
             });
             if (!result.success) {
                 throw new Error(result.error || 'Failed to send magic link email');
-            }
-        },
-    };
-}
-
-export function createDevEmailTrapMagicLinkSender(
-    env: ProviderEnv,
-    options: MagicLinkTemplateOptions & { store: Pick<DevEmailTrapStore, 'storeMessage'> },
-): MagicLinkSender {
-    const from = options.from || env.EMAIL_FROM || 'noreply@example.com';
-    const appName = options.appName || 'Ottabase';
-    const mailer = createDevEmailTrapMailer({ store: options.store });
-
-    return {
-        id: 'email',
-        async send({ identifier, url, expires }) {
-            const result = await sendTemplatedEmail(mailer, {
-                from,
-                to: identifier,
-                template: 'default',
-                subject: options.subject || `Sign in to ${appName}`,
-                variables: { url, email: identifier, appName },
-                content: renderMagicLinkEmail(url, expires, appName),
-            });
-            if (!result.success) {
-                throw new Error(result.error || 'Failed to capture magic link email');
             }
         },
     };
