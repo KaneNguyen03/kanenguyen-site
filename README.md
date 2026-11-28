@@ -144,7 +144,7 @@ ottabase/
 │   ├── brand-engine-react/ # BrandProvider, LayoutResolver, useBrand()
 │   ├── ottalayout/       # Layout types, presets, path resolver, React slots
 │   ├── ottablog/         # Blog/CMS (articles, blurbs, photo journals, taxonomy, series, Studio)
-│   ├── email/            # Email sending (Resend, SES, MailChannels, SMTP)
+│   ├── email/            # Email sending (Cloudflare, Resend, SES, SMTP)
 │   ├── cron/             # Cron handlers (static + DB scheduler)
 │   ├── logger/           # Structured logging (multi-transport)
 │   ├── config/           # App config, env vars, storage keys
@@ -450,13 +450,13 @@ See [`docs/PREMIUM_PACKAGES.md`](docs/PREMIUM_PACKAGES.md).
 
 ### Utilities & Integrations
 
-| Package           | Purpose                                               |
-| ----------------- | ----------------------------------------------------- |
-| `@ottabase/state` | Jotai atoms (theme, user, sidebar, org)               |
-| `@ottabase/utils` | Timezone, string, file, URL, git utilities            |
-| `@ottabase/api`   | Type-safe fetch wrapper with deduping and error types |
-| `@ottabase/email` | Email sending (Resend, SES, MailChannels, Nodemailer) |
-| `@ottabase/i18n`  | i18next wrapper (en, es, fr, de)                      |
+| Package           | Purpose                                                                                           |
+| ----------------- | ------------------------------------------------------------------------------------------------- |
+| `@ottabase/state` | Jotai atoms (theme, user, sidebar, org)                                                           |
+| `@ottabase/utils` | Timezone, string, file, URL, git utilities                                                        |
+| `@ottabase/api`   | Type-safe fetch wrapper with deduping and error types                                             |
+| `@ottabase/email` | Email sending: transactional and bulk streams (Cloudflare Email Service, Resend, SES, Nodemailer) |
+| `@ottabase/i18n`  | i18next wrapper (en, es, fr, de)                                                                  |
 
 ## Multi-App Database Sharing
 

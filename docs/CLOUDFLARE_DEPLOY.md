@@ -380,17 +380,18 @@ silently runs local-only. One-time setup, token format, rotation, and local use 
 
 ### Cloudflare Bindings
 
-| Binding             | Type           |
-| ------------------- | -------------- |
-| `OBCF_D1`           | D1 Database    |
-| `OBCF_KV`           | KV Namespace   |
-| `OBCF_R2`           | R2 Bucket      |
-| `OBCF_R2_PRIVATE`   | R2 Bucket      |
-| `OBCF_R2_VAULT`     | R2 Bucket      |
-| `OBCF_IMAGES`       | Images         |
-| `OBCF_QUEUE`        | Queue          |
-| `OBCF_REALTIME`     | Durable Object |
-| `OBCF_RATE_LIMITER` | Rate Limiter   |
+| Binding             | Type                                                                                        |
+| ------------------- | ------------------------------------------------------------------------------------------- |
+| `OBCF_D1`           | D1 Database                                                                                 |
+| `OBCF_KV`           | KV Namespace                                                                                |
+| `OBCF_R2`           | R2 Bucket                                                                                   |
+| `OBCF_R2_PRIVATE`   | R2 Bucket                                                                                   |
+| `OBCF_R2_VAULT`     | R2 Bucket                                                                                   |
+| `OBCF_IMAGES`       | Images                                                                                      |
+| `OBCF_QUEUE`        | Queue                                                                                       |
+| `OBCF_REALTIME`     | Durable Object                                                                              |
+| `OBCF_RATE_LIMITER` | Rate Limiter                                                                                |
+| `OBCF_EMAIL`        | Email Service (optional; transactional mail only, commented out until you onboard a domain) |
 
 See [CLOUDFLARE_CONFIGURATION_GUIDE.md](CLOUDFLARE_CONFIGURATION_GUIDE.md) for usage details.
 

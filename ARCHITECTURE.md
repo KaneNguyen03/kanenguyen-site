@@ -166,7 +166,9 @@ flowchart LR
 
 All infrastructure is Cloudflare-native. There are no external databases, Redis instances, or third-party services
 required for core operation. Binding names use the `OBCF_*` prefix (`OBCF_D1`, `OBCF_KV`, `OBCF_R2`, `OBCF_QUEUE`,
-`OBCF_REALTIME`, `OBCF_RATE_LIMITER`).
+`OBCF_REALTIME`, `OBCF_RATE_LIMITER`). Mail is the one thing that leaves the platform: transactional mail can stay on
+Cloudflare (the optional `OBCF_EMAIL` Email Service binding), bulk mail needs SES, Resend or SMTP, and the two are
+separate streams (`packages/email/README.md`).
 
 ## Request Lifecycle
 

@@ -44,9 +44,19 @@ Secrets; it does not modify wrangler.jsonc.
 
 ### Optional Resources
 
-| Resource Type  | Binding Name      | Purpose                   | Setup Command                                                 |
-| -------------- | ----------------- | ------------------------- | ------------------------------------------------------------- |
-| **Hyperdrive** | `OBCF_HYPERDRIVE` | External database pooling | `wrangler hyperdrive create <name> --connection-string="..."` |
+| Resource Type     | Binding Name      | Purpose                        | Setup Command                                                                           |
+| ----------------- | ----------------- | ------------------------------ | --------------------------------------------------------------------------------------- |
+| **Hyperdrive**    | `OBCF_HYPERDRIVE` | External database pooling      | `wrangler hyperdrive create <name> --connection-string="..."`                           |
+| **Email Service** | `OBCF_EMAIL`      | Transactional mail, no API key | Onboard the domain under Email Sending, then uncomment `send_email` in `wrangler.jsonc` |
+
+**For mail through Cloudflare Email Service:** the `send_email` binding ships commented out in `wrangler.jsonc`, so a
+first deploy never depends on it. Onboard your sending domain under **Email Sending** in the dashboard (it must use
+Cloudflare DNS; sending to anyone but your verified addresses needs Workers Paid), uncomment the binding at the top
+level and in each `env.*` you deploy, run `pnpm cf-typegen`, and set `EMAIL_FROM` to an address on that domain. Sign-in
+links, resets, invites and receipts then need no other provider. Cloudflare accepts **transactional mail only**:
+campaigns, newsletters and lifecycle sequences are the bulk stream, which never uses it and needs SES, Resend or SMTP
+(`apps/otta-web/README.md` "Email", `packages/email/README.md`). For bounces and complaints, create a Queues event
+subscription from the `email.sending` source to the app queue (`packages/postmaster/README.md`).
 
 **For the analytics page:** The `/admin/growth/analytics` dashboard requires `CLOUDFLARE_ACCOUNT_ID` (set as a `var` in
 `wrangler.jsonc`) and `CLOUDFLARE_ANALYTICS_API_TOKEN` (set as a Worker secret).
@@ -534,17 +544,18 @@ pnpm --filter @ottabase/otta-web cf-typegen
 
 ### Key Binding Names (OBCF\_\*)
 
-| Binding             | Type           | Access                  |
-| ------------------- | -------------- | ----------------------- |
-| `OBCF_D1`           | D1 Database    | `env.OBCF_D1`           |
-| `OBCF_KV`           | KV Namespace   | `env.OBCF_KV`           |
-| `OBCF_R2`           | R2 Bucket      | `env.OBCF_R2`           |
-| `OBCF_R2_PRIVATE`   | R2 Bucket      | `env.OBCF_R2_PRIVATE`   |
-| `OBCF_R2_VAULT`     | R2 Bucket      | `env.OBCF_R2_VAULT`     |
-| `OBCF_QUEUE`        | Queue          | `env.OBCF_QUEUE`        |
-| `OBCF_REALTIME`     | Durable Object | `env.OBCF_REALTIME`     |
-| `OBCF_RATE_LIMITER` | Rate Limiter   | `env.OBCF_RATE_LIMITER` |
-| `OBCF_HYPERDRIVE`   | Hyperdrive     | `env.OBCF_HYPERDRIVE`   |
+| Binding             | Type                                         | Access                  |
+| ------------------- | -------------------------------------------- | ----------------------- |
+| `OBCF_D1`           | D1 Database                                  | `env.OBCF_D1`           |
+| `OBCF_KV`           | KV Namespace                                 | `env.OBCF_KV`           |
+| `OBCF_R2`           | R2 Bucket                                    | `env.OBCF_R2`           |
+| `OBCF_R2_PRIVATE`   | R2 Bucket                                    | `env.OBCF_R2_PRIVATE`   |
+| `OBCF_R2_VAULT`     | R2 Bucket                                    | `env.OBCF_R2_VAULT`     |
+| `OBCF_QUEUE`        | Queue                                        | `env.OBCF_QUEUE`        |
+| `OBCF_REALTIME`     | Durable Object                               | `env.OBCF_REALTIME`     |
+| `OBCF_RATE_LIMITER` | Rate Limiter                                 | `env.OBCF_RATE_LIMITER` |
+| `OBCF_HYPERDRIVE`   | Hyperdrive                                   | `env.OBCF_HYPERDRIVE`   |
+| `OBCF_EMAIL`        | Email Service (optional, transactional mail) | `resolveAppMailer(env)` |
 
 ### Key Environment Variables
 

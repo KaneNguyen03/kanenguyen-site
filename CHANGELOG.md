@@ -9,6 +9,25 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added (Unreleased)
 
+- **Two mail streams, and Cloudflare Email Service for the transactional one.** Mail now leaves an app as
+  `transactional` (sign-in links, resets, invites, receipts, ticket replies, alerts) or `bulk` (campaigns, newsletters,
+  lifecycle sequences, status page posts), and each stream resolves to its own provider. `@ottabase/email` gains
+  `createCloudflareMailer({ binding })` over a Worker's `send_email` binding (no API key) and one rule for which
+  provider a stream uses: `pickEmailProvider` (`@ottabase/email/streams`, pure and browser-safe) and
+  `resolveMailer(env, { stream, provider })`. Cloudflare accepts transactional mail only, so **the bulk stream never
+  resolves to it**, by default or by name; SES, Resend and SMTP carry both. `EMAIL_PROVIDER` and `EMAIL_BULK_PROVIDER`
+  name a stream's provider when several are configured (a named provider is never swapped for another), and
+  `EMAIL_BULK_FROM` gives bulk mail its own sender. otta-web: the `OBCF_EMAIL` binding ships commented out in
+  `wrangler.jsonc` (onboard the domain, uncomment it, and an app needs no third party for transactional mail);
+  `resolveAppMailer(env, { stream })`; Admin → Infrastructure → Email shows which provider each stream resolved to and
+  sends a test down either.
+- **Cloudflare Email Service bounces reach the suppression list.** Cloudflare has no bounce webhook: it publishes
+  delivery events to a Queue. `@ottabase/postmaster` gains `parseCloudflareEmailEvent`, `isCloudflareEmailEvent` and
+  `createProviderEventRecorder` (what the Resend and SES webhooks already did, as one function), and otta-web's
+  `queue()` handler records those events beside its jobs (`withProviderEvents`). A hard bounce or a complaint becomes a
+  `*` suppression, so the provider that sends your list mail stops mailing an address the transactional one found dead.
+  The event subscription is yours to create (`packages/postmaster/README.md`).
+
 - **`@ottabase/cf/ai-search`: Cloudflare AI Search, wrapped.** Managed hybrid search (vectors plus keywords) and answers
   written from the matching chunks, over documents you upload. `createAiSearchClient({ instance, prefix? })` gives
   `search`, `ask`, `upsert`, `remove`, `list`, `stats` and `sync`. `sync` makes the index hold exactly a list of
@@ -511,6 +530,22 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   symbol-only value is still redacted.
 
 ### Changed (Unreleased)
+
+- **Sign-in links go through the app's transactional mail provider.** `@ottabase/auth` kept a provider list of its own
+  (the dev trap, SMTP, Resend), so an app on SES got no magic links. `resolveMagicLinkSender(env)` now sends through
+  `resolveMailer` from `@ottabase/email`, and `isEmailProviderConfigured(env)` asks the same rule, so Cloudflare Email
+  Service and SES work too. Removed: `createResendMagicLinkSender`, `createNodemailerMagicLinkSender`,
+  `createDevEmailTrapMagicLinkSender`. `ProviderEnv` extends `EmailEnv`. SMTP no longer needs `EMAIL_FROM` set to count
+  as configured. A new `mailer` auth option lets the app pass its own resolver; otta-web passes `resolveAppMailer`, so
+  under `DEMO_MODE` a sign-in link to an address with no account is held like any other mail to a stranger.
+- **SMTP is the last provider tried.** The auto order is now Cloudflare, SES, Resend, SMTP: SMTP needs Node, so a Worker
+  with both SMTP and an HTTP provider configured uses the HTTP one.
+- **`resolveAppMailer` takes options, not a provider name.** `resolveAppMailer(env, { stream?, provider? })` replaces
+  `resolveAppMailer(env, 'auto' | provider)`. `GET /api/email/providers` answers `{ providers, streams }`, and
+  `POST /api/email/test` takes a `stream` and reports the provider's reason on a failed send.
+- **`createCloudflareMailer` takes the binding.** It was a pass-through for a `send` function you wrote; it now takes
+  `{ binding }` and maps the message itself (named addresses, `replyTo`, the header allowlist). The MailChannels mailer
+  (`createMailChannelsMailer`) is removed: it sent no credentials.
 
 - **Saved browser settings are JSON.** Every localStorage key otta-web keeps goes through `useLocalStorage` or
   `setStorageValue`; an unparsable value reads as the default. The referral code and its time are one key,

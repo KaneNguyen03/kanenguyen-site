@@ -153,7 +153,7 @@ ottabase/
 │   ├── brand-engine-react/ # BrandProvider, LayoutResolver, useBrand()
 │   ├── ottalayout/       # Layout types, presets, path resolver, React slots
 │   ├── ottablog/         # Blog/CMS (articles, blurbs, photo journals, taxonomy, series, Studio)
-│   ├── email/            # Email sending (Resend, SES, MailChannels, SMTP)
+│   ├── email/            # Email sending (Cloudflare, Resend, SES, SMTP)
 │   ├── cron/             # Cron handlers (static + DB scheduler)
 │   ├── logger/           # Structured logging (multi-transport)
 │   ├── config/           # App config, env vars, storage keys
@@ -459,13 +459,13 @@ See [`docs/PREMIUM_PACKAGES.md`](docs/PREMIUM_PACKAGES.md).
 
 ### Utilities & Integrations
 
-| Package           | Purpose                                               |
-| ----------------- | ----------------------------------------------------- |
-| `@ottabase/state` | Jotai atoms (theme, user, sidebar, org)               |
-| `@ottabase/utils` | Timezone, string, file, URL, git utilities            |
-| `@ottabase/api`   | Type-safe fetch wrapper with deduping and error types |
-| `@ottabase/email` | Email sending (Resend, SES, MailChannels, Nodemailer) |
-| `@ottabase/i18n`  | i18next wrapper (en, es, fr, de)                      |
+| Package           | Purpose                                                                                           |
+| ----------------- | ------------------------------------------------------------------------------------------------- |
+| `@ottabase/state` | Jotai atoms (theme, user, sidebar, org)                                                           |
+| `@ottabase/utils` | Timezone, string, file, URL, git utilities                                                        |
+| `@ottabase/api`   | Type-safe fetch wrapper with deduping and error types                                             |
+| `@ottabase/email` | Email sending: transactional and bulk streams (Cloudflare Email Service, Resend, SES, Nodemailer) |
+| `@ottabase/i18n`  | i18next wrapper (en, es, fr, de)                                                                  |
 
 ## Multi-App Database Sharing
 
@@ -1284,7 +1284,9 @@ flowchart LR
 
 All infrastructure is Cloudflare-native. There are no external databases, Redis instances, or third-party services
 required for core operation. Binding names use the `OBCF_*` prefix (`OBCF_D1`, `OBCF_KV`, `OBCF_R2`, `OBCF_QUEUE`,
-`OBCF_REALTIME`, `OBCF_RATE_LIMITER`).
+`OBCF_REALTIME`, `OBCF_RATE_LIMITER`). Mail is the one thing that leaves the platform: transactional mail can stay on
+Cloudflare (the optional `OBCF_EMAIL` Email Service binding), bulk mail needs SES, Resend or SMTP, and the two are
+separate streams (`packages/email/README.md`).
 
 ## Request Lifecycle
 
@@ -2231,6 +2233,7 @@ import { createKVClient } from '@ottabase/cf/kv';
 import { createR2Client } from '@ottabase/cf/r2';
 import { createRateLimitingClient } from '@ottabase/cf/rate-limiting';
 import { createVectorizeClient } from '@ottabase/cf/vectorize'; // per-tenant namespace on one index
+import { createAiSearchClient } from '@ottabase/cf/ai-search'; // managed hybrid search + answers, prefix-scoped, sync
 import { createAiClient } from '@ottabase/cf/ai'; // raw Workers AI: run, embed, generateText
 import { createBrowserClient } from '@ottabase/cf/browser'; // quick actions: pdf, screenshot, markdown, json
 import { createWorkflowsClient } from '@ottabase/cf/workflows'; // start by id, status, events
@@ -5292,9 +5295,19 @@ Secrets; it does not modify wrangler.jsonc.
 
 ### Optional Resources
 
-| Resource Type  | Binding Name      | Purpose                   | Setup Command                                                 |
-| -------------- | ----------------- | ------------------------- | ------------------------------------------------------------- |
-| **Hyperdrive** | `OBCF_HYPERDRIVE` | External database pooling | `wrangler hyperdrive create <name> --connection-string="..."` |
+| Resource Type     | Binding Name      | Purpose                        | Setup Command                                                                           |
+| ----------------- | ----------------- | ------------------------------ | --------------------------------------------------------------------------------------- |
+| **Hyperdrive**    | `OBCF_HYPERDRIVE` | External database pooling      | `wrangler hyperdrive create <name> --connection-string="..."`                           |
+| **Email Service** | `OBCF_EMAIL`      | Transactional mail, no API key | Onboard the domain under Email Sending, then uncomment `send_email` in `wrangler.jsonc` |
+
+**For mail through Cloudflare Email Service:** the `send_email` binding ships commented out in `wrangler.jsonc`, so a
+first deploy never depends on it. Onboard your sending domain under **Email Sending** in the dashboard (it must use
+Cloudflare DNS; sending to anyone but your verified addresses needs Workers Paid), uncomment the binding at the top
+level and in each `env.*` you deploy, run `pnpm cf-typegen`, and set `EMAIL_FROM` to an address on that domain. Sign-in
+links, resets, invites and receipts then need no other provider. Cloudflare accepts **transactional mail only**:
+campaigns, newsletters and lifecycle sequences are the bulk stream, which never uses it and needs SES, Resend or SMTP
+(`apps/otta-web/README.md` "Email", `packages/email/README.md`). For bounces and complaints, create a Queues event
+subscription from the `email.sending` source to the app queue (`packages/postmaster/README.md`).
 
 **For the analytics page:** The `/admin/growth/analytics` dashboard requires `CLOUDFLARE_ACCOUNT_ID` (set as a `var` in
 `wrangler.jsonc`) and `CLOUDFLARE_ANALYTICS_API_TOKEN` (set as a Worker secret).
@@ -5782,17 +5795,18 @@ pnpm --filter @ottabase/otta-web cf-typegen
 
 ### Key Binding Names (OBCF\_\*)
 
-| Binding             | Type           | Access                  |
-| ------------------- | -------------- | ----------------------- |
-| `OBCF_D1`           | D1 Database    | `env.OBCF_D1`           |
-| `OBCF_KV`           | KV Namespace   | `env.OBCF_KV`           |
-| `OBCF_R2`           | R2 Bucket      | `env.OBCF_R2`           |
-| `OBCF_R2_PRIVATE`   | R2 Bucket      | `env.OBCF_R2_PRIVATE`   |
-| `OBCF_R2_VAULT`     | R2 Bucket      | `env.OBCF_R2_VAULT`     |
-| `OBCF_QUEUE`        | Queue          | `env.OBCF_QUEUE`        |
-| `OBCF_REALTIME`     | Durable Object | `env.OBCF_REALTIME`     |
-| `OBCF_RATE_LIMITER` | Rate Limiter   | `env.OBCF_RATE_LIMITER` |
-| `OBCF_HYPERDRIVE`   | Hyperdrive     | `env.OBCF_HYPERDRIVE`   |
+| Binding             | Type                                         | Access                  |
+| ------------------- | -------------------------------------------- | ----------------------- |
+| `OBCF_D1`           | D1 Database                                  | `env.OBCF_D1`           |
+| `OBCF_KV`           | KV Namespace                                 | `env.OBCF_KV`           |
+| `OBCF_R2`           | R2 Bucket                                    | `env.OBCF_R2`           |
+| `OBCF_R2_PRIVATE`   | R2 Bucket                                    | `env.OBCF_R2_PRIVATE`   |
+| `OBCF_R2_VAULT`     | R2 Bucket                                    | `env.OBCF_R2_VAULT`     |
+| `OBCF_QUEUE`        | Queue                                        | `env.OBCF_QUEUE`        |
+| `OBCF_REALTIME`     | Durable Object                               | `env.OBCF_REALTIME`     |
+| `OBCF_RATE_LIMITER` | Rate Limiter                                 | `env.OBCF_RATE_LIMITER` |
+| `OBCF_HYPERDRIVE`   | Hyperdrive                                   | `env.OBCF_HYPERDRIVE`   |
+| `OBCF_EMAIL`        | Email Service (optional, transactional mail) | `resolveAppMailer(env)` |
 
 ### Key Environment Variables
 
@@ -6198,17 +6212,18 @@ silently runs local-only. One-time setup, token format, rotation, and local use 
 
 ### Cloudflare Bindings
 
-| Binding             | Type           |
-| ------------------- | -------------- |
-| `OBCF_D1`           | D1 Database    |
-| `OBCF_KV`           | KV Namespace   |
-| `OBCF_R2`           | R2 Bucket      |
-| `OBCF_R2_PRIVATE`   | R2 Bucket      |
-| `OBCF_R2_VAULT`     | R2 Bucket      |
-| `OBCF_IMAGES`       | Images         |
-| `OBCF_QUEUE`        | Queue          |
-| `OBCF_REALTIME`     | Durable Object |
-| `OBCF_RATE_LIMITER` | Rate Limiter   |
+| Binding             | Type                                                                                        |
+| ------------------- | ------------------------------------------------------------------------------------------- |
+| `OBCF_D1`           | D1 Database                                                                                 |
+| `OBCF_KV`           | KV Namespace                                                                                |
+| `OBCF_R2`           | R2 Bucket                                                                                   |
+| `OBCF_R2_PRIVATE`   | R2 Bucket                                                                                   |
+| `OBCF_R2_VAULT`     | R2 Bucket                                                                                   |
+| `OBCF_IMAGES`       | Images                                                                                      |
+| `OBCF_QUEUE`        | Queue                                                                                       |
+| `OBCF_REALTIME`     | Durable Object                                                                              |
+| `OBCF_RATE_LIMITER` | Rate Limiter                                                                                |
+| `OBCF_EMAIL`        | Email Service (optional; transactional mail only, commented out until you onboard a domain) |
 
 See [CLOUDFLARE_CONFIGURATION_GUIDE.md](CLOUDFLARE_CONFIGURATION_GUIDE.md) for usage details.
 
@@ -8111,36 +8126,37 @@ Read the columns as:
 - **Possible** — the framework won't stop you, but you're on your own; expect to give up conveniences (caching, tenant
   scoping, type-safety) the default provides. Some rows have **nothing** here because the wrong path is lint-banned.
 
-| Subsystem                  | Recommended                                                                                     | Supported                                                                           | Possible                                                                |
-| -------------------------- | ----------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
-| **Data model**             | Fat `BaseModel` (`@ottabase/ottaorm`); logic as model methods                                   | Model + custom methods for domain logic                                             | Raw Drizzle / SQL — only for a measured perf need                       |
-| **CRUD API**               | Generic route via registered model (`/api/ottaorm/{entity}`)                                    | A route in the app package manifest (`ottabase/packages/app.ts`) for non-CRUD needs | Hand-rolled endpoint — avoid                                            |
-| **CRUD UI**                | `createModelConfig(Model)` + `<ModelCrud>` (`@ottabase/forms/react`)                            | `<DataTable>` / `useDataTable` primitives                                           | Build the table by hand                                                 |
-| **Forms**                  | `createModelConfig` → `<ModelForm>` (model-driven)                                              | `@ottabase/ui` `Form`/`FormField` (react-hook-form) for custom forms                | Native `<form>` + `FormData`                                            |
-| **Client data fetching**   | Query/mutation hooks (`createModelHooks`, `useApiQuery`, `useApiMutation`)                      | `queryClient.fetchQuery` for imperative reads                                       | ~~Raw `fetch()`~~ — **lint-banned** in `apps/*/src/**`                  |
-| **API error responses**    | `errorResponse(...)` / `jsonResponse(...)` (`@ottabase/utils/http-errors`)                      | —                                                                                   | ~~`new Response(JSON.stringify(...))`~~ — **lint-banned** on the server |
-| **Env access (edge)**      | `getOttabaseConfig(env)`                                                                        | —                                                                                   | ~~`process.env`~~ — **lint-banned** in edge code                        |
-| **Styling / components**   | `@ottabase/ui` (static Tailwind + design tokens)                                                | `@ottabase/ui-mantine` (Mantine) where its ergonomics help                          | One-off CSS / inline styles that bypass tokens — avoid for repeated UI  |
-| **Theming**                | Brand Engine design tokens → CSS variables                                                      | Component slot overrides (`data-slot`, `BrandComponentsProvider`)                   | Per-route `tokenOverridesJson` for a localized override                 |
-| **State**                  | Jotai (`@ottabase/state`)                                                                       | Local component state                                                               | (No competing global-state lib — don't add one)                         |
-| **Auth**                   | In-house `@ottabase/auth` (`getSession` / `useSession`)                                         | Generic OAuth2/OIDC + magic links via the same package                              | (No Auth.js/NextAuth — deliberately removed)                            |
-| **RBAC / authz**           | Server guard (`hasPermission` / `withRBAC`) as the boundary; browser gate as a UX hint          | App `ProtectedRoute` for route gating                                               | (Never gate on a role _name_ — permission + scope only)                 |
-| **Uploads**                | `useFileUpload` / `uploadFile` → `POST /api/files` with a `purpose`                             | the files service (`createFiles`, `ottabase/files.ts`) for every server-side write  | Raw R2 via `@ottabase/cf` only for system data (never user files)       |
-| **Background work**        | `dispatch(queue, type, payload)` (`@ottabase/queue`)                                            | `createDispatcher` with priority queues / chaining                                  | Raw `QueueAdapter` / binding via `dispatcher.getAdapter()`              |
-| **Database access**        | `@ottabase/db/drizzle-d1` + OttaORM                                                             | Drizzle query builder for a specific hot path                                       | Raw D1 client (`@ottabase/cf/d1`) for non-OttaORM code                  |
-| **KV cache keys**          | `@ottabase/cf/cache-keys` builders (`orgKey`, `userKey`, …)                                     | `withCache` read-through wrapper                                                    | Hand-formatted key strings — collision risk, avoid                      |
-| **Backups / export**       | `@ottabase/vault` listed: nightly `vault:backup` to R2, `GET /api/vault/export/me`              | `vault.backup()` / `restore()` by hand around a risky migration                     | D1 Time Travel alone — Cloudflare's net, not a copy you hold            |
-| **Several apps**           | `@ottabase/fleet` listed on each app (its report) and a cockpit reading `GET /api/fleet/report` | `curl -H "Authorization: Bearer $FLEET_TOKEN" …/api/fleet/report` from a shell      | Opening every admin panel by hand on a Monday                           |
-| **Transactional mail**     | `@ottabase/email` templates via the app mailer                                                  | `suppressions.guard(mailer)` (`@ottabase/postmaster`) for list mail                 | Sending to a list you never checked against suppressions — avoid        |
-| **Operator alerts**        | `alerts.raise(env, alert)` (`@ottabase/alerts`); channels at Admin → Observe → Alerts           | `ALERTS_EMAIL_TO` with no console; `POST /api/alerts/ingest` from CI                | Hoping someone reads `console.error`: avoid                             |
-| **Inbound mail / bounces** | `@ottabase/postmaster`: Worker `email()` → `email.inbound` on the bus, provider webhooks        | A custom `email()` export over `parseInboundEmail`                                  | Polling a mailbox — not a Workers pattern                               |
-| **Entitlements / usage**   | `@ottabase/flags` guards (402 `UPGRADE_REQUIRED`) + `@ottabase/meter` credits                   | Reading a plan column for one isolated check                                        | Plan names hard-coded in routes — avoid                                 |
-| **Customer API access**    | `@ottabase/apikeys` (`authenticate(request, env, { scopes })`)                                  | Session cookie for first-party calls                                                | One shared secret in env — avoid                                        |
-| **AI / vectors**           | `@ottabase/ottaai` (providers, customer keys, spend) + `@ottabase/cf/vectorize`                 | `@ottabase/cf/ai` for a raw Workers AI call                                         | Direct `fetch` to a vendor API                                          |
-| **HTML → PDF / scraping**  | `@ottabase/cf-pdf` (safe downloads, metadata)                                                   | `@ottabase/cf/browser` quick actions (`pdf`, `markdown`, `json`)                    | `@cloudflare/puppeteer` scripted sessions                               |
-| **Timers / long jobs**     | `@ottabase/cron` scheduled tasks + `@ottabase/queue`                                            | `AlarmQueue` inside a Durable Object; `@ottabase/cf/workflows` for multi-step runs  | `setTimeout` in a Worker — lost on eviction                             |
-| **App shape**              | `otta new web` (SPA + admin)                                                                    | `otta new worker` (single Worker, server-rendered + API)                            | A bare Worker without `ottabase/packages.ts` — loses every package      |
-| **Package deps**           | `workspace:*` (internal) / `catalog:` (shared external)                                         | `peerDependency` for a shared package's framework dep                               | Package-local version of a shared dep — avoid                           |
+| Subsystem                  | Recommended                                                                                               | Supported                                                                           | Possible                                                                                                   |
+| -------------------------- | --------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| **Data model**             | Fat `BaseModel` (`@ottabase/ottaorm`); logic as model methods                                             | Model + custom methods for domain logic                                             | Raw Drizzle / SQL — only for a measured perf need                                                          |
+| **CRUD API**               | Generic route via registered model (`/api/ottaorm/{entity}`)                                              | A route in the app package manifest (`ottabase/packages/app.ts`) for non-CRUD needs | Hand-rolled endpoint — avoid                                                                               |
+| **CRUD UI**                | `createModelConfig(Model)` + `<ModelCrud>` (`@ottabase/forms/react`)                                      | `<DataTable>` / `useDataTable` primitives                                           | Build the table by hand                                                                                    |
+| **Forms**                  | `createModelConfig` → `<ModelForm>` (model-driven)                                                        | `@ottabase/ui` `Form`/`FormField` (react-hook-form) for custom forms                | Native `<form>` + `FormData`                                                                               |
+| **Client data fetching**   | Query/mutation hooks (`createModelHooks`, `useApiQuery`, `useApiMutation`)                                | `queryClient.fetchQuery` for imperative reads                                       | ~~Raw `fetch()`~~ — **lint-banned** in `apps/*/src/**`                                                     |
+| **API error responses**    | `errorResponse(...)` / `jsonResponse(...)` (`@ottabase/utils/http-errors`)                                | —                                                                                   | ~~`new Response(JSON.stringify(...))`~~ — **lint-banned** on the server                                    |
+| **Env access (edge)**      | `getOttabaseConfig(env)`                                                                                  | —                                                                                   | ~~`process.env`~~ — **lint-banned** in edge code                                                           |
+| **Styling / components**   | `@ottabase/ui` (static Tailwind + design tokens)                                                          | `@ottabase/ui-mantine` (Mantine) where its ergonomics help                          | One-off CSS / inline styles that bypass tokens — avoid for repeated UI                                     |
+| **Theming**                | Brand Engine design tokens → CSS variables                                                                | Component slot overrides (`data-slot`, `BrandComponentsProvider`)                   | Per-route `tokenOverridesJson` for a localized override                                                    |
+| **State**                  | Jotai (`@ottabase/state`)                                                                                 | Local component state                                                               | (No competing global-state lib — don't add one)                                                            |
+| **Auth**                   | In-house `@ottabase/auth` (`getSession` / `useSession`)                                                   | Generic OAuth2/OIDC + magic links via the same package                              | (No Auth.js/NextAuth — deliberately removed)                                                               |
+| **RBAC / authz**           | Server guard (`hasPermission` / `withRBAC`) as the boundary; browser gate as a UX hint                    | App `ProtectedRoute` for route gating                                               | (Never gate on a role _name_ — permission + scope only)                                                    |
+| **Uploads**                | `useFileUpload` / `uploadFile` → `POST /api/files` with a `purpose`                                       | the files service (`createFiles`, `ottabase/files.ts`) for every server-side write  | Raw R2 via `@ottabase/cf` only for system data (never user files)                                          |
+| **Background work**        | `dispatch(queue, type, payload)` (`@ottabase/queue`)                                                      | `createDispatcher` with priority queues / chaining                                  | Raw `QueueAdapter` / binding via `dispatcher.getAdapter()`                                                 |
+| **Database access**        | `@ottabase/db/drizzle-d1` + OttaORM                                                                       | Drizzle query builder for a specific hot path                                       | Raw D1 client (`@ottabase/cf/d1`) for non-OttaORM code                                                     |
+| **KV cache keys**          | `@ottabase/cf/cache-keys` builders (`orgKey`, `userKey`, …)                                               | `withCache` read-through wrapper                                                    | Hand-formatted key strings — collision risk, avoid                                                         |
+| **Backups / export**       | `@ottabase/vault` listed: nightly `vault:backup` to R2, `GET /api/vault/export/me`                        | `vault.backup()` / `restore()` by hand around a risky migration                     | D1 Time Travel alone — Cloudflare's net, not a copy you hold                                               |
+| **Several apps**           | `@ottabase/fleet` listed on each app (its report) and a cockpit reading `GET /api/fleet/report`           | `curl -H "Authorization: Bearer $FLEET_TOKEN" …/api/fleet/report` from a shell      | Opening every admin panel by hand on a Monday                                                              |
+| **Transactional mail**     | `resolveAppMailer(env)` + `@ottabase/email` templates; any provider, Cloudflare included                  | A provider built by hand (`createResendMailer`)                                     | A second env-to-provider lookup of your own: it drifts                                                     |
+| **Bulk / list mail**       | `resolveAppMailer(env, { stream: 'bulk' })`, `suppressions.guard(mailer)`, an unsubscribe link            | A dedicated sender and subdomain (`EMAIL_BULK_FROM`)                                | Through Cloudflare Email Service (transactional only), or a list never checked against suppressions: avoid |
+| **Operator alerts**        | `alerts.raise(env, alert)` (`@ottabase/alerts`); channels at Admin → Observe → Alerts                     | `ALERTS_EMAIL_TO` with no console; `POST /api/alerts/ingest` from CI                | Hoping someone reads `console.error`: avoid                                                                |
+| **Inbound mail / bounces** | `@ottabase/postmaster`: Worker `email()` → `email.inbound` on the bus, provider webhooks and queue events | A custom `email()` export over `parseInboundEmail`                                  | Polling a mailbox — not a Workers pattern                                                                  |
+| **Entitlements / usage**   | `@ottabase/flags` guards (402 `UPGRADE_REQUIRED`) + `@ottabase/meter` credits                             | Reading a plan column for one isolated check                                        | Plan names hard-coded in routes — avoid                                                                    |
+| **Customer API access**    | `@ottabase/apikeys` (`authenticate(request, env, { scopes })`)                                            | Session cookie for first-party calls                                                | One shared secret in env — avoid                                                                           |
+| **AI / vectors**           | `@ottabase/ottaai` (providers, customer keys, spend) + `@ottabase/cf/vectorize`                           | `@ottabase/cf/ai` for a raw Workers AI call                                         | Direct `fetch` to a vendor API                                                                             |
+| **HTML → PDF / scraping**  | `@ottabase/cf-pdf` (safe downloads, metadata)                                                             | `@ottabase/cf/browser` quick actions (`pdf`, `markdown`, `json`)                    | `@cloudflare/puppeteer` scripted sessions                                                                  |
+| **Timers / long jobs**     | `@ottabase/cron` scheduled tasks + `@ottabase/queue`                                                      | `AlarmQueue` inside a Durable Object; `@ottabase/cf/workflows` for multi-step runs  | `setTimeout` in a Worker — lost on eviction                                                                |
+| **App shape**              | `otta new web` (SPA + admin)                                                                              | `otta new worker` (single Worker, server-rendered + API)                            | A bare Worker without `ottabase/packages.ts` — loses every package                                         |
+| **Package deps**           | `workspace:*` (internal) / `catalog:` (shared external)                                                   | `peerDependency` for a shared package's framework dep                               | Package-local version of a shared dep — avoid                                                              |
 
 ## Notes
 
@@ -11478,8 +11494,8 @@ third-party crypto, JWT or WebAuthn library.
 - **CSRF protection** - Double-submit cookie for every state-changing endpoint
 - **OAuth2 + PKCE** - One generic Authorization-Code client, five built-in presets: Google, GitHub, Discord, Azure AD,
   Auth0
-- **Magic link sign-in** - Short-lived (15 min) passwordless email links, with dev-trap / SMTP / Resend senders
-  auto-selected from env vars
+- **Magic link sign-in** - Short-lived (15 min) passwordless email links, sent through the app's transactional mail
+  provider (Cloudflare Email Service, SMTP, SES, Resend, or the local dev trap) auto-selected from env vars
 - **Passkeys** - WebAuthn sign-in with the device's fingerprint, face or PIN (ES256, RS256, Ed25519)
 - **Two-factor sign-in** - Authenticator-app codes (TOTP, RFC 6238) with recovery codes, asked for after every password,
   magic-link and OAuth sign-in; a package can make it mandatory for some people (an organization policy)
@@ -12038,11 +12054,18 @@ can't be replayed to mint a session. Consumption is a single atomic `DELETE ... 
 single-use even under concurrent clicks, and the link origin is derived from the configured `AUTH_URL` rather than the
 request `Host` (no host-header poisoning). Sending a new link invalidates any prior outstanding one for that address.
 
-`resolveMagicLinkSender(env)` (from `@ottabase/auth/providers`) picks a sender using this priority order:
+A sign-in link is transactional mail, so `resolveMagicLinkSender(env)` (from `@ottabase/auth/providers`) sends it
+through whichever provider carries the transactional stream. Auth keeps no provider list of its own: the rule is
+`pickEmailProvider` in `@ottabase/email`, the same one the app's mailer follows. In order:
 
 1. **Local KV dev-email-trap** - if `DEV_EMAIL_TRAP_ENABLED` is set and `OBCF_KV` is bound
-2. **SMTP** - via `@ottabase/email`'s Nodemailer mailer, if `EMAIL_SERVER` + `EMAIL_FROM` are set
-3. **Resend** - if `EMAIL_RESEND_API_KEY` is set
+2. **The provider `EMAIL_PROVIDER` names** - when set; never swapped for another if it is not configured
+3. **Cloudflare Email Service** - if the `OBCF_EMAIL` `send_email` binding is present (no API key)
+4. **AWS SES** - if `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY` are set
+5. **Resend** - if `EMAIL_RESEND_API_KEY` is set
+6. **SMTP** - via `@ottabase/email`'s Nodemailer mailer, if `EMAIL_SERVER` is set (Node hosts only)
+
+It returns `null` when nothing carries transactional mail, and the route answers `MAGIC_LINK_UNAVAILABLE`.
 
 ```typescript
 import { resolveMagicLinkSender } from '@ottabase/auth/providers';
@@ -12187,7 +12210,8 @@ const config = getLoginConfig(env);
 ```
 
 - `getConfiguredSocialProviders(env)` - social providers with credentials configured
-- `isEmailProviderConfigured(env)` - true if the dev trap, SMTP, or Resend is configured
+- `isEmailProviderConfigured(env)` - true if any provider carries transactional mail (the dev trap, Cloudflare Email
+  Service, SMTP, SES or Resend)
 - `isCredentialsConfigured(env)` - true unless `AUTH_DISABLE_CREDENTIALS` is set
 - `getLoginConfig(env)` - all of the above combined into one config object
 
@@ -12260,8 +12284,8 @@ const human = useTurnstile('signin'); // from @ottabase/ui/turnstile
 | `DISCORD_CLIENT_ID` / `_SECRET`                         | For Discord OAuth                             |                                                                                                                                                                                                                                                           |
 | `AZURE_AD_CLIENT_ID` / `_SECRET` / `AZURE_AD_TENANT_ID` | For Azure AD OAuth                            |                                                                                                                                                                                                                                                           |
 | `AUTH0_CLIENT_ID` / `_SECRET` / `AUTH0_ISSUER`          | For Auth0 OAuth                               |                                                                                                                                                                                                                                                           |
-| `EMAIL_RESEND_API_KEY`                                  | For Resend magic links                        |                                                                                                                                                                                                                                                           |
-| `EMAIL_SERVER` / `EMAIL_FROM`                           | For SMTP magic links                          |                                                                                                                                                                                                                                                           |
+| `EMAIL_RESEND_API_KEY`                                  | For magic links through Resend                |                                                                                                                                                                                                                                                           |
+| `EMAIL_SERVER` / `EMAIL_FROM`                           | SMTP magic links; the sender address          |                                                                                                                                                                                                                                                           |
 | `DEV_EMAIL_TRAP_ENABLED`                                | For local dev email capture (needs `OBCF_KV`) |                                                                                                                                                                                                                                                           |
 
 `AUTH_SECRET` resolution **fails closed**: it is required unless **both** `ENVIRONMENT` is an explicit dev value
@@ -12299,7 +12323,7 @@ app's `cloudflare-config.json` or `--env` says otherwise.)
 ├── providers/
 │   ├── oauth-client.ts    Generic Authorization-Code + PKCE client
 │   ├── presets.ts         Google/GitHub/Discord/Azure AD/Auth0 endpoint + claim-mapping data
-│   ├── email.ts           Magic-link senders (dev trap / Nodemailer / Resend)
+│   ├── email.ts           The magic-link sender (through @ottabase/email's transactional provider)
 │   └── types.ts           Shared provider types
 ├── client-api.ts          fetch-based frontend client
 ├── react-hooks.ts         useSession + useSessionBootstrap (Jotai-backed)
@@ -12835,6 +12859,7 @@ Type-safe wrappers for all major Cloudflare Worker bindings:
 - **Secrets**: Environment variables and secrets management
 - **Rate Limiting**: Request throttling and protection
 - **Vectorize**: Similarity search over embeddings, namespaced per tenant
+- **AI Search**: Managed hybrid search and cited answers over uploaded documents, prefix-scoped, with an idempotent sync
 - **Workers AI**: `run()` any model, plus `embed()` and `generateText()`
 - **Browser Rendering**: PDF, screenshot, Markdown, links and structured extraction without puppeteer
 - **Workflows**: start, inspect and steer durable runs
@@ -13012,6 +13037,55 @@ const vectors = createVectorizeClient({ index: env.OBCF_VECTORIZE, namespace: or
 await vectors.upsert([{ id: 'doc_1', values: embedding, metadata: { title: 'Pricing' } }]);
 const hits = await vectors.query(queryEmbedding, { topK: 5, returnMetadata: 'all' }); // never another tenant's rows
 ```
+
+### AI Search
+
+Managed hybrid search (vectors plus keywords) and cited answers. Upload documents and AI Search chunks, embeds and
+indexes them; `search()` returns chunks and `ask()` has a model answer from them. Bind a **namespace**
+(`ai_search_namespaces`): the single-instance binding cannot write items. Nothing runs locally, so keep a fallback for
+when the binding is absent.
+
+```jsonc
+// wrangler.jsonc: wrangler creates the namespace on deploy if it is missing
+"ai_search_namespaces": [{ "binding": "DOCS_SEARCH", "namespace": "my-app-docs" }]
+```
+
+```typescript
+import { createAiSearchClient, openAiSearchInstance } from '@ottabase/cf/ai-search';
+
+// Get the instance, or create it on first use (hybrid index, filterable `kind`, and the `hash` sync keeps).
+const opened = await openAiSearchInstance(env.DOCS_SEARCH, {
+    id: 'docs',
+    index_method: { vector: true, keyword: true },
+    custom_metadata: [
+        { field_name: 'kind', data_type: 'text' },
+        { field_name: 'hash', data_type: 'text' },
+    ],
+});
+if (!opened.success) throw opened.error;
+const search = createAiSearchClient({ instance: opened.data });
+
+// Make the index hold exactly these documents: changed ones upload, gone ones delete, unchanged ones cost nothing.
+const report = await search.sync([{ name: 'guides/queues.md', content: markdown, metadata: { kind: 'guide' } }]);
+
+// Per request, `namespace.get(id)` is free: no network call until a method runs.
+const docs = createAiSearchClient({ instance: env.DOCS_SEARCH.get('docs') });
+const hits = await docs.search('how do retries work', { limit: 5, filters: { kind: 'guide' } });
+const answer = await docs.ask('How do I retry a failed message?', { system: 'Answer only from the context.' });
+
+// A scoped client stamps its prefix on writes and forces a folder filter on reads: it cannot see outside it.
+const articles = docs.scoped('articles/');
+```
+
+- `upsert`, `remove`, `list` and `sync` write and read items; an upload of an existing name replaces it.
+- `sync` refuses an empty list (it would empty the scope) unless `{ allowEmpty: true }`, skips items still indexing, and
+  stops at the first failed write so the next run resumes. Ingestion is billed by the token, so never re-upload
+  unchanged documents: `sync` is how.
+- `ask` generates with `DEFAULT_ANSWER_MODEL` (`@cf/meta/llama-3.3-70b-instruct-fp8-fast`), billed to Workers AI. For a
+  tenant's corpus, retrieve with `search` and generate through `@ottabase/ottaai` so the tenant's key pays.
+- Scopes fail closed: `search` drops any chunk from outside the client's prefix, and `ask` refuses the whole answer
+  (`AI_SEARCH_SCOPE_LEAK`), because the model has already read it.
+- Queries are metered (1,000 a month included per account): search on submit, not on every keystroke.
 
 ### Workers AI
 
@@ -16010,7 +16084,8 @@ table of contents. Colors from Brand Kit; layout themes control spacing and dens
 ## Features
 
 - Markdown rendering (headings, code blocks, tables, lists, links, images)
-- Left sidebar with search and grouped navigation
+- Left sidebar with an instant title filter and grouped navigation
+- Optional full-text search (`search`): debounced, abortable, a hit opens its page at the matching heading
 - Right table of contents with scroll tracking
 - Responsive with mobile drawer navigation
 - Dark mode via Brand Kit
@@ -16030,8 +16105,9 @@ pnpm add @ottabase/docs
 
 The package splits along a UI boundary so the `.` barrel pulls in zero rendered React:
 
-- `@ottabase/docs` — pure, tree-shakeable helpers and types: `buildPageSlug`, `extractTitle`, `extractToc`,
-  `fileNameToSlug`, `findPageBySlug`, `organizePages`, `slugToTitle`, the `useDocs` hook, and all type re-exports.
+- `@ottabase/docs` — pure, tree-shakeable helpers and types: `buildPageSlug`, `createRemoteDocsSearch`, `extractTitle`,
+  `extractToc`, `fileNameToSlug`, `findPageBySlug`, `organizePages`, `slugToTitle`, the `useDocs` hook, and all type
+  re-exports.
 - `@ottabase/docs/react` — rendered components: `DocsLayout`, `DocsSidebar`, `MarkdownRenderer`, `TableOfContents` (this
   is the only entry that value-imports `@ottabase/ui-code-highlight` and `@ottabase/ui`, optional peers needed only
   here).
@@ -16095,8 +16171,81 @@ interface DocsConfig {
     theme?: 'compact' | 'standard' | 'spacious'; // Layout theme
     codeRenderMode?: 'plain' | 'simple' | 'ui-code-highlight'; // Code block rendering
     sources: DocsSource[]; // Documentation sources
+    search?: (query: string, signal: AbortSignal) => Promise<DocsSearchHit[]>; // Optional full-text search
 }
 ```
+
+## Full-text search
+
+The sidebar's filter matches page titles instantly. Give the config a `search` and the sidebar also lists **Found in the
+text**: hits from your search backend, under the filtered pages. It calls `search` 400 ms after typing stops, only for
+queries of 3+ characters, and aborts the previous call, so a metered backend sees one request per pause, not one per
+keystroke. Without `search` nothing changes and no request leaves the page.
+
+```typescript
+interface DocsSearchHit {
+    title: string; // Page title
+    heading?: string; // Heading the match sits under: the page opens scrolled to it
+    excerpt?: string; // Plain-text snippet
+    slug?: string; // A page in this viewer (full slug, e.g. 'packages/queue'), opened through onNavigate
+    href?: string; // Otherwise, where to read it: opens in a new tab
+}
+```
+
+Hit text renders as text and `href` goes through `sanitizeUrl`, so hits from a remote service are safe to show. Clicking
+a `slug` hit calls `onNavigate(slug)` and, once that page has rendered, scrolls to the heading whose id the renderer
+derives from `heading` (a repeated heading lands on its first occurrence). `DocsSidebar` used on its own passes that id
+as a second argument, `onNavigate(slug, headingId)`, for you to scroll to.
+
+`createRemoteDocsSearch(endpoint, { limit, resolveSlug })` builds a `search` for an endpoint that answers
+`GET <endpoint>?q=<query>&limit=<n>` with `{ hits: [{ id, title, heading?, excerpt?, url? }] }`, where `id` is the
+page's repo path. Ottabase's own docs are served that way at `https://mcp.ottabase.com/api/search`
+(`apps/otta-docs-mcp`). `resolveSlug` maps an `id` to a page this viewer has; a hit it returns `undefined` for links to
+its `url`. A failed request (a `429` included) shows a quiet one-line notice.
+
+```tsx
+import { useState } from 'react';
+import { buildPageSlug, createRemoteDocsSearch, type DocsConfig, type DocsSource } from '@ottabase/docs';
+import { DocsLayout } from '@ottabase/docs/react';
+import '@ottabase/docs/styles.css';
+
+const sources: DocsSource[] = [
+    {
+        label: 'Packages',
+        basePath: 'packages',
+        pages: [
+            {
+                slug: 'queue',
+                title: '@ottabase/queue',
+                content: '# @ottabase/queue\n\n## Dead Letter Queue (DLQ)\n\nFailed messages land here.',
+                sourcePath: 'packages/queue/README.md',
+            },
+        ],
+    },
+];
+
+// Repo path → this viewer's slug, read from the pages themselves.
+const slugByPath = new Map(
+    sources.flatMap((source) => source.pages.map((page) => [page.sourcePath, buildPageSlug(source, page)] as const)),
+);
+
+const config: DocsConfig = {
+    sources,
+    search: createRemoteDocsSearch('https://mcp.ottabase.com/api/search', {
+        limit: 8,
+        resolveSlug: (id) => slugByPath.get(id),
+    }),
+};
+
+export function DocsPage() {
+    const [activeSlug, setActiveSlug] = useState('packages/queue');
+    return <DocsLayout config={config} activeSlug={activeSlug} onNavigate={setActiveSlug} />;
+}
+```
+
+Any other backend works the same way: `search` is just `(query, signal) => Promise<DocsSearchHit[]>`; pass `signal` to
+your request so a superseded query is cancelled. The sidebar keeps the latest `search` without re-running it when only
+the function's identity changes, so a config rebuilt on each render does not cost extra requests.
 
 ## Layout Themes
 
@@ -16159,10 +16308,11 @@ Edge-friendly email templating + mailer helpers for Ottabase.
 - Handlebars templates (header/body/footer layout)
 - Template registry + rendering helpers
 - Mailer abstraction for providers
+- Two mail streams, transactional and bulk, each resolved to a provider that may carry it
+- Cloudflare Email Service provider (the Worker's `send_email` binding, transactional mail only)
 - Resend provider (fetch-based, edge-safe)
 - AWS SES provider (HTTP API, edge-safe)
 - Dev email trap provider for local workflows
-- Cloudflare provider stub (pluggable transport)
 
 ## Installation
 
@@ -16173,11 +16323,80 @@ pnpm add @ottabase/email
 ## Quick Start
 
 ```ts
-import { createResendMailer } from '@ottabase/email/providers/resend';
-import { sendTemplatedEmail } from '@ottabase/email/mailer';
+import { sendTemplatedEmail } from '@ottabase/email';
+import { resolveMailer } from '@ottabase/email/resolve';
 
-const mailer = createResendMailer({ apiKey: env.EMAIL_RESEND_API_KEY });
+const { mailer, from, error } = await resolveMailer(env); // the transactional provider, from env
+if (!mailer) throw new Error(error);
+
+await sendTemplatedEmail(mailer, {
+    from,
+    to: 'user@example.com',
+    template: 'default',
+    subject: 'Welcome',
+    content: { header: 'Welcome', body: '<p>Thanks for joining.</p>' },
+});
 ```
+
+A provider can also be built by hand (`createResendMailer({ apiKey })` and the others below) when you do not want the
+env to decide.
+
+## Mail streams
+
+Mail leaves an app on one of two streams, and each stream resolves to its own provider:
+
+| Stream          | What it is                                                              | Examples                                                                         |
+| --------------- | ----------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| `transactional` | One message to one person because of something they did or must know    | Sign-in link, password reset, invite, receipt, ticket reply, opt-in confirmation |
+| `bulk`          | One message to many people, or mail sent on a schedule to win attention | Campaign, newsletter issue, lifecycle sequence, status page post to subscribers  |
+
+The split exists because providers differ in what they accept. Cloudflare Email Service carries transactional mail only;
+SES, Resend and SMTP carry both. Sending a newsletter through a transactional-only provider risks the account every
+sign-in link depends on, so **the bulk stream never resolves to Cloudflare**: not by default, and not when asked for by
+name.
+
+```ts
+import { resolveMailer } from '@ottabase/email/resolve';
+
+const transactional = await resolveMailer(env); // default stream
+const bulk = await resolveMailer(env, { stream: 'bulk' }); // { mailer: null, error } when nothing may carry it
+```
+
+What a mail is decides its stream, not what triggered it: an onboarding sequence that starts when someone signs up is
+still bulk mail.
+
+### Which provider a stream uses
+
+| Provider                  | Streams       | Configured by                                      |
+| ------------------------- | ------------- | -------------------------------------------------- |
+| Dev trap (`dev-trap`)     | both          | `DEV_EMAIL_TRAP_ENABLED` and the `OBCF_KV` binding |
+| Cloudflare (`cloudflare`) | transactional | the `OBCF_EMAIL` `send_email` binding              |
+| AWS SES (`ses`)           | both          | `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`       |
+| Resend (`resend`)         | both          | `EMAIL_RESEND_API_KEY`                             |
+| SMTP (`nodemailer`)       | both          | `EMAIL_SERVER` (Node hosts only, not Workers)      |
+
+In order, for each stream:
+
+1. A provider named for the call (`resolveMailer(env, { provider: 'ses' })`, the admin's test send).
+2. The dev trap, when it is on. It wins over the env picks, so a production `.env` copied to a laptop mails nobody.
+3. The provider the env names: `EMAIL_PROVIDER` for transactional, `EMAIL_BULK_PROVIDER` for bulk.
+4. The first configured provider in the table that may carry the stream. SMTP is last: it needs Node, so a Worker with
+   SMTP and an HTTP provider both set uses the HTTP one.
+
+A named provider is never swapped for another (the dev trap, which delivers nothing, is the one exception). Named but
+not configured, misspelt, or not allowed on the stream (`EMAIL_BULK_PROVIDER=cloudflare`) answers
+`{ mailer: null, error }` with the reason: falling back would send mail somewhere nobody chose.
+
+`from` in the result is the stream's sender: `EMAIL_FROM`, or `EMAIL_BULK_FROM` for bulk mail when it is set. With two
+providers, each must have its sender's domain verified, and a subdomain for bulk mail keeps a newsletter complaint away
+from the reputation sign-in links depend on.
+
+The rule itself is `pickEmailProvider(env, { stream, provider })` in `@ottabase/email/streams`: a pure function that
+only reads plain values off the env, safe in a browser bundle. `EMAIL_PROVIDERS` there lists each provider's label,
+streams and requirements. `@ottabase/auth` sends sign-in links through the same resolver.
+
+`resolveMailer` lives on its own entry, `@ottabase/email/resolve`, and is not re-exported from the package root: it
+holds the lazy import of the Node-only SMTP provider, and the root is imported by browser code.
 
 ### Addresses and tags
 
@@ -16268,36 +16487,43 @@ await sendTemplatedEmail(mailer, {
 });
 ```
 
-## Cloudflare Provider
+## Cloudflare Email Service
 
-### MailChannels (recommended for Workers)
+Sends through a Worker's `send_email` binding: no API key and no third party. **Transactional mail only**: Cloudflare
+does not accept marketing or bulk mail, and the resolver never hands it any.
 
-Use MailChannels transactional API for zero-dependency email from Cloudflare Workers:
-
-```ts
-import { createMailChannelsMailer } from '@ottabase/email/providers/cloudflare';
-
-const mailer = createMailChannelsMailer({
-    dkimDomain: 'example.com',
-    dkimSelector: 'mailchannels',
-    dkimPrivateKey: env.DKIM_PRIVATE_KEY,
-});
+```jsonc
+// wrangler.jsonc (and again in each env.* block you deploy: bindings are not inherited)
+"send_email": [{ "name": "OBCF_EMAIL" }],
 ```
-
-### Custom transport
-
-For other providers, use the pluggable wrapper:
 
 ```ts
 import { createCloudflareMailer } from '@ottabase/email/providers/cloudflare';
 
-const mailer = createCloudflareMailer({
-    send: async (message) => {
-        await myProvider.send(message);
-        return { id: 'sent' };
-    },
-});
+const mailer = createCloudflareMailer({ binding: env.OBCF_EMAIL });
+await mailer.send({ from: 'noreply@yourdomain.com', to: 'user@example.com', subject: 'Hello', html: '<p>Hi</p>' });
 ```
+
+**Setup:**
+
+1. Onboard the sending domain under Email Sending in the Cloudflare dashboard. The domain must use Cloudflare DNS;
+   Cloudflare adds the SPF, DKIM and bounce records itself.
+2. Add the binding above and set `EMAIL_FROM` to an address on that domain.
+3. Sending to anyone but your account's verified addresses needs the Workers Paid plan.
+
+**What differs from the HTTP providers:**
+
+- **Headers are an allowlist**, and one disallowed header fails the whole send. The mailer drops the headers Cloudflare
+  writes itself (`Message-ID`, `Date`, `MIME-Version` and the like: Cloudflare sets its own Message-ID) and moves a
+  `Reply-To` header to the `replyTo` field. Threading headers (`In-Reply-To`, `References`), list headers
+  (`List-Unsubscribe`) and any `X-` header pass. Anything else is passed on too, so a header Cloudflare refuses is a
+  visible error and not a silent drop.
+- **No tags.** `tags` on the send input is ignored.
+- **A refusal has a code.** The binding throws (`E_SENDER_DOMAIN_NOT_AVAILABLE`, `E_RECIPIENT_SUPPRESSED`,
+  `E_DAILY_LIMIT_EXCEEDED`, ...); the mailer reports it as `{ success: false, error: '<code>: <message>' }` like every
+  other provider's.
+- **Bounces and complaints arrive on a queue**, not a webhook. `@ottabase/postmaster` reads them.
+- **Local development** logs the mail instead of sending it (`wrangler dev` simulates the binding).
 
 ## AWS SES
 
@@ -25495,8 +25721,8 @@ MIT
 # @ottabase/postmaster
 
 The half of email that is not sending: inbound mail for Cloudflare Email Routing, a suppression list, signed one-click
-unsubscribe, and Resend/SES bounce and complaint webhooks, as one Ottabase package. `@ottabase/email` stays what it is:
-templates and senders.
+unsubscribe, and bounces and complaints from Resend, SES and Cloudflare Email Service, as one Ottabase package.
+`@ottabase/email` stays what it is: templates and senders.
 
 A support inbox needs mail to arrive. A newsletter needs an unsubscribe link that mail clients honour and a list of
 addresses that must never be mailed again. Both need to hear about bounces. This is that plumbing.
@@ -25609,13 +25835,56 @@ accepts `GET` (a person clicking) and `POST` (a mail client's one-click button).
 Every event reaches `onProviderEvent` after suppression is recorded, so a lifecycle-email package can react to a
 delivery and a dashboard can count bounces.
 
+## Cloudflare Email Service events
+
+Cloudflare has no bounce webhook. It publishes what became of each message it sent (`delivered`, `deferred`, `bounced`,
+`failed`, `rejected`, `complained`) to a Queue through an **event subscription**, and whichever Worker consumes that
+queue receives them as messages. Two functions turn that into the same thing a webhook does:
+
+```ts
+import { createProviderEventRecorder, isCloudflareEmailEvent, parseCloudflareEmailEvent } from '@ottabase/postmaster';
+
+const record = createProviderEventRecorder<Env>({ appId, suppressions, onProviderEvent });
+
+// In the Worker's queue() handler, before the messages are treated as jobs:
+if (isCloudflareEmailEvent(message.body)) {
+    await record(env, parseCloudflareEmailEvent(message.body)!); // hard bounce or complaint: a '*' suppression
+    message.ack();
+}
+```
+
+otta-web does this already: `withProviderEvents` in `ottabase/packages/postmaster.ts` wraps its `queue()` handler, so
+events and the app's own jobs can share the one queue. What is left to you is the subscription, one per sending domain
+and per environment, to the queue that environment's Worker consumes (`ottabase-queue` in production,
+`ottabase-queue-staging` and so on: see `queues.consumers` in `wrangler.jsonc`):
+
+```bash
+npx wrangler queues subscription create ottabase-queue \
+    --source email.sending --zone-id <ZONE_ID> --domain yourdomain.com \
+    --events message.bounced,message.complained
+```
+
+or Queues → your queue → Subscriptions → Subscribe to events in the dashboard. `--zone-id` and `--domain` are what
+wrangler requires for the `email.sending` source (Cloudflare's guide shows them only as source-specific options; check
+`wrangler queues subscription create --help` on your version). Add `message.delivered` only if something reads
+deliveries: it is one message per mail sent.
+
+An event that fails to record is retried up to the consumer's `max_retries` (3 by default) and then dropped with the
+error logged. Give the consumer a `dead_letter_queue` to keep those.
+
+Only a `bounced` event that says `bounce.type: 'hard'` suppresses. Cloudflare also reports `bounced` when retries of a
+temporary failure run out, and a full mailbox is not a dead address. Cloudflare keeps a suppression list of its own for
+the mail it sends; recording the event here is what stops your **other** provider (the one that sends campaigns) from
+mailing the same dead address.
+
 ## Design notes
 
 - **One table, three meanings.** `list = '*'` is "never, for anything"; a list name is one unsubscribe. A lookup for a
   list checks both.
 - **Soft bounces are reported, not suppressed.** A full mailbox is not a dead address.
 - **Verification is where it can be done.** Resend's signature is checked here; SNS needs its certificate fetched, which
-  is the host's call, so that route takes a path secret and a `verify` hook.
+  is the host's call, so that route takes a path secret and a `verify` hook. A Cloudflare event needs none: it comes off
+  your own queue, which only your account can write to.
 
 
 ---

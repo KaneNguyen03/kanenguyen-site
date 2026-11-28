@@ -21,7 +21,7 @@ All 14 skills from design principle #26 are authored, plus `ottabase-update` for
 | `ottabase-form`         | Model-driven forms (`createModelConfig` → `ModelForm`) + custom forms via @ottabase/ui primitives                                                                |
 | `ottabase-rbac`         | Permission checks + RLS security-context provenance + fail-closed rules + making changes take effect live                                                        |
 | `ottabase-upload`       | File uploads over R2: client hook + server handler + the ownership/tenant rule                                                                                   |
-| `ottabase-email`        | Provider-agnostic mailer (`resolveAppMailer` + `sendTemplatedEmail`) + template registry                                                                         |
+| `ottabase-email`        | Provider-agnostic mailer (`resolveAppMailer` + `sendTemplatedEmail`), transactional vs bulk streams, template registry                                           |
 | `ottabase-queue`        | Background jobs on Cloudflare Queues: dispatch + registry + handler                                                                                              |
 | `ottabase-cron`         | Scheduled tasks: one-tick-per-minute Cron Trigger + DB-driven scheduler                                                                                          |
 | `ottabase-theme`        | Brand Engine: design tokens → CSS vars, brand kits, per-route/subtree overrides, dark mode                                                                       |
