@@ -6,6 +6,8 @@ export default defineConfig({
         'src/templates.ts',
         'src/render.ts',
         'src/mailer.ts',
+        'src/resolve.ts',
+        'src/streams.ts',
         'src/providers/dev-trap.ts',
         'src/providers/resend.ts',
         'src/providers/cloudflare.ts',

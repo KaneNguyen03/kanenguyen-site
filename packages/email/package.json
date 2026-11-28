@@ -30,6 +30,16 @@
             "import": "./dist/mailer.mjs",
             "require": "./dist/mailer.js"
         },
+        "./resolve": {
+            "types": "./dist/resolve.d.ts",
+            "import": "./dist/resolve.mjs",
+            "require": "./dist/resolve.js"
+        },
+        "./streams": {
+            "types": "./dist/streams.d.ts",
+            "import": "./dist/streams.mjs",
+            "require": "./dist/streams.js"
+        },
         "./providers/resend": {
             "types": "./dist/providers/resend.d.ts",
             "import": "./dist/providers/resend.mjs",
