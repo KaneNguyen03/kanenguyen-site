@@ -121,7 +121,7 @@ export function LoginPage() {
 
         if (!hasMagicLink) {
             newWarnings.push(
-                'Magic Link not configured. Set DEV_EMAIL_TRAP_ENABLED for local capture, or configure EMAIL_SERVER + EMAIL_FROM / EMAIL_RESEND_API_KEY in the worker environment.',
+                'Magic Link not configured. Set DEV_EMAIL_TRAP_ENABLED for local capture, or configure a mail provider for the worker: the OBCF_EMAIL send_email binding (Cloudflare Email Service), EMAIL_RESEND_API_KEY, AWS SES credentials or EMAIL_SERVER.',
             );
         }
 

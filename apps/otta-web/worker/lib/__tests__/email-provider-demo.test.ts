@@ -86,4 +86,44 @@ describe('resolveAppMailer', () => {
         expect(fetchSpy).not.toHaveBeenCalled();
         fetchSpy.mockRestore();
     });
+
+    // The streams: the rule itself is tested in @ottabase/email; this is the app honouring it.
+    const cloudflare = () => ({ send: vi.fn(async () => ({ messageId: 'cf-1' })) });
+
+    it('sends transactional mail through the Cloudflare binding and bulk mail through another provider', async () => {
+        const binding = cloudflare();
+        const env = { ...resendEnv, OBCF_EMAIL: binding } as any;
+
+        const transactional = await resolveAppMailer(env);
+        const bulk = await resolveAppMailer(env, { stream: 'bulk' });
+
+        expect(transactional.provider).toBe('cloudflare');
+        expect(bulk.provider).toBe('resend');
+        await transactional.mailer!.send(message('ada@example.com'));
+        expect(binding.send).toHaveBeenCalledOnce();
+    });
+
+    it('gives bulk mail no mailer when Cloudflare is all there is, by default or by name', async () => {
+        const binding = cloudflare();
+        const env = { EMAIL_FROM: 'noreply@example.com', OBCF_EMAIL: binding } as any;
+
+        for (const resolved of [
+            await resolveAppMailer(env, { stream: 'bulk' }),
+            await resolveAppMailer(env, { stream: 'bulk', provider: 'cloudflare' }),
+            await resolveAppMailer({ ...env, EMAIL_BULK_PROVIDER: 'cloudflare' }, { stream: 'bulk' }),
+        ]) {
+            expect(resolved.mailer).toBeNull();
+            expect(resolved.error).toMatch(/transactional mail only/);
+        }
+        expect(binding.send).not.toHaveBeenCalled();
+    });
+
+    it('holds bulk mail to strangers on a public demo too', async () => {
+        const fetchSpy = vi.spyOn(globalThis, 'fetch');
+        const { mailer } = await resolveAppMailer({ ...resendEnv, DEMO_MODE: 'true' }, { stream: 'bulk' });
+
+        expect(await mailer!.send(message('stranger@example.org'))).toEqual({ provider: 'demo-held', success: true });
+        expect(fetchSpy).not.toHaveBeenCalled();
+        fetchSpy.mockRestore();
+    });
 });

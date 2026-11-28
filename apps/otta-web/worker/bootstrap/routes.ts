@@ -37,6 +37,7 @@ import { getClientIpAddress } from '../lib/utils';
 import { ensureAppBrandDefaults, provisionDefaultOrganizationForUser } from '../lib/user-provisioning';
 import { redactErrorForLog, errorResponse } from '@ottabase/utils/http-errors';
 import { jsonResponse } from '@ottabase/utils/http-response';
+import { pickEmailProvider } from '@ottabase/email/streams';
 import {
     renderBindingsErrorPage,
     renderLockedPage,
@@ -296,8 +297,9 @@ async function handleStatus(context: BootstrapContext): Promise<Response> {
         authSecret: !!(env as any).AUTH_SECRET,
         migrationSecret: !!(env as any).MIGRATION_SECRET,
         bootstrapOwnerSecret: !!(env as any).BOOTSTRAP_OWNER_SECRET,
-        emailProvider:
-            !!(env as any).EMAIL_RESEND_API_KEY || !!(env as any).AWS_ACCESS_KEY_ID || !!(env as any).EMAIL_SERVER,
+        // A provider that delivers transactional mail (sign-in links, resets). The dev trap does
+        // not count: it captures mail, and this check is about a real deployment.
+        emailProvider: pickEmailProvider({ ...env, DEV_EMAIL_TRAP_ENABLED: 'false' }).provider !== null,
         environment: (env as any).ENVIRONMENT || 'unknown',
     };
 

@@ -23,7 +23,7 @@ import { ensurePersonalOrganization } from './user-provisioning';
 import { createSecureToken, isDemoMode } from './utils';
 
 export async function resolveMailer(env: CloudflareEnv) {
-    return resolveAppMailer(env, 'auto');
+    return resolveAppMailer(env);
 }
 
 /**
@@ -116,6 +116,9 @@ export function getAuthOptions(env: CloudflareEnv): CreateAuthConfigOptions {
     // An app that creates users ahead of an email invite lets Google/GitHub sign them in to that row
     // (`features.authBehavior.oauthClaimsUnclaimedUsers`; off by default).
     options.oauthClaimsUnclaimedUsers = getOttabaseConfig(env).features.authBehavior.oauthClaimsUnclaimedUsers;
+
+    // Sign-in links through the app's own mailer, so DEMO_MODE holds them like any other mail to a stranger.
+    options.mailer = () => resolveAppMailer(env);
 
     // Clear RBAC cache when user signs out so stale permissions aren't served
     options.onSignOut = async (_userId: string) => {

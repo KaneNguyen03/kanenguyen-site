@@ -62,6 +62,7 @@ describe('AdminEmailPage', () => {
                     template: 'default',
                     subject: 'Ottabase test email',
                     provider: 'auto',
+                    stream: 'transactional',
                 },
             }),
         );

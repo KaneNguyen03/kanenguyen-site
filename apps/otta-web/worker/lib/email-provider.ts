@@ -1,36 +1,42 @@
-import { createResendMailer, createSESMailer, type EmailAddress, type Mailer } from '@ottabase/email';
+// ============================================================
+// The app's one outbound mail resolver
+// ============================================================
+// Mail leaves on one of two streams (`@ottabase/email/streams`):
+//
+//   transactional (the default)  sign-in links, resets, invites, receipts, ticket replies, alerts
+//   bulk                         campaigns, newsletters, lifecycle sequences, status page posts
+//
+// Which provider carries a stream is decided in `@ottabase/email` (`/streams`, `/resolve`) from env, the same way for
+// every caller. Cloudflare Email Service (the `OBCF_EMAIL` send_email binding) carries
+// transactional mail only, so the bulk stream never resolves to it; SES, Resend and SMTP carry
+// both. A sender that mails a list asks for the bulk stream:
+//
+//   const { mailer, from, error } = await resolveAppMailer(env);                     // transactional
+//   const bulk = await resolveAppMailer(env, { stream: 'bulk' });                    // a newsletter
+//
+// This file adds the app's own policy on top: on a public demo, mail to strangers is held.
+// ============================================================
+
 import {
-    createDevEmailTrapMailer,
-    createKvEmailTrapStore,
-    type DevEmailTrapStore,
-} from '@ottabase/email/providers/dev-trap';
-import { isDevEmailTrapConfigured } from '@ottabase/auth/providers';
+    isDevEmailTrapConfigured,
+    type EmailAddress,
+    type EmailProvider,
+    type Mailer,
+    type PickEmailProviderOptions,
+} from '@ottabase/email';
+import { devEmailTrapStore, resolveMailer, type ResolvedMailer } from '@ottabase/email/resolve';
+import { createDevEmailTrapMailer, type DevEmailTrapStore } from '@ottabase/email/providers/dev-trap';
 import { createD1Driver } from '@ottabase/db/drizzle-d1';
 import { registerConnection } from '@ottabase/ottaorm';
 import { User } from '@ottabase/ottaorm/models';
 import { isDemoMode } from './utils';
 
-export type AppEmailProvider = 'auto' | 'dev-trap' | 'resend' | 'ses' | 'nodemailer';
-export type ResolvedEmailProvider = Exclude<AppEmailProvider, 'auto'>;
-
-export interface ResolvedMailerResult {
-    mailer: Mailer | null;
-    from: string;
-    provider: ResolvedEmailProvider | null;
-    error?: string;
-}
-
-function toPositiveInteger(value: string | undefined, fallback: number): number {
-    const parsed = Number(value);
-    if (!Number.isFinite(parsed) || parsed <= 0) {
-        return fallback;
-    }
-
-    return Math.floor(parsed);
-}
+export type AppEmailProvider = EmailProvider | 'auto';
+export type ResolvedEmailProvider = EmailProvider;
+export type ResolvedMailerResult = ResolvedMailer;
 
 export function isDevTrapAvailable(env: CloudflareEnv): boolean {
-    return isDevEmailTrapConfigured(env as any) && !!env.OBCF_KV;
+    return isDevEmailTrapConfigured(env);
 }
 
 /** The dev-mail store: the dev trap's inbox, and on a public demo the mail held from strangers. */
@@ -39,20 +45,22 @@ export function getDevEmailTrapStore(env: CloudflareEnv): DevEmailTrapStore | nu
         return null;
     }
 
-    return createKvEmailTrapStore(env.OBCF_KV as any, {
-        maxEntries: toPositiveInteger(env.DEV_EMAIL_TRAP_MAX_EMAILS, 50),
-    });
+    return devEmailTrapStore(env);
 }
 
 /**
- * The app's one outbound mail resolver. On a public demo (`DEMO_MODE`) every real transport is
- * wrapped by {@link holdMailToStrangers}; the dev trap already sends nothing, so it is left as is.
+ * The mailer for a stream (default `transactional`), or `{ mailer: null, error }` when the
+ * stream has no provider. `options.provider` names one provider for this call only (the admin's
+ * test send); a named provider is never swapped for another.
+ *
+ * On a public demo (`DEMO_MODE`) every real transport, on either stream, is wrapped by
+ * {@link holdMailToStrangers}; the dev trap already sends nothing, so it is left as is.
  */
 export async function resolveAppMailer(
     env: CloudflareEnv,
-    preferredProvider: AppEmailProvider = 'auto',
+    options: PickEmailProviderOptions = {},
 ): Promise<ResolvedMailerResult> {
-    const result = await resolveTransport(env, preferredProvider);
+    const result = await resolveMailer(env, options);
     if (!result.mailer || result.provider === 'dev-trap' || !isDemoMode(env)) return result;
     return {
         ...result,
@@ -102,96 +110,4 @@ async function hasAccount(env: CloudflareEnv, email: string): Promise<boolean> {
     if (!env.OBCF_D1) return false;
     registerConnection('default', createD1Driver(env.OBCF_D1));
     return Boolean(await User.findByEmail(email));
-}
-
-async function resolveTransport(
-    env: CloudflareEnv,
-    preferredProvider: AppEmailProvider,
-): Promise<ResolvedMailerResult> {
-    const from = env.EMAIL_FROM || 'noreply@example.com';
-
-    if ((preferredProvider === 'dev-trap' || preferredProvider === 'auto') && isDevTrapAvailable(env)) {
-        const store = getDevEmailTrapStore(env);
-        if (store) {
-            return {
-                mailer: createDevEmailTrapMailer({ store }),
-                from,
-                provider: 'dev-trap',
-            };
-        }
-    } else if (preferredProvider === 'dev-trap') {
-        return {
-            mailer: null,
-            from,
-            provider: null,
-            error: 'Dev email trap requires DEV_EMAIL_TRAP_ENABLED and OBCF_KV',
-        };
-    }
-
-    if ((preferredProvider === 'nodemailer' || preferredProvider === 'auto') && env.EMAIL_SERVER) {
-        const { createNodemailerMailer } = await import('@ottabase/email/providers/nodemailer');
-        return {
-            mailer: createNodemailerMailer({ server: env.EMAIL_SERVER }),
-            from,
-            provider: 'nodemailer',
-        };
-    }
-
-    if (preferredProvider === 'nodemailer') {
-        return {
-            mailer: null,
-            from,
-            provider: null,
-            error: 'EMAIL_SERVER must be configured for Nodemailer provider',
-        };
-    }
-
-    if (
-        (preferredProvider === 'ses' || preferredProvider === 'auto') &&
-        env.AWS_ACCESS_KEY_ID &&
-        env.AWS_SECRET_ACCESS_KEY
-    ) {
-        return {
-            mailer: createSESMailer({
-                accessKeyId: env.AWS_ACCESS_KEY_ID,
-                secretAccessKey: env.AWS_SECRET_ACCESS_KEY,
-                region: env.AWS_REGION || 'us-east-1',
-            }),
-            from,
-            provider: 'ses',
-        };
-    }
-
-    if (preferredProvider === 'ses') {
-        return {
-            mailer: null,
-            from,
-            provider: null,
-            error: 'AWS_ACCESS_KEY_ID and AWS_SECRET_ACCESS_KEY must be configured for SES provider',
-        };
-    }
-
-    if ((preferredProvider === 'resend' || preferredProvider === 'auto') && env.EMAIL_RESEND_API_KEY) {
-        return {
-            mailer: createResendMailer({ apiKey: env.EMAIL_RESEND_API_KEY }),
-            from,
-            provider: 'resend',
-        };
-    }
-
-    if (preferredProvider === 'resend') {
-        return {
-            mailer: null,
-            from,
-            provider: null,
-            error: 'EMAIL_RESEND_API_KEY must be configured for Resend provider',
-        };
-    }
-
-    return {
-        mailer: null,
-        from,
-        provider: null,
-        error: 'No email provider configured. Set DEV_EMAIL_TRAP_ENABLED, EMAIL_SERVER, EMAIL_RESEND_API_KEY, or AWS SES credentials',
-    };
 }

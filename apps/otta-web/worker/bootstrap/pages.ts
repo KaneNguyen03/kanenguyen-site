@@ -1180,8 +1180,8 @@ export function renderWizardPage(state: PlatformStateResult): string {
                   <dd class="defdesc">The public URL of this app, for example <code>https://app.example.com</code>.</dd>
                 </div>
                 <div class="defrow">
-                  <dt class="defterm">EMAIL_RESEND_API_KEY<span class="deftag">Optional</span></dt>
-                  <dd class="defdesc">Sends magic links, verification and password-reset mail. Without a provider those flows are unavailable.</dd>
+                  <dt class="defterm">A mail provider<span class="deftag">Optional</span></dt>
+                  <dd class="defdesc">Sends magic links, verification and password-reset mail. Without a provider those flows are unavailable. Either the <code>OBCF_EMAIL</code> send_email binding in <code>wrangler.jsonc</code> (Cloudflare Email Service, transactional mail only) or <code>EMAIL_RESEND_API_KEY</code>, AWS SES credentials or <code>EMAIL_SERVER</code>. Campaigns and newsletters need one of the last three.</dd>
                 </div>
                 <div class="defrow">
                   <dt class="defterm">EMAIL_FROM<span class="deftag">Optional</span></dt>

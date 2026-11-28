@@ -16,15 +16,10 @@
  */
 
 import { globalKey } from '@ottabase/cf/cache-keys';
-import type { Mailer } from '@ottabase/email';
+import type { EmailStream } from '@ottabase/email';
 import { sendTemplatedEmail } from '@ottabase/email/mailer';
 import type { JobHandler } from '@ottabase/queue';
 import { resolveAppMailer } from '../../worker/lib/email-provider';
-
-async function getMailer(env: CloudflareEnv): Promise<{ mailer: Mailer | null; from: string }> {
-    const { mailer, from } = await resolveAppMailer(env, 'auto');
-    return { mailer, from };
-}
 
 /**
  * Email job payload
@@ -35,15 +30,17 @@ export interface SendEmailPayload {
     body?: string;
     template?: string;
     data?: Record<string, unknown>;
+    /** `bulk` for a newsletter or any mail sent to win attention (never Cloudflare Email Service). Default `transactional`. */
+    stream?: EmailStream;
 }
 
 /**
  * Send email handler
- * Sends emails via configured provider (Resend, SES, etc.)
+ * Sends through the provider the payload's stream may use.
  */
 export const sendEmailHandler: JobHandler<SendEmailPayload, CloudflareEnv> = async (job, ctx) => {
-    const { to, subject, body, template, data } = job.payload;
-    const { mailer, from } = await getMailer(ctx.env);
+    const { to, subject, body, template, data, stream } = job.payload;
+    const { mailer, from } = await resolveAppMailer(ctx.env, { stream: stream === 'bulk' ? 'bulk' : 'transactional' });
 
     if (!mailer) {
         console.warn(`[Queue:send-email] No email provider configured, skipping email to ${to}`);

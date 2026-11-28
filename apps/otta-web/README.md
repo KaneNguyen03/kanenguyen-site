@@ -125,7 +125,7 @@ This template ships with a custom, dependency-free auth implementation + D1 inte
 | `/api/auth/register`               | `POST`  | Credentials registration + required organization/owner-role setup. It rolls back the new user if tenant provisioning fails; success returns `{ user, organizationId, organizationRole, assignedRole, requiresEmailVerification }`. |
 | `/api/auth/verify-email`           | `POST`  | Consume verification token from email link after registration or resend.                                                                                                                                                           |
 | `/api/auth/verify-email/resend`    | `POST`  | Sends a new verification token; rate-limited by `enforceRateLimit`.                                                                                                                                                                |
-| `/api/auth/password/reset/request` | `POST`  | Sends reset token email (supports Resend/Ses/KV mailers).                                                                                                                                                                          |
+| `/api/auth/password/reset/request` | `POST`  | Sends reset token email through the transactional mail provider.                                                                                                                                                                   |
 | `/api/auth/password/reset/confirm` | `POST`  | Applies a new password and revokes existing JWTs via `auth:usr:{userId}:revoked`.                                                                                                                                                  |
 | `/api/auth/password/change`        | `POST`  | Authenticated password change (requires current password), validates strength, then revokes active JWTs.                                                                                                                           |
 | `/api/users/me`                    | `GET`   | Returns the authenticated user (filters out password data).                                                                                                                                                                        |
@@ -148,7 +148,8 @@ GOOGLE_CLIENT_SECRET=...
 GITHUB_CLIENT_ID=...
 GITHUB_CLIENT_SECRET=...
 
-# Magic link
+# Mail (magic links, verification, resets). Any one provider: the OBCF_EMAIL send_email binding
+# in wrangler.jsonc (Cloudflare Email Service, no key), or one of these. See "Email" below.
 EMAIL_RESEND_API_KEY=...
 EMAIL_SERVER=smtp://user:pass@smtp.example.com:587
 EMAIL_FROM=noreply@yourdomain.com
@@ -236,6 +237,37 @@ to inspect cache, logging, and rate limits on the gateway itself.
 - Set `DEV_EMAIL_TRAP_ENABLED=true` in local worker env to capture emails in KV instead of sending them.
 - Open `/admin/dev-mail` to inspect magic links, verification emails, password reset emails, and queue-driven emails.
 - The trap uses the existing `OBCF_KV` binding, so no extra service is required.
+
+### Email
+
+Mail leaves on one of two streams, each through its own provider (`worker/lib/email-provider.ts`, on top of
+`@ottabase/email`):
+
+| Stream          | Mail                                                             | Providers that may carry it                 |
+| --------------- | ---------------------------------------------------------------- | ------------------------------------------- |
+| `transactional` | Sign-in links, resets, invites, receipts, ticket replies, alerts | Cloudflare Email Service, SES, Resend, SMTP |
+| `bulk`          | Campaigns, newsletters, lifecycle sequences, status page posts   | SES, Resend, SMTP                           |
+
+- **Cloudflare only, day one.** Uncomment the `OBCF_EMAIL` `send_email` binding in `wrangler.jsonc` (top level and each
+  `env.*` you deploy), onboard your domain under Email Sending in the Cloudflare dashboard, set `EMAIL_FROM`. No API
+  key. Every transactional mail goes through it. Sending to anyone but your verified addresses needs Workers Paid.
+- **Cloudflare carries transactional mail only**, so the bulk stream never uses it. Add SES or Resend (SMTP on a Node
+  host) before you send list mail; until then a sender of bulk mail refuses with the reason and transactional mail is
+  unaffected.
+- **Several providers.** Each stream takes the first configured one that may carry it (Cloudflare, SES, Resend, SMTP).
+  `EMAIL_PROVIDER` and `EMAIL_BULK_PROVIDER` name one instead, and a named provider is never swapped for another.
+  `EMAIL_BULK_FROM` gives bulk mail its own sender when the two providers have different domains verified.
+- **Bounces and complaints.** Resend and SES call `/api/email/hooks/*`; Cloudflare puts events on the app queue, where
+  `withProviderEvents` (`ottabase/packages/postmaster.ts`) records them. See `packages/postmaster/README.md`.
+- **Admin → Infrastructure → Email** shows which provider each stream resolved to (or why it has none) and sends a test
+  down either stream.
+
+```ts
+import { resolveAppMailer } from '../lib/email-provider';
+
+const { mailer, from, error } = await resolveAppMailer(env); // transactional
+const bulk = await resolveAppMailer(env, { stream: 'bulk' }); // mailer is null, with the reason, when nothing may carry it
+```
 
 ### First-user + admin guard
 

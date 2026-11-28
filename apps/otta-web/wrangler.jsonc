@@ -186,6 +186,25 @@
         ],
     },
 
+    // Cloudflare Email Service: transactional mail through a binding, no API key.
+    // Off until you uncomment it, because a binding the account is not ready for must not get in
+    // the way of a first deploy. To turn it on:
+    //   1. Onboard your sending domain under Email Sending in the Cloudflare dashboard (the domain
+    //      must use Cloudflare DNS; sending to anyone but verified addresses needs Workers Paid).
+    //   2. Uncomment the block below AND the same block in each env.* you deploy (bindings are not
+    //      inherited by env blocks), then run `pnpm cf-typegen`.
+    //   3. Set EMAIL_FROM to an address on that domain.
+    // Sign-in links, resets, invites, receipts and alerts then go through it (the transactional
+    // stream, worker/lib/email-provider.ts). Campaigns, newsletters and lifecycle sequences never
+    // do: Cloudflare accepts transactional mail only, so the bulk stream needs SES, Resend or SMTP
+    // (EMAIL_BULK_PROVIDER names one). Local dev logs the mail instead of sending it; the dev trap
+    // (DEV_EMAIL_TRAP_ENABLED) wins there anyway.
+    // "send_email": [
+    //     {
+    //         "name": "OBCF_EMAIL",
+    //     },
+    // ],
+
     // Rate Limiting bindings
     // Note: Rate limiting works differently in local dev vs production
     // Local dev: Uses simulated rate limiting with local state
@@ -421,6 +440,12 @@
                     },
                 ],
             },
+            // Cloudflare Email Service for transactional mail: see the top-level send_email comment.
+            // "send_email": [
+            //     {
+            //         "name": "OBCF_EMAIL",
+            //     },
+            // ],
             // Production analytics datasets (auto-created on first write)
             // Ensure to make these https://dash.cloudflare.com/<your-account-id>/workers/analytics-engine
             "analytics_engine_datasets": [
@@ -542,6 +567,12 @@
                     },
                 ],
             },
+            // Cloudflare Email Service for transactional mail: see the top-level send_email comment.
+            // "send_email": [
+            //     {
+            //         "name": "OBCF_EMAIL",
+            //     },
+            // ],
             "analytics_engine_datasets": [
                 {
                     "binding": "OBCF_ANALYTICS_CORE",
@@ -647,6 +678,12 @@
                     },
                 ],
             },
+            // Cloudflare Email Service for transactional mail: see the top-level send_email comment.
+            // "send_email": [
+            //     {
+            //         "name": "OBCF_EMAIL",
+            //     },
+            // ],
             "analytics_engine_datasets": [
                 {
                     "binding": "OBCF_ANALYTICS_CORE",
@@ -755,6 +792,12 @@
                     },
                 ],
             },
+            // Cloudflare Email Service for transactional mail: see the top-level send_email comment.
+            // "send_email": [
+            //     {
+            //         "name": "OBCF_EMAIL",
+            //     },
+            // ],
             // Preview analytics datasets (auto-created on first write; isolated from production)
             "analytics_engine_datasets": [
                 {

@@ -28,7 +28,7 @@ packages/auth/src/
 ├── providers/
 │   ├── presets.ts         # Google/GitHub/Discord/Azure AD/Auth0 OAuth preset configs
 │   ├── oauth-client.ts    # Generic OAuth2 Authorization-Code + PKCE (S256) client
-│   ├── email.ts           # Magic-link senders (dev KV trap, SMTP/Nodemailer, Resend)
+│   ├── email.ts           # The magic-link sender (through @ottabase/email's transactional provider)
 │   └── types.ts           # Provider config/env types
 ├── components/            # React UI components
 │   ├── LoginForm.tsx
@@ -58,9 +58,8 @@ packages/auth/src/
 - `@ottabase/auth/session` - Pure session helpers: `isAuthenticated`, `requireAuth`, `getUserId`, `getUserEmail`,
   `hasVerifiedEmail`
 - `@ottabase/auth/providers` - OAuth presets (`createGoogleProvider`, `createGitHubProvider`, `createDiscordProvider`,
-  `createAzureAdProvider`, `createAuth0Provider`, `autoConfigureProviders`, `getConfiguredProvider`) + magic-link
-  senders (`resolveMagicLinkSender`, `createDevEmailTrapMagicLinkSender`, `createNodemailerMagicLinkSender`,
-  `createResendMagicLinkSender`)
+  `createAzureAdProvider`, `createAuth0Provider`, `autoConfigureProviders`, `getConfiguredProvider`) + the magic-link
+  sender (`resolveMagicLinkSender`)
 
 DB access goes through the OttaORM models (`User`, `Account`, `VerificationToken`, `OrganizationMember`) directly.
 
@@ -210,15 +209,19 @@ AZURE_AD_TENANT_ID=...
 AUTH0_CLIENT_ID=...
 AUTH0_CLIENT_SECRET=...
 AUTH0_ISSUER=...
-EMAIL_RESEND_API_KEY=...        # Magic link via Resend
-EMAIL_SERVER=...                # Magic link via SMTP (@ottabase/email Nodemailer mailer)
+EMAIL_RESEND_API_KEY=...        # Mail via Resend
+EMAIL_SERVER=...                # Mail via SMTP (@ottabase/email Nodemailer mailer)
+AWS_ACCESS_KEY_ID=...           # Mail via AWS SES (with AWS_SECRET_ACCESS_KEY)
 EMAIL_FROM=...
+EMAIL_PROVIDER=...              # Optional: name the transactional provider when several are configured
 DEV_EMAIL_TRAP_ENABLED=true     # Local dev catch-all inbox (KV-backed), highest priority when enabled
 ```
 
-Magic-link sender priority (`resolveMagicLinkSender(env)`): local KV dev-email-trap (if `DEV_EMAIL_TRAP_ENABLED`) → SMTP
-via `@ottabase/email`'s Nodemailer mailer → Resend. Magic-link sign-in links are short-lived (15 minutes), distinct from
-the app's own 24h email-verification links.
+A sign-in link is transactional mail: `resolveMagicLinkSender(env)` sends it through whichever provider carries the
+transactional stream, by the one rule in `@ottabase/email` (`pickEmailProvider`) that `worker/lib/email-provider.ts`
+follows too. In order: the local KV dev-email-trap (if `DEV_EMAIL_TRAP_ENABLED`) → the provider `EMAIL_PROVIDER` names →
+Cloudflare Email Service (the `OBCF_EMAIL` `send_email` binding in `wrangler.jsonc`, no API key) → SMTP → AWS SES →
+Resend. Magic-link sign-in links are short-lived (15 minutes), distinct from the app's own 24h email-verification links.
 
 The package will:
 
@@ -300,7 +303,7 @@ handleAuthRequest(request, env, {
     - Discord OAuth
     - Azure AD OAuth
     - Auth0
-    - Magic Link (Resend)
+    - Magic Link (Cloudflare Email Service, Resend, AWS SES)
     - Magic Link (SMTP/Nodemailer)
     - Magic Link (Catch-all mail trap using local KV, dev only)
 
