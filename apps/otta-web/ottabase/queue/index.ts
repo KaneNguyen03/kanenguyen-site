@@ -428,9 +428,9 @@ export function createAppQueueRegistry() {
     }
     return registry.setDefault(async (job, ctx) => {
         // Default handler for unknown job types
-        console.warn(`[Queue] Unknown job type: ${job.type}`);
-        console.log(`  Payload: ${JSON.stringify(job.payload)}`);
-        console.log(`  Attempt: ${ctx.attempt}`);
+        // Type and attempt only: a payload can hold addresses (a Cloudflare Email Service event when
+        // the postmaster is not installed), and logs are no place for them.
+        console.warn(`[Queue] Unknown job type: ${job.type} (attempt ${ctx.attempt})`);
         // Ack to prevent infinite retries
         ctx.ack();
     });

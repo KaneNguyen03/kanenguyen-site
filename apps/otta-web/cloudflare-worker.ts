@@ -3,7 +3,7 @@ import type { QueuedJob } from '@ottabase/queue';
 import { errorResponse } from '@ottabase/utils/http-errors';
 import { handleAppScheduled } from './ottabase/cron';
 import { packages } from './ottabase/packages'; // otta:only ottablog shortlinks
-import { handleInboundEmail } from './ottabase/packages/postmaster'; // otta:only postmaster
+import { handleInboundEmail, withProviderEvents } from './ottabase/packages/postmaster'; // otta:only postmaster
 import { queueHandler } from './ottabase/queue';
 import {
     handleBootstrapRoute,
@@ -169,6 +169,9 @@ export default {
         }
     },
     scheduled: handleAppScheduled,
+    queue: withProviderEvents(queueHandler), // otta:only postmaster
+    /* otta:unless postmaster
     queue: queueHandler,
+    otta:end postmaster */
     email: handleInboundEmail, // otta:only postmaster
 } satisfies ExportedHandler<CloudflareEnv, QueuedJob<unknown>>;

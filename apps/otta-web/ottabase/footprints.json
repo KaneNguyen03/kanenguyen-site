@@ -111,7 +111,8 @@
     "flags": { "description": "Feature flags. Composition only." },
     "apikeys": { "description": "API keys. Composition only." },
     "postmaster": {
-        "description": "Inbound mail, suppressions and unsubscribe links. Composition plus the Worker's email handler."
+        "description": "Inbound mail, suppressions, unsubscribe links and provider bounce events. Composition plus the Worker's email handler and its queue wrapper.",
+        "paths": ["ottabase/__tests__/postmaster-queue.test.ts"]
     },
     "legal": {
         "description": "The legal pages and the config they render from.",

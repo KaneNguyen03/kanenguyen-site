@@ -2,17 +2,23 @@
 // Postmaster (@ottabase/postmaster): the half of email that is not sending
 // ============================================================
 // Inbound mail from Cloudflare Email Routing lands on the bus as `email.inbound`; bounces and
-// complaints from Resend/SES webhooks are recorded as suppressions and emitted as
-// `email.provider`; unsubscribe links are signed with EMAIL_UNSUBSCRIBE_SECRET and resolve
-// against AUTH_URL. Transactional mail (magic links) is NOT guarded: a password reset must go
-// out. List senders wrap their mailer: `suppressions.guard(mailer, appId, 'newsletter')`.
+// complaints are recorded as suppressions and emitted as `email.provider`, whichever provider
+// reports them: Resend and SES call a webhook, Cloudflare Email Service puts events on the app
+// queue (`withProviderEvents` below; the event subscription is yours to create, see
+// packages/postmaster/README.md). Unsubscribe links are signed with EMAIL_UNSUBSCRIBE_SECRET and
+// resolve against AUTH_URL. Transactional mail (magic links) is NOT guarded: a password reset
+// must go out. List senders wrap their mailer: `suppressions.guard(mailer, appId, 'newsletter')`.
 // ============================================================
 
 import {
     createInboundEmailHandler,
     createPostmasterPackage,
+    createProviderEventRecorder,
     createSuppressions,
     createUnsubscribe,
+    isCloudflareEmailEvent,
+    parseCloudflareEmailEvent,
+    type ProviderEvent,
     type Unsubscribe,
 } from '@ottabase/postmaster';
 import { redactErrorForLog } from '@ottabase/utils/http-errors';
@@ -39,15 +45,19 @@ export function unsubscribeFor(env: CloudflareEnv): Unsubscribe | null {
     return minter;
 }
 
+const appIdOf = (env: CloudflareEnv) => getOttabaseConfig(env).appId;
+/** A bounce, complaint or delivery, after its suppression was recorded: on the bus for whoever reads it. */
+const onProviderEvent = async (event: ProviderEvent, env: CloudflareEnv) => {
+    await events.emit(env, 'email.provider', event);
+};
+
 export const postmasterPackage = createPostmasterPackage<CloudflareEnv>({
-    appId: (env) => getOttabaseConfig(env).appId,
+    appId: appIdOf,
     suppressions,
     unsubscribe: unsubscribeFor,
     resend: { webhookSecret: (env) => env.EMAIL_RESEND_WEBHOOK_SECRET },
     ses: { pathSecret: (env) => env.EMAIL_SES_WEBHOOK_SECRET },
-    onProviderEvent: async (event, env) => {
-        await events.emit(env, 'email.provider', event);
-    },
+    onProviderEvent,
     onUnsubscribe: async (entry, env) => {
         await events.emit(env, 'email.unsubscribed', entry);
     },
@@ -65,3 +75,58 @@ export const handleInboundEmail = createInboundEmailHandler<CloudflareEnv>({
     },
     onError: (error) => console.error('[postmaster] inbound email rejected', redactErrorForLog(error)),
 });
+
+// ── Cloudflare Email Service events ──────────────────────────
+// Cloudflare has no bounce webhook. It publishes what became of each message it sent (delivered,
+// bounced, complained, ...) to a Queue through an event subscription, and this Worker is that
+// queue's consumer, so the events arrive in the same `queue()` batches as the app's own jobs.
+
+const recordProviderEvent = createProviderEventRecorder<CloudflareEnv>({
+    appId: appIdOf,
+    suppressions,
+    onProviderEvent,
+});
+
+type QueueHandler<Body> = (batch: MessageBatch<Body>, env: CloudflareEnv) => Promise<void>;
+
+/**
+ * Wraps the Worker's `queue()` handler: a message that is a Cloudflare Email Service event is
+ * recorded here exactly as a Resend or SES webhook is (a hard bounce or a complaint becomes a
+ * `*` suppression, then `email.provider` on the bus) and acknowledged; every other message goes
+ * on to the job handler untouched. An event that cannot be recorded is retried, up to the
+ * consumer's `max_retries` (3 by default), then dropped with the error logged: give the consumer a
+ * `dead_letter_queue` in wrangler.jsonc to keep those.
+ */
+export function withProviderEvents<Body>(handler: QueueHandler<Body>): QueueHandler<Body> {
+    return async (batch, env) => {
+        const jobs: (typeof batch.messages)[number][] = [];
+        for (const message of batch.messages) {
+            if (!isCloudflareEmailEvent(message.body)) {
+                jobs.push(message);
+                continue;
+            }
+            try {
+                // A queue batch can run in an isolate that never served a request: connect the ORM first.
+                ensureDbConnection(env);
+                await recordProviderEvent(env, parseCloudflareEmailEvent(message.body)!);
+                message.ack();
+            } catch (error) {
+                console.error('[postmaster] Cloudflare email event not recorded', redactErrorForLog(error));
+                message.retry();
+            }
+        }
+        if (jobs.length === batch.messages.length) return handler(batch, env);
+        if (jobs.length === 0) return;
+        // Only `messages` differs; the rest of the batch is passed through as it came.
+        return handler(
+            {
+                queue: batch.queue,
+                metadata: batch.metadata,
+                messages: jobs,
+                ackAll: () => batch.ackAll(),
+                retryAll: (options) => batch.retryAll(options),
+            },
+            env,
+        );
+    };
+}
