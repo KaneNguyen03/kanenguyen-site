@@ -33,16 +33,22 @@ export interface PostmasterRouterOptions<Env> extends PostmasterHooks<Env> {
     fetchImpl?: typeof fetch;
 }
 
-/**
- * `POST /resend` and `POST /ses/:secret?` record hard bounces and complaints as `*`
- * suppressions and hand every event to the host. `GET|POST /unsubscribe?token=` records an
- * unsubscribe for the token's list; POST is what one-click clients send.
- */
-export function createPostmasterRouter<Env>(options: PostmasterRouterOptions<Env>): Router<Env> {
-    const router = new Router<Env>();
-    const doFetch = options.fetchImpl ?? fetch;
+export interface ProviderEventRecorderOptions<Env> {
+    appId: (env: Env) => string;
+    suppressions: Suppressions;
+    onProviderEvent?: PostmasterHooks<Env>['onProviderEvent'];
+}
 
-    async function record(env: Env, event: ProviderEvent): Promise<void> {
+/**
+ * What every provider event goes through, however it arrived (a Resend or SES webhook, a
+ * Cloudflare Email Service event off a queue): a hard bounce or a complaint becomes a `*`
+ * suppression, so no list mails that address again whichever provider would carry it, and the
+ * event is handed to the host.
+ */
+export function createProviderEventRecorder<Env>(
+    options: ProviderEventRecorderOptions<Env>,
+): (env: Env, event: ProviderEvent) => Promise<void> {
+    return async (env, event) => {
         const appId = options.appId(env);
         if (event.type === 'complaint' || (event.type === 'bounce' && event.bounce === 'hard')) {
             for (const address of event.addresses) {
@@ -57,7 +63,20 @@ export function createPostmasterRouter<Env>(options: PostmasterRouterOptions<Env
             }
         }
         await options.onProviderEvent?.(event, env);
-    }
+    };
+}
+
+/**
+ * `POST /resend` and `POST /ses/:secret?` record hard bounces and complaints as `*`
+ * suppressions and hand every event to the host. `GET|POST /unsubscribe?token=` records an
+ * unsubscribe for the token's list; POST is what one-click clients send. Cloudflare Email
+ * Service has no webhook: its events come off a queue (`parseCloudflareEmailEvent`) and go
+ * through the same `createProviderEventRecorder`.
+ */
+export function createPostmasterRouter<Env>(options: PostmasterRouterOptions<Env>): Router<Env> {
+    const router = new Router<Env>();
+    const doFetch = options.fetchImpl ?? fetch;
+    const record = createProviderEventRecorder(options);
 
     if (options.resend) {
         router.post('/resend', async (c) => {

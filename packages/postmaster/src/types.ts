@@ -77,7 +77,7 @@ export interface SuppressionEntry {
     id: string;
     address: string;
     reason: SuppressionReason;
-    /** Where it came from: `resend`, `ses`, `link`, an admin's user id. */
+    /** Where it came from: `resend`, `ses`, `cloudflare`, `link`, an admin's user id. */
     source: string | null;
     /** The list it applies to, or `*` for every message. */
     list: string;
@@ -88,7 +88,7 @@ export type ProviderEventType = 'bounce' | 'complaint' | 'delivered' | 'other';
 
 /** One normalised provider event. `addresses` are the recipients it is about. */
 export interface ProviderEvent {
-    provider: 'resend' | 'ses';
+    provider: 'resend' | 'ses' | 'cloudflare';
     type: ProviderEventType;
     /** The provider's own event name, for logs. */
     raw: string;

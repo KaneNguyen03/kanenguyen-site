@@ -7,9 +7,12 @@ import {
     createInboundEmailHandler,
     createMemorySuppressionStore,
     createPostmasterPackage,
+    createProviderEventRecorder,
     createSuppressions,
     createUnsubscribe,
     emailSuppressionsTable,
+    isCloudflareEmailEvent,
+    parseCloudflareEmailEvent,
     parseRawEmail,
     parseResendEvent,
     parseSesNotification,
@@ -269,6 +272,87 @@ describe('provider events', () => {
         expect(parseResendEvent({ type: 'email.complained', data: { to: ['a@x.test'] } })?.type).toBe('complaint');
         expect(parseResendEvent({ type: 'email.opened', data: { to: ['a@x.test'] } })?.type).toBe('other');
         expect(parseResendEvent({ nope: true })).toBeNull();
+    });
+
+    // The envelope Cloudflare Email Service puts on a queue for each event of a message it sent.
+    const cloudflareEvent = (event: string, payload: Record<string, unknown> = {}) => ({
+        type: `cf.email.sending.message.${event}`,
+        source: { type: 'email.sending', zoneId: 'z', domain: 'acme.test' },
+        payload: {
+            eventId: 'e1',
+            messageId: 'm1',
+            sender: 'noreply@acme.test',
+            recipient: 'Ada@X.test',
+            terminal: true,
+            ...payload,
+        },
+        metadata: {
+            accountId: 'a',
+            eventSubscriptionId: 's',
+            eventSchemaVersion: 1,
+            eventTimestamp: '2026-11-28T00:00:00Z',
+        },
+    });
+
+    it('normalises Cloudflare Email Service events off a queue, and only a stated hard bounce is hard', () => {
+        expect(
+            parseCloudflareEmailEvent(cloudflareEvent('bounced', { bounce: { type: 'hard', reason: '550 5.1.1' } })),
+        ).toEqual({
+            provider: 'cloudflare',
+            type: 'bounce',
+            raw: 'cf.email.sending.message.bounced',
+            addresses: ['ada@x.test'],
+            bounce: 'hard',
+            messageId: 'm1',
+        });
+        // `bounced` also fires when retries of a temporary failure run out: not a reason to suppress for good.
+        expect(parseCloudflareEmailEvent(cloudflareEvent('bounced', { bounce: { type: 'soft' } }))?.bounce).toBe(
+            'soft',
+        );
+        expect(parseCloudflareEmailEvent(cloudflareEvent('bounced'))?.bounce).toBe('soft');
+        expect(parseCloudflareEmailEvent(cloudflareEvent('complained', { complaint: { type: 'abuse' } }))?.type).toBe(
+            'complaint',
+        );
+        expect(parseCloudflareEmailEvent(cloudflareEvent('delivered'))?.type).toBe('delivered');
+        for (const event of ['deferred', 'failed', 'rejected']) {
+            expect(parseCloudflareEmailEvent(cloudflareEvent(event))?.type).toBe('other');
+        }
+        expect(parseCloudflareEmailEvent(cloudflareEvent('bounced', { recipient: undefined }))?.addresses).toEqual([]);
+    });
+
+    it('tells a Cloudflare event from a queue job of the app', () => {
+        expect(isCloudflareEmailEvent(cloudflareEvent('delivered'))).toBe(true);
+        for (const body of [
+            { type: 'send-email', payload: {} },
+            { type: 'cf.r2.object.created' },
+            { type: 7 },
+            null,
+            'text',
+        ]) {
+            expect(isCloudflareEmailEvent(body)).toBe(false);
+            expect(parseCloudflareEmailEvent(body)).toBeNull();
+        }
+    });
+
+    it('records an event the same way whatever brought it: suppress on a hard bounce or a complaint, then tell the host', async () => {
+        const suppressions = createSuppressions(createMemorySuppressionStore());
+        const seen: string[] = [];
+        const record = createProviderEventRecorder<unknown>({
+            appId: () => 'app',
+            suppressions,
+            onProviderEvent: (event) => void seen.push(event.raw),
+        });
+
+        await record({}, parseCloudflareEmailEvent(cloudflareEvent('bounced', { bounce: { type: 'soft' } }))!);
+        await record({}, parseCloudflareEmailEvent(cloudflareEvent('delivered'))!);
+        expect(await suppressions.isSuppressed('app', 'ada@x.test', 'newsletter')).toBe(false);
+
+        await record({}, parseCloudflareEmailEvent(cloudflareEvent('bounced', { bounce: { type: 'hard' } }))!);
+        await record({}, parseCloudflareEmailEvent(cloudflareEvent('complained', { recipient: 'bo@x.test' }))!);
+        // `*`: no list mails the address again, through any provider.
+        expect(await suppressions.isSuppressed('app', 'ada@x.test', 'newsletter')).toBe(true);
+        expect(await suppressions.isSuppressed('app', 'bo@x.test', 'anything')).toBe(true);
+        expect(seen).toHaveLength(4);
     });
 
     it('verifies Svix signatures with the whsec secret, within the time window', async () => {

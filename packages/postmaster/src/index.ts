@@ -16,7 +16,13 @@ export {
     type PostmasterPackageOptions,
 } from './manifest';
 export { EmailSuppression } from './ottaorm-models/EmailSuppression';
-export { createPostmasterRouter, type PostmasterHooks, type PostmasterRouterOptions } from './routes';
+export {
+    createPostmasterRouter,
+    createProviderEventRecorder,
+    type PostmasterHooks,
+    type PostmasterRouterOptions,
+    type ProviderEventRecorderOptions,
+} from './routes';
 export { emailSuppressionsTable, type EmailSuppressionRecord } from './schema';
 export {
     createMemorySuppressionStore,
@@ -27,6 +33,11 @@ export {
     type SuppressionStore,
 } from './suppression';
 export { createUnsubscribe, type Unsubscribe, type UnsubscribeClaims, type UnsubscribeOptions } from './unsubscribe';
+export {
+    CLOUDFLARE_EMAIL_EVENT_PREFIX,
+    isCloudflareEmailEvent,
+    parseCloudflareEmailEvent,
+} from './webhooks/cloudflare';
 export { parseResendEvent, verifyResendSignature } from './webhooks/resend';
 export { parseSesNotification, type SesParse } from './webhooks/ses';
 export type {
