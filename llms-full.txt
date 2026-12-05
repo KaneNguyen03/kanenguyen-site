@@ -8947,7 +8947,7 @@ it('should delay', async () => {
 
 Tests run in GitHub Actions (`.github/workflows/ci.yml`):
 
-- **Trigger**: pull requests to `main` / `develop`, and manual dispatch
+- **Trigger**: pushes to `main`, pull requests to `main` / `develop`, and manual dispatch
 - **Platform**: `ubuntu-24.04`
 - **Node Version**: 24
 - **Command**: `pnpm run ci:check` (`turbo run lint type-check test build`) — a failing test fails the job

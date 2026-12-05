@@ -6,10 +6,16 @@ import { ESLint } from 'eslint';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { afterAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../..');
 const eslint = new ESLint({ cwd: ROOT });
+
+// The first lint loads the config and its plugins, which on a cold CI runner takes longer than a
+// test is allowed. Paid here, once, with its own limit.
+beforeAll(async () => {
+    await eslint.lintText('', { filePath: path.join(ROOT, 'packages/utils/src/x.ts') });
+}, 60_000);
 
 /** Every error a snippet raises, as if it lived at `file` (relative to the repo root). */
 async function errors(code: string, file: string): Promise<string[]> {

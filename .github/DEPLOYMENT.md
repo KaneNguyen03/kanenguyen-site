@@ -15,7 +15,7 @@ the env and the health path come from each app's `cloudflare-config.json`; no wo
 | **Workers Builds** (Cloudflare)     | Push to the production branch   | `pnpm otta deploy <app> --ci`                 | Build variables                    |
 | **GitHub Actions** `deploy.yml`     | Run workflow (manual)           | `otta deploy --all --plan`, then `<app> --ci` | Repository secrets                 |
 | **GitHub Actions** `pr-preview.yml` | A PR with `#preview`, or manual | `otta deploy <app> --ci --preview pr-<N>`     | Repository secrets                 |
-| **GitHub Actions** `ci.yml`         | Every PR                        | Lint, type-check, test, build; never deploys  | -                                  |
+| **GitHub Actions** `ci.yml`         | A PR, or a push to `main`       | Lint, type-check, test, build; never deploys  | -                                  |
 
 `build-packages.yml` is the shared package build GitHub's deploy jobs restore from (`--skip-packages`).
 
