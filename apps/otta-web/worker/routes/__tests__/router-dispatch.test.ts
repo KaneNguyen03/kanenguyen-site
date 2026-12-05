@@ -970,8 +970,8 @@ describe('router dispatch parity', () => {
         });
     });
 
+    // otta:begin demo
     describe('all-methods (method-agnostic) routes', () => {
-        // otta:begin demo
         it('PATCH /api/cloudflare/d1/todos/t1 dispatches with id and method literal', async () => {
             const { response } = await dispatch('PATCH', '/api/cloudflare/d1/todos/t1');
             expect(handleD1TodoById).toHaveBeenCalledWith(expect.objectContaining({ method: 'PATCH' }), 't1', 'PATCH');
@@ -1006,8 +1006,8 @@ describe('router dispatch parity', () => {
             expect(handleDemo).not.toHaveBeenCalled();
             expect(await response!.text()).toBe('handleDemoMode');
         });
-        // otta:end demo
     });
+    // otta:end demo
 
     describe('files', () => {
         const id = 'a'.repeat(32);

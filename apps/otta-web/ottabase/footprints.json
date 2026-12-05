@@ -19,6 +19,7 @@
             "worker/routes/cloudflare-realtime.ts",
             "worker/routes/__tests__/demo-mode.test.ts",
             "worker/routes/__tests__/cloudflare-realtime.test.ts",
+            "worker/routes/__tests__/cloudflare-turnstile.test.ts",
             "worker/fixtures",
             "ottabase/models/Todo.ts",
             "ottabase/models/Todo.schema.ts",
@@ -47,13 +48,14 @@
             "worker/lib/content-guard.ts",
             "worker/lib/__tests__/blog-seo-inject.test.ts",
             "worker/lib/__tests__/blog-theme-inject.test.ts",
-            "worker/lib/__tests__/content-guard.test.ts"
+            "worker/lib/__tests__/content-guard.test.ts",
+            "worker/routes/__tests__/blog-unlock.test.ts"
         ]
     },
     "comments": {
         "description": "Comments on blog posts. Their security context resolves the post, so they go with the blog.",
         "needs": ["ottablog"],
-        "paths": ["src/hooks/commentHooks.ts"]
+        "paths": ["src/hooks/commentHooks.ts", "src/pages/admin/content/comments"]
     },
     "ottalanding": {
         "description": "The landing site editor and its worker routes.",
