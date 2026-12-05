@@ -1,5 +1,6 @@
 import { getRequestCountry } from '@ottabase/analytics/track'; // otta:only referrals
 import {
+    clearPasswordAttempts,
     completeSignIn,
     createSessionCookieForUser,
     getSession,
@@ -7,6 +8,7 @@ import {
     hashPassword,
     hashToken,
     passkeysAvailable,
+    passwordAttemptRefused,
     readSessionIdentity,
     requestLocaleDefaults,
     requireCsrf,
@@ -429,6 +431,10 @@ export async function handlePasswordResetConfirm(context: AuthRouteContext): Pro
         );
     }
 
+    // Wrong guesses may have locked sign-in: the new password must work now. The reset itself is
+    // done, so a failure here only means waiting out the window.
+    await clearPasswordAttempts(email).catch((error) => logAuthFailure('auth_password_attempts_clear_failed', error));
+
     return withAuthCors(jsonResponse({ success: true }));
 }
 
@@ -494,6 +500,14 @@ export async function handlePasswordChange(context: AuthRouteContext): Promise<R
         );
     }
 
+    // A stolen session must not get unlimited guesses at the password either. Its own scope, so a
+    // stranger failing sign-ins against this address cannot stop the owner changing it.
+    if (await passwordAttemptRefused(userId, 'change')) {
+        return withAuthCors(
+            errorResponse('Too many password tries. Wait a while and try again.', 429, { code: 'TOO_MANY_ATTEMPTS' }),
+        );
+    }
+
     const isCurrentValid = await verifyPassword(currentPassword, existingHash);
     if (!isCurrentValid) {
         return withAuthCors(
@@ -505,6 +519,7 @@ export async function handlePasswordChange(context: AuthRouteContext): Promise<R
             }),
         );
     }
+    await clearPasswordAttempts(userId, 'change');
 
     const isSamePassword = await verifyPassword(newPassword, existingHash);
     if (isSamePassword) {

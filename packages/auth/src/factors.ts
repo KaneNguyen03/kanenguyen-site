@@ -276,6 +276,41 @@ export async function clearAttempts(userId: string, pendingJti?: string): Promis
     ]);
 }
 
+// ---------- password guesses ----------
+
+const PASSWORD_ATTEMPT_LIMIT = 10;
+const PASSWORD_ATTEMPT_WINDOW_MS = 15 * 60 * 1000;
+const PASSWORD_ATTEMPT_PREFIX = 'password-attempt';
+
+// `who` is hashed: it is usually an email address, and not always one with an account. `scope` is
+// left outside the hash and is only ever written in code, so nothing typed into one form can count
+// against another's.
+const passwordAttemptIdentifier = async (who: string, scope: string) =>
+    `${PASSWORD_ATTEMPT_PREFIX}:${scope}:${await hashToken(who)}`;
+
+/**
+ * Count one password guess against `who` and say whether it must be refused unchecked: more than
+ * ten in fifteen minutes. At sign-in `who` is the normalized email, counted whether or not an
+ * account has it, so a refusal says nothing about who exists. Its own counter, apart from the
+ * second-factor ones: knowing a password never resets the guesses at a code.
+ */
+export async function passwordAttemptRefused(who: string, scope = 'sign-in'): Promise<boolean> {
+    const identifier = await passwordAttemptIdentifier(who, scope);
+    // At the limit already: nothing is written, so hammering neither extends the wait nor adds rows.
+    if ((await VerificationToken.countLiveByIdentifier(identifier)) >= PASSWORD_ATTEMPT_LIMIT) return true;
+    // Inserted then counted, so parallel guesses cannot all slip under the limit.
+    const [count] = await VerificationToken.recordAttempts(
+        [{ identifier, expires: Date.now() + PASSWORD_ATTEMPT_WINDOW_MS }],
+        PASSWORD_ATTEMPT_PREFIX,
+    );
+    return count > PASSWORD_ATTEMPT_LIMIT;
+}
+
+/** The password was right, or was just reset: `who` starts from zero. */
+export async function clearPasswordAttempts(who: string, scope = 'sign-in'): Promise<void> {
+    await VerificationToken.deleteByIdentifier(await passwordAttemptIdentifier(who, scope));
+}
+
 // ---------- recovery codes ----------
 
 export const recoveryIdentifier = (userId: string) => `recovery:${userId}`;

@@ -96,6 +96,8 @@ This template ships with a custom, dependency-free auth implementation + D1 inte
 - **Session freshness**: Profile edits bump `auth:usr:{userId}:profile:version` in KV so the next `/api/auth/session`
   refresh pulls the updated name/image without polling D1 constantly.
 - **Rate limiting**: Auth endpoints run through the shared rate limiter (per IP bucket for signin, register, signout).
+  Wrong passwords are also capped per account, at sign-in and at password change; a password reset lifts the sign-in cap
+  (see `@ottabase/auth`).
 - **Email flows**: `/api/auth/verify-email`, `/api/auth/verify-email/resend`, `/api/auth/password/reset/request`,
   `/api/auth/password/reset/confirm`.
 - **In-session password change**: `/api/auth/password/change` for authenticated users with current password + new

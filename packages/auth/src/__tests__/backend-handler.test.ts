@@ -1,11 +1,15 @@
 import { describe, expect, it, vi } from 'vitest';
-import { Authenticator } from '@ottabase/ottaorm/models';
+import { Authenticator, VerificationToken } from '@ottabase/ottaorm/models';
 import { getSession, handleAuthRequest, hashPassword, verifyPassword } from '../backend-handler';
 import { verifyJwt } from '../jwt';
 import type { AuthEnv } from '../types';
 
 // These accounts have no authenticator app: a password sign-in goes straight to the session.
 vi.spyOn(Authenticator, 'hasTwoFactor').mockResolvedValue(false);
+// Nor password guesses to count against the fake database: the cap is two-factor-flow.test.ts's business.
+vi.spyOn(VerificationToken, 'countLiveByIdentifier').mockResolvedValue(0);
+vi.spyOn(VerificationToken, 'recordAttempts').mockResolvedValue([1]);
+vi.spyOn(VerificationToken, 'deleteByIdentifier').mockResolvedValue(0);
 
 function createFakeD1() {
     // None of the routes exercised in this file (csrf/session/404/missing-binding) need real

@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { handleAuthRegister, handlePasswordChange, handleVerifyEmail } from '../auth';
+import { handleAuthRegister, handlePasswordChange, handlePasswordResetConfirm, handleVerifyEmail } from '../auth';
 
 const mocks = vi.hoisted(() => ({
     userFirst: vi.fn(),
@@ -15,6 +15,8 @@ const mocks = vi.hoisted(() => ({
     readSessionIdentity: vi.fn(),
     verifyPassword: vi.fn(),
     createSessionCookieForUser: vi.fn(),
+    passwordAttemptRefused: vi.fn(),
+    clearPasswordAttempts: vi.fn(),
 }));
 
 vi.mock('@ottabase/auth/backend', () => ({
@@ -29,6 +31,8 @@ vi.mock('@ottabase/auth/backend', () => ({
     revokeAllUserSessions: vi.fn(),
     verifyPassword: mocks.verifyPassword,
     readSessionIdentity: mocks.readSessionIdentity,
+    passwordAttemptRefused: mocks.passwordAttemptRefused,
+    clearPasswordAttempts: mocks.clearPasswordAttempts,
 }));
 
 vi.mock('@ottabase/auth/config', () => ({
@@ -296,5 +300,55 @@ describe('handlePasswordChange', () => {
             request,
             expect.anything(),
         );
+        expect(mocks.clearPasswordAttempts).toHaveBeenCalledWith('user-1', 'change');
+    });
+
+    it('refuses a capped account before looking at the password', async () => {
+        vi.clearAllMocks();
+        mocks.enforceRateLimit.mockResolvedValue(null);
+        mocks.getSession.mockResolvedValue({ user: { id: 'user-1' } });
+        mocks.userFind.mockResolvedValue({ get: () => 'old-hash' });
+        mocks.passwordAttemptRefused.mockResolvedValueOnce(true);
+
+        const request = new Request('https://app.example.com/api/auth/password/change', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ currentPassword: 'Gue55!ng', newPassword: 'N3w!Password' }),
+        });
+        const response = await handlePasswordChange({
+            request,
+            env: { OBCF_D1: {}, APP_ID: 'otta-web' } as any,
+            url: new URL(request.url),
+            withAuthCors: (value) => value,
+        });
+
+        expect(response.status).toBe(429);
+        expect(mocks.passwordAttemptRefused).toHaveBeenCalledWith('user-1', 'change');
+        expect(mocks.verifyPassword).not.toHaveBeenCalled();
+    });
+});
+
+describe('handlePasswordResetConfirm', () => {
+    it('lifts the sign-in cap on the address, so the new password works at once', async () => {
+        vi.clearAllMocks();
+        mocks.enforceRateLimit.mockResolvedValue(null);
+        mocks.consumeToken.mockResolvedValue({ get: () => Date.now() + 60_000 });
+        mocks.userFirst.mockResolvedValue({ get: () => 'user-1', set: vi.fn(), save: vi.fn() });
+        mocks.clearPasswordAttempts.mockResolvedValue(undefined);
+
+        const request = new Request('https://app.example.com/api/auth/password-reset/confirm', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email: ' A@Example.com ', token: 'reset-token', password: 'N3w!Password' }),
+        });
+        const response = await handlePasswordResetConfirm({
+            request,
+            env: { OBCF_D1: {}, APP_ID: 'otta-web' } as any,
+            url: new URL(request.url),
+            withAuthCors: (value) => value,
+        });
+
+        expect(response.status).toBe(200);
+        expect(mocks.clearPasswordAttempts).toHaveBeenCalledWith('a@example.com');
     });
 });

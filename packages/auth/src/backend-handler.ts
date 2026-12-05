@@ -16,7 +16,7 @@ import { requestLocaleDefaults } from './request-locale';
 import { serializeCookie, parseCookies, clearCookie } from './cookies';
 import { verifyPassword, randomToken, getDummyPasswordHash, hashToken } from './crypto';
 import { createCsrfCookiePair } from './csrf';
-import { handleFactorRequest } from './factors';
+import { clearPasswordAttempts, handleFactorRequest, passwordAttemptRefused } from './factors';
 import { handleSignInFactorRequest } from './two-factor';
 import {
     csrfCookieName,
@@ -69,7 +69,14 @@ export type {
 export type { FirstUserBootstrapResult } from './bootstrap';
 export { hashPassword, verifyPassword, hashToken } from './crypto';
 export { requireCsrf } from './http';
-export { passkeysAvailable, RECENT_SIGN_IN_MS, requireRecentSignIn, resetTwoFactor } from './factors';
+export {
+    clearPasswordAttempts,
+    passkeysAvailable,
+    passwordAttemptRefused,
+    RECENT_SIGN_IN_MS,
+    requireRecentSignIn,
+    resetTwoFactor,
+} from './factors';
 export { completeSignIn, type CompletedSignIn, type CompleteSignInDetails, type SignInMethod } from './sign-in';
 export {
     bumpOrganizationVersion,
@@ -261,12 +268,31 @@ async function handleCredentialsCallback(
     const email = typeof body.email === 'string' ? body.email.trim().toLowerCase() : '';
     const password = typeof body.password === 'string' ? body.password : '';
 
+    // The cap per account, before the password is looked at and whoever checks it (a custom
+    // `authorize` too). The app's per-IP limit does not stop guesses spread over many addresses.
+    if (email) {
+        ensureOrmConnection(env);
+        if (await passwordAttemptRefused(email)) {
+            return errorResponse('Too many password tries. Wait a while and try again, or sign in another way.', 429, {
+                code: 'TOO_MANY_ATTEMPTS',
+            });
+        }
+    }
+
     const user = options.authorize
         ? await options.authorize({ email, password })
         : await defaultCredentialsAuthorize({ email, password }, env, options);
 
     if (!user) {
         return errorResponse('Invalid email or password', 401, { code: 'INVALID_CREDENTIALS' });
+    }
+    // The password was right: a failed clear only means the old guesses run out on their own.
+    if (email) {
+        await clearPasswordAttempts(email).catch((error) =>
+            console.warn(
+                JSON.stringify({ event: 'auth_password_attempts_clear_failed', error: redactErrorForLog(error) }),
+            ),
+        );
     }
 
     if (options.requireVerifiedEmail && !user.emailVerified) {

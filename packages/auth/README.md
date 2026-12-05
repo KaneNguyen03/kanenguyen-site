@@ -140,6 +140,26 @@ A signed-in verification resend (the profile page) skips Turnstile. During a coo
 had sent. The browser side is the `headers` option of the client calls and the `botCheck` slot of the components
 (below).
 
+### Password guesses per account
+
+A per-IP limit does not stop guesses spread over many addresses, so the credentials callback also caps them per account:
+**after ten wrong passwords for one email address in fifteen minutes, the next try answers 429 `TOO_MANY_ATTEMPTS`**,
+without looking at the password. It covers a custom `authorize` too.
+
+- Counted per normalized email, stored hashed, **whether or not an account has it**, so a refusal says nothing about who
+  exists.
+- Refused tries are not counted: the wait ends fifteen minutes after the guesses that caused it, however hard someone
+  keeps trying meanwhile. The right password starts the count again.
+- It is separate from the second-factor limits below.
+- The trade-off of any per-account cap: someone who keeps guessing can keep password sign-in locked for that address.
+  Passkeys, magic links and OAuth are never counted or blocked.
+
+A host app that sets or checks passwords itself uses the same counter, from `@ottabase/auth/backend`:
+`clearPasswordAttempts(email)` after a password reset (or the new password stays locked out), and
+`passwordAttemptRefused(who, scope)` before checking a password anywhere else. The scope (default `sign-in`) keeps
+counters apart: give one written in your code, never one from the request. otta-web does both: its password change
+counts the user id under `change`.
+
 ## First-user provisioning
 
 `bootstrapFirstUser()` runs before credentials, OAuth, or magic-link session issuance. Exactly one user can atomically

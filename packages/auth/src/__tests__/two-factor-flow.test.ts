@@ -57,6 +57,7 @@ const {
     hashPassword,
     hashToken,
     isTwoFactorSetupPending,
+    passwordAttemptRefused,
     readSessionIdentity,
     requireRecentSignIn,
     resetTwoFactor,
@@ -287,6 +288,79 @@ describe('without a second factor', () => {
         const identity = await readSessionIdentity(b.request('/'), env);
         expect(identity?.signInMethod).toBe('password');
         expect(identity?.authAt).toBeGreaterThan(Date.now() - 5000);
+    });
+});
+
+// Each guess derives a password hash, a dozen or more a test: well past 5 s on a busy runner.
+describe('password guesses per account', { timeout: 30_000 }, () => {
+    const guess = (email = 'ana@example.com', password = 'not the password') =>
+        browser().post('/api/auth/callback/credentials', { email, password });
+
+    /** `times` wrong passwords for `email`, each answered as a wrong password. */
+    async function wrongGuesses(times: number, email?: string) {
+        for (let i = 0; i < times; i++) expect((await guess(email)).status).toBe(401);
+    }
+
+    it('answers 429 after ten wrong passwords, even to the right one, for fifteen minutes', async () => {
+        await wrongGuesses(10);
+        const blocked = await guess('ana@example.com', PASSWORD);
+        expect(blocked.status).toBe(429);
+        expect(await codeOf(blocked)).toBe('TOO_MANY_ATTEMPTS');
+        // However the address is typed.
+        expect((await guess('  ANA@Example.com ', PASSWORD)).status).toBe(429);
+
+        // The refused tries were not counted, so the wait is not pushed back.
+        vi.useFakeTimers({ toFake: ['Date'] });
+        vi.setSystemTime(Date.now() + 16 * 60 * 1000);
+        expect((await guess('ana@example.com', PASSWORD)).status).toBe(200);
+    });
+
+    it('treats an address with no account the same, and locks no other address', async () => {
+        await wrongGuesses(10, 'nobody@example.com');
+        expect((await guess('nobody@example.com')).status).toBe(429);
+        expect((await guess('ana@example.com', PASSWORD)).status).toBe(200);
+    });
+
+    it('starts again after the right password', async () => {
+        await wrongGuesses(9);
+        expect((await guess('ana@example.com', PASSWORD)).status).toBe(200);
+        await wrongGuesses(10);
+    });
+
+    it('never lets parallel guesses past the limit', async () => {
+        const b = browser();
+        const csrfToken = await b.csrf();
+        const body = JSON.stringify({ email: 'ana@example.com', password: 'not the password', csrfToken });
+        const responses = await Promise.all(
+            Array.from({ length: 25 }, () => b.send('/api/auth/callback/credentials', { method: 'POST', body })),
+        );
+        const statuses = responses.map((response) => response.status);
+        expect(statuses.every((status) => status === 401 || status === 429)).toBe(true);
+        expect(statuses.filter((status) => status === 401).length).toBeLessThanOrEqual(10);
+    });
+
+    it("never lets what is typed at sign-in count against another scope's counter", async () => {
+        const userId = await anaId();
+        for (const typed of [userId, `change:${userId}`]) await wrongGuesses(10, typed);
+        expect(await passwordAttemptRefused(userId, 'change')).toBe(false);
+    });
+
+    it('caps a custom authorize too', async () => {
+        const authorize = vi.fn(async () => null);
+        options = { authorize };
+        await wrongGuesses(10);
+        expect((await guess()).status).toBe(429);
+        expect(authorize).toHaveBeenCalledTimes(10);
+    });
+
+    it('leaves the second-factor guesses counted when the password is right', async () => {
+        const { secret } = await enrollTotp();
+        const { b } = await passwordSignIn();
+        await b.post('/api/auth/two-factor/challenge', { code: await wrongCodeFor(secret) });
+        const counter = `factor-attempt-account:${await anaId()}`;
+        expect(await VerificationToken.countLiveByIdentifier(counter)).toBe(1);
+        await passwordSignIn();
+        expect(await VerificationToken.countLiveByIdentifier(counter)).toBe(1);
     });
 });
 

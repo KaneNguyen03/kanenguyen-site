@@ -9,8 +9,12 @@ vi.mock('../bootstrap', () => ({
 }));
 
 // No authenticator app on this account: the sign-in goes straight to the session.
-const { Authenticator } = await import('@ottabase/ottaorm/models');
+const { Authenticator, VerificationToken } = await import('@ottabase/ottaorm/models');
 vi.spyOn(Authenticator, 'hasTwoFactor').mockResolvedValue(false);
+// Nor password guesses to count against the fake database: the cap is two-factor-flow.test.ts's business.
+vi.spyOn(VerificationToken, 'countLiveByIdentifier').mockResolvedValue(0);
+vi.spyOn(VerificationToken, 'recordAttempts').mockResolvedValue([1]);
+vi.spyOn(VerificationToken, 'deleteByIdentifier').mockResolvedValue(0);
 
 const { completeSignIn, handleAuthRequest } = await import('../backend-handler');
 
