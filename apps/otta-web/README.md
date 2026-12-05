@@ -271,6 +271,12 @@ const { mailer, from, error } = await resolveAppMailer(env); // transactional
 const bulk = await resolveAppMailer(env, { stream: 'bulk' }); // mailer is null, with the reason, when nothing may carry it
 ```
 
+**Queued mail** (the `send-email` job, `ottabase/queue/handlers.ts`). `{ to, subject, template: 'default', body }` puts
+`body` (HTML) in the default layout; without `template`, `body` is sent as is. Without `body`, the template writes its
+own from `data`, and `default` (also used when no template is named) writes `data.body`. A template name nobody
+registered gets `default`, with a warning in the log. `subject` and `body` are sent as typed, braces included. A job
+with nothing to write fails instead of mailing an empty message.
+
 ### First-user + admin guard
 
 - The first successful sign-in atomically claims the system-scoped `platform_owner` grant (`organizationId: system`) —

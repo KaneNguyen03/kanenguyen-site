@@ -10,15 +10,16 @@
  * await dispatch(env.OBCF_QUEUE, "send-email", {
  *   to: "user@example.com",
  *   subject: "Welcome!",
- *   template: "welcome",
+ *   template: "default",
+ *   body: "<p>Thanks for joining.</p>",
  * });
  * ```
  */
 
 import { globalKey } from '@ottabase/cf/cache-keys';
-import type { EmailStream } from '@ottabase/email';
-import { sendTemplatedEmail } from '@ottabase/email/mailer';
+import { getEmailTemplate, sendTemplatedEmail, type EmailStream } from '@ottabase/email';
 import type { JobHandler } from '@ottabase/queue';
+import { registerAppEmailTemplates } from '../../src/email/templates';
 import { resolveAppMailer } from '../../worker/lib/email-provider';
 
 /**
@@ -37,6 +38,11 @@ export interface SendEmailPayload {
 /**
  * Send email handler
  * Sends through the provider the payload's stream may use.
+ *
+ * A `body` with no `template` is sent as the HTML it is. Everything else goes through a template,
+ * `default` when the job names none or one nobody registered. `body` takes the place of the
+ * template's own; without it the template writes its own (`default` writes `data.body`).
+ * `subject` and `body` are values, never template source. A mail is never sent empty.
  */
 export const sendEmailHandler: JobHandler<SendEmailPayload, CloudflareEnv> = async (job, ctx) => {
     const { to, subject, body, template, data, stream } = job.payload;
@@ -47,17 +53,24 @@ export const sendEmailHandler: JobHandler<SendEmailPayload, CloudflareEnv> = asy
         return;
     }
 
-    if (template) {
+    if (body && !template) {
+        await mailer.send({ from, to, subject, html: body });
+    } else {
+        registerAppEmailTemplates();
+        const named = getEmailTemplate(template || 'default');
+        if (!named) console.warn(`[Queue:send-email] Unknown template "${template}", using "default"`);
+        const chosen = named ?? getEmailTemplate('default')!;
+        // A template whose body is only the slot has no words of its own.
+        if (!body && !data?.body && chosen.body === '{{{body}}}') {
+            throw new Error('send-email: nothing to send. Set payload.body or data.body.');
+        }
         await sendTemplatedEmail(mailer, {
             from,
             to,
-            template,
-            subject,
-            variables: data,
-            content: { body: body || '' },
+            template: body ? { ...chosen, body: '{{{body}}}' } : chosen,
+            subject: '{{subject}}',
+            variables: { ...data, subject, ...(body ? { body } : {}) },
         });
-    } else {
-        await mailer.send({ from, to, subject, html: body || '' });
     }
 
     console.log(`[Queue:send-email] Email sent to ${to}`);

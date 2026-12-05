@@ -61,7 +61,8 @@ export function CloudflareQueuesDemoPage() {
     // Update payload template when job type changes
     useEffect(() => {
         const templates: Record<string, string> = {
-            'send-email': '{\n  "to": "user@example.com",\n  "subject": "Welcome!",\n  "template": "welcome"\n}',
+            'send-email':
+                '{\n  "to": "user@example.com",\n  "subject": "Welcome!",\n  "template": "default",\n  "body": "<p>Thanks for joining.</p>"\n}',
             'process-order': '{\n  "orderId": "ORD-12345",\n  "userId": "user-123"\n}',
             'generate-report': '{\n  "reportType": "monthly-sales",\n  "params": { "month": 1, "year": 2024 }\n}',
             'sync-data': '{\n  "source": "crm",\n  "target": "analytics",\n  "entityType": "orders"\n}',
@@ -160,6 +161,8 @@ import { dispatch } from "@ottabase/queue";
 await dispatch(env.OBCF_QUEUE, "send-email", {
   to: "user@example.com",
   subject: "Welcome!",
+  template: "default",
+  body: "<p>Thanks for joining.</p>",
 });`}
                     </pre>
                 </CardContent>
