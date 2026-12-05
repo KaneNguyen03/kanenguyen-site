@@ -40,14 +40,13 @@ export interface MagicLinkTemplateOptions {
     mailer?: MagicLinkMailer;
 }
 
-function renderMagicLinkEmail(url: string, expires: Date | undefined, appName: string) {
-    const expiresAt = expires ? expires.toISOString() : '';
-    return {
-        header: `Sign in to ${appName}`,
-        body: '<p>Hello,</p>' + '<p>Click the link below to sign in:</p>' + `<p><a href="${url}">Sign in</a></p>`,
-        footer: expiresAt ? `<p>This link expires at ${expiresAt}.</p>` : undefined,
-    };
-}
+// Template source, filled from `variables`: a value is never spliced into the template itself.
+// The link is the server's own, percent-encoded URL, so it goes in raw.
+const MAGIC_LINK_EMAIL = {
+    header: 'Sign in to {{appName}}',
+    body: '<p>Hello,</p><p>Click the link below to sign in:</p><p><a href="{{{url}}}">Sign in</a></p>',
+    footer: '{{#if expiresAt}}<p>This link expires at {{expiresAt}}.</p>{{/if}}',
+};
 
 /**
  * The sender of sign-in links for this env, or `null` when no provider carries transactional
@@ -70,9 +69,9 @@ export function resolveMagicLinkSender(
                 from: options.from || resolved.from,
                 to: identifier,
                 template: 'default',
-                subject: options.subject || `Sign in to ${appName}`,
-                variables: { url, email: identifier, appName },
-                content: renderMagicLinkEmail(url, expires, appName),
+                subject: options.subject || 'Sign in to {{appName}}',
+                variables: { url, email: identifier, appName, expiresAt: expires?.toISOString() },
+                content: MAGIC_LINK_EMAIL,
             });
             if (!result.success) {
                 throw new Error(result.error || 'Failed to send magic link email');
