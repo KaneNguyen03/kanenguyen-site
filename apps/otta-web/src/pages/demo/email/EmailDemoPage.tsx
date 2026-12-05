@@ -123,13 +123,24 @@ export function EmailDemoPage() {
         }
     }, [variablesText]);
 
-    const rendered = useMemo(() => {
-        return renderEmail({
-            template: templateName,
-            variables: parsedVariables,
-            content: contentDraft,
-            subject: subjectText,
-        });
+    const { rendered, renderError } = useMemo(() => {
+        try {
+            return {
+                rendered: renderEmail({
+                    template: templateName,
+                    variables: parsedVariables,
+                    content: contentDraft,
+                    subject: subjectText,
+                }),
+                renderError: null as string | null,
+            };
+        } catch (error) {
+            // A half-typed tag is normal while editing: say what is wrong and keep the page up.
+            return {
+                rendered: { subject: '', html: '', text: '' },
+                renderError: error instanceof Error ? error.message : 'The template could not be rendered',
+            };
+        }
     }, [templateName, parsedVariables, contentDraft, subjectText]);
 
     return (
@@ -228,7 +239,9 @@ export function EmailDemoPage() {
                                 </Badge>
                             ) : (
                                 <p className="text-xs text-muted-foreground">
-                                    Parsed replacements are used by Handlebars.
+                                    {
+                                        'Replacements fill {{name}} (escaped), {{{name}}} (HTML) and {{#if name}}…{{else}}…{{/if}}.'
+                                    }
                                 </p>
                             )}
                         </div>
@@ -241,6 +254,11 @@ export function EmailDemoPage() {
                         <CardDescription>Subject: {rendered.subject || '(no subject)'}</CardDescription>
                     </CardHeader>
                     <CardContent className="space-y-4">
+                        {renderError ? (
+                            <p role="alert" className="text-sm text-destructive-text">
+                                {renderError}
+                            </p>
+                        ) : null}
                         <div className="overflow-hidden rounded-lg bg-background ring-1 ring-border">
                             <iframe
                                 className="email-preview block min-h-[28rem] w-full bg-background"

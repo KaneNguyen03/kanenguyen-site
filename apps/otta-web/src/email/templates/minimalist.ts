@@ -29,7 +29,8 @@ export const minimalistTemplate: EmailTemplate = {
     </div>
   </body>
 </html>`,
+    // As the default template: `header` is text (escaped), `body` and `footer` are HTML.
     header: '{{header}}',
     body: '{{{body}}}',
-    footer: '{{footer}}',
+    footer: '{{{footer}}}',
 };

@@ -268,7 +268,7 @@ export const DEMO_ITEMS: DemoItem[] = [
         icon: Mail,
         label: 'Email Templates',
         title: 'Email Templates',
-        description: 'Preview Handlebars email templates and replacement data with the @ottabase/email package',
+        description: 'Preview email templates and replacement data with the @ottabase/email package',
         buttonVariant: 'outline',
     },
     {

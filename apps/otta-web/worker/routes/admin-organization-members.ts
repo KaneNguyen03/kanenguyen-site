@@ -158,7 +158,8 @@ async function sendOrgInviteEmail(
             from,
             to: params.toEmail,
             template: 'minimalist',
-            subject: content.subject,
+            // No `subject` option: that is template source, and this one carries the organization's
+            // name. The template's own `{{subject}}` reads it from the variables.
             variables: {
                 subject: content.subject,
                 header: content.header,
