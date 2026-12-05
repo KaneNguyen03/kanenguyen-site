@@ -83,7 +83,6 @@
         "email",
         "mailer",
         "templates",
-        "handlebars",
         "cloudflare",
         "edge",
         "ottabase"
@@ -91,7 +90,6 @@
     "author": "",
     "license": "MIT",
     "dependencies": {
-        "handlebars": "catalog:",
         "nodemailer": "catalog:"
     },
     "devDependencies": {

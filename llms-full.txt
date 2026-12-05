@@ -16305,7 +16305,7 @@ Edge-friendly email templating + mailer helpers for Ottabase.
 
 ## Features
 
-- Handlebars templates (header/body/footer layout)
+- Header/body/footer templates with a small, edge-safe syntax
 - Template registry + rendering helpers
 - Mailer abstraction for providers
 - Two mail streams, transactional and bulk, each resolved to a provider that may carry it
@@ -16425,7 +16425,7 @@ export const minimalistTemplate: EmailTemplate = {
     layout: '...',
     header: '{{header}}',
     body: '{{{body}}}',
-    footer: '{{footer}}',
+    footer: '{{{footer}}}',
 };
 
 // src/email/templates/index.ts
@@ -16459,6 +16459,25 @@ await sendTemplatedEmail(mailer, {
     },
 });
 ```
+
+## Template syntax
+
+| Write                           | Gets                                                          |
+| ------------------------------- | ------------------------------------------------------------- |
+| `{{name}}`, `{{user.name}}`     | The value, HTML-escaped (as written in the subject and text)  |
+| `{{{name}}}`                    | The value as it is: only for HTML your own code built         |
+| `{{#if name}}…{{else}}…{{/if}}` | A branch. `''`, `0`, `false`, a missing value, `[]` are false |
+
+That is all of it. Anything else (`{{#each}}`, helpers, partials) throws, so a template can never mail its own source.
+The syntax is small on purpose: Workers refuse code generated from strings, so an engine that compiles templates cannot
+run where mail is sent.
+
+`subject`, `content` and a template's sections are **template source**; `variables` are **values**. Put anything a
+person typed (a name, an organization) in `variables`, never into the source string: a value is written out once and
+never read as template.
+
+In the built-in `default` template, `variables.header` is text, and `variables.body` and `variables.footer` are HTML. A
+`layout` of your own takes the rendered sections as `{{{header}}}`, `{{{body}}}` and `{{{footer}}}`.
 
 ## Templates
 

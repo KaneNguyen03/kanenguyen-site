@@ -42,11 +42,12 @@ export function listEmailTemplates() {
     return Array.from(templateRegistry.keys());
 }
 
+// The variables `header` is text (escaped); `body` and `footer` are HTML the sender built.
 export const defaultTemplate = registerEmailTemplate({
     name: 'default',
     subject: '{{subject}}',
     layout: DEFAULT_EMAIL_LAYOUT,
     header: '{{header}}',
     body: '{{{body}}}',
-    footer: '{{footer}}',
+    footer: '{{{footer}}}',
 });
