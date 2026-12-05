@@ -176,7 +176,7 @@ import { ComponentName } from '@ottabase/package-name/component-name';
   AGENTS.MD)
 - Name package sources with `@source` in the consumer app stylesheet
 - Add an `ottabase` descriptor to package.json
-  (`{ "key", "factory", "export"?, "manifestImport"?, "tables"?, "adminPages"?, "routes"?, "errorReporter"? }`) so
-  `otta add <package> <app>` can install it; see `packages/cli/README.md`
+  (`{ "key", "factory", "export"?, "manifestImport"?, "tables"?, "adminPages"?, "routes"?, "errorReporter"?, "note"? }`)
+  so `otta add <package> <app>` can install it; see `packages/cli/README.md`
 - Prove the package in the app shape it is for: `apps/otta-web` (SPA + admin) or `apps/otta-worker` (single Worker); the
   packages-registration test in each app catches a table or client key that did not arrive

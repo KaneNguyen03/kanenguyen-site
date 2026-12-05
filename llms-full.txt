@@ -6638,8 +6638,8 @@ import { ComponentName } from '@ottabase/package-name/component-name';
   AGENTS.MD)
 - Name package sources with `@source` in the consumer app stylesheet
 - Add an `ottabase` descriptor to package.json
-  (`{ "key", "factory", "export"?, "manifestImport"?, "tables"?, "adminPages"?, "routes"?, "errorReporter"? }`) so
-  `otta add <package> <app>` can install it; see `packages/cli/README.md`
+  (`{ "key", "factory", "export"?, "manifestImport"?, "tables"?, "adminPages"?, "routes"?, "errorReporter"?, "note"? }`)
+  so `otta add <package> <app>` can install it; see `packages/cli/README.md`
 - Prove the package in the app shape it is for: `apps/otta-web` (SPA + admin) or `apps/otta-worker` (single Worker); the
   packages-registration test in each app catches a table or client key that did not arrive
 
@@ -14399,6 +14399,7 @@ A package with a user interface can say more, and `otta add` writes that too:
 - `notices`: `{ "checkout-complete": { "type": "success", "message": "You're in.", "inline": true } }` adds the URL
   notices the package redirects with to its client descriptor; the app registry names them `<key>.<code>`. Codes are
   kebab-case; `type` is success, info, warning or error.
+- `note`: one line `otta add` prints when it wires the package, for something the developer should know before going on.
 
 #### Later releases
 

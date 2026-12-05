@@ -486,6 +486,24 @@ describe('routes and the error reporter', () => {
         expect(attempt((meta) => (meta.errorReporter.import = "./x';evil()//"))).toThrow(/errorReporter needs/);
     });
 
+    it("prints a package's note when it wires something, and not once it is already there", () => {
+        const root = fixture();
+        const file = path.join(root, 'packages/pulse/package.json');
+        const pkg = fs.readJsonSync(file);
+        const withNote = (note: unknown) => {
+            fs.writeJsonSync(file, { ...pkg, ottabase: { ...pkg.ottabase, note } });
+            return () => readPackageDescriptor(root, 'pulse');
+        };
+        for (const bad of [7, '  ', 'two\nlines']) expect(withNote(bad)).toThrow(/note must be one line/);
+
+        const descriptor = withNote('  One pulse is enough. ')();
+        expect(descriptor.note).toBe('One pulse is enough.');
+        const first = planAdd(root, 'bar', descriptor);
+        expect(formatAddPlan(first)).toContain('Note: One pulse is enough.');
+        applyAdd(root, first);
+        expect(formatAddPlan(planAdd(root, 'bar', descriptor))).not.toContain('Note:');
+    });
+
     it('quotes a menu title rather than splicing it', () => {
         const root = fixture();
         const file = path.join(root, 'packages/pulse/package.json');

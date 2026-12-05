@@ -103,6 +103,8 @@ export interface PackageDescriptor {
     notices?: Record<string, NoticeDescriptor>;
     /** A function the root `<ErrorBoundary>` hands every caught render error to; `import` is as `src/main.tsx` reads it. */
     errorReporter?: { import: string; export: string };
+    /** One line printed when `otta add` wires the package: what to know before going on. */
+    note?: string;
 }
 
 export interface AddStep {
@@ -285,6 +287,10 @@ export function readPackageDescriptor(root: string, requested: string): PackageD
     ) {
         throw new Error(`${dir}/package.json: errorReporter needs an import path and an export name.`);
     }
+    const { note } = meta;
+    if (note !== undefined && (typeof note !== 'string' || !note.trim() || /[\r\n]/.test(note))) {
+        throw new Error(`${dir}/package.json: note must be one line of text.`);
+    }
     return {
         name,
         key: meta.key,
@@ -299,6 +305,7 @@ export function readPackageDescriptor(root: string, requested: string): PackageD
         ...(routes.length > 0 ? { routes } : {}),
         ...(Object.keys(notices).length > 0 ? { notices } : {}),
         ...(reporter ? { errorReporter: { import: reporter.import, export: reporter.export } } : {}),
+        ...(note ? { note: note.trim() } : {}),
     };
 }
 
@@ -906,6 +913,7 @@ export function wiredSomething(steps: AddStep[]): boolean {
 export function formatAddPlan(plan: AddPlan): string {
     const lines = [`Add ${plan.package.name} (key "${plan.package.key}") to ${plan.app}:`];
     for (const step of plan.steps) lines.push(`  ${step.action.padEnd(8)} ${step.file}  ${step.detail}`);
+    if (plan.package.note && wiredSomething(plan.steps)) lines.push(`  Note: ${plan.package.note}`);
     return lines.join('\n');
 }
 

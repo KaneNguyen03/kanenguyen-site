@@ -138,6 +138,7 @@ A package with a user interface can say more, and `otta add` writes that too:
 - `notices`: `{ "checkout-complete": { "type": "success", "message": "You're in.", "inline": true } }` adds the URL
   notices the package redirects with to its client descriptor; the app registry names them `<key>.<code>`. Codes are
   kebab-case; `type` is success, info, warning or error.
+- `note`: one line `otta add` prints when it wires the package, for something the developer should know before going on.
 
 #### Later releases
 
