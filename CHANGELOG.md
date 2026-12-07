@@ -9,6 +9,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added (Unreleased)
 
+- **`otta add` prints a package's note.** An `ottabase` descriptor may carry `note`: one line printed under the plan
+  when `otta add` wires the package, for something to know before going on (Tower uses it: one Tower watches every app).
+  Not printed once the package is already wired.
 - **Two mail streams, and Cloudflare Email Service for the transactional one.** Mail now leaves an app as
   `transactional` (sign-in links, resets, invites, receipts, ticket replies, alerts) or `bulk` (campaigns, newsletters,
   lifecycle sequences, status page posts), and each stream resolves to its own provider. `@ottabase/email` gains
@@ -474,6 +477,19 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Security (Unreleased)
 
+- **Password guesses are capped per account.** A per-IP limit does not stop guesses spread over many addresses, so the
+  credentials callback in `@ottabase/auth` now counts wrong passwords per normalized email: after ten in fifteen minutes
+  the next try answers 429 `TOO_MANY_ATTEMPTS` before the password is looked at, a custom `authorize` included. Counted
+  (hashed) whether or not an account has the address, so a refusal says nothing about who exists; refused tries are not
+  counted, so the wait is not pushed back; the right password clears the count. Separate from the second-factor limits.
+  New in `@ottabase/auth/backend`: `passwordAttemptRefused(who, scope)` and `clearPasswordAttempts(who, scope)`.
+  otta-web counts its password change per user (scope `change`) and clears the sign-in count after a password reset. The
+  trade-off of any per-account cap: someone who keeps guessing can keep password sign-in locked for that address;
+  passkeys, magic links and OAuth are never counted.
+- **Email templates escape values in a Worker too.** Handlebars cannot compile in a Worker (code generated from strings
+  is refused), so every template fell back to a regex interpolator that escaped nothing: a `{{name}}` holding an
+  organization's or a person's name reached the HTML as markup. The new template syntax (Changed, below) escapes
+  `{{name}}` everywhere and never reads a value as template.
 - **The HTML sanitizers never ran DOMPurify.** `sanitizeInlineHtml`, `sanitizeBlockHtml` and `sanitizeSvgHtml`
   (`@ottabase/utils/sanitize`) accepted a DOMPurify instance only when it was an object, and a real instance is a
   function, so every runtime fell through to the regex fallback, which let `<img/src="x"/onerror="…">` through. The
@@ -531,6 +547,25 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Changed (Unreleased)
 
+- **`@ottabase/email` templates have a small syntax of their own; Handlebars is gone.** `{{name}}` and `{{user.name}}`
+  are HTML-escaped, `{{{name}}}` goes in as it is (only for HTML your own code built), and
+  `{{#if name}}…{{else}}…{{/if}}` nests, with `''`, `0`, `false`, a missing value and `[]` false. Values are written out
+  once and never read as template again; lookups read own properties only. Anything else throws, so a template never
+  mails its own source. The subject and a template's `text` part read values as typed; the plain-text part decodes
+  entities once. In the `default` template `variables.header` is text and `variables.body` and `variables.footer` are
+  HTML. The `handlebars` dependency is removed. **Breaking, for an app repo:** a template using `{{#each}}`,
+  `{{#unless}}`, helpers, partials or `{{! }}` comments now throws; a custom template whose `footer` is `{{footer}}` and
+  receives HTML should say `{{{footer}}}`; and `subject` and `content` are template source, so anything a person typed
+  belongs in `variables`. Sign-in links, the org invite and otta-web's mails already do.
+- **The queued `send-email` job writes what it was given.** A `body` with no `template` is sent as the HTML it is;
+  anything else goes through a template (`default` when none is named or the name is not registered, with a warning),
+  with the job's `body` in place of the template's own and `subject` and `body` sent as typed, braces included. The
+  app's own templates are registered in the queue's isolate. A job with nothing to write throws instead of mailing an
+  empty message, and a `queue:send-email` cron task with nothing to write fails its run (in the cron admin) instead of
+  queueing a job that retries into the dead-letter queue (`assertEmailJobHasContent`).
+- **CI also runs on pushes to `main`**, so what lands there is checked even when it came without a PR; a run on `main`
+  is left to finish rather than cancelled by the next push. The job timeout is 30 minutes, room for a run with nothing
+  cached.
 - **Sign-in links go through the app's transactional mail provider.** `@ottabase/auth` kept a provider list of its own
   (the dev trap, SMTP, Resend), so an app on SES got no magic links. `resolveMagicLinkSender(env)` now sends through
   `resolveMailer` from `@ottabase/email`, and `isEmailProviderConfigured(env)` asks the same rule, so Cloudflare Email
@@ -873,6 +908,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed (Unreleased)
 
+- **Stripping a feature from otta-web takes all of its files.** `footprints.json` lists the Turnstile test under `demo`,
+  the blog-unlock test under `ottablog` and the admin comments page under `comments`, and stripping the demo no longer
+  leaves an empty `describe` block in the router dispatch test.
 - **A session a two-factor policy confines no longer logs the person out.** Its 401s off `/api/auth/*` now carry
   `X-Session-Ended: two-factor-setup` (new `isTwoFactorSetupPending` in `@ottabase/auth/backend`), and otta-web's API
   client keeps the session instead of clearing it, so the setup gate can keep the person on `/security` rather than
