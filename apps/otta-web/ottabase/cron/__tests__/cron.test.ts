@@ -153,6 +153,28 @@ describe('application Cron registry', () => {
         );
     });
 
+    it('fails a scheduled email with nothing to write instead of queueing it', async () => {
+        const email = (payload: object) => task({ task: 'queue:send-email', payload: JSON.stringify(payload) });
+        const repo = repository([email({ to: 'ana@example.com', subject: 'Hi', template: 'default' })]);
+
+        expect((await runNow(repo)).status).toBe('failed');
+        expect(repo.markFailed).toHaveBeenCalledWith(
+            'task-1',
+            expect.any(Date),
+            expect.stringContaining('nothing to send'),
+            expect.any(Date),
+        );
+        expect(dispatch).not.toHaveBeenCalled();
+
+        const ok = await runNow(repository([email({ to: 'ana@example.com', subject: 'Hi', body: '<p>Hi</p>' })]));
+        expect(ok.status).toBe('completed');
+        expect(dispatch).toHaveBeenCalledWith(
+            env.OBCF_QUEUE,
+            'send-email',
+            expect.objectContaining({ body: '<p>Hi</p>' }),
+        );
+    });
+
     it('persists handler payload validation failures through the executor', async () => {
         const repo = repository([task({ payload: '{}' })]);
 

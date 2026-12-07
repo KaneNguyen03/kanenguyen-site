@@ -18,6 +18,7 @@ import { APP_NAME } from '../config.loader';
 import { Todo, todosTable } from '../models/Todo'; // otta:only demo
 import { incrementDispatchStats } from '../queue';
 import {
+    assertEmailJobHasContent,
     batchTaskHandler,
     generateReportHandler,
     processOrderHandler,
@@ -130,6 +131,7 @@ const queueBridge: Record<string, CronContribution<CloudflareEnv>> = {
                 template: optionalString(input, 'template'),
                 data: optionalObject(input, 'data'),
             };
+            assertEmailJobHasContent(data);
             await dispatchQueuedCronJob(env, 'send-email', data);
         },
     },

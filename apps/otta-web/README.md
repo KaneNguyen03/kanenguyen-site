@@ -275,7 +275,8 @@ const bulk = await resolveAppMailer(env, { stream: 'bulk' }); // mailer is null,
 `body` (HTML) in the default layout; without `template`, `body` is sent as is. Without `body`, the template writes its
 own from `data`, and `default` (also used when no template is named) writes `data.body`. A template name nobody
 registered gets `default`, with a warning in the log. `subject` and `body` are sent as typed, braces included. A job
-with nothing to write fails instead of mailing an empty message.
+with nothing to write fails instead of mailing an empty message; a `queue:send-email` cron task with nothing to write
+fails its run in the cron admin and queues nothing.
 
 ### First-user + admin guard
 

@@ -35,6 +35,27 @@ export interface SendEmailPayload {
     stream?: EmailStream;
 }
 
+/** The template a job names, `default` when it names none; undefined when nobody registered it. */
+function jobTemplate(template?: string) {
+    registerAppEmailTemplates();
+    return getEmailTemplate(template || 'default');
+}
+
+/**
+ * Throws when the job would mail nothing: no `body`, no `data.body`, and a template whose body is
+ * only the slot. The cron bridge asks before queueing, so a bad scheduled task fails where the
+ * admin sees it instead of retrying into the dead-letter queue.
+ */
+export function assertEmailJobHasContent({
+    body,
+    template,
+    data,
+}: Pick<SendEmailPayload, 'body' | 'template' | 'data'>) {
+    if (body || data?.body) return;
+    const chosen = jobTemplate(template) ?? getEmailTemplate('default')!;
+    if (chosen.body === '{{{body}}}') throw new Error('send-email: nothing to send. Set payload.body or data.body.');
+}
+
 /**
  * Send email handler
  * Sends through the provider the payload's stream may use.
@@ -56,14 +77,10 @@ export const sendEmailHandler: JobHandler<SendEmailPayload, CloudflareEnv> = asy
     if (body && !template) {
         await mailer.send({ from, to, subject, html: body });
     } else {
-        registerAppEmailTemplates();
-        const named = getEmailTemplate(template || 'default');
+        const named = jobTemplate(template);
         if (!named) console.warn(`[Queue:send-email] Unknown template "${template}", using "default"`);
         const chosen = named ?? getEmailTemplate('default')!;
-        // A template whose body is only the slot has no words of its own.
-        if (!body && !data?.body && chosen.body === '{{{body}}}') {
-            throw new Error('send-email: nothing to send. Set payload.body or data.body.');
-        }
+        assertEmailJobHasContent(job.payload);
         await sendTemplatedEmail(mailer, {
             from,
             to,
