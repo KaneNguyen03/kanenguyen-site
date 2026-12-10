@@ -88,11 +88,11 @@ Commands below write `wrangler … --env production --config apps/portfolio/wran
    the same way; then `BOOTSTRAP_OWNER_SECRET` from a shell variable. Send the setup token to Kane.
 7. **Setup, by Kane.** Kane opens `<address>/__bootstrap__` and enters the setup token in the token field
    (`worker/bootstrap/pages.ts:998`). The page resumes at the first step that still has work
-   (`pages.ts:1843-1862`): after step 4 the Database step is already done (more than 5 tables), and so is Roles if the
+   (`worker/bootstrap/pages.ts:1843-1862`): after step 4 the Database step is already done (more than 5 tables), and so is Roles if the
    import seeded them (5 roles or more). If it opens on Database, stop: the import did not take, and pressing that
    button would run `init` (183 queries in the trial, F10). Otherwise Kane presses the remaining steps: Roles if shown
-   (`seed`), Owner, where he types his email and his own password (`pages.ts:1133-1139`; the request carries them,
-   `routes.ts:528-552`), and Launch (`finalize`). The coordinator then calls `GET <address>/__bootstrap__/api/status`
+   (`seed`), Owner, where he types his email and his own password (`worker/bootstrap/pages.ts:1133-1139`; the request carries them,
+   `worker/bootstrap/routes.ts:528-552`), and Launch (`finalize`). The coordinator then calls `GET <address>/__bootstrap__/api/status`
    with the `X-Bootstrap-Secret` header, records `state` and `bindings`, and runs
    `wrangler secret delete BOOTSTRAP_OWNER_SECRET $W`.
 8. **Sign-in CPU.** The coordinator starts `wrangler tail <worker> --format json`, writing to the evidence folder.
