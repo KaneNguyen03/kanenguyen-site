@@ -34,6 +34,11 @@ evidence behind each is in [what the trial settled](trial-findings.md) (F and R 
 | 16   | 10c | `feat(writer): the AI line, publishing, and the scheduled start`                          | 10b        | none        |
 | 17   | 11  | `docs(ops): deploy and cutover runbook`                                                   | 10c, 5     | none        |
 
+Entries that wait for Kane ([Open for Kane](decisions.md#open-for-kane)): 8c cannot merge before O2 and O3; 10a
+cannot merge before O4; 10b cannot start before O8, nor merge before O4's thresholds; 10c cannot merge before O1, O2
+and O9; 11 cannot merge before O5 and O7, nor start before O6 if 5 fails. O2 and O3 are planned to be asked when 10c is
+briefed, but 8c needs them first.
+
 Only the three in step 5 run at the same time: 5 changes no file, and the "May touch" globs of 12 and 6 are disjoint
 ([the check](#checking-the-may-touch-globs)). The site goes live in 11; the writer's scheduled runs start after it.
 
@@ -100,8 +105,8 @@ hand-written lines as the [rules](rules.md#size) define them; they are estimates
   - `signupRole: 'member'` in `apps/portfolio/ottabase/ottabase.config.ts`, with the app test that pins the default
     (`trial:patches/02-item4-signups-member-role.patch`, F15).
   - Public registration closed: `POST /api/auth/register` refused in `apps/portfolio/worker/routes/router.ts`, the
-    sign-up link and page gone from the app's UI, no OAuth provider configured (C4).
-  - `pnpm otta strip comments portfolio`, as a generated commit (C5).
+    sign-up link and page gone from the app's UI, no OAuth provider configured (K10).
+  - `pnpm otta strip comments portfolio`, as a generated commit (K11).
   - `apps/portfolio/wrangler.jsonc` edited in place to decision C6's set, at the top level and in every environment,
     with the app's binding types changed to match (F17).
   - The app's `src/router.tsx` no longer calls `usePageViewTracking()` (C7, F18).
@@ -161,7 +166,7 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
   owner password; 20 sign-ins on addresses with no account, spaced so the rate limiter is not what is measured, stay
   inside Free's CPU limit, and Kane's own sign-ins work; KV and both rate limiters exist and work.
 - **Outcomes:** all pass, and the site stays on Free; anything that fails and would spend money is Kane's to decide
-  (O9 in [decisions](decisions.md#open-for-kane)).
+  (O6 in [decisions](decisions.md#open-for-kane)).
 - **Leaves:** nothing on the account. The teardown removes the Worker, the database and the namespace, and Kane
   revokes the token, unless he says to keep something. The result, dated, goes into [decisions](decisions.md).
 
@@ -275,7 +280,7 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
 - **Delivers:** `blog.html` and `blog-post.html` in Kane's look, from his current blog pages; they read
   `/api/blog/posts` and `/api/blog/posts/by-slug/<slug>?lang=<en|vi>` and render with `@ottabase/ottarenderer`,
   restyled by a stylesheet scoped to the post body, without the framework's global styles (F19). The Worker serves the
-  two documents at `/blog`, `/vi/blog`, `/blog/<slug>` and `/vi/blog/<slug>` (C8); an unknown or unpublished slug, or
+  two documents at `/blog`, `/vi/blog`, `/blog/<slug>` and `/vi/blog/<slug>` (K12); an unknown or unpublished slug, or
   a Vietnamese address for a post with no translation, gets `404.html` with status 404.
 - **Depends on:** 7b.
 - **May touch:** `apps/portfolio/src/kane/**`, `apps/portfolio/blog.html`, `apps/portfolio/blog-post.html`,
@@ -314,7 +319,9 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
   - Images: `data.image` only, from the site's static assets (C10, R2).
   - A converter from the current site's `src/data/blog.en.ts` and `blog.vi.ts` to the blog's blocks, and its output as
     a generated import file: text unchanged, angle brackets escaped so `Partial<T>` survives, diagrams as `mermaid`
-    code, no AI line (C15). Importing it into production is a runbook step (11).
+    code. Each post keeps its current slug, so its `/blog/<slug>` link keeps working (K12), and carries the AI line
+    (K13) in O2's wording, under the author O3 names. Importing it into production is a runbook step (11).
+- **Waits for Kane:** cannot merge before O2 and O3 are answered.
 - **Depends on:** 8b.
 - **May touch:** `apps/portfolio/src/kane/**`, `apps/portfolio/db/**`, `apps/portfolio/public/**`,
   `apps/portfolio/package.json`, `pnpm-lock.yaml`, `apps/portfolio/vite.config.ts`.
@@ -344,7 +351,7 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
   characters, compared in constant time, closed when unset; payloads checked at the boundary against the block types
   and shapes the writer may send; drafts created through the `Post` model; publish with a version snapshot; at most
   one writer post published per UTC day (C14), a second refused; the app's rate limiter in front; posts under Kane's
-  owner account (C16).
+  agent's own author, never Kane's account (K14). The author is a setting, so its name (O1) needs no code change.
 - **Depends on:** 8d.
 - **May touch:** `apps/portfolio/worker/**`, `apps/portfolio/ottabase/**`.
 - **Must not change:** `packages/**`, `apps/portfolio/src/**`, `apps/portfolio/wrangler.jsonc` (the key is a secret,
@@ -376,7 +383,7 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
 
 - **Delivers:** `site/writer/`, Node's standard library only (C18):
   - the allow-list of sources, each with its host, path pattern, feed and licence class, started from the blog-job
-    study's list (an input, not a decision; Kane approves the list in review);
+    study's list ([the writer study](writer-study.md); the list itself is Kane's answer to O4);
   - discovery (items at most 48 hours old, nothing repeated) and fetching (HTTPS GET, allow-listed paths only, private
     addresses refused, size and time caps);
   - the candidate post as a strict JSON format, in the block types 9a accepts;
@@ -385,6 +392,7 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
   - a dry run that runs everything against a local Worker and publishes nothing; this entry has no publish code;
   - `site/docs/writer.md`, and its line in the [index](README.md).
 - **Depends on:** 9b.
+- **Waits for Kane:** cannot merge before O4 (the source list) is answered.
 - **May touch:** `site/writer/**`, `site/docs/writer.md`, `site/docs/README.md`.
 - **Must not change:** `apps/**`, `packages/**`.
 - **Verification:** unit tests: a good candidate passes, and each broken one fails exactly its check. Live: three dry
@@ -399,6 +407,7 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
   from the sources and the Vietnamese one from the English: the claim and hard-token checks run on both, the overlap
   check on the English. Thresholds start from [the writer study](writer-study.md)'s values and are set from dry runs.
 - **Depends on:** 10a.
+- **Waits for Kane:** cannot start before O8 (the second model and its budget), nor merge before O4's thresholds.
 - **May touch:** `site/writer/**`, `site/docs/writer.md`.
 - **Must not change:** `apps/**`, `packages/**`.
 - **Verification:** unit tests per check, as in 10a; dry runs with the new checks, their measured values against the
@@ -408,16 +417,17 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
 ### 10c. `feat(writer): the AI line, publishing, and the scheduled start`
 
 - **Delivers:**
-  - The AI line (K6, wording C17), in the post's language, listing the sources it cites, added by the checking script
+  - The AI line (K6, wording O2), in the post's language, listing the sources it cites, added by the checking script
     at the end of the post; the model never writes it.
   - Publishing through 9a and 9b only when every check passed (K1); a post that fails stays a draft with its report.
-  - One message to Kane per run, quiet days included, on a channel he already has.
+  - One message to Kane per run, quiet days included, where O9 says.
   - Stopping: a stop file read at the start of each run, and the site key's rotation.
   - The scheduled start: the scheduler starts the writing agent on the build server (K2) from an installed copy of a
     merged commit, never a worktree, as its own OS user, with the site key readable only by the checking script's user
     ([the writer study](writer-study.md)'s two-user split). Creating those users is a root action on the build server: Kane's, asked
     first. The scheduler entry is created switched off; 11 switches it on after the cutover.
 - **Depends on:** 10b.
+- **Waits for Kane:** cannot merge before O1 (the agent's name), O2 (the AI line) and O9 (the message's channel).
 - **May touch:** `site/writer/**`, `site/docs/writer.md`.
 - **Must not change:** `apps/**`, `packages/**`.
 - **Verification:** CI and unit tests. Live, against a local Worker: a passing run publishes one post with the AI line
@@ -431,15 +441,17 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
   rate-limiter ids, the Worker), the secrets and build variables, first setup through 4's SQL, the five posts' import,
   the deploy command, the custom domain in `apps/portfolio/wrangler.jsonc`, moving `kanenguyen.com`'s name servers to
   Cloudflare (only Kane can, at the registrar), switching the writer's schedule on, retiring the old hosting once the
-  new site has served for a set time, and rollback for each step (the previous Worker version; the old name servers
+  new site has served as long as O7 says, and rollback for each step (the previous Worker version; the old name servers
   while the old hosting still exists). It follows 5's outcome. If the upstream base is more than a month old, an update
   (12) lands first.
 - **Depends on:** 10c, and 5's result.
+- **Waits for Kane:** cannot merge before O5 (who deploys) and O7 (when the old hosting goes); if 5 failed a measure,
+  cannot start before O6.
 - **May touch:** `site/docs/runbook.md`, `site/docs/README.md`, `apps/portfolio/wrangler.jsonc`.
 - **Must not change:** every other path.
 - **Verification:** the reviewer follows the runbook on a fresh local database with local flags in place of
   `--remote`, through first setup, the posts' import and the first sign-in; every secret it names is read by the code
-  (`grep`); every forward step has its rollback. The real run is the coordinator's or Kane's, after merge (C21).
+  (`grep`); every forward step has its rollback. The real run is done by whoever O5 names, after merge.
 - **Size:** a document, plus a few lines of configuration.
 
 ## Checking the "May touch" globs

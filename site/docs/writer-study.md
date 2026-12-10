@@ -6,8 +6,8 @@ the coordinator's evidence folder ([how sources are named](trial-findings.md#how
 from them, word for word, the parts those entries are built from, so they can be built from this repository alone.
 
 These are inputs, not decisions. Nothing here was run: every threshold is an uncalibrated starting value, and 10b sets
-the values from dry runs. The source list is open for Kane ([decisions](decisions.md#open-for-kane), O7), as is the AI
-line's wording (O6); where the design below says the owner approves something, that is the step in the
+the values from dry runs. The source list is open for Kane ([decisions](decisions.md#open-for-kane), O4), as is the AI
+line's wording (O2); where the design below says the owner approves something, that is the step in the
 [rules](rules.md#questions-for-kane). Where this page and the [plan](plan.md) differ, the plan wins: in particular the
 first writer does not execute code examples (decision C18), so check C08 is not built, and the routes and their names
 are 9a's and 9b's. The studies' own `evidence` fields are left out: they point at copies kept on the machines that ran
@@ -141,7 +141,7 @@ A run with a candidate that failed a check, or a run that broke, counts as faile
 ## From the blog-job research: sources
 
 Each source as the research found it on 8 December 2026: its feed, publisher and terms. Whether a source is used, and
-under which licence class, is Kane's answer to O7.
+under which licence class, is Kane's answer to O4.
 
 - **Source 1: TypeScript Blog.** Feed https://devblogs.microsoft.com/typescript/feed/ (RSS, 10 items, newest date 4 Dec 2026). Publisher: Microsoft (TypeScript team). Terms: Microsoft Terms of Use, 'Unless otherwise specified, the Services are for your personal and non-commercial use. You may not modify, copy, distribute, transmit, display, perform, reproduce, publish, license, create derivative works from...'. Reuse: link and short quotation only.
 - **Source 2: TypeScript releases.** Feed https://github.com/microsoft/TypeScript/releases.atom (Atom, newest 3 Dec 2026); JSON at https://api.github.com/repos/microsoft/TypeScript/releases. Publisher: Microsoft. Repository licence Apache-2.0 (code reusable with attribution and licence notice); release-note prose has no separate licence statement, so quote briefly and link.

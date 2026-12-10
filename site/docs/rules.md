@@ -80,6 +80,24 @@ squashed, so these commits stay separate on `main` (decision C20).
 - The coordinator merges once the reviewer has passed the head commit (decision K8). A new push needs a new pass.
   Builders and reviewers never merge.
 
+## Questions for Kane
+
+A question is Kane's when its answer spends something of his, publishes under his name, sets what the public can do on
+his site, removes something of his, or cannot be undone
+([decisions](decisions.md#the-coordinators-choices-kane-may-change-any)). For each one:
+
+1. The coordinator writes it as a row of [Open for Kane](decisions.md#open-for-kane): the question, the options, its
+   recommendation marked as the coordinator's, and the entry and the point that wait for it ("cannot start" or "cannot
+   merge").
+2. The coordinator asks Kane, on the project's tracking item, with the row's question, options and recommendation.
+   Nobody else asks him, and nobody answers for him.
+3. His answer goes into [decisions](decisions.md#kanes-decisions) as a dated K row, his words with an English gloss,
+   through a `docs(plan)` pull request, and the row leaves "Open for Kane".
+4. Until then the waiting entry does not pass its point: a builder does not start an entry that "cannot start", and a
+   pull request whose entry "cannot merge" is failed by its reviewer and not merged by the coordinator.
+
+"Kane approves" anywhere in these pages means these four steps.
+
 ## What a builder may do without asking
 
 A builder's brief names this page, and through it these, and only these:
@@ -106,7 +124,7 @@ Not by a builder, not by a reviewer, not with any token:
 - publish: a post on the live site, a package to a registry, a release;
 - `git config` without `--file` (every worktree reads one shared config); a force-push to a shared branch; a merge.
 
-Deploys and the live site belong to the runbook (pull request 11), run by whoever Kane names (O8 in
+Deploys and the live site belong to the runbook (pull request 11), run by whoever Kane names (O5 in
 [decisions](decisions.md#open-for-kane)), from a clean checkout of a merged commit of `main`. One deploy comes before
 that runbook: [the Free-plan test](free-plan-test.md) (entry 5). It must, because 11 is written for the plan the test
 settles, Free or Paid. It is covered by Kane's own word (K9), goes to the `workers.dev` address only, is run by the
