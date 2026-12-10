@@ -98,7 +98,7 @@ hand-written lines as the [rules](rules.md#size) define them; they are estimates
 
 - **Delivers:**
   - `signupRole: 'member'` in `apps/portfolio/ottabase/ottabase.config.ts`, with the app test that pins the default
-    (trial `patches/02`, F15).
+    (`trial:patches/02-item4-signups-member-role.patch`, F15).
   - Public registration closed: `POST /api/auth/register` refused in `apps/portfolio/worker/routes/router.ts`, the
     sign-up link and page gone from the app's UI, no OAuth provider configured (C4).
   - `pnpm otta strip comments portfolio`, as a generated commit (C5).
@@ -122,7 +122,7 @@ hand-written lines as the [rules](rules.md#size) define them; they are estimates
   6. `POST /api/files` with `purpose=media` answers 503 `STORAGE_UNAVAILABLE` (uploads are off, F17).
 - **Leaves:** no account exists before this lands, so none needs removing (F15's caveat); sign-in's other protections
   stay as the template has them.
-- **Size:** about 150 (estimate: trial `patches/02` is one line; the route change, the UI and the tests the rest).
+- **Size:** about 150 (estimate: `trial:patches/02-item4-signups-member-role.patch` is one line; the route change, the UI and the tests the rest).
 
 ### 4. `feat(db): apply the schema as SQL from outside the Worker`
 
@@ -133,7 +133,7 @@ hand-written lines as the [rules](rules.md#size) define them; they are estimates
   - A script that writes a migration as SQL: load the current production schema into a local database, run the
     framework's migrator (`POST /api/ottaorm/init`) against it, and write exactly the statements it sent. Applying a
     file to production is a runbook step (11), never a builder's.
-  - A D1 query counter and recorder for local runs (as trial `patches/01`), on only when a variable that no deployed
+  - A D1 query counter and recorder for local runs (as `trial:patches/01-d1-query-counter-instrumentation.patch`), on only when a variable that no deployed
     configuration sets is passed to `wrangler dev`.
   - `site/docs/database.md`: first setup and a migration, step by step, and its line in the [index](README.md).
 - **Depends on:** 3.
@@ -220,7 +220,7 @@ scoped to the account with Workers Scripts, D1 and Workers KV edit rights and no
   - A `Copied-from` commit: the home page's import closure from `KaneNguyen03/Porfolio@6a54247` into
     `apps/portfolio/src/kane/` (the trial's 23 files and assets, the rest of the page's 14 files and `Footer.tsx`:
     F35), its `index.html` into `apps/portfolio/index.html`, and the public files the page uses.
-  - The framework's `index.html` renamed to `app.html`; the trial's A3 changes on top (F22, trial `patches/08`, `09`):
+  - The framework's `index.html` renamed to `app.html`; the trial's A3 changes on top (F22; `trial:patches/08-port-attempt-a3-own-entry-final.patch`, `trial:patches/09-port-edits-on-top-of-porfolio.patch`):
     the entry, the link shim, two Vite inputs, a 4 KB inline limit for `src/kane`, `manualChunks` as a function naming
     `vendor` and `icons`, the Worker and dev-server fallback to `/app`, and the framework route `/` sending the browser
     to `/`.
@@ -246,7 +246,7 @@ scoped to the account with Workers Scripts, D1 and Workers KV edit rights and no
     `/admin` and `/login` still get the framework app. The headless browser this needs is an install the brief must
     name. The reviewer repeats it in a real browser on a high-DPI screen.
 - **Leaves:** the other pages (7a, 7b), the blog (8a on).
-- **Size:** about 550 (estimate: trial `patches/08` and `09` add 458 and remove 98 lines, part of them the copied
+- **Size:** about 550 (estimate: the two patches add 458 and remove 98 lines, part of them the copied
   `index.html`; plus the budget script). Over 600, it splits into 6a (entry, chunks, fallback) and 6b (the rest of the
   page and the budget).
 
@@ -358,7 +358,7 @@ scoped to the account with Workers Scripts, D1 and Workers KV edit rights and no
 
 ### 9a. `feat(writer-api): key-authenticated drafts and publish, one post a day`
 
-- **Delivers:** the trial's route as the start (trial `patches/03`, F28): a key from a Worker secret of at least 32
+- **Delivers:** the trial's route as the start (`trial:patches/03-item6-blog-writer-route.patch`, F28): a key from a Worker secret of at least 32
   characters, compared in constant time, closed when unset; payloads checked at the boundary against the block types
   and shapes the writer may send; drafts created through the `Post` model; publish with a version snapshot; at most
   one writer post published per UTC day (C14), a second refused; the app's rate limiter in front; posts under Kane's
@@ -370,7 +370,7 @@ scoped to the account with Workers Scripts, D1 and Workers KV edit rights and no
 - **Verification:** CI, with a test per case. Live: the trial's scenario again (`trial:logs/62-blog-writer-demo.txt`:
   401, 400, 201, 404 while a draft, 200 on publish) plus a second publish on the same day refused; each call's query
   count from 4's counter.
-- **Size:** about 450 (estimate: trial `patches/03` adds 161 lines; the day rule, the block checks and the tests the
+- **Size:** about 450 (estimate: that patch adds 161 lines; the day rule, the block checks and the tests the
   rest).
 
 ### 9b. `feat(writer-api): translations, tags and the kept check report`
