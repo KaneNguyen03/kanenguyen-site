@@ -112,7 +112,8 @@ his site, removes something of his, or cannot be undone
 1. The coordinator writes it as a row of [Open for Kane](decisions.md#open-for-kane): the question, the options, its
    recommendation marked as the coordinator's, and the entry and the point that wait for it ("cannot start" or "cannot
    merge").
-2. The coordinator asks Kane, on the project's tracking item, with the row's question, options and recommendation.
+2. The coordinator asks Kane, on the project's tracking item (where the coordinator keeps this project's questions for
+   him, outside this repository), with the row's question, options and recommendation.
    Nobody else asks him, and nobody answers for him.
 3. His answer goes into [decisions](decisions.md#kanes-decisions) as a dated K row, his words with an English gloss,
    through a `docs(plan)` pull request, and the row leaves "Open for Kane".
@@ -141,8 +142,9 @@ anything on Cloudflare.
 ## What a reviewer may do without asking
 
 The same install and the same repository scripts as a builder, in a worktree of its own, to repeat an entry's
-"Verification" (`HUSKY=0 pnpm install --frozen-lockfile`, and an entry's named generator on the parent commit); one
-review on the pull request, with its verdict on the head commit. A reviewer pushes nothing and merges nothing.
+"Verification": `HUSKY=0 pnpm install --frozen-lockfile`, and an entry's named generator on the parent commit, which for
+the lockfile is `HUSKY=0 pnpm install` without `--frozen-lockfile`. One review for each head commit it is asked to
+review, with its verdict on that commit. A reviewer pushes nothing and merges nothing.
 
 ## What is never done from a worktree
 
@@ -229,7 +231,9 @@ out=$(
 ```
 
 It reads the path of every file a commit adds or replaces as well as its content, and an added line keeps its text
-whatever it starts with. A merge commit is reported, not scanned: a builder's branch has none. Binary files are read with `strings`, as 8-bit
+whatever it starts with. A merge commit is reported, not scanned: a builder's branch has none. A commit with a `Copied-from` trailer is not
+read, because the copy check proves its files are their public sources: so the reviewer runs the copy check on every
+such commit. Binary files are read with `strings`, as 8-bit
 and as UTF-16 text, in every commit of the branch, because a blob a later commit fixes is still pushed with the earlier
 one. A finding is removed from every unpushed commit that holds it, by rewriting that unpushed history, before the first
 push. Commits on a public branch are public for good: once pushed, the coordinator is told at once.

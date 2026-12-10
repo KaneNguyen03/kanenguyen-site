@@ -393,6 +393,9 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
     leaks.
   - **The day's limit counts publishes only:** a draft that failed its checks, or was refused at publish, uses
     nothing.
+  - **A switch on the site:** a setting the writer routes read on every draft and publish, refusing both when it is
+    off. Kane turns it on and off in the admin; one key-authenticated call turns it off, which 10c makes after two
+    failed runs in a row ([the writer study](writer-study.md), "OPERATIONS, kill switch without a deploy").
 - **Depends on:** 8d.
 - **Waits for Kane:** cannot start before O1 (what the agent's author is, and its name): the two answers need different
   code.
@@ -433,7 +436,9 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
     addresses refused, size and time caps);
   - the candidate post as a strict JSON format, in the block types 9a accepts;
   - the structural checks: format, every link on the allow-list and fetched in this run with 200, structure and
-    length, and a screen of source text for instructions aimed at the agent;
+    length, and a screen of source text for instructions aimed at the agent. The screen's look for bidi-control and
+    tag characters reads the extracted text before normalization removes them: as copied in
+    [the writer study](writer-study.md), check C11 reads `T`, which `N` has already cleaned, so it could never fire;
   - a dry run that runs everything against a local Worker and publishes nothing; this entry has no publish code;
   - `site/docs/writer.md`, and its line in the [index](README.md).
 - **Depends on:** 9b.
@@ -472,8 +477,10 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
     OS user; that user, the coordinator and Kane can create it, the writing agent's user cannot. The script reads it
     at the start of every run and creates it itself after two failed runs in a row ([the writer
     study](writer-study.md), "OPERATIONS, after two failed days"). The schedule itself is switched off in the
-    scheduler, by the coordinator or Kane. Rotating the site key is `wrangler secret put` of a new key and the same
-    key into the checking script's key file, done by whoever O5 names for production, never from a worktree.
+    scheduler, by the coordinator or Kane. On the site, 9a's switch stops drafts and publishes whatever the build server
+    does, and the script turns it off itself after two failed runs in a row. Rotating the site key is
+    `wrangler secret put` of a new key and the same key into the checking script's key file, done by whoever O5 names for
+    production, never from a worktree.
   - A failed day: the post stays a draft with its report, for Kane to read or delete in the admin. The writer does not
     try it again, that day or later (its topic stays blocked), and it does not count against the one-post-a-day limit,
     which counts publishes only (9a).

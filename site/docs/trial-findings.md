@@ -96,6 +96,6 @@ claims this plan does not use.
 | Real GPUs and high-DPI screens                                                                          | Kane, on his own devices, once the site is live (11) |
 | macOS and iOS font rendering; LCP and CLS                                                               | No entry yet: still not verified                    |
 | Wrangler's own telemetry (set off from the start, never measured)                                       | 2 sets it off in CI; not measured                   |
-| `otta deploy` and Workers Builds                                                                        | Not used: 5 and 11 deploy with `wrangler` (C21); not verified |
+| `otta deploy` and Workers Builds                                                                        | Not used: the [Free-plan test](free-plan-test.md) and 11's runbook deploy with `wrangler` (C21); not verified |
 | Latency on the real network                                                                             | No entry: not verified                              |
 | The cause of upstream CI's failures                                                                     | Not needed: the site has its own CI (2)             |

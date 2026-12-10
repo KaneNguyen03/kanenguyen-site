@@ -29,4 +29,4 @@ Never, from a worktree of this repository:
 
 Only a builder or a reviewer installs, in its own worktree and only as the rules allow:
 `HUSKY=0 pnpm install --frozen-lockfile`, because without `HUSKY=0` the install writes the git config every worktree
-shares. Do not add a file named `CLAUDE.MD`; on a case-insensitive disk it is this file.
+shares. The coordinator installs only in its own checkout, for the Free-plan test and the deploy runbook. Do not add a file named `CLAUDE.MD`; on a case-insensitive disk it is this file.
