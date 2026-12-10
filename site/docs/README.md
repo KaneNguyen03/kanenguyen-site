@@ -1,0 +1,14 @@
+# kanenguyen.com: site documents
+
+The site's own documents, all of them, in one place. Everything else in this repository that reads like documentation
+(`docs/`, the root `README.md`, `AGENTS.MD`, `llms.txt`) is upstream ottabase's, about the framework.
+
+| Page                                      | What it holds                                                                                                 |
+| ----------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| [The plan](plan.md)                       | The pull requests in order, each with what it delivers, its paths, its verification and what it leaves.      |
+| [What the trial settled](trial-findings.md) | The findings the plan relies on, with their evidence and the corrections applied; what is not verified yet. |
+| [Decisions](decisions.md)                 | Kane's decisions, dated, and the coordinator's choices he may change.                                         |
+| [Rules](rules.md)                         | What every pull request, its builder and its reviewer are held to.                                            |
+
+Pages to come, each added with its line by the pull request that writes it: `database.md` (4), `update.md` (12),
+`writer.md` (10a), `runbook.md` (11).
