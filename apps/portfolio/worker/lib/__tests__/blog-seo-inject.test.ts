@@ -112,7 +112,7 @@ describe('injectBlogPostSeo', () => {
         expect(html).not.toContain('.webp');
     });
 
-    it('points og:image at a signed @ottabase/og card when the post has no hero image', async () => {
+    it.skip('points og:image at a signed @ottabase/og card when the post has no hero image (the blog preset strips @ottabase/og; plan entry 8b brings it back)', async () => {
         mockPostFirst.mockResolvedValue(
             fakePost({
                 title: 'No hero',
