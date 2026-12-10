@@ -357,8 +357,14 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
 - **Delivers:** the trial's route as the start (`trial:patches/03-item6-blog-writer-route.patch`, F28): a key from a Worker secret of at least 32
   characters, compared in constant time, closed when unset; payloads checked at the boundary against the block types
   and shapes the writer may send; drafts created through the `Post` model; publish with a version snapshot; at most
-  one writer post published per UTC day (C14), a second refused; the app's rate limiter in front; posts under Kane's
+  one writer post published per UTC day (C14), a second refused; the app's rate limiter in front; posts under the
   agent's own author, never Kane's account (K14). The author is a setting, so its name (O1) needs no code change.
+  - **The AI line, checked here too:** publish refuses a writer post unless, in each language it has, its last block
+    is a paragraph that starts with the AI line's wording for that language (O2, kept as a setting) and links at least
+    one source. The checking script's own check (10c) is the first; this one holds if that script is wrong or the key
+    leaks.
+  - **The day's limit counts publishes only:** a draft that failed its checks, or was refused at publish, uses
+    nothing.
 - **Depends on:** 8d.
 - **May touch:** `apps/portfolio/worker/**`, `apps/portfolio/ottabase/**`.
 - **Must not change:** `packages/**`, `apps/portfolio/src/**`, `apps/portfolio/wrangler.jsonc` (the key is a secret,
@@ -366,7 +372,7 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
 - **Verification:** CI, with a test per case. Live: the trial's scenario again (`trial:logs/62-blog-writer-demo.txt`:
   401, 400, 201, 404 while a draft, 200 on publish) plus a second publish on the same day refused; each call's query
   count from 4's counter.
-- **Size:** about 450 (estimate: that patch adds 161 lines; the day rule, the block checks and the tests the
+- **Size:** about 450 (estimate: that patch adds 178 lines; the day rule, the block checks and the tests the
   rest).
 
 ### 9b. `feat(writer-api): translations, tags and the kept check report`
@@ -374,8 +380,10 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
 - **Delivers:** a Vietnamese translation for a writer post; tags; the check report stored in an app-owned table,
   readable only with the key or by the owner, never through the public API. The report records a hash of the content
   it checked, in both languages; publish is refused for a post with no stored report, one that did not pass, or one
-  whose current content, in either language, no longer matches that hash. The new table ships as a migration through
-  4's route.
+  whose current content, in either language, no longer matches that hash. The hash is taken over the content as it
+  will be published, the AI line included: the checking script adds the line, then hashes, then sends (10c), and
+  publish recomputes it. A translation added to or changed on a post that is already published is refused: after
+  publishing, corrections are Kane's, in the admin. The new table ships as a migration through 4's route.
 - **Depends on:** 9a.
 - **May touch:** `apps/portfolio/worker/**`, `apps/portfolio/ottabase/**`, `apps/portfolio/db/**`.
 - **Must not change:** `packages/**`, `apps/portfolio/src/**`.
@@ -426,10 +434,19 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
 
 - **Delivers:**
   - The AI line (K6, wording O2), in the post's language, listing the sources it cites, added by the checking script
-    at the end of the post; the model never writes it.
+    at the end of the post; the model never writes it. The script adds it before it takes the content's hash, so the
+    report covers the line, and 9a and 9b check both again at publish.
   - Publishing through 9a and 9b only when every check passed (K1); a post that fails stays a draft with its report.
   - One message to Kane per run, quiet days included, where O9 says.
-  - Stopping: a stop file read at the start of each run, and the site key's rotation.
+  - Stopping: the file `STOP` in the state folder of the writer's installed copy. It belongs to the checking script's
+    OS user; that user, the coordinator and Kane can create it, the writing agent's user cannot. The script reads it
+    at the start of every run and creates it itself after two failed runs in a row ([the writer
+    study](writer-study.md), "OPERATIONS, after two failed days"). The schedule itself is switched off in the
+    scheduler, by the coordinator or Kane. Rotating the site key is `wrangler secret put` of a new key and the same
+    key into the checking script's key file, done by whoever O5 names for production, never from a worktree.
+  - A failed day: the post stays a draft with its report, for Kane to read or delete in the admin. The writer does not
+    try it again, that day or later (its topic stays blocked), and it does not count against the one-post-a-day limit,
+    which counts publishes only (9a).
   - The scheduled start: the scheduler starts the writing agent on the build server (K2) from an installed copy of a
     merged commit, never a worktree, as its own OS user, with the site key readable only by the checking script's user
     ([the writer study](writer-study.md)'s two-user split). Creating those users is a root action on the build server: Kane's, asked
