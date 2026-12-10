@@ -127,7 +127,10 @@ hand-written lines as the [rules](rules.md#size) define them; they are estimates
   6. `POST /api/files` with `purpose=media` answers 503 `STORAGE_UNAVAILABLE` (uploads are off, F17).
 - **Leaves:** no account exists before this lands, so none needs removing (F15's caveat); sign-in's other protections
   stay as the template has them.
-- **Size:** about 150 (estimate: `trial:patches/02-item4-signups-member-role.patch` is one line; the route change, the UI and the tests the rest).
+- **Size:** about 450 to 525 (estimate). Editing `wrangler.jsonc` in place deletes its removed binding blocks, about
+  300 to 375 lines with their comments (294 by one count of the template's file, 375 by the first review's), and the
+  count includes deletions; about 150 more for `trial:patches/02-item4-signups-member-role.patch` (one line), the
+  route change, the UI and the tests.
 
 ### 4. `feat(db): apply the schema as SQL from outside the Worker`
 
@@ -199,8 +202,9 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
 - **Verification:**
   - The copy check on the scripts commit prints nothing; `node site/update/check.mjs` exits 0.
   - Rehearsal, on a local branch that is never pushed: clone upstream into `.upstream/ottabase`, apply `ff3bd080` to
-    upstream's `main` of that day with `node site/update/apply.mjs`, and record the six list counts, every conflict and
-    how it would be resolved, the gates, and the regression map's entries.
+    upstream's `main` of that day with `node site/update/apply.mjs`, and record that commit's id, so the run can be
+    repeated, with the six list counts, every conflict and how it would be resolved, the gates, and the regression
+    map's entries.
   - In a scratch copy of the upstream clone, one synthetic commit changes `apps/otta-web/index.html` and `CLAUDE.MD`;
     `apply.mjs` lists both under `owned` and writes neither (corr. #36).
 - **Leaves:** landing an update, as its own `chore(upstream)` pull request after the rehearsal; security fixes found
@@ -238,9 +242,10 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
     and language toggles persist across a reload. `/`'s first HTML carries Kane's title, description, canonical and
     Open Graph tags; no framework script, stylesheet or provider loads on `/`; three.js is requested only after load;
     `/admin` and `/login` still get the framework app. The headless browser this needs is an install the brief must
-    name. The reviewer repeats it in a real browser on a high-DPI screen.
+    name. A real browser on a high-DPI screen needs a person and real hardware, which an agent reviewer lacks: Kane
+    checks it on his own devices once the site is live (11), and until then it is listed as not verified.
 - **Leaves:** the other pages (7a, 7b), the blog (8a on).
-- **Size:** about 550 (estimate: the two patches add 458 and remove 98 lines, part of them the copied
+- **Size:** about 550 (estimate: the two patches add 475 and remove 98 lines by `git apply --numstat`, part of them the copied
   `index.html`; plus the budget script). Over 600, it splits into 6a (entry, chunks, fallback) and 6b (the rest of the
   page and the budget).
 
