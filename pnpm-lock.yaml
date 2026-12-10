@@ -488,7 +488,7 @@ importers:
         version: 9.39.2(jiti@2.7.0)
       localflare:
         specifier: 'catalog:'
-        version: 0.1.2(@types/react-dom@19.2.3(@types/react@19.2.7))(@types/react@19.2.7)(vite@7.3.1(@types/node@20.19.28)(jiti@2.7.0)(lightningcss@1.32.0)(sugarss@5.0.1(postcss@8.5.6))(terser@5.46.0)(tsx@4.21.0)(yaml@2.8.2))
+        version: 0.1.2(@types/react-dom@19.2.3(@types/react@19.2.7))(@types/react@19.2.7)(vite@7.3.1(@types/node@25.1.0)(jiti@2.7.0)(lightningcss@1.32.0)(sugarss@5.0.1(postcss@8.5.31))(terser@5.46.0)(tsx@4.21.0)(yaml@2.8.2))
       postcss:
         specifier: 'catalog:'
         version: 8.5.6
@@ -866,6 +866,271 @@ importers:
       wrangler:
         specifier: 'catalog:'
         version: 4.145.0(@cloudflare/workers-types@4.20260702.1)(@types/node@25.1.0)
+
+  apps/portfolio:
+    dependencies:
+      '@cloudflare/puppeteer':
+        specifier: 'catalog:'
+        version: 0.0.12
+      '@hookform/resolvers':
+        specifier: 'catalog:'
+        version: 3.10.0(react-hook-form@7.70.0(react@19.2.4))(zod@3.25.76)
+      '@mantine/carousel':
+        specifier: 'catalog:'
+        version: 8.3.15(@mantine/core@8.3.15(@mantine/hooks@8.3.15(react@19.2.4))(@types/react@19.2.7)(react-dom@19.2.4(react@19.2.4))(react@19.2.4))(@mantine/hooks@8.3.15(react@19.2.4))(embla-carousel-react@8.6.0(react@19.2.4))(embla-carousel@8.6.0)(react-dom@19.2.4(react@19.2.4))(react@19.2.4)
+      '@mantine/core':
+        specifier: 'catalog:'
+        version: 8.3.15(@mantine/hooks@8.3.15(react@19.2.4))(@types/react@19.2.7)(react-dom@19.2.4(react@19.2.4))(react@19.2.4)
+      '@mantine/hooks':
+        specifier: 'catalog:'
+        version: 8.3.15(react@19.2.4)
+      '@mantine/modals':
+        specifier: 'catalog:'
+        version: 8.3.15(@mantine/core@8.3.15(@mantine/hooks@8.3.15(react@19.2.4))(@types/react@19.2.7)(react-dom@19.2.4(react@19.2.4))(react@19.2.4))(@mantine/hooks@8.3.15(react@19.2.4))(react-dom@19.2.4(react@19.2.4))(react@19.2.4)
+      '@mantine/notifications':
+        specifier: 'catalog:'
+        version: 8.3.15(@mantine/core@8.3.15(@mantine/hooks@8.3.15(react@19.2.4))(@types/react@19.2.7)(react-dom@19.2.4(react@19.2.4))(react@19.2.4))(@mantine/hooks@8.3.15(react@19.2.4))(react-dom@19.2.4(react@19.2.4))(react@19.2.4)
+      '@ottabase/analytics':
+        specifier: workspace:*
+        version: link:../../packages/analytics
+      '@ottabase/api':
+        specifier: workspace:*
+        version: link:../../packages/api
+      '@ottabase/auth':
+        specifier: workspace:*
+        version: link:../../packages/auth
+      '@ottabase/brand-engine':
+        specifier: workspace:*
+        version: link:../../packages/brand-engine
+      '@ottabase/brand-engine-react':
+        specifier: workspace:*
+        version: link:../../packages/brand-engine-react
+      '@ottabase/cf':
+        specifier: workspace:*
+        version: link:../../packages/cf
+      '@ottabase/cf-pdf':
+        specifier: workspace:*
+        version: link:../../packages/cf-pdf
+      '@ottabase/cf-realtime':
+        specifier: workspace:*
+        version: link:../../packages/cf-realtime
+      '@ottabase/charts':
+        specifier: workspace:*
+        version: link:../../packages/charts
+      '@ottabase/comments':
+        specifier: workspace:*
+        version: link:../../packages/comments
+      '@ottabase/config':
+        specifier: workspace:*
+        version: link:../../packages/config
+      '@ottabase/cron':
+        specifier: workspace:*
+        version: link:../../packages/cron
+      '@ottabase/db':
+        specifier: workspace:*
+        version: link:../../packages/db
+      '@ottabase/docs':
+        specifier: workspace:*
+        version: link:../../packages/docs
+      '@ottabase/email':
+        specifier: workspace:*
+        version: link:../../packages/email
+      '@ottabase/events':
+        specifier: workspace:*
+        version: link:../../packages/events
+      '@ottabase/forms':
+        specifier: workspace:*
+        version: link:../../packages/forms
+      '@ottabase/i18n':
+        specifier: workspace:*
+        version: link:../../packages/i18n
+      '@ottabase/kernel':
+        specifier: workspace:*
+        version: link:../../packages/kernel
+      '@ottabase/legal':
+        specifier: workspace:*
+        version: link:../../packages/legal
+      '@ottabase/logger':
+        specifier: workspace:*
+        version: link:../../packages/logger
+      '@ottabase/medialibrary':
+        specifier: workspace:*
+        version: link:../../packages/medialibrary
+      '@ottabase/notifications':
+        specifier: workspace:*
+        version: link:../../packages/notifications
+      '@ottabase/ottablog':
+        specifier: workspace:*
+        version: link:../../packages/ottablog
+      '@ottabase/ottadate':
+        specifier: workspace:*
+        version: link:../../packages/ottadate
+      '@ottabase/ottaeditor':
+        specifier: workspace:*
+        version: link:../../packages/ottaeditor
+      '@ottabase/ottalayout':
+        specifier: workspace:*
+        version: link:../../packages/ottalayout
+      '@ottabase/ottamenu':
+        specifier: workspace:*
+        version: link:../../packages/ottamenu
+      '@ottabase/ottaorm':
+        specifier: workspace:*
+        version: link:../../packages/ottaorm
+      '@ottabase/ottarenderer':
+        specifier: workspace:*
+        version: link:../../packages/ottarenderer
+      '@ottabase/ottarouter':
+        specifier: workspace:*
+        version: link:../../packages/ottarouter
+      '@ottabase/ottaselect':
+        specifier: workspace:*
+        version: link:../../packages/ottaselect
+      '@ottabase/ottaupload':
+        specifier: workspace:*
+        version: link:../../packages/ottaupload
+      '@ottabase/premium':
+        specifier: workspace:*
+        version: link:../../packages/premium
+      '@ottabase/queue':
+        specifier: workspace:*
+        version: link:../../packages/queue
+      '@ottabase/rbac':
+        specifier: workspace:*
+        version: link:../../packages/rbac
+      '@ottabase/spotlight':
+        specifier: workspace:*
+        version: link:../../packages/spotlight
+      '@ottabase/state':
+        specifier: workspace:*
+        version: link:../../packages/state
+      '@ottabase/ui':
+        specifier: workspace:*
+        version: link:../../packages/ui
+      '@ottabase/ui-code-highlight':
+        specifier: workspace:*
+        version: link:../../packages/ui-code-highlight
+      '@ottabase/ui-cropper':
+        specifier: workspace:*
+        version: link:../../packages/ui-cropper
+      '@ottabase/ui-datatable':
+        specifier: workspace:*
+        version: link:../../packages/ui-datatable
+      '@ottabase/ui-mantine':
+        specifier: workspace:*
+        version: link:../../packages/ui-mantine
+      '@ottabase/utils':
+        specifier: workspace:*
+        version: link:../../packages/utils
+      '@tabler/icons-react':
+        specifier: 'catalog:'
+        version: 3.35.0(react@19.2.4)
+      '@tanstack/react-query':
+        specifier: 'catalog:'
+        version: 5.90.16(react@19.2.4)
+      '@tanstack/react-router':
+        specifier: 'catalog:'
+        version: 1.147.3(react-dom@19.2.4(react@19.2.4))(react@19.2.4)
+      diff:
+        specifier: ^8.0.3
+        version: 8.0.3
+      drizzle-orm:
+        specifier: 'catalog:'
+        version: 0.45.2(@cloudflare/workers-types@4.20260702.1)(@opentelemetry/api@1.9.0)(@types/pg@8.15.6)
+      jotai:
+        specifier: 'catalog:'
+        version: 2.16.2(@babel/core@7.28.6)(@babel/template@7.28.6)(@types/react@19.2.7)(react@19.2.4)
+      lucide-react:
+        specifier: 'catalog:'
+        version: 0.468.0(react@19.2.4)
+      next-themes:
+        specifier: 'catalog:'
+        version: 0.4.6(react-dom@19.2.4(react@19.2.4))(react@19.2.4)
+      react:
+        specifier: 'catalog:'
+        version: 19.2.4
+      react-dom:
+        specifier: 'catalog:'
+        version: 19.2.4(react@19.2.4)
+      react-hook-form:
+        specifier: 'catalog:'
+        version: 7.70.0(react@19.2.4)
+      sonner:
+        specifier: 'catalog:'
+        version: 1.7.4(react-dom@19.2.4(react@19.2.4))(react@19.2.4)
+      uqr:
+        specifier: 0.1.2
+        version: 0.1.2
+      zod:
+        specifier: 'catalog:'
+        version: 3.25.76
+    devDependencies:
+      '@cloudflare/workers-types':
+        specifier: 'catalog:'
+        version: 4.20260702.1
+      '@ottabase/ui-tailwind':
+        specifier: workspace:*
+        version: link:../../packages/ui-tailwind
+      '@tailwindcss/postcss':
+        specifier: 'catalog:'
+        version: 4.3.3
+      '@tanstack/react-query-devtools':
+        specifier: 'catalog:'
+        version: 5.91.2(@tanstack/react-query@5.90.16(react@19.2.4))(react@19.2.4)
+      '@types/node':
+        specifier: 'catalog:'
+        version: 20.19.28
+      '@types/nodemailer':
+        specifier: 'catalog:'
+        version: 7.0.5
+      '@types/react':
+        specifier: 'catalog:'
+        version: 19.2.7
+      '@types/react-dom':
+        specifier: 'catalog:'
+        version: 19.2.3(@types/react@19.2.7)
+      '@vitejs/plugin-react':
+        specifier: 'catalog:'
+        version: 4.7.0(vite@7.3.1(@types/node@20.19.28)(jiti@2.7.0)(lightningcss@1.32.0)(sugarss@5.0.1(postcss@8.5.6))(terser@5.46.0)(tsx@4.21.0)(yaml@2.8.2))
+      baseline-browser-mapping:
+        specifier: ^2.9.14
+        version: 2.9.19
+      cross-env:
+        specifier: 'catalog:'
+        version: 7.0.3
+      drizzle-kit:
+        specifier: 'catalog:'
+        version: 0.31.8
+      eslint:
+        specifier: 'catalog:'
+        version: 9.39.2(jiti@2.7.0)
+      localflare:
+        specifier: 'catalog:'
+        version: 0.1.2(@types/react-dom@19.2.3(@types/react@19.2.7))(@types/react@19.2.7)(vite@7.3.1(@types/node@20.19.28)(jiti@2.7.0)(lightningcss@1.32.0)(sugarss@5.0.1(postcss@8.5.6))(terser@5.46.0)(tsx@4.21.0)(yaml@2.8.2))
+      nodemailer:
+        specifier: 'catalog:'
+        version: 7.0.12
+      postcss:
+        specifier: 'catalog:'
+        version: 8.5.6
+      tailwindcss:
+        specifier: 'catalog:'
+        version: 4.3.3
+      typescript:
+        specifier: 'catalog:'
+        version: 5.9.3
+      vite:
+        specifier: 'catalog:'
+        version: 7.3.1(@types/node@20.19.28)(jiti@2.7.0)(lightningcss@1.32.0)(sugarss@5.0.1(postcss@8.5.6))(terser@5.46.0)(tsx@4.21.0)(yaml@2.8.2)
+      vite-tsconfig-paths:
+        specifier: 'catalog:'
+        version: 5.1.4(typescript@5.9.3)(vite@7.3.1(@types/node@20.19.28)(jiti@2.7.0)(lightningcss@1.32.0)(sugarss@5.0.1(postcss@8.5.6))(terser@5.46.0)(tsx@4.21.0)(yaml@2.8.2))
+      vitest:
+        specifier: 'catalog:'
+        version: 4.0.18(@opentelemetry/api@1.9.0)(@types/node@20.19.28)(@vitest/ui@4.0.18)(happy-dom@20.4.0)(jiti@2.7.0)(jsdom@29.0.2(@noble/hashes@1.8.0))(lightningcss@1.32.0)(sugarss@5.0.1(postcss@8.5.6))(terser@5.46.0)(tsx@4.21.0)(yaml@2.8.2)
+      wrangler:
+        specifier: 'catalog:'
+        version: 4.145.0(@cloudflare/workers-types@4.20260702.1)(@types/node@20.19.28)
 
   packages/alerts:
     dependencies:
@@ -10185,11 +10450,6 @@ packages:
   mz@2.7.0:
     resolution: {integrity: sha512-z81GNO7nnYMEhrGh9LeymoE4+Yr0Wn5McHIZMK5cfQCl+NDX08sCZgUc9/6MHni9IWuFLm1Z3HTCXu2z9fN62Q==}
 
-  nanoid@3.3.11:
-    resolution: {integrity: sha512-N8SpfPUnUp1bK+PMYW8qSWdl9U+wwNWI4QKxOYDy9JAro3WMX7p2OeVRF9v+347pnakNevPmiHhNmZ2HbFA76w==}
-    engines: {node: ^10 || ^12 || ^13.7 || ^14 || >=15.0.1}
-    hasBin: true
-
   nanoid@3.3.20:
     resolution: {integrity: sha512-uKdg2G3GNCKQn9byYOpxbGqrT2fGO5KRt5J/8b3pok8rT6qxGWF6hxMyJiEYtAf+FVyYuD9hRaDqX5uPFYJ4ZQ==}
     engines: {node: ^10 || ^12 || ^13.7 || ^14 || >=15.0.1}
@@ -11017,10 +11277,6 @@ packages:
       react: ^18.0.0 || ^19.0.0 || ^19.0.0-rc
       react-dom: ^18.0.0 || ^19.0.0 || ^19.0.0-rc
 
-  source-map-js@1.2.1:
-    resolution: {integrity: sha512-UXWMKhLOwVKb728IUtQPXxfYU+usdybtUrK/8uGE8CQMvrhOpwvzDBwj0QhSL7MQc7vIsISBG8VQ8+IDQxpfQA==}
-    engines: {node: '>=0.10.0'}
-
   source-map-js@1.2.2:
     resolution: {integrity: sha512-KGj/8Y43x35aZVDtt+J4mK1hoLGHULMYfSkODJNQjNDC3oW1PqPoxMwo0pLUsWM/UEGzON/NxeHywEfNXNP3Vw==}
     engines: {node: '>=0.10.0'}
@@ -11174,9 +11430,6 @@ packages:
 
   tabbable@6.3.0:
     resolution: {integrity: sha512-EIHvdY5bPLuWForiR/AN2Bxngzpuwn1is4asboytXtpTgsArc+WmSJKVLlhdh71u7jFcryDqB2A8lQvj78MkyQ==}
-
-  tailwind-merge@3.4.0:
-    resolution: {integrity: sha512-uSaO4gnW+b3Y2aWoWfFpX62vn2sR3skfhbjsEnaBI81WD1wBLlHZe5sWf0AqjksNdYTbGBEd0UasQMT3SNV15g==}
 
   tailwind-merge@3.7.0:
     resolution: {integrity: sha512-XPPUyAc+cvspz3lHTcR/QgPfW2A0lv/xQNIjX3HGhLR+Nq2lHaLq5MtTesHn8GUr3W3DguT2KT5x3NVgRtYwmA==}
@@ -17114,8 +17367,8 @@ snapshots:
   '@tailwindcss/node@4.1.18':
     dependencies:
       '@jridgewell/remapping': 2.3.5
-      enhanced-resolve: 5.18.4
-      jiti: 2.6.1
+      enhanced-resolve: 5.26.0
+      jiti: 2.7.0
       lightningcss: 1.30.2
       magic-string: 0.30.21
       source-map-js: 1.2.2
@@ -17253,6 +17506,13 @@ snapshots:
       tailwindcss: 4.1.18
       vite: 7.3.1(@types/node@20.19.28)(jiti@2.7.0)(lightningcss@1.32.0)(sugarss@5.0.1(postcss@8.5.6))(terser@5.46.0)(tsx@4.21.0)(yaml@2.8.2)
 
+  '@tailwindcss/vite@4.1.18(vite@7.3.1(@types/node@25.1.0)(jiti@2.7.0)(lightningcss@1.32.0)(sugarss@5.0.1(postcss@8.5.31))(terser@5.46.0)(tsx@4.21.0)(yaml@2.8.2))':
+    dependencies:
+      '@tailwindcss/node': 4.1.18
+      '@tailwindcss/oxide': 4.1.18
+      tailwindcss: 4.1.18
+      vite: 7.3.1(@types/node@25.1.0)(jiti@2.7.0)(lightningcss@1.32.0)(sugarss@5.0.1(postcss@8.5.31))(terser@5.46.0)(tsx@4.21.0)(yaml@2.8.2)
+
   '@tanstack/history@1.145.7': {}
 
   '@tanstack/query-core@5.90.16': {}
@@ -17378,8 +17638,8 @@ snapshots:
 
   '@types/babel__core@7.20.5':
     dependencies:
-      '@babel/parser': 7.28.6
-      '@babel/types': 7.28.6
+      '@babel/parser': 7.29.9
+      '@babel/types': 7.29.8
       '@types/babel__generator': 7.27.0
       '@types/babel__template': 7.4.4
       '@types/babel__traverse': 7.28.0
@@ -19052,7 +19312,7 @@ snapshots:
       node-abort-controller: 3.1.1
       schema-utils: 3.3.0
       semver: 7.8.5
-      tapable: 2.3.0
+      tapable: 2.3.3
       typescript: 5.9.3
       webpack: 5.104.1(@swc/core@1.13.5)(esbuild@0.27.2)
 
@@ -19273,7 +19533,7 @@ snapshots:
       html-minifier-terser: 6.1.0
       lodash: 4.17.23
       pretty-error: 4.0.0
-      tapable: 2.3.0
+      tapable: 2.3.3
     optionalDependencies:
       webpack: 5.104.1(@swc/core@1.13.5)(esbuild@0.27.2)
 
@@ -19727,7 +19987,35 @@ snapshots:
       react: 19.2.4
       react-dom: 19.2.4(react@19.2.4)
       react-router-dom: 7.11.0(react-dom@19.2.4(react@19.2.4))(react@19.2.4)
-      tailwind-merge: 3.4.0
+      tailwind-merge: 3.7.0
+      tailwindcss: 4.3.3
+      tw-animate-css: 1.4.0
+    transitivePeerDependencies:
+      - '@types/react'
+      - '@types/react-dom'
+      - vite
+
+  localflare-dashboard@0.1.2(@types/react-dom@19.2.3(@types/react@19.2.7))(@types/react@19.2.7)(vite@7.3.1(@types/node@25.1.0)(jiti@2.7.0)(lightningcss@1.32.0)(sugarss@5.0.1(postcss@8.5.31))(terser@5.46.0)(tsx@4.21.0)(yaml@2.8.2)):
+    dependencies:
+      '@base-ui/react': 1.0.0(@types/react@19.2.7)(react-dom@19.2.4(react@19.2.4))(react@19.2.4)
+      '@fontsource-variable/figtree': 5.2.10
+      '@hugeicons/core-free-icons': 3.1.1
+      '@hugeicons/react': 1.1.4(react@19.2.4)
+      '@radix-ui/react-dialog': 1.1.15(@types/react-dom@19.2.3(@types/react@19.2.7))(@types/react@19.2.7)(react-dom@19.2.4(react@19.2.4))(react@19.2.4)
+      '@radix-ui/react-scroll-area': 1.2.10(@types/react-dom@19.2.3(@types/react@19.2.7))(@types/react@19.2.7)(react-dom@19.2.4(react@19.2.4))(react@19.2.4)
+      '@radix-ui/react-select': 2.2.6(@types/react-dom@19.2.3(@types/react@19.2.7))(@types/react@19.2.7)(react-dom@19.2.4(react@19.2.4))(react@19.2.4)
+      '@radix-ui/react-slot': 1.2.3(@types/react@19.2.7)(react@19.2.4)
+      '@radix-ui/react-tabs': 1.1.13(@types/react-dom@19.2.3(@types/react@19.2.7))(@types/react@19.2.7)(react-dom@19.2.4(react@19.2.4))(react@19.2.4)
+      '@tailwindcss/vite': 4.1.18(vite@7.3.1(@types/node@25.1.0)(jiti@2.7.0)(lightningcss@1.32.0)(sugarss@5.0.1(postcss@8.5.31))(terser@5.46.0)(tsx@4.21.0)(yaml@2.8.2))
+      '@tanstack/react-query': 5.90.16(react@19.2.4)
+      '@tanstack/react-table': 8.21.3(react-dom@19.2.4(react@19.2.4))(react@19.2.4)
+      class-variance-authority: 0.7.1
+      clsx: 2.1.1
+      lucide-react: 0.562.0(react@19.2.4)
+      react: 19.2.4
+      react-dom: 19.2.4(react@19.2.4)
+      react-router-dom: 7.11.0(react-dom@19.2.4(react@19.2.4))(react@19.2.4)
+      tailwind-merge: 3.7.0
       tailwindcss: 4.3.3
       tw-animate-css: 1.4.0
     transitivePeerDependencies:
@@ -19749,6 +20037,20 @@ snapshots:
       cac: 6.7.14
       localflare-core: 0.1.2
       localflare-dashboard: 0.1.2(@types/react-dom@19.2.3(@types/react@19.2.7))(@types/react@19.2.7)(vite@7.3.1(@types/node@20.19.28)(jiti@2.7.0)(lightningcss@1.32.0)(sugarss@5.0.1(postcss@8.5.6))(terser@5.46.0)(tsx@4.21.0)(yaml@2.8.2))
+      localflare-server: 0.1.2
+      picocolors: 1.1.1
+    transitivePeerDependencies:
+      - '@types/react'
+      - '@types/react-dom'
+      - bufferutil
+      - utf-8-validate
+      - vite
+
+  localflare@0.1.2(@types/react-dom@19.2.3(@types/react@19.2.7))(@types/react@19.2.7)(vite@7.3.1(@types/node@25.1.0)(jiti@2.7.0)(lightningcss@1.32.0)(sugarss@5.0.1(postcss@8.5.31))(terser@5.46.0)(tsx@4.21.0)(yaml@2.8.2)):
+    dependencies:
+      cac: 6.7.14
+      localflare-core: 0.1.2
+      localflare-dashboard: 0.1.2(@types/react-dom@19.2.3(@types/react@19.2.7))(@types/react@19.2.7)(vite@7.3.1(@types/node@25.1.0)(jiti@2.7.0)(lightningcss@1.32.0)(sugarss@5.0.1(postcss@8.5.31))(terser@5.46.0)(tsx@4.21.0)(yaml@2.8.2))
       localflare-server: 0.1.2
       picocolors: 1.1.1
     transitivePeerDependencies:
@@ -19979,8 +20281,6 @@ snapshots:
       any-promise: 1.3.0
       object-assign: 4.1.1
       thenify-all: 1.6.0
-
-  nanoid@3.3.11: {}
 
   nanoid@3.3.20: {}
 
@@ -20308,7 +20608,7 @@ snapshots:
 
   postcss@8.4.31:
     dependencies:
-      nanoid: 3.3.11
+      nanoid: 3.3.20
       picocolors: 1.1.1
       source-map-js: 1.2.2
 
@@ -20320,9 +20620,9 @@ snapshots:
 
   postcss@8.5.6:
     dependencies:
-      nanoid: 3.3.11
+      nanoid: 3.3.20
       picocolors: 1.1.1
-      source-map-js: 1.2.1
+      source-map-js: 1.2.2
 
   postgres-array@2.0.0: {}
 
@@ -20920,8 +21220,6 @@ snapshots:
       react: 19.2.4
       react-dom: 19.2.4(react@19.2.4)
 
-  source-map-js@1.2.1: {}
-
   source-map-js@1.2.2: {}
 
   source-map-support@0.5.21:
@@ -21073,8 +21371,6 @@ snapshots:
   symbol-tree@3.2.4: {}
 
   tabbable@6.3.0: {}
-
-  tailwind-merge@3.4.0: {}
 
   tailwind-merge@3.7.0: {}
 
@@ -21463,7 +21759,7 @@ snapshots:
       esbuild: 0.27.2
       fdir: 6.5.0(picomatch@4.0.3)
       picomatch: 4.0.3
-      postcss: 8.5.6
+      postcss: 8.5.31
       rollup: 4.57.1
       tinyglobby: 0.2.15
     optionalDependencies:
@@ -21481,7 +21777,7 @@ snapshots:
       esbuild: 0.27.2
       fdir: 6.5.0(picomatch@4.0.3)
       picomatch: 4.0.3
-      postcss: 8.5.6
+      postcss: 8.5.31
       rollup: 4.57.1
       tinyglobby: 0.2.15
     optionalDependencies:
@@ -21499,7 +21795,7 @@ snapshots:
       esbuild: 0.27.2
       fdir: 6.5.0(picomatch@4.0.3)
       picomatch: 4.0.3
-      postcss: 8.5.6
+      postcss: 8.5.31
       rollup: 4.57.1
       tinyglobby: 0.2.15
     optionalDependencies:
