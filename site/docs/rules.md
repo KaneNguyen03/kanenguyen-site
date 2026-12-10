@@ -33,7 +33,7 @@ hand-written commit that edits a file which must stay regenerable: `pnpm-lock.ya
 and anything in `apps/portfolio/db/generated/`.
 
 ```bash
-base=$(git merge-base origin/main HEAD)
+base=$(git merge-base origin/main HEAD) || exit 2
 regen='^(pnpm-lock\.yaml|apps/portfolio/db/[^/]*\.sql|apps/portfolio/db/generated/.*)$'
 n=0
 for c in $(git rev-list --no-merges "$base"..HEAD); do
@@ -182,13 +182,13 @@ Until the repository has a log store of its own:
 
 The scan applies that table. Save it as a script and run it in bash from the branch, with the files about to be posted
 as its arguments (`bash scan.sh body.md comment.md`). It prints each finding, and its exit status is 0 only when it
-prints nothing:
+prints nothing; run anywhere but a branch with `origin/main`, it stops with status 2:
 
 ```bash
 p='(^|[^0-9.])10\.[0-9]+\.[0-9]+\.[0-9]+|192\.168\.[0-9]+\.[0-9]+|172\.(1[6-9]|2[0-9]|3[01])\.[0-9]+\.[0-9]+|169\.254\.[0-9]+\.[0-9]+|100\.(6[4-9]|[7-9][0-9]|1[01][0-9]|12[0-7])\.[0-9]+\.[0-9]+|\bf[cd][0-9a-f]{2}:|\bfe80:|/(home|Users|root|tmp|var|private)/|[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}|\b[0-9a-f]{32}\b|gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|AKIA[0-9A-Z]{16}|sk-[A-Za-z0-9_-]{20,}|BEGIN [A-Z ]*PRIVATE KEY'
 ok='^[0-9]+\+[A-Za-z0-9-]+@users\.noreply\.github\.com$|^noreply@anthropic\.com$|@([a-z0-9-]+\.)*(example(\.(com|org|net))?|invalid|test|localhost)$'
 hits() { grep -oE "$p" | sed -E 's/^[^0-9]?(10\.)/\1/' | grep -viE "$ok"; }
-base=$(git merge-base origin/main HEAD)
+base=$(git merge-base origin/main HEAD) || exit 2
 out=$(
   git rev-list --merges "$base"..HEAD | sed 's/^/merge commit, not allowed: /'
   for c in $(git rev-list --no-merges "$base"..HEAD); do
