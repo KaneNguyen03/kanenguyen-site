@@ -40,22 +40,26 @@ done | awk '{ n += $1 + $2 } END { print n + 0 }'
 
 Copy check, for a `Copied-from` commit `$c`, with `$src` a scratch clone of the named repository. It reads every
 `Copied-from` line and strips trailing slashes; it reports a target that matches no file in the commit, every file
-added or replaced under a target that differs from its source, and every file in the commit that is under no target:
+added or replaced under a target that differs from its source, every file deleted under a target, and every file in
+the commit that is under no target. Git's paths are read NUL-delimited, so names outside ASCII compare as they are.
+It needs bash:
 
-```sh
+```bash
 trailer=$(git log -1 --format=%B "$c" | sed -n 's/^Copied-from: //p')
 printf '%s\n' "$trailer" |
 while read -r from source _ target; do
   sha=${from#*@} source=${source%/} target=${target%/}
   [ -n "$(git diff-tree -r --no-commit-id --name-only "$c" -- "$target")" ] || echo "no file under: $target"
-  git diff-tree -r --no-commit-id --diff-filter=AM "$c" -- "$target" |
-  while read -r _ _ _ blob _ path; do
+  git diff-tree -r -z --no-commit-id "$c" -- "$target" |
+  while IFS= read -r -d '' meta && IFS= read -r -d '' path; do
+    set -- $meta
+    [ "$5" = D ] && { echo "deleted: $path"; continue; }
     rel=${path#"$target"} rel=${rel#/}
-    [ "$(git -C "$src" rev-parse "$sha:$source${rel:+/$rel}" 2>/dev/null)" = "$blob" ] || echo "differs: $path"
+    [ "$(git -C "$src" rev-parse "$sha:$source${rel:+/$rel}" 2>/dev/null)" = "$4" ] || echo "differs: $path"
   done
 done
-git diff-tree -r --no-commit-id --name-only "$c" |
-while read -r path; do
+git diff-tree -r -z --no-commit-id --name-only "$c" |
+while IFS= read -r -d '' path; do
   printf '%s\n' "$trailer" | while read -r _ _ _ target; do
     target=${target%/}
     case $path in "$target" | "$target"/*) exit 1 ;; esac
@@ -121,18 +125,24 @@ Until the repository has a log store of its own:
    email addresses, account ids, tokens. Run it on the branch, and on every file whose text is about to be posted (the
    pull request body, the verification comment, a reply):
 
-```sh
+```bash
 p='(^|[^0-9.])(10|127)\.[0-9]+\.[0-9]+\.[0-9]+|192\.168\.[0-9]+\.[0-9]+|172\.(1[6-9]|2[0-9]|3[01])\.[0-9]+\.[0-9]+|169\.254\.[0-9]+\.[0-9]+|100\.(6[4-9]|[7-9][0-9]|1[01][0-9]|12[0-7])\.[0-9]+\.[0-9]+|\bf[cd][0-9a-f]{2}:|\bfe80:|/(home|Users|root|tmp|var|private)/|[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}|\b[0-9a-f]{32}\b|gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|AKIA[0-9A-Z]{16}|sk-[A-Za-z0-9_-]{20,}|BEGIN [A-Z ]*PRIVATE KEY'
 git log -p --format='%an <%ae>%n%cn <%ce>%n%B' origin/main..HEAD | grep -nE "$p"
 grep -nE "$p" body.md comment.md
-git diff --numstat --diff-filter=AM origin/main...HEAD | awk -F'\t' '$1 == "-" { print $3 }' |
-  while read -r f; do strings -n 6 "$f" | grep -nE "$p" | sed "s|^|$f: |"; done
+for c in $(git rev-list origin/main..HEAD); do
+  git diff-tree -r -z --numstat --no-commit-id --diff-filter=AM "$c" |
+  while IFS=$'\t' read -r -d '' added _ f; do
+    [ "$added" = - ] && git cat-file blob "$c:$f" | strings -n 6 | grep -nE "$p" | sed "s|^|${c:0:8} $f: |"
+  done
+done
 ```
 
-The last two lines read the binary files the branch adds or replaces (images, PDFs), whose metadata `git log -p` never
-shows: `strings` exposes text such as EXIF, XMP, PNG text chunks and PDF document information. A match in a file Kane
-publishes on purpose, such as the contact details in his CV, is listed in the pull request body for the reviewer, not
-removed; any other match is removed before the push.
+The loop reads every binary blob that any commit of the branch adds or replaces (images, PDFs), whose metadata
+`git log -p` never shows: `strings` exposes text such as EXIF, XMP, PNG text chunks and PDF document information.
+Every commit is read, not only the last, because a blob a later commit fixes is still pushed with the earlier one. A
+match in a file Kane publishes on purpose, such as the contact details in his CV, is listed in the pull request body
+for the reviewer, not removed. Any other match is removed from every unpushed commit that holds it, by rewriting that
+unpushed history, before the first push; once pushed it is public, and the coordinator is told at once.
 
 The only email addresses allowed are GitHub noreply addresses and the attribution trailer's. Commits on a public branch
 are public for good: fix a finding before the push, not after.
