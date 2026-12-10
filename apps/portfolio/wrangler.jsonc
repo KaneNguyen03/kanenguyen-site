@@ -1,0 +1,692 @@
+{
+    // ─── TWO-TIER PLACEHOLDER SYSTEM ───
+    //
+    // ┌─ Tier 1: YOUR_* (top-level, e.g. "OTTABASE_PORTFOLIO_YOUR_D1_DATABASE_ID")
+    // │   • Local dev ONLY: Wrangler ignores the value and uses local simulators (.wrangler/state/v3/*)
+    // │   • Never filled by otta deploy. Safe to leave as-is.
+    // │
+    // └─ Tier 2: ALL_CAPS_SNAKE_CASE (env.production / env.preview, e.g. "OTTABASE_PORTFOLIO_D1_DATABASE_ID")
+    //     • The value is the NAME of the real id. `otta deploy` finds it and writes wrangler.<env>.jsonc
+    //       (gitignored) with the id filled in: from `pnpm cf:setup` in a terminal; in CI from the value
+    //       of the same name (a Workers Builds build variable, a GitHub secret, or --set).
+    //     • A missing value stops the deploy before anything builds, naming every missing one.
+    //
+    // To add a resource:     set an ALL_CAPS placeholder in the env block → give CI a value of that name → done.
+    // To share a resource:   use the same placeholder value across apps → same value → same real ID.
+    // To isolate per-app:    use different placeholder values (e.g. APP_1_D1_DATABASE_ID); prefixing is a convention, not required.
+    //
+    // How the app builds and deploys: cloudflare-config.json; the full walkthrough: .github/DEPLOYMENT.md.
+
+    "$schema": "node_modules/wrangler/config-schema.json",
+
+    // Wrangler configuration for TanStack Router app with Cloudflare bindings
+    // Supports dev (local with HMR), local staging, preview (workerd), and prod (real CF resources)
+
+    "name": "portfolio",
+    "compatibility_date": "2024-12-30",
+    "compatibility_flags": ["nodejs_compat"],
+
+    // No Version URLs (formerly Preview URLs: <version>-<name>.<subdomain>.workers.dev). Left unset, they follow
+    // workers.dev and every uploaded version answers publicly beside the custom domain and whatever guards it.
+    // Cloudflare makes none for a Worker with Durable Objects (this one), but the template says so for every app
+    // made from it. Inherited by every env block; set "preview_urls": true in one to have them there.
+    // PR previews do not need them: each is its own Worker on its own workers.dev URL.
+    "preview_urls": false,
+
+    // Main worker configuration
+    // TanStack Router creates a single worker entry point
+    "main": "cloudflare-worker.ts",
+
+    // The DB-driven scheduler evaluates individual task expressions in UTC.
+    // Cloudflare only needs to wake the Worker once per minute.
+    "triggers": {
+        "crons": ["* * * * *"],
+    },
+
+    // ottaorm MUST resolve to exactly ONE copy in the worker bundle.
+    //
+    // It holds module-level singletons (globalRLS's policy registry) and classes compared with
+    // `instanceof` (ValidationError, RLSError). esbuild applies tsconfig `paths` per IMPORTING
+    // file: files under apps/portfolio get this app's tsconfig (ottaorm -> src, see the comment in
+    // tsconfig.json), but a workspace package compiled from its own source -- @ottabase/ottablog,
+    // whose `exports` point at src -- gets ITS tsconfig and falls back to node resolution -> dist.
+    // Two copies, and both failure modes are silent:
+    //   - db-utils' initRLS() fills the src registry while ottablog validates against an empty
+    //     dist one, so every write throws "No RLS policy defined for model: posts" -> 403.
+    //   - a ValidationError thrown by the dist copy fails `instanceof` against the src copy, so
+    //     handleCrud returns 500 INTERNAL_SERVER_ERROR instead of 422 + fieldErrors.
+    // Aliases apply to every importer regardless of tsconfig, which is what collapses this to one.
+    // Verify with: wrangler deploy --dry-run --outdir <tmp>, then grep -c "RLS initialized:" (== 1).
+    // ./client is deliberately absent: it is React/browser-only and never enters the worker.
+    "alias": {
+        "@ottabase/ottaorm": "../../packages/ottaorm/src/index.ts",
+        "@ottabase/ottaorm/models": "../../packages/ottaorm/src/models/index.ts",
+        "@ottabase/ottaorm/base": "../../packages/ottaorm/src/base/index.ts",
+    },
+
+    // Minify the worker bundle.
+    // Safe: models resolve via `static entity` strings, never constructor.name.
+    "minify": true,
+    // Upload source maps so Workers Logs/traces symbolicate stack traces against
+    // original sources (minified positions are useless otherwise).
+    "upload_source_maps": true,
+
+    // Observability - logging configuration
+    "observability": {
+        "enabled": false, // legacy key; use logs.enabled instead;
+        "head_sampling_rate": 1,
+        "logs": {
+            "enabled": true,
+            "head_sampling_rate": 1,
+            "persist": true,
+            "invocation_logs": true,
+        },
+        "traces": {
+            "enabled": true,
+            "persist": true,
+            "head_sampling_rate": 1,
+        },
+    },
+
+    // TOP LEVEL BINDINGS (available in all environments unless overridden in env.*)
+    // This is required for local development to define the shape of bindings and enable Wrangler features (e.g. `wrangler dev` with real D1/KV/R2/Queue emulation).
+    // Preview and prod use the env.production/env.preview overrides, whose placeholders `otta deploy` fills with the
+    // real Cloudflare resource ids at deploy time, so the placeholders are intentional and should not be edited.
+
+    // D1 Database bindings
+    // Local dev: Uses local SQLite file (.wrangler/state/v3/d1)
+    // Preview/Prod: the env blocks' placeholders, filled by otta deploy – do not edit placeholder values
+    "d1_databases": [
+        {
+            "binding": "OBCF_D1",
+            "database_name": "ottabase-portfolio-db",
+            "database_id": "OTTABASE_PORTFOLIO_YOUR_D1_DATABASE_ID", // YOUR_* = local dev only, never filled by otta deploy; Wrangler uses local simulator regardless of this value
+            "preview_database_id": "preview", // Uses preview DB for `wrangler dev --remote`
+        },
+    ],
+
+    // KV Namespace bindings
+    // Local dev: Uses local KV storage (.wrangler/state/v3/kv)
+    // Preview/Prod: the env blocks' placeholders, filled by otta deploy – do not edit placeholder values
+    "kv_namespaces": [
+        {
+            "binding": "OBCF_KV",
+            "id": "OTTABASE_PORTFOLIO_YOUR_KV_NAMESPACE_ID", // YOUR_* = local dev only, never filled by otta deploy; Wrangler uses local simulator regardless of this value
+            "preview_id": "OTTABASE_PORTFOLIO_YOUR_KV_PREVIEW_ID", // YOUR_* = local dev only, never filled by otta deploy
+        },
+    ],
+
+    // R2 Bucket bindings: one bucket per kind of data, because a bucket is the unit of exposure.
+    // Local dev: Uses local R2 storage (.wrangler/state/v3/r2)
+    // Preview/Prod: Uses real Cloudflare R2 buckets (`pnpm cf:setup` / `otta deploy` create all three)
+    //   OBCF_R2          public files only: every object in it is public by definition, served by key
+    //                    (/api/files/public/* or the bucket's custom domain, see R2_PUBLIC_URL)
+    //   OBCF_R2_PRIVATE  members/owner files and system artifacts; never served by key
+    //   OBCF_R2_VAULT    Vault backups only; no route reads it
+    "r2_buckets": [
+        {
+            "binding": "OBCF_R2",
+            "bucket_name": "ottabase-portfolio-bucket", // Create with: wrangler r2 bucket create ottabase-portfolio-bucket
+            "preview_bucket_name": "ottabase-portfolio-bucket-preview", // Create with: wrangler r2 bucket create ottabase-portfolio-bucket-preview
+        },
+        {
+            "binding": "OBCF_R2_PRIVATE",
+            "bucket_name": "ottabase-portfolio-files-private",
+            "preview_bucket_name": "ottabase-portfolio-files-private-preview",
+        },
+        {
+            "binding": "OBCF_R2_VAULT",
+            "bucket_name": "ottabase-portfolio-vault",
+            "preview_bucket_name": "ottabase-portfolio-vault-preview",
+        },
+    ],
+
+    // Analytics Engine: event tracking (datasets auto-created on first write)
+    // Ensure to make these https://dash.cloudflare.com/<your-account-id>/workers/analytics-engine
+    "analytics_engine_datasets": [
+        {
+            "dataset": "core_events",
+            "binding": "OBCF_ANALYTICS_CORE",
+        },
+        {
+            "dataset": "shortlink_clicks",
+            "binding": "OBCF_ANALYTICS_SHORTLINKS",
+        },
+        {
+            "dataset": "referral_clicks",
+            "binding": "OBCF_ANALYTICS_REFERRALS",
+        },
+    ],
+
+    // Queue bindings for async message processing
+    // Local dev: Uses local queue storage
+    // Preview/Prod: Uses real Cloudflare Queue
+    //
+    // A producer only fills the queue. The `consumers` entry is what runs this Worker's `queue()`
+    // handler (cloudflare-worker.ts) on the jobs; without it every dispatched job (queued events,
+    // Beacon incident mail, ...) sits unprocessed and nothing reports an error. A queue has at most
+    // ONE consumer, and `queues` is not inherited by `env.*`, so every environment below repeats
+    // both lists (packages/scripts/src/__tests__/cf-app.test.ts keeps them paired).
+    //
+    // `max_batch_size: 1`: a batch is ONE invocation, sharing its 1000 D1 queries, CPU and wall
+    // time. Every job (a `cron:run` task, an `events:deliver` fan-out) is sized to have one alone.
+    "queues": {
+        "producers": [
+            {
+                "binding": "OBCF_QUEUE",
+                "queue": "ottabase-portfolio-queue", // Create with: wrangler queues create ottabase-portfolio-queue
+            },
+        ],
+        "consumers": [
+            {
+                "queue": "ottabase-portfolio-queue",
+                "max_batch_size": 1,
+                "max_batch_timeout": 2,
+            },
+        ],
+    },
+
+    // Cloudflare Email Service: transactional mail through a binding, no API key.
+    // Off until you uncomment it, because a binding the account is not ready for must not get in
+    // the way of a first deploy. To turn it on:
+    //   1. Onboard your sending domain under Email Sending in the Cloudflare dashboard (the domain
+    //      must use Cloudflare DNS; sending to anyone but verified addresses needs Workers Paid).
+    //   2. Uncomment the block below AND the same block in each env.* you deploy (bindings are not
+    //      inherited by env blocks), then run `pnpm cf-typegen`.
+    //   3. Set EMAIL_FROM to an address on that domain.
+    // Sign-in links, resets, invites, receipts and alerts then go through it (the transactional
+    // stream, worker/lib/email-provider.ts). Campaigns, newsletters and lifecycle sequences never
+    // do: Cloudflare accepts transactional mail only, so the bulk stream needs SES, Resend or SMTP
+    // (EMAIL_BULK_PROVIDER names one). Local dev logs the mail instead of sending it; the dev trap
+    // (DEV_EMAIL_TRAP_ENABLED) wins there anyway.
+    // "send_email": [
+    //     {
+    //         "name": "OBCF_EMAIL",
+    //     },
+    // ],
+
+    // Rate Limiting bindings
+    // Note: Rate limiting works differently in local dev vs production
+    // Local dev: Uses simulated rate limiting with local state
+    // Preview/Prod: Uses real Cloudflare Rate Limiting
+    "unsafe": {
+        "bindings": [
+            {
+                "name": "OBCF_RATE_LIMITER",
+                "type": "ratelimit",
+                "namespace_id": "3003", // For local dev, can use any INT value
+                "simple": {
+                    "limit": 10, // 10 requests
+                    "period": 60, // per 60 seconds
+                },
+            },
+            // Uploads have a limiter of their own (POST /api/files, the avatar route): 60 per minute
+            // per user, so a bulk media-library upload goes through. Size caps and the storage quota
+            // are what bound the volume.
+            {
+                "name": "OBCF_RATE_LIMITER_UPLOADS",
+                "type": "ratelimit",
+                "namespace_id": "3004",
+                "simple": {
+                    "limit": 60,
+                    "period": 60,
+                },
+            },
+        ],
+    },
+
+    // Workers AI binding — direct access to Cloudflare AI models.
+    //
+    // CURRENTLY UNREAD BY APPLICATION CODE. It was the `@ottabase/cf-ai` demo's binding; that
+    // package is gone and @ottabase/ottaai reaches providers through AI Gateway instead.
+    // Kept because this is the intended seam for Cloudflare-billed inference (`workers-ai` is
+    // registered as a PLATFORM-ONLY provider precisely because it needs this binding or the
+    // AI Gateway REST API, not the provider-native proxy shape). Binding it costs nothing and
+    // avoids a wrangler change when that transport lands. Delete it if you never want it.
+    // @see https://developers.cloudflare.com/workers-ai/
+    "ai": {
+        "binding": "OBCF_AI",
+    },
+
+    // Browser Rendering API — headless Chromium via @cloudflare/puppeteer.
+    // Enable Browser Rendering for the deployed Worker in the Cloudflare dashboard.
+    "browser": {
+        "binding": "OBCF_BROWSER",
+    },
+
+    // Version metadata: which build is running (version id, deploy tag, creation time). Shown on
+    // /admin readiness and in the Fleet report. CI deploys with `--tag <short sha>`, so the tag is
+    // the commit. Bindings are not inherited by named envs, so each env block repeats it.
+    // @see https://developers.cloudflare.com/workers/runtime-apis/bindings/version-metadata/
+    "version_metadata": {
+        "binding": "OBCF_VERSION",
+    },
+
+    // Images binding: the WebP variants (thumb/card/full) the files service makes at upload, and
+    // the edge optimization pass for @ottabase/screenshot (local dev runs it through sharp).
+    // Counts against Cloudflare Images transformations (free tier: 5,000/month; up to three per
+    // uploaded image). Remove it and uploads keep only their original, screenshots are served as
+    // Chrome encodes them. Not inherited by named envs, so each env block repeats it.
+    // @see https://developers.cloudflare.com/images/transform-images/bindings/
+    "images": {
+        "binding": "OBCF_IMAGES",
+    },
+
+    // Durable Objects bindings for real-time features
+    "durable_objects": {
+        "bindings": [
+            {
+                "name": "OBCF_REALTIME",
+                "class_name": "RealtimeActor", // DOs are scoped per-worker. So inherently isolated
+            },
+        ],
+    },
+
+    // Migrations for Durable Objects
+    // NOTE: `migrations` is a top-level-only Wrangler key (cannot live under `env.*`).
+    "migrations": [
+        {
+            "tag": "v1",
+            "new_sqlite_classes": ["RealtimeActor"],
+        },
+        {
+            "tag": "v2",
+            "new_sqlite_classes": ["WebhookEndpointQuota"],
+        },
+        {
+            // The webhook endpoint quota enforced a licensed endpoint limit; webhooks are free now.
+            "tag": "v3",
+            "deleted_classes": ["WebhookEndpointQuota"],
+        },
+    ],
+
+    // Static assets configuration
+    // Local worker development starts alongside Vite, so point Wrangler at the
+    // source-controlled public/ directory. Named preview/production environments
+    // override this with dist/ after their explicit build step. This keeps a clean
+    // checkout runnable without creating a fake dist/index.html.
+    "assets": {
+        "directory": "public",
+        "binding": "OBCF_ASSETS", // Per-deployment binding
+    },
+
+    // Environment variables
+    // Top-level development variables; named environments redeclare their own vars below.
+    "vars": {
+        "ENVIRONMENT": "development",
+        "NODE_ENV": "production",
+        "OTTAORM_MAX_ALL_ROWS": "5000",
+        // Local dev only: lets @ottabase/auth fall back to its built-in insecure signing
+        // secret when AUTH_SECRET is unset. Intentionally NOT set in env.production, so a
+        // production deploy without AUTH_SECRET fails closed instead of using a public secret.
+        "AUTH_ALLOW_INSECURE_DEV_SECRET": "true",
+        // Base URL of the PUBLIC files bucket. The Worker's fallback route works everywhere (same
+        // origin); in production point it at the bucket's custom domain, ideally on a separate
+        // registrable domain for user content: https://files.example-usercontent.com
+        // Unset (as in the named envs below) means the same fallback.
+        "R2_PUBLIC_URL": "/api/files/public",
+        // Cloudflare Turnstile, the bot check on public forms: the widget's site key (public, so it
+        // lives here) with TURNSTILE_SECRET_KEY set as a secret. Checks run only when both are set;
+        // empty is off. Each env below has its own, so a deploy never inherits the local one.
+        // Cloudflare's test keys (always pass: 1x00000000000000000000AA and secret
+        // 1x0000000000000000000000000000000AA) work on localhost.
+        "TURNSTILE_SITE_KEY": "",
+        // CLOUDFLARE_ACCOUNT_ID: // Set in env.production/env.preview vars (a placeholder otta deploy fills)
+    },
+
+    // Local development settings
+    "dev": {
+        "ip": "127.0.0.1",
+        "port": 3007,
+        "local_protocol": "http",
+    },
+
+    // Environment-specific overrides
+    "env": {
+        "production": {
+            "vars": {
+                "ENVIRONMENT": "production",
+                "NODE_ENV": "production",
+                "OTTAORM_MAX_ALL_ROWS": "5000",
+                "TURNSTILE_SITE_KEY": "", // Paste the widget's site key; TURNSTILE_SECRET_KEY is a secret
+                // For Analytics (Workers Analytics Engine): a placeholder otta deploy fills at deploy; add CLOUDFLARE_ANALYTICS_API_TOKEN via wrangler secret put or CF Dash > Worker > Settings > Secrets
+                "CLOUDFLARE_ACCOUNT_ID": "CLOUDFLARE_ACCOUNT_ID",
+            },
+            "unsafe": {
+                "bindings": [
+                    {
+                        "name": "OBCF_RATE_LIMITER",
+                        "type": "ratelimit",
+                        "namespace_id": "3003", // INT ID for production rate limiter. Ensure to change for diff app
+                        "simple": {
+                            "limit": 10,
+                            "period": 60,
+                        },
+                    },
+                    {
+                        "name": "OBCF_RATE_LIMITER_UPLOADS",
+                        "type": "ratelimit",
+                        "namespace_id": "3004",
+                        "simple": {
+                            "limit": 60,
+                            "period": 60,
+                        },
+                    },
+                ],
+            },
+            "durable_objects": {
+                "bindings": [
+                    {
+                        "name": "OBCF_REALTIME",
+                        "class_name": "RealtimeActor",
+                    },
+                ],
+            },
+            // Production assets
+            "assets": {
+                "binding": "OBCF_ASSETS",
+                "directory": "dist",
+            },
+            // Production D1 – the placeholder names the value; otta deploy fills in the real UUID at deploy time
+            // Any name works (e.g. "MY_DB_ID") — give CI a value of that name (build variable or secret)
+            // Two apps using the same value → same secret → same real ID → shared DB; different values → isolated
+            "d1_databases": [
+                {
+                    "binding": "OBCF_D1",
+                    "database_name": "ottabase-portfolio-db",
+                    "database_id": "OTTABASE_PORTFOLIO_D1_DATABASE_ID",
+                },
+            ],
+            // Production KV – the placeholder names the value; otta deploy fills it at deploy time
+            "version_metadata": { "binding": "OBCF_VERSION" },
+            "images": { "binding": "OBCF_IMAGES" },
+            "ai": { "binding": "OBCF_AI" },
+            "browser": { "binding": "OBCF_BROWSER" },
+            "kv_namespaces": [
+                {
+                    "binding": "OBCF_KV",
+                    "id": "OTTABASE_PORTFOLIO_KV_NAMESPACE_ID",
+                },
+            ],
+            // Production R2 Bucket
+            "r2_buckets": [
+                {
+                    "binding": "OBCF_R2",
+                    "bucket_name": "ottabase-portfolio-bucket", // Update if using a different bucket or app-prefixed bucket for isolation (e.g. app1-ottabase-bucket)
+                },
+                {
+                    "binding": "OBCF_R2_PRIVATE",
+                    "bucket_name": "ottabase-portfolio-files-private",
+                },
+                {
+                    "binding": "OBCF_R2_VAULT",
+                    "bucket_name": "ottabase-portfolio-vault",
+                },
+            ],
+            // Production Queue: producer AND consumer (see the top-level queues comment). Keep the
+            // two queue names equal, and change both when isolating per app (e.g. app1-ottabase-queue).
+            "queues": {
+                "producers": [
+                    {
+                        "binding": "OBCF_QUEUE",
+                        "queue": "ottabase-portfolio-queue", // Update if using a different queue or app-prefixed queue for isolation (e.g. app1-ottabase-queue)
+                    },
+                ],
+                "consumers": [
+                    {
+                        "queue": "ottabase-portfolio-queue",
+                        "max_batch_size": 1,
+                        "max_batch_timeout": 2,
+                    },
+                ],
+            },
+            // Cloudflare Email Service for transactional mail: see the top-level send_email comment.
+            // "send_email": [
+            //     {
+            //         "name": "OBCF_EMAIL",
+            //     },
+            // ],
+            // Production analytics datasets (auto-created on first write)
+            // Ensure to make these https://dash.cloudflare.com/<your-account-id>/workers/analytics-engine
+            "analytics_engine_datasets": [
+                {
+                    "dataset": "core_events",
+                    "binding": "OBCF_ANALYTICS_CORE",
+                },
+                {
+                    "dataset": "shortlink_clicks",
+                    "binding": "OBCF_ANALYTICS_SHORTLINKS",
+                },
+                {
+                    "dataset": "referral_clicks",
+                    "binding": "OBCF_ANALYTICS_REFERRALS",
+                },
+            ],
+        },
+        // Local staging topology. The app launcher always runs this with --local;
+        // wiring these resource names into deployment CI is a separate operation.
+        "staging": {
+            "vars": {
+                "ENVIRONMENT": "staging",
+                "NODE_ENV": "production",
+                "OTTAORM_MAX_ALL_ROWS": "5000",
+                "TURNSTILE_SITE_KEY": "", // Paste the widget's site key; TURNSTILE_SECRET_KEY is a secret
+            },
+            "unsafe": {
+                "bindings": [
+                    {
+                        "name": "OBCF_RATE_LIMITER",
+                        "type": "ratelimit",
+                        "namespace_id": "3007",
+                        "simple": {
+                            "limit": 10,
+                            "period": 60,
+                        },
+                    },
+                    {
+                        "name": "OBCF_RATE_LIMITER_UPLOADS",
+                        "type": "ratelimit",
+                        "namespace_id": "3008",
+                        "simple": {
+                            "limit": 60,
+                            "period": 60,
+                        },
+                    },
+                ],
+            },
+            "durable_objects": {
+                "bindings": [
+                    {
+                        "name": "OBCF_REALTIME",
+                        "class_name": "RealtimeActor",
+                    },
+                ],
+            },
+            "assets": {
+                "binding": "OBCF_ASSETS",
+                "directory": "dist",
+            },
+            "d1_databases": [
+                {
+                    "binding": "OBCF_D1",
+                    "database_name": "ottabase-portfolio-db-staging",
+                    "database_id": "OTTABASE_PORTFOLIO_YOUR_STAGING_D1_DATABASE_ID",
+                },
+            ],
+            "version_metadata": { "binding": "OBCF_VERSION" },
+            "images": { "binding": "OBCF_IMAGES" },
+            "ai": { "binding": "OBCF_AI" },
+            "browser": { "binding": "OBCF_BROWSER" },
+            "kv_namespaces": [
+                {
+                    "binding": "OBCF_KV",
+                    "id": "OTTABASE_PORTFOLIO_YOUR_STAGING_KV_NAMESPACE_ID",
+                },
+            ],
+            "r2_buckets": [
+                {
+                    "binding": "OBCF_R2",
+                    "bucket_name": "ottabase-portfolio-bucket-staging",
+                },
+                {
+                    "binding": "OBCF_R2_PRIVATE",
+                    "bucket_name": "ottabase-portfolio-files-private-staging",
+                },
+                {
+                    "binding": "OBCF_R2_VAULT",
+                    "bucket_name": "ottabase-portfolio-vault-staging",
+                },
+            ],
+            "queues": {
+                "producers": [
+                    {
+                        "binding": "OBCF_QUEUE",
+                        "queue": "ottabase-portfolio-queue-staging",
+                    },
+                ],
+                "consumers": [
+                    {
+                        "queue": "ottabase-portfolio-queue-staging",
+                        "max_batch_size": 1,
+                        "max_batch_timeout": 2,
+                    },
+                ],
+            },
+            // Cloudflare Email Service for transactional mail: see the top-level send_email comment.
+            // "send_email": [
+            //     {
+            //         "name": "OBCF_EMAIL",
+            //     },
+            // ],
+            "analytics_engine_datasets": [
+                {
+                    "binding": "OBCF_ANALYTICS_CORE",
+                    "dataset": "core_events_staging",
+                },
+                {
+                    "binding": "OBCF_ANALYTICS_SHORTLINKS",
+                    "dataset": "shortlink_clicks_staging",
+                },
+                {
+                    "binding": "OBCF_ANALYTICS_REFERRALS",
+                    "dataset": "referral_clicks_staging",
+                },
+            ],
+        },
+        // PR preview (otta deploy --preview pr-<N>: its own Worker <name>-pr-<N>) – placeholders filled at deploy time
+        "preview": {
+            "vars": {
+                "ENVIRONMENT": "preview",
+                "NODE_ENV": "production",
+                "OTTAORM_MAX_ALL_ROWS": "5000",
+                "TURNSTILE_SITE_KEY": "", // Paste the widget's site key; TURNSTILE_SECRET_KEY is a secret
+                // For Analytics (WAE): a placeholder otta deploy fills at deploy
+                "CLOUDFLARE_ACCOUNT_ID": "CLOUDFLARE_ACCOUNT_ID",
+            },
+            "unsafe": {
+                "bindings": [
+                    {
+                        "name": "OBCF_RATE_LIMITER",
+                        "type": "ratelimit",
+                        "namespace_id": "3009", // Ensure to use a different namespace_id for preview (and also for another app) to avoid conflicts with prod rate limiter
+                        "simple": {
+                            "limit": 10,
+                            "period": 60,
+                        },
+                    },
+                    {
+                        "name": "OBCF_RATE_LIMITER_UPLOADS",
+                        "type": "ratelimit",
+                        "namespace_id": "3010",
+                        "simple": {
+                            "limit": 60,
+                            "period": 60,
+                        },
+                    },
+                ],
+            },
+            "durable_objects": {
+                "bindings": [
+                    {
+                        "name": "OBCF_REALTIME",
+                        "class_name": "RealtimeActor",
+                    },
+                ],
+            },
+            "assets": {
+                "binding": "OBCF_ASSETS",
+                "directory": "dist",
+            },
+            // Preview D1 – the placeholder names the value; otta deploy fills it at deploy time
+            "d1_databases": [
+                {
+                    "binding": "OBCF_D1",
+                    "database_name": "ottabase-portfolio-db-preview",
+                    "database_id": "OTTABASE_PORTFOLIO_D1_PREVIEW_DATABASE_ID",
+                },
+            ],
+            // Preview KV – the placeholder names the value; otta deploy fills it at deploy time
+            "version_metadata": { "binding": "OBCF_VERSION" },
+            "images": { "binding": "OBCF_IMAGES" },
+            "ai": { "binding": "OBCF_AI" },
+            "browser": { "binding": "OBCF_BROWSER" },
+            "kv_namespaces": [
+                {
+                    "binding": "OBCF_KV",
+                    "id": "OTTABASE_PORTFOLIO_KV_PREVIEW_NAMESPACE_ID",
+                },
+            ],
+            "r2_buckets": [
+                {
+                    "binding": "OBCF_R2",
+                    "bucket_name": "ottabase-portfolio-bucket-preview",
+                },
+                {
+                    "binding": "OBCF_R2_PRIVATE",
+                    "bucket_name": "ottabase-portfolio-files-private-preview",
+                },
+                {
+                    "binding": "OBCF_R2_VAULT",
+                    "bucket_name": "ottabase-portfolio-vault-preview",
+                },
+            ],
+            // Preview queue - create with: wrangler queues create ottabase-portfolio-queue-preview
+            "queues": {
+                "producers": [
+                    {
+                        "binding": "OBCF_QUEUE",
+                        "queue": "ottabase-portfolio-queue-preview",
+                    },
+                ],
+                "consumers": [
+                    {
+                        "queue": "ottabase-portfolio-queue-preview",
+                        "max_batch_size": 1,
+                        "max_batch_timeout": 2,
+                    },
+                ],
+            },
+            // Cloudflare Email Service for transactional mail: see the top-level send_email comment.
+            // "send_email": [
+            //     {
+            //         "name": "OBCF_EMAIL",
+            //     },
+            // ],
+            // Preview analytics datasets (auto-created on first write; isolated from production)
+            "analytics_engine_datasets": [
+                {
+                    "binding": "OBCF_ANALYTICS_CORE",
+                    "dataset": "core_events_preview",
+                },
+                {
+                    "binding": "OBCF_ANALYTICS_SHORTLINKS",
+                    "dataset": "shortlink_clicks_preview",
+                },
+                {
+                    "binding": "OBCF_ANALYTICS_REFERRALS",
+                    "dataset": "referral_clicks_preview",
+                },
+            ],
+        },
+    },
+}

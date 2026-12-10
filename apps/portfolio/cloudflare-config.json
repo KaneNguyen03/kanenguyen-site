@@ -1,0 +1,15 @@
+{
+    "$schema": "../../schemas/cloudflare-config.schema.json",
+    "deployable": true,
+    "previewDeployable": true,
+    "appType": "vite",
+    "buildCommand": "build",
+    "workerBuildCommand": null,
+    "verifyPaths": ["dist", "cloudflare-worker.ts"],
+    "wranglerConfig": "wrangler.jsonc",
+    "wranglerEnv": "production",
+    "healthCheckPath": "/api/health",
+    "requiresSecrets": [],
+    "requiresPreviewSecrets": [],
+    "$comment": "The app's deploy manifest, read by otta deploy wherever it runs (terminal, Workers Builds, GitHub Actions). Placeholders in wrangler.jsonc are found on their own; requiresSecrets lists only names CI must have beyond them."
+}

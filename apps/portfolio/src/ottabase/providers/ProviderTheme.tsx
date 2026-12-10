@@ -1,0 +1,82 @@
+import type { BrandTheme, ResolvedBrandTheme } from '@ottabase/brand-engine';
+import { useBrand } from '@ottabase/brand-engine-react';
+import type { LayoutConfig } from '@ottabase/ottalayout';
+import { useLocalStorage } from '@ottabase/ui';
+import { useCallback, useMemo } from 'react';
+import { ThemeProviderContext } from './ThemeContext';
+
+const LAYOUT_OVERRIDES_KEY = 'ottabase.layout-overrides';
+const NO_OVERRIDES: Partial<LayoutConfig> = {};
+
+type ThemeProviderProps = {
+    children: React.ReactNode;
+};
+
+function mergeLayout(base: LayoutConfig | undefined | null, overrides: Partial<LayoutConfig>): LayoutConfig | null {
+    if (!base) return null;
+    if (Object.keys(overrides).length === 0) return base;
+    return { ...base, ...overrides };
+}
+
+/** Theme is app-level (Brand Engine). User can only switch light/dark. */
+export function ThemeProvider({ children }: ThemeProviderProps) {
+    const { config } = useBrand();
+    const [layoutOverrides, setLayoutOverrides] = useLocalStorage(LAYOUT_OVERRIDES_KEY, NO_OVERRIDES);
+
+    const {
+        theme: themeBase,
+        config: brandConfig,
+        resolved,
+    } = useMemo(() => {
+        if (!config) {
+            console.warn('[ThemeProvider] No config from BrandProvider');
+            return {
+                theme: 'default',
+                config: {} as BrandTheme,
+                resolved: null as ResolvedBrandTheme | null,
+            };
+        }
+
+        // BrandProvider already resolved the appropriate theme for current mode
+        const r = config.theme;
+        const syntheticConfig = {
+            name: r.name,
+            tokens: {
+                color: { light: r.colors, dark: r.colors },
+                typography: r.typography,
+                spacing: r.spacing,
+                radius: r.radius,
+                shadow: r.shadows,
+                motion: r.motion,
+            },
+            layout: r.layout,
+            cursors: r.cursors,
+        } as BrandTheme;
+
+        return {
+            theme: r.name,
+            config: syntheticConfig,
+            resolved: r,
+        };
+    }, [config]);
+
+    // Removing the key falls back to no overrides
+    const resetLayoutOverrides = useCallback(() => setLayoutOverrides(undefined), [setLayoutOverrides]);
+
+    const layout = useMemo(() => mergeLayout(resolved?.layout, layoutOverrides), [resolved?.layout, layoutOverrides]);
+
+    const value = useMemo(
+        () => ({
+            theme: themeBase,
+            config: brandConfig,
+            resolved,
+            layout,
+            layoutOverrides,
+            setLayoutOverrides,
+            resetLayoutOverrides,
+        }),
+        [themeBase, brandConfig, resolved, layout, layoutOverrides, setLayoutOverrides, resetLayoutOverrides],
+    );
+
+    return <ThemeProviderContext.Provider value={value}>{children}</ThemeProviderContext.Provider>;
+}

@@ -1,0 +1,41 @@
+{
+    "ottablog": {
+        "description": "The blog, the changelog and the studio: pages, admin pages, worker routes, SEO and theme injection.",
+        "paths": [
+            "src/pages/blog",
+            "src/pages/changelog",
+            "src/pages/studio",
+            "src/pages/admin/content/blog",
+            "src/pages/admin/content/changelog",
+            "src/ottabase/blog",
+            "src/hooks/blogHooks.ts",
+            "src/types/blog.ts",
+            "src/components/editor/CrosspostsField.tsx",
+            "worker/routes/blog.ts",
+            "worker/lib/blog-seo-inject.ts",
+            "worker/lib/blog-theme-inject.ts",
+            "worker/lib/content-guard.ts",
+            "worker/lib/__tests__/blog-seo-inject.test.ts",
+            "worker/lib/__tests__/blog-theme-inject.test.ts",
+            "worker/lib/__tests__/content-guard.test.ts",
+            "worker/routes/__tests__/blog-unlock.test.ts"
+        ]
+    },
+    "comments": {
+        "description": "Comments on blog posts. Their security context resolves the post, so they go with the blog.",
+        "needs": [
+            "ottablog"
+        ],
+        "paths": [
+            "src/hooks/commentHooks.ts",
+            "src/pages/admin/content/comments"
+        ]
+    },
+    "legal": {
+        "description": "The legal pages and the config they render from.",
+        "paths": [
+            "src/pages/legal",
+            "ottabase/legal.config.ts"
+        ]
+    }
+}

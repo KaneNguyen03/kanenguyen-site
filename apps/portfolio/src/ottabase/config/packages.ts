@@ -1,0 +1,68 @@
+/**
+ * Packages installed in this app — the CLIENT half.
+ *
+ * The authoritative list is `ottabase/packages.ts`, which cannot be imported here: a
+ * manifest carries server wiring (session resolution, route factories, model classes) that
+ * has no place in a browser bundle. So each package also has a small client descriptor:
+ * its key, the admin pages it renders and its other pages. The router mounts them and the
+ * account menu links the pages that carry a `menu` entry, so `otta add` writes this file
+ * and nothing else in `src/`. `ottabase/__tests__/packages-registration.test.ts` fails if
+ * the two lists drift, which is what keeps the duplication honest.
+ *
+ * INSTALLED, NOT LICENSED: a Premium Package's page stays reachable with its license
+ * lapsed, rendering its upsell, because the operator needs a route to the screen that
+ * fixes it. The server refuses the data either way.
+ */
+import {
+    definePackageClient,
+    installedPackages,
+    packageAdminPages,
+    packageNotices,
+    packageRoutes,
+} from '@ottabase/kernel/client';
+import { MessageSquare } from 'lucide-react';
+
+export const CLIENT_PACKAGES = [
+    definePackageClient({ key: 'core' }),
+    definePackageClient({ key: 'app' }),
+    definePackageClient({ key: 'brand-engine' }),
+    definePackageClient({ key: 'ottablog' }),
+    definePackageClient({
+        key: 'comments',
+        adminPages: [
+            {
+                path: '/admin/content/comments',
+                title: 'Comments',
+                description: 'Approve guest comments waiting for review, and restore hidden ones.',
+                icon: MessageSquare,
+                group: 'content',
+                // An org admin moderates their own org's posts; in platform scope, the platform blog.
+                scope: 'org',
+                load: () => import('@/pages/admin/content/comments/AdminCommentsPage'),
+                exportName: 'AdminCommentsPage',
+            },
+        ],
+    }),
+    definePackageClient({ key: 'legal' }),
+];
+
+/** `{ [key]: true }` for every installed package: gates routes, nav and layout chrome. */
+export const PACKAGES_ENABLED: Record<string, boolean> = installedPackages(CLIENT_PACKAGES);
+
+export function isPackageInstalled(key: string): boolean {
+    return PACKAGES_ENABLED[key] === true;
+}
+
+/** Every admin page a package renders, tagged with its package key. Drives the router and the nav. */
+export const PACKAGE_ADMIN_PAGES = packageAdminPages(CLIENT_PACKAGES);
+
+/** Every other page a package renders. Drives the router. */
+export const PACKAGE_ROUTES = packageRoutes(CLIENT_PACKAGES);
+
+/** Every URL notice a package may redirect with, namespaced `key.code`. Merged into `config/notices.ts`. */
+export const PACKAGE_NOTICES = packageNotices(CLIENT_PACKAGES);
+
+/** The package pages linked from the signed-in account menu, in list order. */
+export const PACKAGE_ACCOUNT_LINKS = PACKAGE_ROUTES.flatMap((route) =>
+    route.menu ? [{ path: route.path, title: route.menu.title, icon: route.menu.icon, pkg: route.pkg }] : [],
+);
