@@ -408,7 +408,7 @@ scoped to the account with Workers Scripts, D1 and Workers KV edit rights and no
 - **Must not change:** `apps/**`, `packages/**`.
 - **Verification:** unit tests: a good candidate passes, and each broken one fails exactly its check. Live: three dry
   runs on three days' real feeds, their reports in the comment.
-- **Size:** about 550 (estimate, from the writer study's check definitions).
+- **Size:** about 550 (estimate, from the check definitions in [the writer study](writer-study.md)).
 
 ### 10b. `feat(writer): content checks against the sources, in both languages`
 
@@ -416,7 +416,7 @@ scoped to the account with Workers Scripts, D1 and Workers KV edit rights and no
   version, date and API name found in a cited source; a second model, with no tools, labels each sentence against the
   sources, and code verifies every quotation it gives; no topic repeated within a window. The English post is written
   from the sources and the Vietnamese one from the English: the claim and hard-token checks run on both, the overlap
-  check on the English. Thresholds start from the writer study's values and are set from dry runs.
+  check on the English. Thresholds start from [the writer study](writer-study.md)'s values and are set from dry runs.
 - **Depends on:** 10a.
 - **May touch:** `site/writer/**`, `site/docs/writer.md`.
 - **Must not change:** `apps/**`, `packages/**`.
@@ -434,7 +434,7 @@ scoped to the account with Workers Scripts, D1 and Workers KV edit rights and no
   - Stopping: a stop file read at the start of each run, and the site key's rotation.
   - The scheduled start: the scheduler starts the writing agent on the build server (K2) from an installed copy of a
     merged commit, never a worktree, as its own OS user, with the site key readable only by the checking script's user
-    (the writer study's two-user split). Creating those users is a root action on the build server: Kane's, asked
+    ([the writer study](writer-study.md)'s two-user split). Creating those users is a root action on the build server: Kane's, asked
     first. The scheduler entry is created switched off; 11 switches it on after the cutover.
 - **Depends on:** 10b.
 - **May touch:** `site/writer/**`, `site/docs/writer.md`.

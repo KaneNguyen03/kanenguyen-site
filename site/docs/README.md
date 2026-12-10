@@ -9,6 +9,7 @@ The site's own documents, all of them, in one place. Everything else in this rep
 | [What the trial settled](trial-findings.md) | The findings the plan relies on, with their evidence and the corrections applied; what is not verified yet. |
 | [Decisions](decisions.md)                 | Kane's decisions, dated, and the coordinator's choices he may change.                                         |
 | [Rules](rules.md)                         | What every pull request, its builder and its reviewer are held to.                                            |
+| [The writer study](writer-study.md)       | The parts of the two writer studies that 10a and 10b are built from, copied word for word.                    |
 
 Pages to come, each added with its line by the pull request that writes it: `database.md` (4), `update.md` (12),
 `writer.md` (10a), `runbook.md` (11).

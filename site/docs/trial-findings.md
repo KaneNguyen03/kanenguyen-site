@@ -11,8 +11,9 @@ throughout. The [plan](plan.md) relies on the findings below and on nothing else
 | ------------ | ----------------------------------------------------------------------------------------------------------------------------------- |
 | `repo:`      | This repository at `23a98342`. Outside the files that commit removed, it is identical to upstream `ff3bd080`.                     |
 | `ff3bd080:`  | A file upstream had at `ff3bd080` that `23a98342` removed (`git show ff3bd080:<path>`).                                             |
-| `trial:`     | The trial's evidence folder (`report.md`, `logs/`, `patches/`, `screenshots/`, `blog/`, `d1-workaround/`, `tools/`), kept read-only on the build server by the coordinator. Not in this repository. |
-| `corr. #N`   | Item N of the 36 corrections to the trial report, kept with the trial's evidence.                                                   |
+| `trial:`     | `trial/` in the coordinator's evidence folder: the trial's `report.md`, `logs/`, `patches/`, `screenshots/`, `blog/`, `d1-workaround/` and `tools/`, without the raw system-call traces (none is cited). The folder is on the build server, outside any temporary folder, with a second copy on the coordinator's own machine. Not in this repository. |
+| `corr. #N`   | Item N of the 36 corrections to the trial report: `studies/report-corrections.md` in the coordinator's evidence folder.             |
+| `studies/`   | The three earlier studies, `studies/portfolio-inventory.json`, `studies/writer-design.json` and `studies/blog-job-research.json`, in the same folder. What the writer entries build from is copied into [the writer study](writer-study.md). |
 
 ## Findings the later pull requests depend on
 
