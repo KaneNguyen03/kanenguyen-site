@@ -601,6 +601,7 @@ Litmus test: needed on day one of building, OSS. Needed once paying customers ar
 
 ## Docs
 
+- [kanenguyen.com: the plan, decisions and rules](./site/docs/README.md)
 - [Architecture](./ARCHITECTURE.md)
 - [Changelog](./CHANGELOG.md)
 - [Contributing Guide](./.github/CONTRIBUTING.md)

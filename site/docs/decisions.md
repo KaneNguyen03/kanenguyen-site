@@ -1,0 +1,124 @@
+# Decisions
+
+Three kinds of decision hold this repository's plan in place:
+
+- **Kane's.** His picks from options the coordinator showed him. The quoted Vietnamese is exactly what he chose, the
+  English after it is a gloss, and anything beyond his words is marked **(coordinator)**.
+- **Open for Kane.** Questions only he can answer, each with the entry that waits for it. Nothing in them is in force
+  until he answers.
+- **The coordinator's.** Choices Kane may change. A change is recorded here, dated, before the pull request it affects
+  is built.
+
+## Kane's decisions
+
+| #  | Date        | Kane's choice                                                | English gloss                                                                          |
+| -- | ----------- | ------------------------------------------------------------ | -------------------------------------------------------------------------------------- |
+| K1 | 9 Dec 2026  | "Tự đăng khi qua hết kiểm tra tự động"                       | Posts are published by themselves once every automatic check passes.                   |
+| K2 | 9 Dec 2026  | "Agent trên codebox"                                         | The writer is an agent on the build server.                                            |
+| K3 | 10 Dec 2026 | "A kiểu ghép: trang của bạn nằm trong repo ottabase"         | Option A, the hybrid: his pages live in the ottabase repository.                       |
+| K4 | 10 Dec 2026 | "Thử gói Free trước trên tài khoản thật"                     | Try the Free plan first, on the real account.                                          |
+| K5 | 10 Dec 2026 | "Cả Anh và Việt"                                             | Posts are written in both English and Vietnamese.                                      |
+| K6 | 10 Dec 2026 | "Có, một dòng cuối bài kèm nguồn đã dẫn"                     | Yes, each post says it was written by AI: one line at the end, with the sources cited. |
+| K7 | 10 Dec 2026 | "Repo công khai mới tên kanenguyen-site"                     | The code lives in a new public repository named kanenguyen-site.                       |
+| K8 | 10 Dec 2026 | "Như poke-life: bot gộp sau khi reviewer độc lập đạt"        | Like poke-life: the bot merges after an independent reviewer passes.                   |
+| K9 | 10 Dec 2026 | "Tôi tạo token giới hạn, bot chạy"                           | For the Free-plan test, Kane creates a limited token and the bot runs the commands.    |
+
+His answers of 10 December 2026, to questions the coordinator asked after the plan's first review. The question is the
+coordinator's wording; the choice is Kane's.
+
+| #   | Question (the coordinator's)                          | Kane's choice                                                                  | English gloss                                                                       | Shown with the option                         |
+| --- | ----------------------------------------------------- | ------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------- | --------------------------------------------- |
+| K10 | Can visitors register an account on the site?         | "Không, chỉ bạn có tài khoản"                                                  | No, only Kane has an account.                                                       |                                               |
+| K11 | Does the blog take comments from visitors?            | "Không có bình luận"                                                           | No comments.                                                                        |                                               |
+| K12 | How are blog posts addressed?                         | "Bài tiếng Anh giữ /blog/ten-bai, bản tiếng Việt ở /vi/blog/ten-bai"           | The English post keeps `/blog/<slug>`; the Vietnamese version is at `/vi/blog/<slug>`. | The five existing posts' links keep working. |
+| K13 | Who wrote the five existing blog posts?               | "Có AI viết"                                                                   | AI wrote them.                                                                      | They get the AI line, like the new posts.     |
+| K14 | Which author do the agent's posts show?               | "Một tên riêng cho agent, kèm dòng AI cuối bài"                                | A name of its own for the agent, with the AI line at the end of the post.           |                                               |
+
+What the coordinator adds to these (coordinator):
+
+- K1: "automatic check" means the checks [plan](plan.md) entries 10a to 10c define; a post that fails one stays a
+  draft.
+- K2: the scheduler starts the writer. It runs from its own copy of a merged commit, never from a worktree of this
+  repository ([rules](rules.md#what-is-never-done-from-a-worktree)).
+- K3: each public page is its own static HTML entry in the app; the framework serves the blog's data, the admin and
+  sign-in ([trial findings](trial-findings.md) F19 to F24).
+- K6 and K13: the line goes on the writer's posts and on the five posts already on the current site.
+- K8: "the bot" is the coordinator. It merges a pull request once an independent reviewer has passed its head commit;
+  builders and reviewers never merge.
+- K10: no public registration, and no sign-in through an outside provider (Google, GitHub and the like).
+- K11: the framework's `comments` package is stripped from the app.
+- K14: he did not choose the name; that, and what the author is, are O1.
+- K12: one slug per post, the language taken from the path; the lists are at `/blog` and `/vi/blog`. Each language
+  version has its own `<html lang>`, its own tags and reciprocal `hreflang`, with English as `x-default` (F26). The five
+  existing posts keep their current slugs.
+
+### Kane's standing rules for agent work (undated)
+
+1. No code comments beyond a short keep list: licence headers, a rule forced by a dependency, platform, vendor or
+   protocol with its link, justified lint suppressions, doc comments on a public API, and issue or RFC links.
+2. An install, or a write to GitHub, that a brief does not name is asked first.
+3. Agents never deploy and never merge.
+4. Tests and their logs are kept.
+5. Documents live in one place in the repository, with an index ([`site/docs/`](README.md)).
+
+### What Kane publishes on purpose
+
+His current site, [KaneNguyen03/Porfolio](https://github.com/KaneNguyen03/Porfolio) at `6a54247`, shows these about him,
+and his pages here may show them too. They are listed by what they are, not written out, so this repository does not
+repeat them:
+
+- his public contact email: the `mailto:` link in the no-JavaScript block of `index.html`, and `personalInfo.email` in
+  `src/data/portfolio.en.ts` and `src/data/portfolio.vi.ts`;
+- his public profile links, GitHub and LinkedIn: `personalInfo.github` and `personalInfo.linkedin` in the same files, and
+  the links in `index.html`;
+- his phone number and his city: `personalInfo.phone` and `personalInfo.location` in the same files.
+
+Other people's details on that site are not his to publish and are not on this list: the two referees' email
+addresses in `references`, in the same data files. The [private-detail scan](rules.md#evidence) allows the first item in
+hand-written lines of his own pages; the scan does not look for the others.
+
+## Open for Kane
+
+Each question is asked the way [the rules](rules.md#questions-for-kane) say, and the entry named under "Waits" cannot
+pass the point named there until his answer is recorded above. The recommendation is the coordinator's, and it is only a
+recommendation.
+
+| #  | Question                                                                                         | Options                                                                                                                                                                         | Recommendation (the coordinator's)                                                                                                                                                                                           | Asked                       | Waits                                                                 |
+| -- | ------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------- | --------------------------------------------------------------------- |
+| O1 | What is the agent's author (K14), and its name? | The name Kane writes, and what the author is: (a) a user record with that name and no password or other way to sign in, so Kane stays the only one who can (K10); 9a writes it as `apps/portfolio/db/agent-author.sql`, and 11's runbook creates it in production. (b) a byline only, with no user behind it: posts carry the name in their `meta` and have no author record; nothing is created. | (a): the framework's own author display and admin then show the agent by name, and K10 holds because the record cannot sign in. | When 9a is briefed | 9a cannot start; 10c cannot merge |
+| O2 | The AI line's wording, in English and Vietnamese (K6)                                            | Kane's own words, or the draft.                                                                                                                                                 | The draft. English: "Written by AI from these sources and published after automatic checks, without a human review: …". Vietnamese: "Bài này do AI viết từ các nguồn sau và được đăng sau khi qua các bước kiểm tra tự động, chưa qua người duyệt: …". It must be true: the framework's strongest preset says "reviewed by a human editor" (`packages/ottarenderer/src/components/Disclosure.tsx:26`), which would be false. | When 8c is briefed: 8c needs it | 8c and 10c cannot merge                                               |
+| O3 | Which author do the five existing posts show (K13)?                                              | (a) Kane; (b) the agent's name (O1); (c) none.                                                                                                                                  | None given: only Kane knows how they were made.                                                                                                                                                                              | When 8c is briefed: 8c needs it | 8c cannot merge                                                       |
+| O4 | Which sources may the writer use, and the check thresholds its dry runs settle                   | From [the writer study](writer-study.md)'s list: (a) open and repository licences only; (b) also sources that allow a link and a short quotation; (c) also sources whose terms restrict automated use. Thresholds: the values 10b's dry runs measure. | (a) to start, and the thresholds 10b measures.                                                                                                                                                                               | When 10a is briefed         | 10a cannot merge (sources); 10b cannot merge (thresholds)            |
+| O5 | Who runs the production deploy and the cutover?                                                  | (a) Kane, following 11's runbook; (b) the coordinator, with a token Kane creates for it and his go-ahead for each run.                                                         | (a): his standing rule 3 says agents never deploy, and K9 covers the Free-plan test only.                                                                                                                                   | When 11 is briefed          | 11 cannot merge                                                       |
+| O6 | From the Free-plan test's records: pay for Workers Paid, or stay on Free? | (a) Workers Paid, USD 5 a month at least (`trial:tools/cloudflare-limits-notes.txt`); (b) Free, with whatever the records show it lacks. | (a) if the records show sign-ins over the CPU limit or the limiter or KV not working; the records themselves decide nothing. | After the Free-plan test | 11 cannot start |
+| O7 | When is the old hosting retired?                                                                 | (a) a set number of days after the new site has served without a rollback; (b) at once after the cutover; (c) kept as a fallback.                                             | (a), 14 days.                                                                                                                                                                                                                | When 11 is briefed          | 11 cannot merge                                                       |
+| O8 | Which second model checks the writer's posts (10b), and its monthly budget?                     | (a) a cheaper model of the same vendor, with a monthly cap; (b) a model of another vendor, more independent but with another key and account; (c) none: no second-model check, so the other checks decide alone. | Claude Haiku 5.5, capped at USD 5 a month: the blog-job study prices the whole daily job at about USD 0.26 a month on that model (`studies/blog-job-research.json`, summary).                                                | When 10b is briefed         | 10b cannot start                                                      |
+| O9 | Where does the writer's message about each run go?                                               | (a) the scheduler's own notice of the run; (b) email; (c) a chat Kane already uses.                                                                                            | (a): no new account or key.                                                                                                                                                                                                  | When 10c is briefed         | 10c cannot merge                                                      |
+
+## The coordinator's choices (Kane may change any)
+
+A choice stays the coordinator's only when it spends nothing of Kane's, publishes nothing under his name, sets nothing
+the public can do, removes nothing of his, and can be undone. Anything else is a question in the table above. F and R
+numbers point to the [trial findings](trial-findings.md). Numbers C4, C5, C8, C15, C16 and C17 are retired: they were
+Kane's, and became K10 to K13 and O1 to O3.
+
+| #   | Choice                                                                                                                                                                                                                                                                  | Why                                                                                                                                       | Used by    |
+| --- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- | ---------- |
+| C1  | The app is `apps/portfolio`, Worker name `portfolio`.                                                                                                                                                                                                                   | The trial's patches target `apps/portfolio` and apply as they are ([trial](trial-findings.md) F22).                                      | 2 onward   |
+| C2  | Kane's page code lives in `apps/portfolio/src/kane/`. His home page is the app's `index.html`; the framework's shell moves to `app.html`.                                                                                                                                | The layout the trial proved (F20, F22).                                                                                                   | 6, 7a, 7b  |
+| C3  | Site documents live in `site/docs/`; other site-owned files outside the app live under `site/` (writer, update scripts, the checks).                                                                                                                                               | The update procedure never writes there ([rules](rules.md#where-site-documents-live)).                                                    | all        |
+| C6  | Bindings kept: D1, KV, assets, version metadata, both rate limiters. Removed: queue, Durable Object, the three R2 buckets, AI, Browser, Images, Analytics Engine, the cron. `wrangler.jsonc` itself is edited; no lean copy.                                           | The set the trial ran (F17); a copy would miss bindings upstream adds later (trial report section 8).                                    | 3          |
+| C7  | The framework's page-view tracking is switched off: the app no longer calls `usePageViewTracking()`. `POST /api/analytics/track` stays and answers 503 without its binding. Kane's pages send nothing. Counting visits is a later, separate decision.                 | Without Analytics Engine every framework page sends a request that fails (F18).                                                           | 3          |
+| C9  | Diagrams are `code` blocks whose language is `mermaid`, drawn by the site's own override of the code block; Mermaid loads only on a post that has one.                                                                                                                 | The renderer has no diagram block (R1, F25), and a code block stays editable in the framework's admin.                                   | 8c, 10a    |
+| C10 | Post images use `data.image` with an address from the site's own static assets. The writer sends no images. No R2.                                                                                                                                                     | The renderer reads only `data.image` (R2, F25); uploads need R2 (F17); images from sources carry copyright.                              | 8c, 10a    |
+| C11 | One share image for every page and post: the current site's `public/og-image.jpg`.                                                                                                                                                                                      | The preset strips the `og` package (F7, F26).                                                                                             | 8b         |
+| C12 | Feeds and maps at the root: `/rss.xml` (English), `/vi/rss.xml` (Vietnamese), `/sitemap.xml` built by the site, `/robots.txt` static.                                                                                                                                  | The framework's sitemap is malformed and its feeds sit under `/api/blog/` (F27).                                                          | 8d         |
+| C13 | First-load budget for the home page: at most 192,081 bytes gzipped (the current site, `trial:logs/54-porfolio-first-load.txt`); three.js outside the entry; the editor chunk never preloaded by a public page.                                                         | No heavier than the site it replaces (F8, F21).                                                                                           | 6          |
+| C14 | One writer post per UTC day.                                                                                                                                                                                                                                            | One calendar everyone can compute.                                                                                                        | 9a, 10c    |
+| C18 | The writer's code is in `site/writer/`, Node's standard library only (no installs). A post's code example is not executed in the first version.                                                                                                                       | Running examples needs a toolchain installed on the build server, which Kane has not approved.                                            | 10a to 10c |
+| C19 | Pull request 12 (staying current) runs after 4 instead of last, and may run beside 6.                                                                                                                                                                                  | [Plan, changes to the proposed order](plan.md#changes-to-the-proposed-order).                                                             | 12         |
+| C20 | Pull requests are merged with a merge commit, never squashed.                                                                                                                                                                                                           | Generated and copied files stay in their own commits, so the line count and the copy check stay repeatable ([rules](rules.md#size)).     | all        |
+| C21 | No deploy from CI, and no Cloudflare credential on GitHub. Who deploys is O5.                                                                                                                                                                                           | A token on GitHub widens who can deploy.                                                                                                  | 11         |
+| C22 | CI runs on the Node version `.nvmrc` names (24).                                                                                                                                                                                                                        | The trial ran only Node 26, where 20 tests fail for Node's own reasons (F7).                                                              | 2          |
+| C23 | Everything the Free-plan test creates is removed when the test ends, including when it stops early at any step, unless Kane says to keep it.                                                                                                                                                                       | It holds test data only, and a live Worker left on his account would be his to watch.                                                     | 5          |
+| C24 | `apps/otta-web` stays as it is. Entry 12 records that, under the `apps` map, upstream's template changes reach `apps/portfolio` instead of it.                                                                                                                         | It is upstream's template, not Kane's: keeping it spends nothing, publishes nothing, sets nothing public, and deleting it later is one commit. | 12         |
