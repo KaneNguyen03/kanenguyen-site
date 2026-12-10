@@ -34,7 +34,8 @@ evidence behind each is in [what the trial settled](trial-findings.md) (F and R 
 | 16   | 10c | `feat(writer): the AI line, publishing, and the scheduled start`                          | 10b        | none        |
 | 17   | 11  | `docs(ops): deploy and cutover runbook`                                                   | 10c, 5     | none        |
 
-Entries that wait for Kane ([Open for Kane](decisions.md#open-for-kane)): 8c cannot merge before O2 and O3; 10a
+Entries that wait for Kane ([Open for Kane](decisions.md#open-for-kane)): 8c cannot merge before O2 and O3; 9a
+cannot start before O1; 10a
 cannot merge before O4; 10b cannot start before O8, nor merge before O4's thresholds; 10c cannot merge before O1, O2
 and O9; 11 cannot merge before O5 and O7, nor start before O6. O2 and O3 are asked when 8c is briefed, since
 8c needs them and everything after it waits on 8c.
@@ -295,7 +296,8 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
   `/api/blog/posts` and `/api/blog/posts/by-slug/<slug>?lang=<en|vi>` and render with `@ottabase/ottarenderer`,
   restyled by a stylesheet scoped to the post body, without the framework's global styles (F19). The Worker serves the
   two documents at `/blog`, `/vi/blog`, `/blog/<slug>` and `/vi/blog/<slug>` (K12); an unknown or unpublished slug, or
-  a Vietnamese address for a post with no translation, gets `404.html` with status 404.
+  a Vietnamese address for a post with no translation, gets `404.html` with status 404. The post page shows the author's
+  name from the post's author record, or from its `meta.byline` when it has none, so it works under either answer to O1.
 - **Depends on:** 7b.
 - **May touch:** `apps/portfolio/src/kane/**`, `apps/portfolio/blog.html`, `apps/portfolio/blog-post.html`,
   `apps/portfolio/worker/**`, `apps/portfolio/cloudflare-worker.ts`, `apps/portfolio/vite.config.ts`,
@@ -313,7 +315,7 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
 
 - **Delivers:** the app's own injector (`apps/portfolio/worker/lib/blog-seo-inject.ts`, from the template), extended
   to the four blog addresses: `<html lang>`, title, description,
-  canonical, `og:*` with the share image (C11), `twitter:*`, JSON-LD `Article`, and `hreflang` alternates for each
+  canonical, `og:*` with the share image (C11), `twitter:*`, JSON-LD `Article` (its author named as on the post page, 8a), and `hreflang` alternates for each
   language that exists plus `x-default` (English), in the first HTML (F26). The `og:image` test skipped in 2 is
   brought back or replaced.
 - **Depends on:** 8a.
@@ -365,7 +367,12 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
   characters, compared in constant time, closed when unset; payloads checked at the boundary against the block types
   and shapes the writer may send; drafts created through the `Post` model; publish with a version snapshot; at most
   one writer post published per UTC day (C14), a second refused; the app's rate limiter in front; posts under the
-  agent's own author, never Kane's account (K14). The author is a setting, so its name (O1) needs no code change.
+  agent's own author, never Kane's account (K14).
+  - **The author, as O1 is answered:** (a) a user record: 9a adds `apps/portfolio/db/agent-author.sql`, which creates a
+    user with the agent's name and no password and no other way to sign in, so Kane stays the only one who can (K10).
+    9a's tests apply it locally; 11's runbook applies it to production through 4's route. (b) a byline: no record;
+    writer posts have no author (`authorId` may be empty, `packages/ottablog/src/ottaorm-models/Post.ts:68`) and carry
+    the byline, a setting in `apps/portfolio/ottabase/`, in their `meta`. Either way the name is a setting.
   - **The AI line, checked here too:** publish refuses a writer post unless, in each language it has, its last block
     is a paragraph that starts with the AI line's wording for that language (O2, kept as a setting) and links at least
     one source. The checking script's own check (10c) is the first; this one holds if that script is wrong or the key
@@ -373,7 +380,9 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
   - **The day's limit counts publishes only:** a draft that failed its checks, or was refused at publish, uses
     nothing.
 - **Depends on:** 8d.
-- **May touch:** `apps/portfolio/worker/**`, `apps/portfolio/ottabase/**`.
+- **Waits for Kane:** cannot start before O1 (what the agent's author is, and its name): the two answers need different
+  code.
+- **May touch:** `apps/portfolio/worker/**`, `apps/portfolio/ottabase/**`, `apps/portfolio/db/**`.
 - **Must not change:** `packages/**`, `apps/portfolio/src/**`, `apps/portfolio/wrangler.jsonc` (the key is a secret,
   not a variable).
 - **Verification:** CI, with a test per case. Live: the trial's scenario again (`trial:logs/62-blog-writer-demo.txt`:
@@ -470,7 +479,7 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
 ### 11. `docs(ops): deploy and cutover runbook`
 
 - **Delivers:** `site/docs/runbook.md`, and its line in the [index](README.md): the resources (D1, KV, the
-  rate-limiter ids, the Worker), the secrets and build variables, first setup through 4's SQL, the five posts' import,
+  rate-limiter ids, the Worker), the secrets and build variables, first setup through 4's SQL, the five posts' import, the agent's author record if O1's answer is (a) (`apps/portfolio/db/agent-author.sql` from 9a),
   the deploy command, the custom domain in `apps/portfolio/wrangler.jsonc`, moving `kanenguyen.com`'s name servers to
   Cloudflare (only Kane can, at the registrar), switching the writer's schedule on, retiring the old hosting once the
   new site has served as long as O7 says, and rollback for each step (the previous Worker version; the old name servers
