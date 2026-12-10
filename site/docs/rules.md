@@ -2,7 +2,8 @@
 
 Every pull request in this repository, its builder and its reviewer are held to this page and to its entry in the
 [plan](plan.md). Kane's standing rules are in [decisions](decisions.md#kanes-standing-rules-for-agent-work-undated);
-this page applies them. A rule here changes only through a `docs(plan)` pull request.
+this page applies them. A rule here changes only through a `docs(plan)` pull request, with one exception: entry 2
+replaces the three provisional snippets below with the names of the scripts it adds.
 
 ## Scope
 
@@ -27,6 +28,10 @@ What does not count, and how a reviewer tells:
 | Generated | The output of a named command: the scaffold, `otta strip`, `pnpm-lock.yaml`, a schema SQL dump. | Its own commit, nothing else in it, with the trailer `Generated-by: <the exact command>`.                | Re-runs the command on the commit's parent and diffs; the result must be empty.                                     |
 | Copied    | Files taken unchanged from another repository at a fixed commit (Kane's current site, upstream). | Its own commit, nothing else in it, with one trailer line `Copied-from: <owner/repo>@<sha> <source> -> <target>` per folder or file copied, among the message's last-paragraph trailers. | Compares blob ids (below). Any edit to a copied file is a later, hand-written commit.                                |
 | Documents | Pages under `site/docs/`.                                                                       | Their path.                                                                                              | Read, not counted.                                                                                                  |
+
+The size count, the copy check below and the private-detail scan under [evidence](#evidence) are shell snippets for
+now, and provisional. Entry 2 turns them into tested scripts in `site/checks/`, run by CI against the seeded cases of
+both reviews of this plan; from then on this page says what each check must do and names its script.
 
 Everything else is hand-written, tests included. Count it on the branch before merge. The count also names any
 hand-written commit that edits a file which must stay regenerable: `pnpm-lock.yaml`, schema SQL in `apps/portfolio/db/`

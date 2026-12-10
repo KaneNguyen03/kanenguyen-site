@@ -86,8 +86,16 @@ hand-written lines as the [rules](rules.md#size) define them; they are estimates
     `:worker-test`, `:wiring-test`, `:tooling`; F5); `pnpm otta lint portfolio`, failing on errors (F6);
     `pnpm otta test portfolio`; `pnpm otta build portfolio`. Third-party actions pinned to a full commit SHA.
   - The one stale test, `blog-seo-inject.test.ts`'s `og:image` case (F7), skipped with a title that names 8b.
+  - `site/checks/`: the size count, the copy check and the private-detail scan of the [rules](rules.md#size) as
+    scripts, `count.sh`, `copy-check.sh` and `scan.sh`, doing what the rules' provisional snippets do; and
+    `site/checks/test.sh`, which builds scratch repositories, runs every seeded case of both reviews of entry 1 (their
+    lists are in its review and verification comments) and exits non-zero on any wrong result. CI runs
+    `bash site/checks/test.sh`. In the same pull request the three snippets in `rules.md` give way to the scripts'
+    names, with what each check must do kept in words. Here rather than in an entry of its own: CI arrives here, so
+    the checks are tested from its first run, and the entry stays under 600 lines.
 - **Depends on:** 1.
-- **May touch:** `apps/portfolio/**`, `pnpm-lock.yaml`, `.github/workflows/site-ci.yml`.
+- **May touch:** `apps/portfolio/**`, `pnpm-lock.yaml`, `.github/workflows/site-ci.yml`, `site/checks/**`,
+  `site/docs/rules.md` (its three provisional snippets only).
 - **Must not change:** the root `package.json` (its `defaultApp` stays `otta-web`; commands name the app),
   `pnpm-workspace.yaml`, `.nvmrc`, `apps/otta-web/**`, every other upstream path.
 - **Verification:**
@@ -97,8 +105,11 @@ hand-written lines as the [rules](rules.md#size) define them; they are estimates
     and the build. Any test failing on Node 24 is named in the body with its cause.
   - Live: `pnpm otta dev portfolio`; `GET /api/health` answers with `"name": "portfolio"`
     ([`docs/NEW_APP.md`](../../docs/NEW_APP.md), section 5).
+  - `bash site/checks/test.sh` passes in CI; the reviewer breaks one line of each script on a scratch branch and sees
+    it fail.
 - **Leaves:** the app as open as the template (3), the schema route (4), every public page (6 on).
-- **Size:** about 100 hand-written lines (the workflow and the skip); the rest is generated.
+- **Size:** about 450 hand-written lines (estimate: about 100 for the workflow and the skip, about 80 for the three
+  scripts, which exist as snippets, and about 270 for the seeded tests); the rest is generated.
 
 ### 3. `fix(auth): close sign-up and cut the Worker's bindings to what the site uses`
 
@@ -516,7 +527,7 @@ together = [("12", "6")]
 git = subprocess.run(["git", "ls-files"], capture_output=True, text=True, check=True).stdout.split()
 template = [p.replace("apps/otta-web/", "apps/portfolio/", 1) for p in git if p.startswith("apps/otta-web/")]
 created = {
-    "2": template + ["pnpm-lock.yaml", ".github/workflows/site-ci.yml"],
+    "2": template + ["pnpm-lock.yaml", ".github/workflows/site-ci.yml", "site/checks/scan.sh"],
     "4": ["apps/portfolio/db/init.sql", "site/docs/database.md"],
     "12": ["site/update/apply.mjs", "site/docs/update.md", "OTTABASE_LOCAL.md", ".ottabase-upstream.json",
            ".github/workflows/site-ledger.yml"],
