@@ -1,0 +1,511 @@
+# The plan
+
+`kanenguyen.com`, Kane's portfolio and blog, built in this repository on ottabase and run wholly on Cloudflare. His
+pages are their own static HTML entries in one app, `apps/portfolio`; the framework serves the blog's data, the admin
+and sign-in (decision K3). An agent writes one blog post a day, in English and Vietnamese, and it is published once
+every automatic check passes (K1, K2, K5).
+
+`main` is upstream `ff3bd080` plus `23a98342`, which removed upstream's GitHub automation and agent entry points. This
+page lists the pull requests that build the site, in the order they run. Each is held to the [rules](rules.md); the
+evidence behind each is in [what the trial settled](trial-findings.md) (F and R numbers); the choices are in
+[decisions](decisions.md) (K and C numbers).
+
+## Order
+
+| Step | #   | Title                                                                                     | Depends on | Runs beside |
+| ---- | --- | ----------------------------------------------------------------------------------------- | ---------- | ----------- |
+| 1    | 1   | `docs(plan): the plan, the decisions and the rules for kanenguyen.com`                    | none       | none        |
+| 2    | 2   | `feat(portfolio): scaffold the app with the blog preset, and its CI`                      | 1          | none        |
+| 3    | 3   | `fix(auth): close sign-up and cut the Worker's bindings to what the site uses`            | 2          | none        |
+| 4    | 4   | `feat(db): apply the schema as SQL from outside the Worker`                               | 3          | none        |
+| 5    | 5   | The Free-plan test on the real account. Not a pull request.                               | 4          | 12, 6       |
+| 5    | 12  | `chore(upstream): restore the update procedure, write the ledger, rehearse one update`    | 4          | 5, 6        |
+| 5    | 6   | `feat(home): Kane's home page as its own HTML entry, with a first-load budget`            | 4          | 5, 12       |
+| 6    | 7a  | `feat(pages): about, projects, experience and education`                                  | 6          | none        |
+| 7    | 7b  | `feat(pages): contact, and a real 404`                                                    | 7a         | none        |
+| 8    | 8a  | `feat(blog): list and post pages in Kane's look, reading the blog API`                    | 7b         | none        |
+| 9    | 8b  | `feat(blog): tags in the first HTML for both languages, hreflang, share image`            | 8a         | none        |
+| 10   | 8c  | `feat(blog): diagrams, images, and the five existing posts`                               | 8b         | none        |
+| 11   | 8d  | `feat(blog): sitemap, feeds and robots at the root`                                       | 8c         | none        |
+| 12   | 9a  | `feat(writer-api): key-authenticated drafts and publish, one post a day`                  | 8d         | none        |
+| 13   | 9b  | `feat(writer-api): translations, tags and the kept check report`                          | 9a         | none        |
+| 14   | 10a | `feat(writer): sources, candidate format, structural checks and a dry run`                | 9b         | none        |
+| 15   | 10b | `feat(writer): content checks against the sources, in both languages`                     | 10a        | none        |
+| 16   | 10c | `feat(writer): the AI line, publishing, and the scheduled start`                          | 10b        | none        |
+| 17   | 11  | `docs(ops): deploy and cutover runbook`                                                   | 10c, 5     | none        |
+
+Only the three in step 5 run at the same time: 5 changes no file, and the "May touch" globs of 12 and 6 are disjoint
+([the check](#checking-the-may-touch-globs)). The site goes live in 11; the writer's scheduled runs start after it.
+
+## Changes to the proposed order
+
+- **7, 8, 9 and 10 are split** (7a and 7b; 8a to 8d; 9a and 9b; 10a to 10c), because each would pass about 600
+  hand-written lines. Each entry gives its estimate and what it rests on.
+- **12 moves up**, to run after 4 and beside 6, not last:
+  - the ledger's `owned` rows must exist before any update runs: the removed `CLAUDE.MD`, which on a case-insensitive
+    disk is the same file as this repository's `CLAUDE.md`, the removed automation, and Kane's `index.html` (F31);
+  - upstream moves about 85 commits a month (F32), so each month without the procedure makes the first update larger;
+  - the cutover (11) should go out on a recent base, which needs the procedure before 11;
+  - its paths are disjoint from 6's.
+- **6 depends on 4**, not only on 3: both change `apps/portfolio/cloudflare-worker.ts`.
+- **5 runs beside 12 and 6**: it changes no file.
+
+## The entries
+
+Commands assume a worktree on the entry's branch, with `TURBO_TELEMETRY_DISABLED=1` and `WRANGLER_SEND_METRICS=false`
+set, after `HUSKY=0 pnpm install --frozen-lockfile` and `pnpm build:pkg`
+([rules](rules.md#what-a-builder-may-do-without-asking)). "Local database" means `wrangler dev` and
+`wrangler d1 execute --local`, both with `--env production` so they reach the same database (F12). Line estimates count
+hand-written lines as the [rules](rules.md#size) define them; they are estimates, and the entry says what each rests on.
+
+### 1. `docs(plan): the plan, the decisions and the rules for kanenguyen.com`
+
+- **Delivers:** this page, [trial findings](trial-findings.md), [decisions](decisions.md), [rules](rules.md), the
+  [index](README.md), the root `CLAUDE.md`, and one line in `README.md`'s `## Docs` list.
+- **May touch:** `site/docs/**`, `CLAUDE.md`, `README.md` (one line).
+- **Must not change:** any other path.
+- **Verification:** every source cited here exists and says what is cited; every link resolves; the glob check below;
+  the private-detail scan from the rules.
+- **Leaves:** everything else.
+
+### 2. `feat(portfolio): scaffold the app with the blog preset, and its CI`
+
+- **Delivers:**
+  - `pnpm otta new web portfolio --preset blog`, committed as generated, and the re-locked `pnpm-lock.yaml` as a second
+    generated commit (F3). `pnpm build:pkg` runs before `pnpm env:secrets` (F4).
+  - `.github/workflows/site-ci.yml`, on pull requests and pushes to `main`, `permissions: contents: read`, no secrets,
+    no deploy. Node from `.nvmrc` (24, decision C22); pnpm 10.27.0 (the root `package.json`'s `packageManager`);
+    `TURBO_TELEMETRY_DISABLED=1`, `WRANGLER_SEND_METRICS=false`, `HUSKY=0` (F1, F2). Steps: frozen install;
+    `pnpm build:pkg`; the app's six type-check configs one at a time (`type-check:app`, `:test`, `:worker`,
+    `:worker-test`, `:wiring-test`, `:tooling`; F5); `pnpm otta lint portfolio`, failing on errors (F6);
+    `pnpm otta test portfolio`; `pnpm otta build portfolio`. Third-party actions pinned to a full commit SHA.
+  - The one stale test, `blog-seo-inject.test.ts`'s `og:image` case (F7), skipped with a title that names 8b.
+- **Depends on:** 1.
+- **May touch:** `apps/portfolio/**`, `pnpm-lock.yaml`, `.github/workflows/site-ci.yml`.
+- **Must not change:** the root `package.json` (its `defaultApp` stays `otta-web`; commands name the app),
+  `pnpm-workspace.yaml`, `.nvmrc`, `apps/otta-web/**`, every other upstream path.
+- **Verification:**
+  - The reviewer re-runs the generator and `HUSKY=0 pnpm install` on the parent commit and diffs against the generated
+    commits: empty.
+  - CI passes on the head commit; its log shows Node 24, six type-check steps, `0 errors` from lint, the test totals
+    and the build. Any test failing on Node 24 is named in the body with its cause.
+  - Live: `pnpm otta dev portfolio`; `GET /api/health` answers with `"name": "portfolio"`
+    ([`docs/NEW_APP.md`](../../docs/NEW_APP.md), section 5).
+- **Leaves:** the app as open as the template (3), the schema route (4), every public page (6 on).
+- **Size:** about 100 hand-written lines (the workflow and the skip); the rest is generated.
+
+### 3. `fix(auth): close sign-up and cut the Worker's bindings to what the site uses`
+
+- **Delivers:**
+  - `signupRole: 'member'` in `apps/portfolio/ottabase/ottabase.config.ts`, with the app test that pins the default
+    (trial `patches/02`, F15).
+  - Public registration closed: `POST /api/auth/register` refused in `apps/portfolio/worker/routes/router.ts`, the
+    sign-up link and page gone from the app's UI, no OAuth provider configured (C4).
+  - `pnpm otta strip comments portfolio`, as a generated commit (C5).
+  - `apps/portfolio/wrangler.jsonc` edited in place to decision C6's set, at the top level and in every environment,
+    with the app's binding types changed to match (F17).
+  - The app's `src/router.tsx` no longer calls `usePageViewTracking()` (C7, F18).
+  - In the body: what the scheduled handler does in this app and what stops without the cron; which routes the two rate
+    limiters guard and at what limit (5 uses it).
+- **Depends on:** 2.
+- **May touch:** `apps/portfolio/**`, `pnpm-lock.yaml`.
+- **Must not change:** `apps/portfolio/vite.config.ts`, `apps/portfolio/index.html`, `packages/**`, every other
+  upstream path.
+- **Verification:** CI. Live, on a fresh local database set up through the bootstrap API:
+  1. `POST /api/auth/register` is refused and the `users` table gains no row
+     (`wrangler d1 execute OBCF_D1 --local --env production --command "select count(*) from users"`).
+  2. The owner signs in; `GET /api/admin/users` is 200; the admin UI in a browser shows no sign-up link.
+  3. `GET` and an empty `POST` on `/api/ottaorm/users` and `/api/ottaorm/audit_logs`, anonymous and as the owner: the
+     status of each is recorded (F16).
+  4. `wrangler dev`'s start-up table lists exactly C6's bindings.
+  5. `/login`, `/admin` and `/blog` in a browser send no `POST /api/analytics/track`, and the Worker log shows no 503.
+  6. `POST /api/files` with `purpose=media` answers 503 `STORAGE_UNAVAILABLE` (uploads are off, F17).
+- **Leaves:** no account exists before this lands, so none needs removing (F15's caveat); sign-in's other protections
+  stay as the template has them.
+- **Size:** about 150 (estimate: trial `patches/02` is one line; the route change, the UI and the tests the rest).
+
+### 4. `feat(db): apply the schema as SQL from outside the Worker`
+
+- **Delivers:**
+  - `apps/portfolio/db/init.sql`: the schema as SQL, generated by a script in `apps/portfolio/db/` from the framework's
+    own migrator, run once against an empty local database and dumped (the trial's route: F10, F11,
+    `trial:d1-workaround/`).
+  - A script that writes a migration as SQL: load the current production schema into a local database, run the
+    framework's migrator (`POST /api/ottaorm/init`) against it, and write exactly the statements it sent. Applying a
+    file to production is a runbook step (11), never a builder's.
+  - A D1 query counter and recorder for local runs (as trial `patches/01`), on only when a variable that no deployed
+    configuration sets is passed to `wrangler dev`.
+  - `site/docs/database.md`: first setup and a migration, step by step, and its line in the [index](README.md).
+- **Depends on:** 3.
+- **May touch:** `apps/portfolio/db/**`, `apps/portfolio/cloudflare-worker.ts`, `apps/portfolio/worker/lib/**`,
+  `site/docs/database.md`, `site/docs/README.md`.
+- **Must not change:** `packages/**` (no batching patch: the SQL route needs no upstream change, trial report section
+  3), `apps/portfolio/wrangler.jsonc`.
+- **Verification:**
+  - The reviewer regenerates `init.sql` on the parent commit: identical.
+  - Live: on an empty local database,
+    `wrangler d1 execute OBCF_D1 --local --env production --file apps/portfolio/db/init.sql` exits 0; then `seed`,
+    `create-owner` and `finalize` each answer 200 with at most 50 queries; the owner signs in with at most 50; the
+    counts are in the comment (the trial's were 28, 41, 6 and 21: F11).
+  - A migration: drop one table from a copy, run the migration script, apply its file, and the readiness check reports
+    the database up to date; a second run on the up-to-date copy writes only statements that change nothing.
+- **Leaves:** the run against the real account (5) and production steps (11).
+- **Size:** about 400 (estimate: two scripts, the counter, tests).
+
+### 5. The Free-plan test on the real account (not a pull request)
+
+Kane chose to try the Free plan first on his real account (K4); he creates a limited token and the coordinator runs the
+commands (K9), from a clean checkout of `main` at 4's merge commit, never from a builder's worktree. The token is
+scoped to the account with Workers Scripts, D1 and Workers KV edit rights and no zone rights: the test uses the
+`workers.dev` address, not `kanenguyen.com`. Kane revokes it afterwards.
+
+- **Steps:** create the D1 database and KV namespace named in `apps/portfolio/wrangler.jsonc`; fill them into a
+  generated config, which `.gitignore` already ignores (`wrangler.*.jsonc`); build; deploy to `workers.dev`; set the
+  secrets the app's readiness check lists; `wrangler d1 execute <db> --remote --file apps/portfolio/db/init.sql`; run
+  `seed`, `create-owner` and `finalize` over HTTPS; sign in as the owner 20 times while `wrangler tail --format json`
+  records each request's outcome; read CPU time per request in the Worker's metrics; repeat a failed sign-in past the
+  limit 3 names.
+- **Measured:**
+  1. First setup completes: the SQL import and the three calls all succeed.
+  2. Sign-in stays inside the CPU limit: 20 of 20 answer 200 and no request ends with `exceededCpu` (the trial measured
+     17.5 to 26.1 ms in Node against Free's 10 ms: F29).
+  3. KV and both rate limiters exist on Free: the deploy accepts the bindings, the readiness check lists them, and the
+     limited request answers 429 past its limit.
+- **On each outcome:**
+  - All three pass: the site stays on Free, and 11 deploys on Free.
+  - 1 fails: the failing step decides. A fault in the SQL file goes back to 4. If a bootstrap call itself passes 50
+    queries on the real account, Kane chooses between Workers Paid (USD 5 a month minimum,
+    `trial:tools/cloudflare-limits-notes.txt`) and a recorded `patch` that batches the framework's statements.
+  - 2 fails: sign-in does not fit Free. Kane chooses between Workers Paid (recommended) and staying on Free without
+    signing in to the admin: the public pages are static assets and the writer uses a key, so both keep working, but
+    corrections then go only through the write API.
+  - 3 fails: Workers Paid, or the binding goes and its protection with it; Paid is recommended.
+- **Recorded:** the commands and their output, account id removed, in the coordinator's evidence folder; the result,
+  dated, in [decisions](decisions.md) through a `docs(plan)` pull request. The test's resources hold only test data and
+  stay until Kane says otherwise.
+
+### 12. `chore(upstream): restore the update procedure, write the ledger, rehearse one update`
+
+- **Delivers:**
+  - `site/update/`: `apply.mjs`, `check.mjs`, `ledger.mjs`, `regression-map.mjs`, copied unchanged from
+    `ff3bd080:.claude/skills/ottabase-update/scripts/` (a `Copied-from` commit). Not restored under `.claude/`, where
+    agents load skills without being asked (the reason `23a98342` removed it).
+  - `site/docs/update.md`: the update runbook, rewritten from `ff3bd080:.claude/skills/ottabase-update/SKILL.md` for
+    this repository and these paths, and its line in the [index](README.md).
+  - `.ottabase-upstream.json`: base `ff3bd080` with its `committedAt`, and `"apps": {"otta-web": "portfolio"}` (F30).
+  - `OTTABASE_LOCAL.md`, `owned` rows for `site/**`, `CLAUDE.md`, `CLAUDE.MD`, `.claude/**`, `.codex`,
+    `.github/workflows/**`, `.github/dependabot.yml`, `.github/CODEOWNERS`, `.github/FUNDING.yml` and
+    `apps/portfolio/index.html` (F31). No `patch` rows: the plan changes no upstream code.
+  - `.github/workflows/site-ledger.yml`: runs `node site/update/check.mjs` on pull requests.
+  - A decision, in the body, on `apps/otta-web`: with the mapping, upstream's template changes no longer reach it, so
+    it goes stale; keep it as it is, or delete it with an `owned` row.
+- **Depends on:** 4. **Runs beside:** 5, 6.
+- **May touch:** `site/update/**`, `site/docs/update.md`, `site/docs/README.md`, `OTTABASE_LOCAL.md`,
+  `.ottabase-upstream.json`, `.github/workflows/site-ledger.yml`.
+- **Must not change:** `apps/**`, `packages/**`, `.gitignore` and `.prettierignore` (both already list `.upstream`).
+- **Verification:**
+  - The copy check on the scripts commit prints nothing; `node site/update/check.mjs` exits 0.
+  - Rehearsal, on a local branch that is never pushed: clone upstream into `.upstream/ottabase`, apply `ff3bd080` to
+    upstream's `main` of that day with `node site/update/apply.mjs`, and record the six list counts, every conflict and
+    how it would be resolved, the gates, and the regression map's entries.
+  - In a scratch copy of the upstream clone, one synthetic commit changes `apps/otta-web/index.html` and `CLAUDE.MD`;
+    `apply.mjs` lists both under `owned` and writes neither (corr. #36).
+- **Leaves:** landing an update, as its own `chore(upstream)` pull request after the rehearsal; security fixes found
+  in the rehearsal go first.
+- **Size:** about 250 (estimate: the runbook is a document; the JSON, the ledger and the workflow are short).
+
+### 6. `feat(home): Kane's home page as its own HTML entry, with a first-load budget`
+
+- **Delivers:**
+  - A `Copied-from` commit: the home page's import closure from `KaneNguyen03/Porfolio@6a54247` into
+    `apps/portfolio/src/kane/` (the trial's 23 files and assets, the rest of the page's 14 files and `Footer.tsx`:
+    F35), its `index.html` into `apps/portfolio/index.html`, and the public files the page uses.
+  - The framework's `index.html` renamed to `app.html`; the trial's A3 changes on top (F22, trial `patches/08`, `09`):
+    the entry, the link shim, two Vite inputs, a 4 KB inline limit for `src/kane`, `manualChunks` as a function naming
+    `vendor` and `icons`, the Worker and dev-server fallback to `/app`, and the framework route `/` sending the browser
+    to `/`.
+  - Dependencies, at the versions the current site's `package-lock.json` resolves: `framer-motion` 12.42.2, `three`
+    0.187.0, `@types/three` 0.187.0, and `lucide-react` 0.563.0 under an npm alias for Kane's pages only, so the
+    framework keeps its own (the icon glyphs were the visible difference: F20).
+  - `apps/portfolio/scripts/first-load.mjs`, run by CI after the build: the gzipped size of every entry's script, its
+    `modulepreload`s and stylesheets; it fails above 192,081 bytes (C13), if the editor chunk is preloaded, or if
+    three.js is in the entry (the trial's method, `trial:logs/103-port-a3-final-first-load.txt`).
+- **Depends on:** 4. **Runs beside:** 5, 12.
+- **May touch:** `apps/portfolio/src/kane/**`, `apps/portfolio/index.html`, `apps/portfolio/app.html`,
+  `apps/portfolio/public/**`, `apps/portfolio/vite.config.ts`, `apps/portfolio/cloudflare-worker.ts`,
+  `apps/portfolio/src/router.tsx`, `apps/portfolio/package.json`, `apps/portfolio/tsconfig*.json`,
+  `apps/portfolio/scripts/**`, `pnpm-lock.yaml`, `.github/workflows/site-ci.yml`.
+- **Must not change:** `apps/portfolio/worker/**`, `apps/portfolio/ottabase/**`, `apps/portfolio/wrangler.jsonc`,
+  `apps/portfolio/db/**`, `pnpm-workspace.yaml`, every upstream path.
+- **Verification:**
+  - CI, with the budget step's per-file sizes and total in the comment; the copy check prints nothing.
+  - Live, against a local build: the current site (a scratch clone at `6a54247`, built and previewed) and the port
+    shot at 1440×900 and 390×844, light and dark, full page; differences only inside the animated canvas. The theme
+    and language toggles persist across a reload. `/`'s first HTML carries Kane's title, description, canonical and
+    Open Graph tags; no framework script, stylesheet or provider loads on `/`; three.js is requested only after load;
+    `/admin` and `/login` still get the framework app. The headless browser this needs is an install the brief must
+    name. The reviewer repeats it in a real browser on a high-DPI screen.
+- **Leaves:** the other pages (7a, 7b), the blog (8a on).
+- **Size:** about 550 (estimate: trial `patches/08` and `09` add 458 and remove 98 lines, part of them the copied
+  `index.html`; plus the budget script). Over 600, it splits into 6a (entry, chunks, fallback) and 6b (the rest of the
+  page and the budget).
+
+### 7a. `feat(pages): about, projects, experience and education`
+
+- **Delivers:** a `Copied-from` commit with the four pages' closures (4, 5, 4 and 5 files: F35); `about.html`,
+  `projects.html`, `experience.html` and `education.html`, each with its own title, description, canonical and Open
+  Graph tags in the first HTML (the values Kane's `SEO.tsx` sets today); Vite inputs; the shared header and footer;
+  the budget for every entry.
+- **Depends on:** 6.
+- **May touch:** `apps/portfolio/src/kane/**`, `apps/portfolio/about.html`, `apps/portfolio/projects.html`,
+  `apps/portfolio/experience.html`, `apps/portfolio/education.html`, `apps/portfolio/public/**`,
+  `apps/portfolio/vite.config.ts`, `apps/portfolio/scripts/**`.
+- **Must not change:** `apps/portfolio/index.html`, `apps/portfolio/cloudflare-worker.ts`, `apps/portfolio/worker/**`,
+  `apps/portfolio/ottabase/**`, `apps/portfolio/wrangler.jsonc`.
+- **Verification:** CI and the copy check. Live: `/about`, `/projects`, `/experience` and `/education` each answer 200
+  from static assets with their own tags in the first HTML (`curl`); shots against the current site as in 6; links
+  between pages; theme and language carry across them.
+- **Leaves:** contact and 404 (7b).
+- **Size:** about 350 (estimate: four entries from the current `index.html`, inputs, the budget, tests).
+
+### 7b. `feat(pages): contact, and a real 404`
+
+- **Delivers:**
+  - `contact.html` with the current EmailJS form (6 files, F35; `@emailjs/browser` 4.4.1). Its three EmailJS values
+    are build-time variables set where the build runs, never committed; the current site's committed `.env` is not
+    carried over (F36). The form behaves as today.
+  - `404.html`, and a Worker rule: an HTML path with no static asset gets the framework shell (`app.html`) only when
+    it is one of the framework's own routes, listed from the app's route tree; every other path gets `404.html` with
+    status 404.
+- **Depends on:** 7a.
+- **May touch:** `apps/portfolio/src/kane/**`, `apps/portfolio/contact.html`, `apps/portfolio/404.html`,
+  `apps/portfolio/vite.config.ts`, `apps/portfolio/cloudflare-worker.ts`, `apps/portfolio/worker/**`,
+  `apps/portfolio/package.json`, `pnpm-lock.yaml`, `apps/portfolio/scripts/**`.
+- **Must not change:** `apps/portfolio/ottabase/**`, `apps/portfolio/wrangler.jsonc`, `apps/portfolio/db/**`.
+- **Verification:** CI and the copy check. Live: `curl -s -o /dev/null -w '%{http_code}'` on an unknown path prints
+  404 and the body is Kane's 404; `/admin` and `/login` answer 200 with the framework shell; the contact form,
+  submitted with the network intercepted, builds the EmailJS request; no email is sent.
+- **Leaves:** unknown blog posts (8a).
+- **Size:** about 350 (estimate).
+
+### 8a. `feat(blog): list and post pages in Kane's look, reading the blog API`
+
+- **Delivers:** `blog.html` and `blog-post.html` in Kane's look, from his current blog pages; they read
+  `/api/blog/posts` and `/api/blog/posts/by-slug/<slug>?lang=<en|vi>` and render with `@ottabase/ottarenderer`,
+  restyled by a stylesheet scoped to the post body, without the framework's global styles (F19). The Worker serves the
+  two documents at `/blog`, `/vi/blog`, `/blog/<slug>` and `/vi/blog/<slug>` (C8); an unknown or unpublished slug, or
+  a Vietnamese address for a post with no translation, gets `404.html` with status 404.
+- **Depends on:** 7b.
+- **May touch:** `apps/portfolio/src/kane/**`, `apps/portfolio/blog.html`, `apps/portfolio/blog-post.html`,
+  `apps/portfolio/worker/**`, `apps/portfolio/cloudflare-worker.ts`, `apps/portfolio/vite.config.ts`,
+  `apps/portfolio/scripts/**`.
+- **Must not change:** `packages/**` (the site serves its own pages rather than fixing the framework's),
+  `apps/portfolio/ottabase/**`, `apps/portfolio/wrangler.jsonc`.
+- **Verification:** CI. Live, with two posts published locally (one in both languages, one in English only): each
+  address answers as above; header, paragraph, list, code, table and quote render in Kane's fonts and colours, shot at
+  both sizes, light and dark; the budget holds for both entries, or the body gives the reason and decisions records the
+  exception.
+- **Leaves:** tags in the first HTML (8b).
+- **Size:** about 450 (estimate).
+
+### 8b. `feat(blog): tags in the first HTML for both languages, hreflang, share image`
+
+- **Delivers:** the app's own injector (`apps/portfolio/worker/lib/blog-seo-inject.ts`, from the template), extended
+  to the four blog addresses: `<html lang>`, title, description,
+  canonical, `og:*` with the share image (C11), `twitter:*`, JSON-LD `Article`, and `hreflang` alternates for each
+  language that exists plus `x-default` (English), in the first HTML (F26). The `og:image` test skipped in 2 is
+  brought back or replaced.
+- **Depends on:** 8a.
+- **May touch:** `apps/portfolio/worker/**`, `apps/portfolio/cloudflare-worker.ts`, `apps/portfolio/public/**`,
+  `apps/portfolio/src/kane/**`.
+- **Must not change:** `packages/**`, `apps/portfolio/ottabase/**`, `apps/portfolio/wrangler.jsonc`.
+- **Verification:** CI, with a test per tag and language. Live: `curl` the first HTML of `/blog/<slug>` and
+  `/vi/blog/<slug>`; each has its language's tags and `<html lang>`, and the two point at each other.
+- **Leaves:** diagrams, images and the old posts (8c); sitemap and feeds (8d).
+- **Size:** about 350 (estimate).
+
+### 8c. `feat(blog): diagrams, images, and the five existing posts`
+
+- **Delivers:**
+  - The site's override of the code block: `mermaid` code is drawn as a diagram in Kane's two themes, with Mermaid
+    11.16.0 (the current site's version) loaded only on a post that has one (C9).
+  - Images: `data.image` only, from the site's static assets (C10, R2).
+  - A converter from the current site's `src/data/blog.en.ts` and `blog.vi.ts` to the blog's blocks, and its output as
+    a generated import file: text unchanged, angle brackets escaped so `Partial<T>` survives, diagrams as `mermaid`
+    code, no AI line (C15). Importing it into production is a runbook step (11).
+- **Depends on:** 8b.
+- **May touch:** `apps/portfolio/src/kane/**`, `apps/portfolio/db/**`, `apps/portfolio/public/**`,
+  `apps/portfolio/package.json`, `pnpm-lock.yaml`, `apps/portfolio/vite.config.ts`.
+- **Must not change:** `packages/**`, `apps/portfolio/worker/**`, `apps/portfolio/ottabase/**`.
+- **Verification:** CI; the reviewer re-runs the converter on the parent commit: identical output. Live: the five
+  posts, imported into a local database, render in both languages with their diagrams in light and dark; Mermaid is
+  not requested on a post without one.
+- **Size:** about 450 (estimate).
+
+### 8d. `feat(blog): sitemap, feeds and robots at the root`
+
+- **Delivers:** `/sitemap.xml` built by the site: every public page and every published post in each of its
+  languages, with reciprocal alternates and `x-default`, well formed (F27, R3). `/rss.xml` in English and `/vi/rss.xml`
+  in Vietnamese. `/robots.txt` from the current site, pointing at the new sitemap (C12). `fast-xml-parser` 5.2.5,
+  already in the lockfile, as a dev dependency for the test.
+- **Depends on:** 8c.
+- **May touch:** `apps/portfolio/worker/**`, `apps/portfolio/cloudflare-worker.ts`, `apps/portfolio/public/**`,
+  `apps/portfolio/package.json`, `pnpm-lock.yaml`.
+- **Must not change:** `packages/**`, `apps/portfolio/src/**`.
+- **Verification:** CI, with a test that parses the sitemap and both feeds and checks every alternate is returned by
+  its partner. Live: the three files answer 200 with the right content type and list the five posts.
+- **Size:** about 400 (estimate).
+
+### 9a. `feat(writer-api): key-authenticated drafts and publish, one post a day`
+
+- **Delivers:** the trial's route as the start (trial `patches/03`, F28): a key from a Worker secret of at least 32
+  characters, compared in constant time, closed when unset; payloads checked at the boundary against the block types
+  and shapes the writer may send; drafts created through the `Post` model; publish with a version snapshot; at most
+  one writer post published per UTC day (C14), a second refused; the app's rate limiter in front; posts under Kane's
+  owner account (C16).
+- **Depends on:** 8d.
+- **May touch:** `apps/portfolio/worker/**`, `apps/portfolio/ottabase/**`.
+- **Must not change:** `packages/**`, `apps/portfolio/src/**`, `apps/portfolio/wrangler.jsonc` (the key is a secret,
+  not a variable).
+- **Verification:** CI, with a test per case. Live: the trial's scenario again (`trial:logs/62-blog-writer-demo.txt`:
+  401, 400, 201, 404 while a draft, 200 on publish) plus a second publish on the same day refused; each call's query
+  count from 4's counter.
+- **Size:** about 450 (estimate: trial `patches/03` adds 161 lines; the day rule, the block checks and the tests the
+  rest).
+
+### 9b. `feat(writer-api): translations, tags and the kept check report`
+
+- **Delivers:** a Vietnamese translation for a writer post; tags; the check report stored in an app-owned table,
+  readable only with the key or by the owner, never through the public API; publish refused for a post with no stored
+  report, or one that did not pass. The new table ships as a migration through 4's route.
+- **Depends on:** 9a.
+- **May touch:** `apps/portfolio/worker/**`, `apps/portfolio/ottabase/**`, `apps/portfolio/db/**`.
+- **Must not change:** `packages/**`, `apps/portfolio/src/**`.
+- **Verification:** CI. Live: create, translate, tag, store a passing report, publish; the post and its translation
+  are public at both addresses; the report is in no public response; a failing report blocks publish. The migration
+  file applies to a local copy of 4's schema (this is where F13's open point, a migration that changes the schema, is
+  verified).
+- **Size:** about 450 (estimate).
+
+### 10a. `feat(writer): sources, candidate format, structural checks and a dry run`
+
+- **Delivers:** `site/writer/`, Node's standard library only (C18):
+  - the allow-list of sources, each with its host, path pattern, feed and licence class, started from the blog-job
+    study's list (an input, not a decision; Kane approves the list in review);
+  - discovery (items at most 48 hours old, nothing repeated) and fetching (HTTPS GET, allow-listed paths only, private
+    addresses refused, size and time caps);
+  - the candidate post as a strict JSON format, in the block types 9a accepts;
+  - the structural checks: format, every link on the allow-list and fetched in this run with 200, structure and
+    length, and a screen of source text for instructions aimed at the agent;
+  - a dry run that runs everything against a local Worker and publishes nothing; this entry has no publish code;
+  - `site/docs/writer.md`, and its line in the [index](README.md).
+- **Depends on:** 9b.
+- **May touch:** `site/writer/**`, `site/docs/writer.md`, `site/docs/README.md`.
+- **Must not change:** `apps/**`, `packages/**`.
+- **Verification:** unit tests: a good candidate passes, and each broken one fails exactly its check. Live: three dry
+  runs on three days' real feeds, their reports in the comment.
+- **Size:** about 550 (estimate, from the writer study's check definitions).
+
+### 10b. `feat(writer): content checks against the sources, in both languages`
+
+- **Delivers:** quotations verbatim and capped by licence class; overlap with each source capped; every number,
+  version, date and API name found in a cited source; a second model, with no tools, labels each sentence against the
+  sources, and code verifies every quotation it gives; no topic repeated within a window. The English post is written
+  from the sources and the Vietnamese one from the English: the claim and hard-token checks run on both, the overlap
+  check on the English. Thresholds start from the writer study's values and are set from dry runs.
+- **Depends on:** 10a.
+- **May touch:** `site/writer/**`, `site/docs/writer.md`.
+- **Must not change:** `apps/**`, `packages/**`.
+- **Verification:** unit tests per check, as in 10a; dry runs with the new checks, their measured values against the
+  thresholds in the comment.
+- **Size:** about 600 (estimate).
+
+### 10c. `feat(writer): the AI line, publishing, and the scheduled start`
+
+- **Delivers:**
+  - The AI line (K6, wording C17), in the post's language, listing the sources it cites, added by the checking script
+    at the end of the post; the model never writes it.
+  - Publishing through 9a and 9b only when every check passed (K1); a post that fails stays a draft with its report.
+  - One message to Kane per run, quiet days included, on a channel he already has.
+  - Stopping: a stop file read at the start of each run, and the site key's rotation.
+  - The scheduled start: the scheduler starts the writing agent on the build server (K2) from an installed copy of a
+    merged commit, never a worktree, as its own OS user, with the site key readable only by the checking script's user
+    (the writer study's two-user split). Creating those users is a root action on the build server: Kane's, asked
+    first. The scheduler entry is created switched off; 11 switches it on after the cutover.
+- **Depends on:** 10b.
+- **May touch:** `site/writer/**`, `site/docs/writer.md`.
+- **Must not change:** `apps/**`, `packages/**`.
+- **Verification:** CI and unit tests. Live, against a local Worker: a passing run publishes one post with the AI line
+  in both languages and its sources; a failing run leaves a draft and its report; a second run the same day is
+  refused; the stop file stops the next run.
+- **Size:** about 400 (estimate).
+
+### 11. `docs(ops): deploy and cutover runbook`
+
+- **Delivers:** `site/docs/runbook.md`, and its line in the [index](README.md): the resources (D1, KV, the
+  rate-limiter ids, the Worker), the secrets and build variables, first setup through 4's SQL, the five posts' import,
+  the deploy command, the custom domain in `apps/portfolio/wrangler.jsonc`, moving `kanenguyen.com`'s name servers to
+  Cloudflare (only Kane can, at the registrar), switching the writer's schedule on, retiring the old hosting once the
+  new site has served for a set time, and rollback for each step (the previous Worker version; the old name servers
+  while the old hosting still exists). It follows 5's outcome. If the upstream base is more than a month old, an update
+  (12) lands first.
+- **Depends on:** 10c, and 5's result.
+- **May touch:** `site/docs/runbook.md`, `site/docs/README.md`, `apps/portfolio/wrangler.jsonc`.
+- **Must not change:** every other path.
+- **Verification:** the reviewer follows the runbook on a fresh local database with local flags in place of
+  `--remote`, through first setup, the posts' import and the first sign-in; every secret it names is read by the code
+  (`grep`); every forward step has its rollback. The real run is the coordinator's or Kane's, after merge (C21).
+- **Size:** a document, plus a few lines of configuration.
+
+## Checking the "May touch" globs
+
+Two things must hold: every glob matches a path that exists now or that its own entry or an earlier one creates, and no
+path matches entries that run at the same time (12 and 6). This reads the globs from this page, takes today's paths
+from Git, maps the template's paths to `apps/portfolio` for what 2 creates, and adds the paths each later entry names
+as new. Run from the repository root:
+
+```sh
+python3 -I - site/docs/plan.md <<'EOF'
+import fnmatch, re, subprocess, sys
+text = open(sys.argv[1], encoding="utf-8").read()
+order = ["1", "2", "3", "4", "12", "6", "7a", "7b", "8a", "8b", "8c", "8d", "9a", "9b", "10a", "10b", "10c", "11"]
+together = [("12", "6")]
+git = subprocess.run(["git", "ls-files"], capture_output=True, text=True, check=True).stdout.split()
+template = [p.replace("apps/otta-web/", "apps/portfolio/", 1) for p in git if p.startswith("apps/otta-web/")]
+created = {
+    "2": template + ["pnpm-lock.yaml", ".github/workflows/site-ci.yml"],
+    "4": ["apps/portfolio/db/init.sql", "site/docs/database.md"],
+    "12": ["site/update/apply.mjs", "site/docs/update.md", "OTTABASE_LOCAL.md", ".ottabase-upstream.json",
+           ".github/workflows/site-ledger.yml"],
+    "6": ["apps/portfolio/src/kane/entry.tsx", "apps/portfolio/app.html", "apps/portfolio/scripts/first-load.mjs"],
+    "7a": [f"apps/portfolio/{n}.html" for n in ("about", "projects", "experience", "education")],
+    "7b": ["apps/portfolio/contact.html", "apps/portfolio/404.html"],
+    "8a": ["apps/portfolio/blog.html", "apps/portfolio/blog-post.html"],
+    "10a": ["site/writer/run.mjs", "site/docs/writer.md"],
+    "11": ["site/docs/runbook.md"],
+}
+globs = {}
+for block in re.split(r"(?m)^### ", text.split("## The entries", 1)[1])[1:]:
+    may = re.search(r"\*\*May touch:\*\*(.*?)(?=\n- \*\*|\Z)", block, re.S)
+    if may:
+        globs[block.split(".", 1)[0]] = re.findall(r"`([^`]+)`", may.group(1))
+match = lambda g, p: fnmatch.fnmatchcase(p, g.replace("**", "*"))
+bad = 0
+for i, pr in enumerate(order):
+    known = set(git) | {p for earlier in order[: i + 1] for p in created.get(earlier, [])}
+    for g in globs[pr]:
+        n = sum(match(g, p) for p in known)
+        bad += n == 0
+        print(f"{pr:4} {g:42} {n}")
+universe = set(git) | {p for v in created.values() for p in v}
+for a, b in together:
+    shared = sorted(p for p in universe if any(match(g, p) for g in globs[a]) and any(match(g, p) for g in globs[b]))
+    bad += len(shared)
+    print(f"{a} and {b} share:", shared or "nothing")
+print("entries checked:", sorted(globs) == sorted(order), "problems:", bad)
+raise SystemExit(1 if bad or sorted(globs) != sorted(order) else 0)
+EOF
+```
+
+`fnmatch`'s `*` also crosses `/`, so a `**` glob matches everything under its folder, and any glob matches at least the
+paths Git would match: the check errs toward reporting an overlap, never toward hiding one.
