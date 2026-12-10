@@ -25,29 +25,41 @@ What does not count, and how a reviewer tells:
 | Kind      | What it is                                                                                     | How it is marked                                                                                         | How the reviewer checks it                                                                                          |
 | --------- | ---------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
 | Generated | The output of a named command: the scaffold, `otta strip`, `pnpm-lock.yaml`, a schema SQL dump. | Its own commit, nothing else in it, with the trailer `Generated-by: <the exact command>`.                | Re-runs the command on the commit's parent and diffs; the result must be empty.                                     |
-| Copied    | Files taken unchanged from another repository at a fixed commit (Kane's current site, upstream). | Its own commit, nothing else in it, with one trailer line `Copied-from: <owner/repo>@<sha> <source> -> <target>` per folder or file copied. | Compares blob ids (below). Any edit to a copied file is a later, hand-written commit.                                |
+| Copied    | Files taken unchanged from another repository at a fixed commit (Kane's current site, upstream). | Its own commit, nothing else in it, with one trailer line `Copied-from: <owner/repo>@<sha> <source> -> <target>` per folder or file copied, among the message's last-paragraph trailers. | Compares blob ids (below). Any edit to a copied file is a later, hand-written commit.                                |
 | Documents | Pages under `site/docs/`.                                                                       | Their path.                                                                                              | Read, not counted.                                                                                                  |
 
-Everything else is hand-written, tests included. Count it on the branch before merge:
-
-```sh
-base=$(git merge-base origin/main HEAD)
-for c in $(git rev-list --no-merges "$base"..HEAD); do
-  git log -1 --format=%B "$c" | grep -qE '^(Generated-by|Copied-from):' && continue
-  git show --numstat --format= "$c" -- . ':(exclude)site/docs'
-done | awk '{ n += $1 + $2 } END { print n + 0 }'
-```
-
-Copy check, for a `Copied-from` commit `$c`, with `$src` a scratch clone of the named repository. It reads every
-`Copied-from` line and strips trailing slashes; it reports a target that matches no file in the commit, every file
-added or replaced under a target that differs from its source, every file deleted under a target, and every file in
-the commit that is under no target. Git's paths are read NUL-delimited, so names outside ASCII compare as they are.
-It needs bash:
+Everything else is hand-written, tests included. Count it on the branch before merge. The count also names any
+hand-written commit that edits a file which must stay regenerable: `pnpm-lock.yaml`, schema SQL in `apps/portfolio/db/`
+and anything in `apps/portfolio/db/generated/`.
 
 ```bash
-trailer=$(git log -1 --format=%B "$c" | sed -n 's/^Copied-from: //p')
+base=$(git merge-base origin/main HEAD)
+regen='^(pnpm-lock\.yaml|apps/portfolio/db/[^/]*\.sql|apps/portfolio/db/generated/.*)$'
+n=0
+for c in $(git rev-list --no-merges "$base"..HEAD); do
+  [ -n "$(git log -1 --format='%(trailers:key=Generated-by,key=Copied-from)' "$c")" ] && continue
+  git diff-tree -r --no-commit-id --name-only "$c" | grep -E "$regen" | sed "s|^|${c:0:8} edits a generated file by hand: |"
+  n=$((n + $(git show --numstat --format= "$c" -- . ':(exclude)site/docs' | awk '{ n += $1 + $2 } END { print n + 0 }')))
+done
+echo "hand-written lines: $n"
+```
+
+The count reads the `Generated-by` and `Copied-from` trailers only, that is, the message's last paragraph as Git parses
+trailers; the same words elsewhere in a message change nothing. It trusts them: whether a marked commit holds only what
+its trailer says is proven by the reviewer's re-run of the command and by the copy check, not by the count. The files
+entry 2 generates from the template are the site's own afterwards, and later edits to them are hand-written lines like
+any other.
+
+Copy check, for a `Copied-from` commit `$c`, with `$src` a scratch clone of the named repository, run in bash:
+
+```bash
+export GIT_LITERAL_PATHSPECS=1
+trailer=$(git log -1 --format='%(trailers:key=Copied-from,valueonly)' "$c" | sed '/^$/d')
+[ -n "$trailer" ] || echo "no Copied-from trailer"
 printf '%s\n' "$trailer" |
-while read -r from source _ target; do
+while read -r from source arrow target rest; do
+  [ -n "$from" ] || continue
+  if [ "$arrow" != "->" ] || [ -z "$target" ] || [ -n "$rest" ]; then echo "unsupported trailer: $from $source $arrow $target $rest"; continue; fi
   sha=${from#*@} source=${source%/} target=${target%/}
   [ -n "$(git diff-tree -r --no-commit-id --name-only "$c" -- "$target")" ] || echo "no file under: $target"
   git diff-tree -r -z --no-commit-id "$c" -- "$target" |
@@ -55,21 +67,27 @@ while read -r from source _ target; do
     set -- $meta
     [ "$5" = D ] && { echo "deleted: $path"; continue; }
     rel=${path#"$target"} rel=${rel#/}
-    [ "$(git -C "$src" rev-parse "$sha:$source${rel:+/$rel}" 2>/dev/null)" = "$4" ] || echo "differs: $path"
+    want=$(git -C "$src" ls-tree "$sha" -- "$source${rel:+/$rel}" | awk '{ print $1, $3 }')
+    [ "$want" = "$2 $4" ] || echo "differs: $path"
   done
 done
 git diff-tree -r -z --no-commit-id --name-only "$c" |
 while IFS= read -r -d '' path; do
-  printf '%s\n' "$trailer" | while read -r _ _ _ target; do
+  printf '%s\n' "$trailer" | while read -r _ _ arrow target rest; do
+    [ "$arrow" = "->" ] && [ -z "$rest" ] || continue
     target=${target%/}
     case $path in "$target" | "$target"/*) exit 1 ;; esac
   done && echo "outside every target: $path"
 done
 ```
 
-No output means every target was copied, every copied file is byte-identical to its source, and nothing else is in
-the commit. Pull requests are merged with a merge commit, never
-squashed, so these commits stay separate on `main` (decision C20).
+No output means: every trailer line names a target with files in the commit; every file the commit adds or replaces
+under a target has the same content and the same mode as its source; nothing under a target is deleted; and nothing in
+the commit lies outside every target. Paths are read NUL-delimited and taken literally, so names outside ASCII, with
+spaces or with glob characters compare as they are. A trailer whose source or target holds a space is refused
+(`unsupported trailer`): copy to paths without spaces. The check does not show that the commit copied every file the
+entry needs, since a partial copy passes; the reviewer compares the list of copied files with the entry. Pull requests
+are merged with a merge commit, never squashed, so these commits stay separate on `main` (decision C20).
 
 ## Review
 
@@ -143,30 +161,63 @@ Until the repository has a log store of its own:
    one folder per pull request named `<number>-<head sha, 8 characters>`, never in a temporary folder that a reboot
    clears and never in this repository. The comment names each file.
 5. Before anything is pushed or posted, it is scanned for private details: addresses in private ranges, machine paths,
-   email addresses, account ids, tokens. Run it on the branch, and on every file whose text is about to be posted (the
-   pull request body, the verification comment, a reply):
+   email addresses, 32-hex account ids and tokens of known formats. Loopback addresses (`127.0.0.1`, `localhost`) are
+   not private and are not matched. What may appear where:
+
+| Where                                                                                                   | May contain                                                                                                                                                       |
+| ------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Hand-written lines; every commit's author, committer and message; a body, comment or reply about to be posted | Only GitHub noreply addresses (`<id>+<name>@users.noreply.github.com`) and the attribution trailer's `noreply@anthropic.com`. Anything else found is removed. |
+| A file a `Copied-from` commit adds or replaces                                                          | What the same file holds at the named public commit. The copy check proves it is that file, so nothing new arrives this way; Kane's contact details in his CV are such a case. |
+| A file in `apps/portfolio/` that a `Generated-by` commit adds or replaces                               | Only matches the same file of `apps/otta-web` already holds at the base commit: the template's example and test addresses, its local addresses, its type hash.   |
+| Any other generated file: `pnpm-lock.yaml`, schema SQL, the posts' import file                          | Nothing.                                                                                                                                                          |
+
+The scan applies that table. Save it as a script and run it in bash from the branch, with the files about to be posted
+as its arguments (`bash scan.sh body.md comment.md`). It prints each finding, and its exit status is 0 only when it
+prints nothing:
 
 ```bash
-p='(^|[^0-9.])(10|127)\.[0-9]+\.[0-9]+\.[0-9]+|192\.168\.[0-9]+\.[0-9]+|172\.(1[6-9]|2[0-9]|3[01])\.[0-9]+\.[0-9]+|169\.254\.[0-9]+\.[0-9]+|100\.(6[4-9]|[7-9][0-9]|1[01][0-9]|12[0-7])\.[0-9]+\.[0-9]+|\bf[cd][0-9a-f]{2}:|\bfe80:|/(home|Users|root|tmp|var|private)/|[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}|\b[0-9a-f]{32}\b|gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|AKIA[0-9A-Z]{16}|sk-[A-Za-z0-9_-]{20,}|BEGIN [A-Z ]*PRIVATE KEY'
-git log -p --format='%an <%ae>%n%cn <%ce>%n%B' origin/main..HEAD | grep -nE "$p"
-grep -nE "$p" body.md comment.md
-for c in $(git rev-list origin/main..HEAD); do
-  git diff-tree -r -z --numstat --no-commit-id --diff-filter=AM "$c" |
-  while IFS=$'\t' read -r -d '' added _ f; do
-    [ "$added" = - ] && git cat-file blob "$c:$f" | strings -n 6 | grep -nE "$p" | sed "s|^|${c:0:8} $f: |"
+p='(^|[^0-9.])10\.[0-9]+\.[0-9]+\.[0-9]+|192\.168\.[0-9]+\.[0-9]+|172\.(1[6-9]|2[0-9]|3[01])\.[0-9]+\.[0-9]+|169\.254\.[0-9]+\.[0-9]+|100\.(6[4-9]|[7-9][0-9]|1[01][0-9]|12[0-7])\.[0-9]+\.[0-9]+|\bf[cd][0-9a-f]{2}:|\bfe80:|/(home|Users|root|tmp|var|private)/|[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}|\b[0-9a-f]{32}\b|gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|AKIA[0-9A-Z]{16}|sk-[A-Za-z0-9_-]{20,}|BEGIN [A-Z ]*PRIVATE KEY'
+ok='^[0-9]+\+[A-Za-z0-9-]+@users\.noreply\.github\.com$|^noreply@anthropic\.com$'
+hits() { grep -oE "$p" | sed -E 's/^[^0-9]?(10\.)/\1/' | grep -vE "$ok"; }
+base=$(git merge-base origin/main HEAD)
+out=$(
+  git rev-list --merges "$base"..HEAD | sed 's/^/merge commit, not allowed: /'
+  for c in $(git rev-list --no-merges "$base"..HEAD); do
+    id=${c:0:8}
+    git log -1 --format='%an <%ae>%n%cn <%ce>%n%B' "$c" | hits | sed "s|^|$id message: |"
+    [ -n "$(git log -1 --format='%(trailers:key=Copied-from)' "$c")" ] && continue
+    gen=$(git log -1 --format='%(trailers:key=Generated-by)' "$c")
+    git diff-tree -r -z --no-commit-id --numstat --diff-filter=AM "$c" |
+    while IFS=$'\t' read -r -d '' added _ f; do
+      if [ "$added" = - ]; then
+        { git cat-file blob "$c:$f" | strings -n 6; git cat-file blob "$c:$f" | strings -n 6 -el; } | hits
+      else
+        git show --format= -U0 "$c" -- "$f" | grep '^+' | grep -v '^+++' | hits
+      fi |
+      while IFS= read -r m; do
+        [ -n "$gen" ] && git show "$base:apps/otta-web/${f#apps/portfolio/}" 2>/dev/null | grep -qF -- "$m" && continue
+        echo "$id $f: $m"
+      done
+    done
   done
-done
+  for f in "$@"; do hits < "$f" | sed "s|^|$f: |"; done
+)
+[ -z "$out" ] || { printf '%s\n' "$out"; false; }
 ```
 
-The loop reads every binary blob that any commit of the branch adds or replaces (images, PDFs), whose metadata
-`git log -p` never shows: `strings` exposes text such as EXIF, XMP, PNG text chunks and PDF document information.
-Every commit is read, not only the last, because a blob a later commit fixes is still pushed with the earlier one. A
-match in a file Kane publishes on purpose, such as the contact details in his CV, is listed in the pull request body
-for the reviewer, not removed. Any other match is removed from every unpushed commit that holds it, by rewriting that
-unpushed history, before the first push; once pushed it is public, and the coordinator is told at once.
+A merge commit is reported, not scanned: a builder's branch has none. Binary files are read with `strings`, as 8-bit
+and as UTF-16 text, in every commit of the branch, because a blob a later commit fixes is still pushed with the earlier
+one. A finding is removed from every unpushed commit that holds it, by rewriting that unpushed history, before the first
+push. Commits on a public branch are public for good: once pushed, the coordinator is told at once.
 
-The only email addresses allowed are GitHub noreply addresses and the attribution trailer's. Commits on a public branch
-are public for good: fix a finding before the push, not after.
+What the scan does not catch, so the builder and the reviewer still read what they publish:
+
+- text compressed inside a file: PNG `zTXt` and `iTXt` chunks, PDF streams, archives;
+- text drawn in an image;
+- a token or address split over two lines, or encoded (base64, URL encoding);
+- secrets with no fixed format: passwords, Cloudflare API tokens, most other tokens;
+- other personal data: names, phone numbers, postal addresses, private host names;
+- anything already pushed.
 
 ## Upstream files and site files
 
