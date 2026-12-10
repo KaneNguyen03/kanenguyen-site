@@ -126,7 +126,8 @@ A builder's brief names this page, and through it these, and only these:
 - The repository's own scripts: `pnpm build:pkg`, `pnpm otta …` for `portfolio`, `wrangler dev` and
   `wrangler d1 execute --local`, with `TURBO_TELEMETRY_DISABLED=1` and `WRANGLER_SEND_METRICS=false` set.
 - `git push` of its own branch; opening its one pull request ready for review; editing that pull request's body; one
-  comment on it with the verification output; one reply on each review thread.
+  verification comment for each head commit it asks to be reviewed (see [evidence](#evidence)); one reply on each
+  review thread.
 
 Asked first, through the coordinator: any other install (a global tool, a browser, an OS package, a dependency the entry
 does not name), any other write to GitHub (issues, labels, other pull requests, releases, settings, workflow runs), and
@@ -155,8 +156,10 @@ Until the repository has a log store of its own:
 1. Tests are committed and kept. A test is never deleted or weakened to pass; a test that must be skipped names, in its
    own title, the pull request that brings it back.
 2. CI keeps its run logs on GitHub.
-3. The output of every "Verification" step goes in the pull request's one verification comment: the command, its exit
-   status and the lines that show the result.
+3. The output of every "Verification" step goes in a verification comment: the command, its exit status and the lines
+   that show the result, including one seeded failing run of each check the entry defines. A builder posts one such
+   comment for each head commit it asks to be reviewed, naming that commit in its first line, and never edits an
+   earlier one, so the evidence for every reviewed head is kept.
 4. The full logs of a live scenario, screenshots included, go in the coordinator's evidence folder on the build server,
    one folder per pull request named `<number>-<head sha, 8 characters>`, never in a temporary folder that a reboot
    clears and never in this repository. The comment names each file.
