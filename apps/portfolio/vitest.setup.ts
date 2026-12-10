@@ -14,6 +14,10 @@ afterEach(() => {
     cleanup();
 });
 
+// input-otp 1.4.2 never clears its 0, 10 and 50 ms timers; one that fires after jsdom is gone throws (fixed in 1.5.0:
+// https://github.com/guilhermerodz/input-otp/blob/v1.5.0/packages/input-otp/src/input.tsx#L250-L268)
+afterAll(() => new Promise((resolve) => setTimeout(resolve, 50)));
+
 // Mock Cloudflare Bindings
 beforeAll(() => {
     // Mock environment variables
