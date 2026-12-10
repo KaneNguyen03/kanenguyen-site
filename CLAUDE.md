@@ -27,6 +27,6 @@ Never, from a worktree of this repository:
 - publish: a post on the live site, a package, a release;
 - run `git config` without `--file`, force-push a shared branch, or merge.
 
-Only a builder installs, and only as the rules allow: `HUSKY=0 pnpm install --frozen-lockfile`, because without
-`HUSKY=0` the install writes the git config every worktree shares. Do not add a file named `CLAUDE.MD`; on a
-case-insensitive disk it is this file.
+Only a builder or a reviewer installs, in its own worktree and only as the rules allow:
+`HUSKY=0 pnpm install --frozen-lockfile`, because without `HUSKY=0` the install writes the git config every worktree
+shares. Do not add a file named `CLAUDE.MD`; on a case-insensitive disk it is this file.

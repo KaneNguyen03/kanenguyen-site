@@ -65,23 +65,26 @@ sign-ins need it off), `BLOG_PREVIEW_SECRET` (falls back to `AUTH_SECRET`, `work
 `AI_CREDENTIAL_SECRET` (the blog preset has no AI package). Kane's owner password is not a secret any command handles:
 he types it into the setup page.
 
-Commands below write `wrangler … --env production --config apps/portfolio/wrangler.production.jsonc` as
-`wrangler … $W`.
+Every `wrangler` below is the checkout's own Wrangler, the app's dev dependency (`apps/otta-web/package.json:164`) at
+the version `pnpm-lock.yaml` pins, run in `apps/portfolio` as `pnpm exec wrangler …` once step 1 has installed it. No
+Wrangler installed elsewhere on the machine is used. Paths in these commands are relative to `apps/portfolio`, and
+`$W` stands for `--env production --config wrangler.production.jsonc`.
 
 ## Steps
 
 0. **Check before anything is created.** Kane confirms, in his dashboard, that the account's Workers plan is Free, and
    that it has no Worker, D1 database or KV namespace with the names above. If the plan is Paid, stop: Free cannot be
-   measured there, and Kane decides what to do. With the token set, the coordinator runs `wrangler whoami`,
-   `wrangler d1 list` and `wrangler kv namespace list` and records that none of the names exists.
-1. **Build.** In a clean checkout of `main` at entry 4's merge commit, with `TURBO_TELEMETRY_DISABLED=1` and
-   `WRANGLER_SEND_METRICS=false`: `HUSKY=0 pnpm install --frozen-lockfile`, `pnpm build:pkg`, `pnpm otta build portfolio`.
+   measured there, and Kane decides what to do.
+1. **Build, then check the account.** In a clean checkout of `main` at entry 4's merge commit, with
+   `TURBO_TELEMETRY_DISABLED=1` and `WRANGLER_SEND_METRICS=false`: `HUSKY=0 pnpm install --frozen-lockfile`,
+   `pnpm build:pkg`, `pnpm otta build portfolio`. Then, with the token set, `wrangler --version`, `wrangler whoami`,
+   `wrangler d1 list` and `wrangler kv namespace list`; record the version and that none of the names exists.
 2. **Create.** `wrangler d1 create ottabase-portfolio-db` and `wrangler kv namespace create portfolio-kv`; record both
    ids.
-3. **Fill the config.** Copy `apps/portfolio/wrangler.jsonc` to `apps/portfolio/wrangler.production.jsonc` and, in
-   `env.production` only, put the two ids in place of the D1 and KV placeholders. Change nothing else.
+3. **Fill the config.** Copy `wrangler.jsonc` to `wrangler.production.jsonc` and, in `env.production` only, put the two
+   ids in place of the D1 and KV placeholders. Change nothing else.
 4. **Schema, from outside the Worker.**
-   `wrangler d1 execute ottabase-portfolio-db --remote $W --file apps/portfolio/db/init.sql`. Record its exit status.
+   `wrangler d1 execute ottabase-portfolio-db --remote $W --file db/init.sql`. Record its exit status.
 5. **Deploy.** `wrangler deploy $W`. Record the Worker name and address it prints. If Wrangler asks to register a
    `workers.dev` subdomain, stop: that is an account setting, and Kane decides.
 6. **Secrets.** `openssl rand -base64 48 | wrangler secret put AUTH_SECRET $W`; the address from step 5 into `AUTH_URL`

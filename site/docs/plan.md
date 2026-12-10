@@ -36,8 +36,8 @@ evidence behind each is in [what the trial settled](trial-findings.md) (F and R 
 
 Entries that wait for Kane ([Open for Kane](decisions.md#open-for-kane)): 8c cannot merge before O2 and O3; 10a
 cannot merge before O4; 10b cannot start before O8, nor merge before O4's thresholds; 10c cannot merge before O1, O2
-and O9; 11 cannot merge before O5 and O7, nor start before O6 if 5 fails. O2 and O3 are planned to be asked when 10c is
-briefed, but 8c needs them first.
+and O9; 11 cannot merge before O5 and O7, nor start before O6 if 5 fails. O2 and O3 are asked when 8c is briefed, since
+8c needs them and everything after it waits on 8c.
 
 Only the three in step 5 run at the same time: 5 changes no file, and the "May touch" globs of 12 and 6 are disjoint
 ([the check](#checking-the-may-touch-globs)). The site goes live in 11; the writer's scheduled runs start after it.

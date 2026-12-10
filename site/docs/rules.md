@@ -133,6 +133,12 @@ Asked first, through the coordinator: any other install (a global tool, a browse
 does not name), any other write to GitHub (issues, labels, other pull requests, releases, settings, workflow runs), and
 anything on Cloudflare.
 
+## What a reviewer may do without asking
+
+The same install and the same repository scripts as a builder, in a worktree of its own, to repeat an entry's
+"Verification" (`HUSKY=0 pnpm install --frozen-lockfile`, and an entry's named generator on the parent commit); one
+review on the pull request, with its verdict on the head commit. A reviewer pushes nothing and merges nothing.
+
 ## What is never done from a worktree
 
 Not by a builder, not by a reviewer, not with any token:
