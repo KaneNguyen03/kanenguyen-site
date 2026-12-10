@@ -25,7 +25,7 @@ What does not count, and how a reviewer tells:
 | Kind      | What it is                                                                                     | How it is marked                                                                                         | How the reviewer checks it                                                                                          |
 | --------- | ---------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
 | Generated | The output of a named command: the scaffold, `otta strip`, `pnpm-lock.yaml`, a schema SQL dump. | Its own commit, nothing else in it, with the trailer `Generated-by: <the exact command>`.                | Re-runs the command on the commit's parent and diffs; the result must be empty.                                     |
-| Copied    | Files taken unchanged from another repository at a fixed commit (Kane's current site, upstream). | Its own commit, nothing else in it, with the trailer `Copied-from: <owner/repo>@<sha> <source dir> -> <target dir>`. | Compares blob ids (below). Any edit to a copied file is a later, hand-written commit.                                |
+| Copied    | Files taken unchanged from another repository at a fixed commit (Kane's current site, upstream). | Its own commit, nothing else in it, with one trailer line `Copied-from: <owner/repo>@<sha> <source> -> <target>` per folder or file copied. | Compares blob ids (below). Any edit to a copied file is a later, hand-written commit.                                |
 | Documents | Pages under `site/docs/`.                                                                       | Their path.                                                                                              | Read, not counted.                                                                                                  |
 
 Everything else is hand-written, tests included. Count it on the branch before merge:
@@ -38,17 +38,22 @@ for c in $(git rev-list --no-merges "$base"..HEAD); do
 done | awk '{ n += $1 + $2 } END { print n + 0 }'
 ```
 
-Copy check, for a `Copied-from` commit `$c`: `$sha`, `$source` and `$target` are read from its trailer, and `$src` is
-a scratch clone of the named repository.
+Copy check, for a `Copied-from` commit `$c`, with `$src` a scratch clone of the named repository. It reads every
+`Copied-from` line, strips trailing slashes, and compares every file the commit adds or replaces under each target:
 
 ```sh
-git diff-tree -r --no-commit-id --diff-filter=A "$c" -- "$target" |
-while read -r _ _ _ blob _ path; do
-  [ "$(git -C "$src" rev-parse "$sha:$source/${path#"$target"/}")" = "$blob" ] || echo "differs: $path"
+git log -1 --format=%B "$c" | sed -n 's/^Copied-from: //p' |
+while read -r from source _ target; do
+  sha=${from#*@} source=${source%/} target=${target%/}
+  git diff-tree -r --no-commit-id --diff-filter=AM "$c" -- "$target" |
+  while read -r _ _ _ blob _ path; do
+    rel=${path#"$target"} rel=${rel#/}
+    [ "$(git -C "$src" rev-parse "$sha:$source${rel:+/$rel}" 2>/dev/null)" = "$blob" ] || echo "differs: $path"
+  done
 done
 ```
 
-No output means every added file is byte-identical to its source. Pull requests are merged with a merge commit, never
+No output means every file added or replaced under each target is byte-identical to its source. Pull requests are merged with a merge commit, never
 squashed, so these commits stay separate on `main` (decision C20).
 
 ## Review
@@ -102,11 +107,13 @@ Until the repository has a log store of its own:
    one folder per pull request named `<number>-<head sha, 8 characters>`, never in a temporary folder that a reboot
    clears and never in this repository. The comment names each file.
 5. Before anything is pushed or posted, it is scanned for private details: addresses in private ranges, machine paths,
-   email addresses, account ids, tokens. Run on the branch:
+   email addresses, account ids, tokens. Run it on the branch, and on every file whose text is about to be posted (the
+   pull request body, the verification comment, a reply):
 
 ```sh
-git log -p --format='%an <%ae>%n%cn <%ce>%n%B' origin/main..HEAD |
-  grep -nE '(^|[^0-9.])(10|127)\.[0-9]+\.[0-9]+\.[0-9]+|192\.168\.[0-9]+\.[0-9]+|172\.(1[6-9]|2[0-9]|3[01])\.[0-9]+\.[0-9]+|169\.254\.[0-9]+\.[0-9]+|100\.(6[4-9]|[7-9][0-9]|1[01][0-9]|12[0-7])\.[0-9]+\.[0-9]+|\bf[cd][0-9a-f]{2}:|\bfe80:|/(home|Users|root|tmp|var|private)/|[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}|\b[0-9a-f]{32}\b'
+p='(^|[^0-9.])(10|127)\.[0-9]+\.[0-9]+\.[0-9]+|192\.168\.[0-9]+\.[0-9]+|172\.(1[6-9]|2[0-9]|3[01])\.[0-9]+\.[0-9]+|169\.254\.[0-9]+\.[0-9]+|100\.(6[4-9]|[7-9][0-9]|1[01][0-9]|12[0-7])\.[0-9]+\.[0-9]+|\bf[cd][0-9a-f]{2}:|\bfe80:|/(home|Users|root|tmp|var|private)/|[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}|\b[0-9a-f]{32}\b|gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|AKIA[0-9A-Z]{16}|sk-[A-Za-z0-9_-]{20,}|BEGIN [A-Z ]*PRIVATE KEY'
+git log -p --format='%an <%ae>%n%cn <%ce>%n%B' origin/main..HEAD | grep -nE "$p"
+grep -nE "$p" body.md comment.md
 ```
 
 The only email addresses allowed are GitHub noreply addresses and the attribution trailer's. Commits on a public branch

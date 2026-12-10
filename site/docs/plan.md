@@ -377,13 +377,16 @@ scoped to the account with Workers Scripts, D1 and Workers KV edit rights and no
 ### 9b. `feat(writer-api): translations, tags and the kept check report`
 
 - **Delivers:** a Vietnamese translation for a writer post; tags; the check report stored in an app-owned table,
-  readable only with the key or by the owner, never through the public API; publish refused for a post with no stored
-  report, or one that did not pass. The new table ships as a migration through 4's route.
+  readable only with the key or by the owner, never through the public API. The report records a hash of the content
+  it checked, in both languages; publish is refused for a post with no stored report, one that did not pass, or one
+  whose current content, in either language, no longer matches that hash. The new table ships as a migration through
+  4's route.
 - **Depends on:** 9a.
 - **May touch:** `apps/portfolio/worker/**`, `apps/portfolio/ottabase/**`, `apps/portfolio/db/**`.
 - **Must not change:** `packages/**`, `apps/portfolio/src/**`.
 - **Verification:** CI. Live: create, translate, tag, store a passing report, publish; the post and its translation
-  are public at both addresses; the report is in no public response; a failing report blocks publish. The migration
+  are public at both addresses; the report is in no public response; a failing report blocks publish; a draft edited
+  after its report passed, in either language, is refused at publish until a new report covers it. The migration
   file applies to a local copy of 4's schema (this is where F13's open point, a migration that changes the schema, is
   verified).
 - **Size:** about 450 (estimate).
@@ -461,9 +464,11 @@ scoped to the account with Workers Scripts, D1 and Workers KV edit rights and no
 ## Checking the "May touch" globs
 
 Two things must hold: every glob matches a path that exists now or that its own entry or an earlier one creates, and no
-path matches entries that run at the same time (12 and 6). This reads the globs from this page, takes today's paths
-from Git, maps the template's paths to `apps/portfolio` for what 2 creates, and adds the paths each later entry names
-as new. Run from the repository root:
+path can match two entries that run at the same time (12 and 6). This reads the globs from this page, takes today's
+paths from Git, maps the template's paths to `apps/portfolio` for what 2 creates, and adds the paths each later entry
+names as new. For the overlap it compares the globs themselves: a path matched by two globs starts with both their
+literal prefixes (the text before the first `*`, `?` or `[`), so if neither prefix starts with the other, no path,
+listed or not, can match both. Run from the repository root:
 
 ```sh
 python3 -I - site/docs/plan.md <<'EOF'
@@ -498,15 +503,15 @@ for i, pr in enumerate(order):
         n = sum(match(g, p) for p in known)
         bad += n == 0
         print(f"{pr:4} {g:42} {n}")
-universe = set(git) | {p for v in created.values() for p in v}
+prefix = lambda g: re.split(r"[*?\[]", g, maxsplit=1)[0]
 for a, b in together:
-    shared = sorted(p for p in universe if any(match(g, p) for g in globs[a]) and any(match(g, p) for g in globs[b]))
+    shared = [(x, y) for x in globs[a] for y in globs[b] if prefix(x).startswith(prefix(y)) or prefix(y).startswith(prefix(x))]
     bad += len(shared)
-    print(f"{a} and {b} share:", shared or "nothing")
+    print(f"{a} and {b} may share a path through:", shared or "no pair of globs")
 print("entries checked:", sorted(globs) == sorted(order), "problems:", bad)
 raise SystemExit(1 if bad or sorted(globs) != sorted(order) else 0)
 EOF
 ```
 
 `fnmatch`'s `*` also crosses `/`, so a `**` glob matches everything under its folder, and any glob matches at least the
-paths Git would match: the check errs toward reporting an overlap, never toward hiding one.
+paths Git would match. The prefix test can report a pair that could never really meet; it never misses one that can.

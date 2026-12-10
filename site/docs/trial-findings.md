@@ -90,6 +90,7 @@ claims this plan does not use.
 | The A1 resource that returned 503 (most likely the page-view call, corr. #1)                            | 3 (no 503 from a framework page once tracking is off) |
 | An `owned` ledger row keeps an update off Kane's `index.html` (corr. #36)                               | 12 (the rehearsal)                                  |
 | `/about` served from `about.html` by static assets                                                      | 7a                                                  |
-| Real GPUs, high-DPI screens, macOS and iOS font rendering, LCP and CLS                                  | 6 and 7a (the reviewer's live scenario in a real browser) |
+| Real GPUs and high-DPI screens                                                                          | 6 and 7a (the reviewer's live scenario in a real browser) |
+| macOS and iOS font rendering; LCP and CLS                                                               | No entry yet: still not verified                    |
 | Wrangler's own telemetry (set off from the start, never measured)                                       | 2 sets it off in CI; not measured                   |
 | The cause of upstream CI's failures                                                                     | Not needed: the site has its own CI (2)             |
