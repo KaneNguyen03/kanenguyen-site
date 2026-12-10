@@ -106,8 +106,11 @@ Not by a builder, not by a reviewer, not with any token:
 - publish: a post on the live site, a package to a registry, a release;
 - `git config` without `--file` (every worktree reads one shared config); a force-push to a shared branch; a merge.
 
-Deploys and the live site belong to the runbook (pull request 11), run by the coordinator with Kane's token or by Kane,
-from a clean checkout of a merged commit of `main` (decision C21).
+Deploys and the live site belong to the runbook (pull request 11), run by whoever Kane names (O8 in
+[decisions](decisions.md#open-for-kane)), from a clean checkout of a merged commit of `main`. One deploy comes before
+that runbook: [the Free-plan test](free-plan-test.md) (entry 5). It must, because 11 is written for the plan the test
+settles, Free or Paid. It is covered by Kane's own word (K9), goes to the `workers.dev` address only, is run by the
+coordinator from its own checkout, never from a worktree, and its teardown removes it.
 
 ## Evidence
 

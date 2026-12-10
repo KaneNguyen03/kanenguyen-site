@@ -154,35 +154,16 @@ hand-written lines as the [rules](rules.md#size) define them; they are estimates
 
 ### 5. The Free-plan test on the real account (not a pull request)
 
-Kane chose to try the Free plan first on his real account (K4); he creates a limited token and the coordinator runs the
-commands (K9), from a clean checkout of `main` at 4's merge commit, never from a builder's worktree. The token is
-scoped to the account with Workers Scripts, D1 and Workers KV edit rights and no zone rights: the test uses the
-`workers.dev` address, not `kanenguyen.com`. Kane revokes it afterwards.
+Its own runbook: [the Free-plan test](free-plan-test.md). The coordinator runs it with a token Kane creates (K4, K9),
+from a clean checkout of `main` at 4's merge commit, never from a builder's worktree, on the `workers.dev` address only.
 
-- **Steps:** create the D1 database and KV namespace named in `apps/portfolio/wrangler.jsonc`; fill them into a
-  generated config, which `.gitignore` already ignores (`wrangler.*.jsonc`); build; deploy to `workers.dev`; set the
-  secrets the app's readiness check lists; `wrangler d1 execute <db> --remote --file apps/portfolio/db/init.sql`; run
-  `seed`, `create-owner` and `finalize` over HTTPS; sign in as the owner 20 times while `wrangler tail --format json`
-  records each request's outcome; read CPU time per request in the Worker's metrics; repeat a failed sign-in past the
-  limit 3 names.
-- **Measured:**
-  1. First setup completes: the SQL import and the three calls all succeed.
-  2. Sign-in stays inside the CPU limit: 20 of 20 answer 200 and no request ends with `exceededCpu` (the trial measured
-     17.5 to 26.1 ms in Node against Free's 10 ms: F29).
-  3. KV and both rate limiters exist on Free: the deploy accepts the bindings, the readiness check lists them, and the
-     limited request answers 429 past its limit.
-- **On each outcome:**
-  - All three pass: the site stays on Free, and 11 deploys on Free.
-  - 1 fails: the failing step decides. A fault in the SQL file goes back to 4. If a bootstrap call itself passes 50
-    queries on the real account, Kane chooses between Workers Paid (USD 5 a month minimum,
-    `trial:tools/cloudflare-limits-notes.txt`) and a recorded `patch` that batches the framework's statements.
-  - 2 fails: sign-in does not fit Free. Kane chooses between Workers Paid (recommended) and staying on Free without
-    signing in to the admin: the public pages are static assets and the writer uses a key, so both keep working, but
-    corrections then go only through the write API.
-  - 3 fails: Workers Paid, or the binding goes and its protection with it; Paid is recommended.
-- **Recorded:** the commands and their output, account id removed, in the coordinator's evidence folder; the result,
-  dated, in [decisions](decisions.md) through a `docs(plan)` pull request. The test's resources hold only test data and
-  stay until Kane says otherwise.
+- **Measures:** first setup completes through 4's SQL file and the framework's setup page, where Kane types his own
+  owner password; 20 sign-ins on addresses with no account, spaced so the rate limiter is not what is measured, stay
+  inside Free's CPU limit, and Kane's own sign-ins work; KV and both rate limiters exist and work.
+- **Outcomes:** all pass, and the site stays on Free; anything that fails and would spend money is Kane's to decide
+  (O9 in [decisions](decisions.md#open-for-kane)).
+- **Leaves:** nothing on the account. The teardown removes the Worker, the database and the namespace, and Kane
+  revokes the token, unless he says to keep something. The result, dated, goes into [decisions](decisions.md).
 
 ### 12. `chore(upstream): restore the update procedure, write the ledger, rehearse one update`
 
