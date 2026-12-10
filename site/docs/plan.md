@@ -271,7 +271,7 @@ scoped to the account with Workers Scripts, D1 and Workers KV edit rights and no
 ### 7b. `feat(pages): contact, and a real 404`
 
 - **Delivers:**
-  - `contact.html` with the current EmailJS form (6 files, F35; `@emailjs/browser` 4.4.1). Its three EmailJS values
+  - `contact.html` with the current EmailJS form (6 files, F35; `@emailjs/browser` 4.4.1, the version the current site's `package-lock.json` resolves). Its three EmailJS values
     are build-time variables set where the build runs, never committed; the current site's committed `.env` is not
     carried over (F36). The form behaves as today.
   - `404.html`, and a Worker rule: an HTML path with no static asset gets the framework shell (`app.html`) only when
@@ -328,7 +328,7 @@ scoped to the account with Workers Scripts, D1 and Workers KV edit rights and no
 
 - **Delivers:**
   - The site's override of the code block: `mermaid` code is drawn as a diagram in Kane's two themes, with Mermaid
-    11.16.0 (the current site's version) loaded only on a post that has one (C9).
+    11.16.0 (the version the current site's `package-lock.json` resolves) loaded only on a post that has one (C9).
   - Images: `data.image` only, from the site's static assets (C10, R2).
   - A converter from the current site's `src/data/blog.en.ts` and `blog.vi.ts` to the blog's blocks, and its output as
     a generated import file: text unchanged, angle brackets escaped so `Partial<T>` survives, diagrams as `mermaid`
@@ -347,7 +347,7 @@ scoped to the account with Workers Scripts, D1 and Workers KV edit rights and no
 - **Delivers:** `/sitemap.xml` built by the site: every public page and every published post in each of its
   languages, with reciprocal alternates and `x-default`, well formed (F27, R3). `/rss.xml` in English and `/vi/rss.xml`
   in Vietnamese. `/robots.txt` from the current site, pointing at the new sitemap (C12). `fast-xml-parser` 5.2.5,
-  already in the lockfile, as a dev dependency for the test.
+  already in `pnpm-lock.yaml`, as a dev dependency for the test.
 - **Depends on:** 8c.
 - **May touch:** `apps/portfolio/worker/**`, `apps/portfolio/cloudflare-worker.ts`, `apps/portfolio/public/**`,
   `apps/portfolio/package.json`, `pnpm-lock.yaml`.
