@@ -176,19 +176,24 @@ Until the repository has a log store of its own:
 | Where                                                                                                   | May contain                                                                                                                                                       |
 | ------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Hand-written lines; every commit's author, committer and message; a body, comment or reply about to be posted | Only GitHub noreply addresses (`<id>+<name>@users.noreply.github.com`), the attribution trailer's `noreply@anthropic.com`, and addresses at names reserved for examples: `example.com`, `example.org`, `example.net`, and any name ending in `.example`, `.invalid`, `.test` or `.localhost` ([RFC 2606](https://www.rfc-editor.org/rfc/rfc2606), [RFC 6761](https://www.rfc-editor.org/rfc/rfc6761)). Anything else found is removed. |
+| A hand-written line in Kane's own pages: `apps/portfolio/*.html`, `apps/portfolio/src/kane/**`                  | Also his public contact email, the one item of [what he publishes on purpose](decisions.md#what-kane-publishes-on-purpose) the scan matches. The scan reads it from the current site's `index.html` at `6a54247`, so this repository never writes it down. |
 | A file a `Copied-from` commit adds or replaces                                                          | What the same file holds at the named public commit. The copy check proves it is that file, so nothing new arrives this way; Kane's contact details in his CV are such a case. |
 | A file in `apps/portfolio/` that a `Generated-by` commit adds or replaces                               | Only matches the same file of `apps/otta-web` already holds at the base commit: the template's example and test addresses, its local addresses, its type hash.   |
 | Any other generated file: `pnpm-lock.yaml`, schema SQL, the posts' import file                          | Nothing.                                                                                                                                                          |
 
 The scan applies that table. Save it as a script and run it in bash from the branch, with the files about to be posted
-as its arguments (`bash scan.sh body.md comment.md`). It prints each finding, and its exit status is 0 only when it
-prints nothing; run anywhere but a branch with `origin/main`, it stops with status 2:
+as its arguments (`bash scan.sh body.md comment.md`), and with `SITE_SRC` set to a scratch clone of the current site
+(without it, Kane's address is reported like any other). It prints each finding, and its exit status is 0 only when it
+prints nothing. An argument it cannot read is a finding; run anywhere but a branch with `origin/main`, it stops with
+status 2:
 
 ```bash
 p='(^|[^0-9.])10\.[0-9]+\.[0-9]+\.[0-9]+|192\.168\.[0-9]+\.[0-9]+|172\.(1[6-9]|2[0-9]|3[01])\.[0-9]+\.[0-9]+|169\.254\.[0-9]+\.[0-9]+|100\.(6[4-9]|[7-9][0-9]|1[01][0-9]|12[0-7])\.[0-9]+\.[0-9]+|\bf[cd][0-9a-f]{2}:|\bfe80:|/(home|Users|root|tmp|var|private)/|[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}|\b[0-9a-f]{32}\b|gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|AKIA[0-9A-Z]{16}|sk-[A-Za-z0-9_-]{20,}|BEGIN [A-Z ]*PRIVATE KEY'
 ok='^[0-9]+\+[A-Za-z0-9-]+@users\.noreply\.github\.com$|^noreply@anthropic\.com$|@([a-z0-9-]+\.)*(example(\.(com|org|net))?|invalid|test|localhost)$'
 hits() { grep -oE "$p" | sed -E 's/^[^0-9]?(10\.)/\1/' | grep -viE "$ok"; }
 base=$(git merge-base origin/main HEAD) || exit 2
+pub=
+[ -n "${SITE_SRC:-}" ] && pub=$(git -C "$SITE_SRC" show 6a54247:index.html | grep -oE 'mailto:[^"?]+' | head -n 1 | sed 's/^mailto://')
 out=$(
   git rev-list --merges "$base"..HEAD | sed 's/^/merge commit, not allowed: /'
   for c in $(git rev-list --no-merges "$base"..HEAD); do
@@ -198,23 +203,28 @@ out=$(
     gen=$(git log -1 --format='%(trailers:key=Generated-by)' "$c")
     git diff-tree -r -z --no-commit-id --numstat --diff-filter=AM "$c" |
     while IFS=$'\t' read -r -d '' added _ f; do
+      printf '%s\n' "$f" | hits | sed "s|^|$id path: |"
       if [ "$added" = - ]; then
         { git cat-file blob "$c:$f" | strings -n 6; git cat-file blob "$c:$f" | strings -n 6 -el; } | hits
       else
-        git show --format= -U0 "$c" -- "$f" | grep '^+' | grep -v '^+++' | hits
+        git show --format= -U0 --output-indicator-new='>' "$c" -- "$f" | sed -n 's/^>//p' | hits
       fi |
       while IFS= read -r m; do
         [ -n "$gen" ] && git show "$base:apps/otta-web/${f#apps/portfolio/}" 2>/dev/null | grep -qF -- "$m" && continue
+        case $f in apps/portfolio/*.html | apps/portfolio/src/kane/*) [ -n "$pub" ] && [ "$m" = "$pub" ] && continue ;; esac
         echo "$id $f: $m"
       done
     done
   done
-  for f in "$@"; do hits < "$f" | sed "s|^|$f: |"; done
+  for f in "$@"; do
+    if [ -f "$f" ] && [ -r "$f" ]; then hits < "$f" | sed "s|^|$f: |"; else echo "cannot read: $f"; fi
+  done
 )
 [ -z "$out" ] || { printf '%s\n' "$out"; false; }
 ```
 
-A merge commit is reported, not scanned: a builder's branch has none. Binary files are read with `strings`, as 8-bit
+It reads the path of every file a commit adds or replaces as well as its content, and an added line keeps its text
+whatever it starts with. A merge commit is reported, not scanned: a builder's branch has none. Binary files are read with `strings`, as 8-bit
 and as UTF-16 text, in every commit of the branch, because a blob a later commit fixes is still pushed with the earlier
 one. A finding is removed from every unpushed commit that holds it, by rewriting that unpushed history, before the first
 push. Commits on a public branch are public for good: once pushed, the coordinator is told at once.

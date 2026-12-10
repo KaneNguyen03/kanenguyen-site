@@ -60,6 +60,22 @@ What the coordinator adds to these (coordinator):
 4. Tests and their logs are kept.
 5. Documents live in one place in the repository, with an index ([`site/docs/`](README.md)).
 
+### What Kane publishes on purpose
+
+His current site, [KaneNguyen03/Porfolio](https://github.com/KaneNguyen03/Porfolio) at `6a54247`, shows these about him,
+and his pages here may show them too. They are listed by what they are, not written out, so this repository does not
+repeat them:
+
+- his public contact email: the `mailto:` link in the no-JavaScript block of `index.html`, and `personalInfo.email` in
+  `src/data/portfolio.en.ts` and `src/data/portfolio.vi.ts`;
+- his public profile links, GitHub and LinkedIn: `personalInfo.github` and `personalInfo.linkedin` in the same files, and
+  the links in `index.html`;
+- his phone number and his city: `personalInfo.phone` and `personalInfo.location` in the same files.
+
+Other people's details on that site are not his to publish and are not on this list: the two referees' email
+addresses in `references`, in the same data files. The [private-detail scan](rules.md#evidence) allows the first item in
+hand-written lines of his own pages; the scan does not look for the others.
+
 ## Open for Kane
 
 Each question is asked the way [the rules](rules.md#questions-for-kane) say, and the entry named under "Waits" cannot
