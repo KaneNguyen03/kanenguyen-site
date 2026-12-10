@@ -218,8 +218,9 @@ scoped to the account with Workers Scripts, D1 and Workers KV edit rights and no
 
 - **Delivers:**
   - A `Copied-from` commit: the home page's import closure from `KaneNguyen03/Porfolio@6a54247` into
-    `apps/portfolio/src/kane/` (the trial's 23 files and assets, the rest of the page's 14 files and `Footer.tsx`:
-    F35), its `index.html` into `apps/portfolio/index.html`, and the public files the page uses.
+    `apps/portfolio/src/kane/`, keeping each file's path under `src/` so the copy check holds (the trial's 23 source files
+    and assets, `trial:patches/06-port-verbatim-copy-of-porfolio-sources.patch`; the rest of the page's 14 files and
+    `Footer.tsx`: F35), its `index.html` into `apps/portfolio/index.html`, and the public files the page uses.
   - The framework's `index.html` renamed to `app.html`; the trial's A3 changes on top (F22; `trial:patches/08-port-attempt-a3-own-entry-final.patch`, `trial:patches/09-port-edits-on-top-of-porfolio.patch`):
     the entry, the link shim, two Vite inputs, a 4 KB inline limit for `src/kane`, `manualChunks` as a function naming
     `vendor` and `icons`, the Worker and dev-server fallback to `/app`, and the framework route `/` sending the browser
