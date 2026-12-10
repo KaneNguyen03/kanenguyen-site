@@ -1,0 +1,55 @@
+name: site-ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+env:
+  TURBO_TELEMETRY_DISABLED: 1
+  WRANGLER_SEND_METRICS: false
+  HUSKY: 0
+
+jobs:
+  portfolio:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - name: actions/checkout v7.0.1
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: actions/setup-node v7.1.0, Node from .nvmrc
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+      - name: pnpm 10.27.0
+        run: npm install -g pnpm@10.27.0 && node --version && pnpm --version
+      - name: install
+        run: pnpm install --frozen-lockfile
+      - name: build:pkg
+        run: pnpm build:pkg
+      - name: type-check:app
+        run: pnpm --filter @ottabase/portfolio run type-check:app
+      - name: type-check:test
+        run: pnpm --filter @ottabase/portfolio run type-check:test
+      - name: type-check:worker
+        run: pnpm --filter @ottabase/portfolio run type-check:worker
+      - name: type-check:worker-test
+        run: pnpm --filter @ottabase/portfolio run type-check:worker-test
+      - name: type-check:wiring-test
+        run: pnpm --filter @ottabase/portfolio run type-check:wiring-test
+      - name: type-check:tooling
+        run: pnpm --filter @ottabase/portfolio run type-check:tooling
+      - name: lint
+        run: pnpm otta lint portfolio
+      - name: test
+        run: pnpm otta test portfolio
+      - name: build
+        run: pnpm otta build portfolio
+      - name: site checks
+        run: bash site/checks/test.sh
