@@ -36,7 +36,7 @@ evidence behind each is in [what the trial settled](trial-findings.md) (F and R 
 
 Entries that wait for Kane ([Open for Kane](decisions.md#open-for-kane)): 8c cannot merge before O2 and O3; 10a
 cannot merge before O4; 10b cannot start before O8, nor merge before O4's thresholds; 10c cannot merge before O1, O2
-and O9; 11 cannot merge before O5 and O7, nor start before O6 if 5 fails. O2 and O3 are asked when 8c is briefed, since
+and O9; 11 cannot merge before O5 and O7, nor start before O6. O2 and O3 are asked when 8c is briefed, since
 8c needs them and everything after it waits on 8c.
 
 Only the three in step 5 run at the same time: 5 changes no file, and the "May touch" globs of 12 and 6 are disjoint
@@ -172,13 +172,14 @@ hand-written lines as the [rules](rules.md#size) define them; they are estimates
 Its own runbook: [the Free-plan test](free-plan-test.md). The coordinator runs it with a token Kane creates (K4, K9),
 from a clean checkout of `main` at 4's merge commit, never from a builder's worktree, on the `workers.dev` address only.
 
-- **Measures:** first setup completes through 4's SQL file and the framework's setup page, where Kane types his own
-  owner password; 20 sign-ins on addresses with no account, spaced so the rate limiter is not what is measured, stay
-  inside Free's CPU limit, and Kane's own sign-ins work; KV and both rate limiters exist and work.
-- **Outcomes:** all pass, and the site stays on Free; anything that fails and would spend money is Kane's to decide
-  (O6 in [decisions](decisions.md#open-for-kane)).
-- **Leaves:** nothing on the account. The teardown removes the Worker, the database and the namespace, and Kane
-  revokes the token, unless he says to keep something. The result, dated, goes into [decisions](decisions.md).
+- **Records:** first setup through 4's SQL file and the framework's setup page, where Kane types his own owner
+  password; the CPU of sign-ins on addresses with no account, after a warm-up and spaced so the limiter is not what is
+  measured, and whether Kane's own sign-ins work; the sign-in limiter refusing within 20 quick tries; KV read back after
+  the Worker wrote it. Each is recorded raw, with what it suggests and what could mislead. It hands down no verdict.
+- **Decides nothing itself:** whether to pay for Workers Paid is Kane's, from the records (O6 in
+  [decisions](decisions.md#open-for-kane)).
+- **Leaves:** nothing on the account. The teardown runs whenever the test ends, also after a stop at any step, and
+  removes what exists then, unless Kane says to keep something. The records, dated, go into [decisions](decisions.md).
 
 ### 12. `chore(upstream): restore the update procedure, write the ledger, rehearse one update`
 
@@ -476,8 +477,8 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
   while the old hosting still exists). It follows 5's outcome. If the upstream base is more than a month old, an update
   (12) lands first.
 - **Depends on:** 10c, and 5's result.
-- **Waits for Kane:** cannot merge before O5 (who deploys) and O7 (when the old hosting goes); if 5 failed a measure,
-  cannot start before O6.
+- **Waits for Kane:** cannot start before O6 (Free or Paid, from 5's records), nor merge before O5 (who deploys) and
+  O7 (when the old hosting goes).
 - **May touch:** `site/docs/runbook.md`, `site/docs/README.md`, `apps/portfolio/wrangler.jsonc`.
 - **Must not change:** every other path.
 - **Verification:** the reviewer follows the runbook on a fresh local database with local flags in place of
