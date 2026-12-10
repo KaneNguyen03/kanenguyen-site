@@ -193,8 +193,9 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
     `.github/workflows/**`, `.github/dependabot.yml`, `.github/CODEOWNERS`, `.github/FUNDING.yml` and
     `apps/portfolio/index.html` (F31). No `patch` rows: the plan changes no upstream code.
   - `.github/workflows/site-ledger.yml`: runs `node site/update/check.mjs` on pull requests.
-  - A decision, in the body, on `apps/otta-web`: with the mapping, upstream's template changes no longer reach it, so
-    it goes stale; keep it as it is, or delete it with an `owned` row.
+  - `apps/otta-web` stays as it is (C24, the coordinator's: it is upstream's template, not Kane's, and deleting it
+    later is one commit). The update runbook says that, under the `apps` map, upstream's template changes reach
+    `apps/portfolio` instead of it, so it goes stale.
 - **Depends on:** 4. **Runs beside:** 5, 6.
 - **May touch:** `site/update/**`, `site/docs/update.md`, `site/docs/README.md`, `OTTABASE_LOCAL.md`,
   `.ottabase-upstream.json`, `.github/workflows/site-ledger.yml`.
