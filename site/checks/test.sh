@@ -176,10 +176,13 @@ fresh; mkdir -p apps/portfolio/$hd; echo 'export const HomePage = () => 1;' > ap
 echo "Edits apps/portfolio/$hd/HomePage.tsx and ./$hd/." > "$t/body.md"
 check "P23 a repository path through a home folder is not a machine path" 0 "" scan ../body.md
 fresh; mh=home mu=Users mt=tmp mr=root
-printf '%s\n' "/$mh/u/a.txt" "cat '/$mu/u/b'" "DIR=/$mt/c" "see /$mr/d" > m.txt; commit -m p24
-check "P24 absolute machine paths, at a line's start and after a quote, an equals sign or a space" 1 "$id m.txt: /$mh/
+printf '%s\n' "/$mh/u/a.txt" "cat '/$mu/u/b'" "DIR=/$mt/c" "see /$mr/d" "cc -I/$mh/u/i -L/$mu/u/l" "-I/$mr/i" > m.txt; commit -m p24
+check "P24 absolute machine paths, at a line's start, after a quote, an equals sign or a space, and in an option" 1 "$id m.txt: /$mh/
 $id m.txt: /$mu/
 $id m.txt: /$mt/
+$id m.txt: /$mr/
+$id m.txt: /$mh/
+$id m.txt: /$mu/
 $id m.txt: /$mr/" scan
 fresh; echo "127.0.0.1 localhost" > lo.txt; commit -m s13
 check "S13 loopback is not private" 0 "" scan
