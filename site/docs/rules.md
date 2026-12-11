@@ -25,9 +25,21 @@ What does not count, and how a reviewer tells:
 
 | Kind      | What it is                                                                                     | How it is marked                                                                                         | How the reviewer checks it                                                                                          |
 | --------- | ---------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
-| Generated | The output of a named command: the scaffold, `otta strip`, `pnpm-lock.yaml`, a schema SQL dump. | Its own commit, nothing else in it, with the trailer `Generated-by: <the exact command>`.                | Re-runs the command on the commit's parent and diffs; the result must be empty.                                     |
+| Generated | The output of a named command: the scaffold, `otta strip`, `pnpm-lock.yaml`, a schema SQL dump. | Its own commit, nothing else in it, with the trailer `Generated-by: <the exact command>`.                | Re-runs the command on the commit's parent and diffs; the result must be empty. A `pnpm install` commit: below.   |
 | Copied    | Files taken unchanged from another repository at a fixed commit (Kane's current site, upstream). | Its own commit, nothing else in it, with one trailer line `Copied-from: <owner/repo>@<sha> <source> -> <target>` per folder or file copied, among the message's last-paragraph trailers. | Compares blob ids (below). Any edit to a copied file is a later, hand-written commit.                                |
 | Documents | Pages under `site/docs/`.                                                                       | Their path.                                                                                              | Read, not counted.                                                                                                  |
+
+A commit made by `HUSKY=0 pnpm install` or `HUSKY=0 pnpm add` cannot be held to an empty diff: on the same parent,
+pnpm can resolve a range to either of two versions the parent's lockfile already locks, and three re-runs of the
+re-lock in pull request 2's review gave two different lockfiles. Such a commit counts as generated when all three hold:
+
+1. `HUSKY=0 pnpm install --frozen-lockfile` passes on it;
+2. `HUSKY=0 pnpm install`, run again on it, leaves `pnpm-lock.yaml` byte for byte unchanged;
+3. a fresh run of the same command on its parent differs from it, if at all, only in which already-locked version a
+   dependency range resolves to: no package, `resolution` or `integrity` line that the parent's lockfile and the
+   manifest change do not account for.
+
+Every other generated commit, the scaffold included, reproduces exactly.
 
 The size count, the copy check below and the private-detail scan under [evidence](#evidence) are scripts in
 [`site/checks/`](../checks/): `count.sh`, `copy-check.sh` and `scan.sh`. `site/checks/test.sh` runs them against the
