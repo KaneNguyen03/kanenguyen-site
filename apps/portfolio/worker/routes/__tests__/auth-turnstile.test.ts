@@ -290,6 +290,8 @@ describe('the per-address mail cooldown', () => {
 });
 
 describe('a magic link redeemed for an address with no account (K10)', () => {
+    afterEach(() => vi.useRealTimers());
+
     const redeem = (path: string) => {
         const request = new Request(`https://app.example.com${path}`);
         return handleAuthApiRequest({

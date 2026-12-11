@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import ts from 'typescript';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 const file = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../wrangler.jsonc');
 const parsed = ts.parseConfigFileTextToJson(file, fs.readFileSync(file, 'utf8'));
@@ -30,6 +30,8 @@ const blocks: Array<[string, Record<string, unknown>]> = [
 ];
 
 describe('wrangler.jsonc binds only what the site uses (decision C6)', () => {
+    afterEach(() => vi.useRealTimers());
+
     it('has the top level and the three environments, with no cron trigger or Durable Object migration', () => {
         expect(Object.keys(config).sort()).toEqual([...BLOCK_KEYS, ...TOP_LEVEL_ONLY].sort());
         expect(Object.keys(config.env).sort()).toEqual(['preview', 'production', 'staging']);

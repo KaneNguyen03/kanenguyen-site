@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 import { CRON_JOB_TYPE, type ScheduledTaskRecord, type TaskRepository } from '@ottabase/cron';
 import { dispatch, dispatchBatch, type JobContext, type QueuedJob } from '@ottabase/queue';
 import { AuditLog, ScheduledTask } from '@ottabase/ottaorm/models';
@@ -174,6 +174,9 @@ describe('application Cron registry', () => {
     });
 
     it('fails a queue:* task, naming the binding, when no queue is bound', async () => {
+        onTestFinished(() => {
+            vi.useRealTimers();
+        });
         const repo = repository([task()]);
 
         const result = await appCronScheduler.runQueued({ taskId: 'task-1', requestedAt: Date.now() }, noQueueEnv, repo);
