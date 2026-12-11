@@ -84,6 +84,8 @@ check "C12 trailer not in the last paragraph" 1 "no Copied-from trailer
 outside every target: vendor/lib/a.txt" copy
 fresh; cpa; echo stray > stray.txt; commit -m c13 -m "$cf"
 check "C13 a file outside every target" 1 "outside every target: stray.txt" copy
+fresh; cpa; echo x > vendor/lib2.txt; commit -m c15 -m "$cf"
+check "C15 a file beside a target that shares its prefix" 1 "outside every target: vendor/lib2.txt" copy
 check "C14 copy check without arguments" 2 '*' bash "$checks/copy-check.sh"
 
 fresh; seq 900 > gen.txt; commit -m g1 -m "Generated-by: make gen.txt"
