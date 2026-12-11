@@ -992,8 +992,10 @@ export async function handleAuthApiRequest(context: AuthRouteContext): Promise<R
         if (bucket === 'magiclink') {
             const { email } = await readJson<{ email?: unknown }>(request.clone());
             const address = typeof email === 'string' ? normalizeEmail(email) : '';
-            // The package's own success answer, so a repeat inside the cooldown looks sent.
-            if (address && (await isMailCoolingDown(env, 'magic-link', address))) {
+            if (
+                address &&
+                ((await isMailCoolingDown(env, 'magic-link', address)) || !(await User.first({ email: address })))
+            ) {
                 return withAuthCors(jsonResponse({ success: true }));
             }
             const response = await handleAuthRequest(request, env as any, getAuthOptions(env));

@@ -13,9 +13,6 @@ export function HomePage() {
                 <Button asChild>
                     <Link to="/login">Sign in</Link>
                 </Button>
-                <Button asChild variant="outline">
-                    <Link to="/register">Create an account</Link>
-                </Button>
             </div>
         </div>
     );

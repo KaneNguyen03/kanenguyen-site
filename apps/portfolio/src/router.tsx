@@ -242,9 +242,6 @@ const twoFactorRoute = publicRoute(
         }),
     },
 );
-const registerRoute = publicRoute('/register', () =>
-    import('@/pages/auth/RegisterPage').then((m) => ({ default: m.RegisterPage })),
-);
 const verifyEmailRoute = publicRoute('/verify-email', () =>
     import('@/pages/auth/VerifyEmailPage').then((m) => ({ default: m.VerifyEmailPage })),
 );
@@ -669,7 +666,6 @@ const coreRoutes = [
     changelogDetailRoute, // otta:only ottablog
     loginRoute,
     twoFactorRoute,
-    registerRoute,
     verifyEmailRoute,
     resetPasswordRoute,
     userProfileRoute,

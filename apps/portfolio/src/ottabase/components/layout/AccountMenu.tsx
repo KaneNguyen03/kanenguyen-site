@@ -31,7 +31,7 @@ import { PenLine } from 'lucide-react'; // otta:only ottablog
 import { Fragment, memo, useCallback, useState } from 'react';
 
 /**
- * The account menu: Login and Sign up when anonymous, every signed-in destination when signed in,
+ * The account menu: Login when anonymous, every signed-in destination when signed in,
  * so the top nav stays visitor-facing. Packages add their pages through a `menu` entry in their
  * client descriptor (`PACKAGE_ACCOUNT_LINKS`). The layout renders it in the first chrome it has,
  * as `accountPlacement` from @ottabase/ottalayout decides: the header, the sidebar, the drawer
@@ -152,10 +152,6 @@ export const AccountMenu = memo(function AccountMenu({ variant = 'header' }: { v
         }
         return (
             <div className={`flex items-center gap-2 ${variant === 'compact' ? '' : 'ml-2'}`}>
-                {/* Login carries mobile; the login page links to registration, so Sign up can yield */}
-                <Button asChild variant="ghost" size="sm" className="hidden sm:inline-flex">
-                    <Link to="/register">Sign up</Link>
-                </Button>
                 <Button asChild variant="default" size="sm">
                     <Link to="/login" className="flex items-center gap-2">
                         <LogIn className="h-4 w-4" />
@@ -251,11 +247,6 @@ export function AccountLinks({ onNavigate }: { onNavigate?: () => void }) {
                     <Link to="/login" onClick={onNavigate} className="flex items-center gap-2">
                         <LogIn className="h-4 w-4" />
                         Login
-                    </Link>
-                </Button>
-                <Button asChild variant="ghost" size="sm">
-                    <Link to="/register" onClick={onNavigate}>
-                        Sign up
                     </Link>
                 </Button>
             </div>

@@ -276,6 +276,7 @@ describe('the per-address mail cooldown', () => {
     });
 
     it('starts no cooldown when the magic link was not sent', async () => {
+        unverified();
         const kv = memoryKv();
         mocks.handleAuthRequest.mockImplementation(
             async () => new Response(JSON.stringify({ error: 'Failed to send magic link' }), { status: 502 }),
@@ -285,6 +286,21 @@ describe('the per-address mail cooldown', () => {
         await forms[1].call(undefined, { OBCF_KV: kv });
 
         expect(mocks.handleAuthRequest).toHaveBeenCalledTimes(2);
+        expect(kv.put).not.toHaveBeenCalled();
+    });
+});
+
+describe('a magic link for an address with no account (K10)', () => {
+    it('is answered as if sent, and neither mails a link nor creates an account', async () => {
+        const kv = memoryKv();
+
+        const response = await forms[1].call(undefined, { OBCF_KV: kv });
+
+        expect(response.status).toBe(200);
+        expect(await response.json()).toEqual({ success: true });
+        expect(mocks.userFirst).toHaveBeenCalledWith({ email: 'a@example.com' });
+        expect(mocks.handleAuthRequest).not.toHaveBeenCalled();
+        expect(mocks.userCreate).not.toHaveBeenCalled();
         expect(kv.put).not.toHaveBeenCalled();
     });
 });

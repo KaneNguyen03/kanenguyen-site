@@ -79,7 +79,6 @@ import { handleAuditLogs } from './audit';
 import {
     handleAuthConfig,
     handleAuthApiRequest,
-    handleAuthRegister,
     handlePasswordChange,
     handlePasswordResetConfirm,
     handlePasswordResetRequest,
@@ -167,7 +166,7 @@ apiRouter.on(['GET', 'POST', 'DELETE', 'PUT'], '/api/brand/*', h(handleBrandApi)
 // -------------------------------------------------------
 apiRouter.get('/api/auth/config', h(handleAuthConfig));
 apiRouter.get('/api/auth/verify-email', h(handleVerifyEmail));
-apiRouter.post('/api/auth/register', h(handleAuthRegister));
+apiRouter.post('/api/auth/register', () => errorResponse('Registration is closed', 403, { code: 'REGISTRATION_CLOSED' }));
 apiRouter.post('/api/auth/verify-email/resend', h(handleVerifyEmailResend));
 apiRouter.post('/api/auth/password/reset/request', h(handlePasswordResetRequest));
 apiRouter.post('/api/auth/password/reset/confirm', h(handlePasswordResetConfirm));

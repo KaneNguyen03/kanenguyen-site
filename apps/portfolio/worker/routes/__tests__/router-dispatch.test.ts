@@ -573,6 +573,13 @@ describe('router dispatch parity', () => {
             expect(await response!.text()).toBe('handleAuthApiRequest');
         });
 
+        it('POST /api/auth/register is refused with 403 REGISTRATION_CLOSED and reaches no handler (K10)', async () => {
+            const { response } = await dispatch('POST', '/api/auth/register');
+            expect(response!.status).toBe(403);
+            expect(await response!.json()).toMatchObject({ code: 'REGISTRATION_CLOSED' });
+            expectNoHandlersCalled();
+        });
+
         it('GET /api/auth (bare, no trailing segment) matches nothing', async () => {
             const { response } = await dispatch('GET', '/api/auth');
             expect(response).toBeNull();
