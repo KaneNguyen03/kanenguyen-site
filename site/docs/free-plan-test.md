@@ -119,7 +119,7 @@ Wrangler installed elsewhere on the machine is used. Paths in these commands are
 
    Then Kane signs in at `<address>/login` three times in his own browser and says whether each worked. He reads the
    Worker's CPU time per request (median and highest) on its Metrics page in the dashboard and reports the figures.
-   Those figures pool every request the Worker served in the period, page loads and step 9's tries included; the tail's
+   Those figures pool every request the Worker served in the period, page loads and the warm-up included; the tail's
    entry for each sign-in is the per-request figure to read.
 9. **The sign-in rate limiter.** After a full minute's pause, twenty sign-ins inside 20 seconds, again each with its own
    address (`limit-01@example.invalid` to `limit-20@example.invalid`), recording each answer's status and code. The
