@@ -176,13 +176,13 @@ describe('AccountMenu', () => {
         mockNavigate.mockReset();
     });
 
-    it('shows login and sign up when not authenticated', () => {
+    it('shows login and no sign-up link when not authenticated (K10)', () => {
         mockSession.isAuthenticated = false;
 
         render(<AccountMenu />);
 
         expect(screen.getByRole('link', { name: /Login/ })).toBeInTheDocument();
-        expect(screen.getByRole('link', { name: 'Sign up' })).toBeInTheDocument();
+        expect(screen.queryByRole('link', { name: /sign up/i })).not.toBeInTheDocument();
         expect(screen.queryByTestId('account-menu')).not.toBeInTheDocument();
     });
 

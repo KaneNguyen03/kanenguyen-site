@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 import { CRON_JOB_TYPE, type ScheduledTaskRecord, type TaskRepository } from '@ottabase/cron';
 import { dispatch, dispatchBatch, type JobContext, type QueuedJob } from '@ottabase/queue';
 import { AuditLog, ScheduledTask } from '@ottabase/ottaorm/models';
@@ -173,6 +173,24 @@ describe('application Cron registry', () => {
         );
     });
 
+    it('fails a queue:* task, naming the binding, when no queue is bound', async () => {
+        onTestFinished(() => {
+            vi.useRealTimers();
+        });
+        const repo = repository([task()]);
+
+        const result = await appCronScheduler.runQueued({ taskId: 'task-1', requestedAt: Date.now() }, noQueueEnv, repo);
+
+        expect(result.status).toBe('failed');
+        expect(repo.markFailed).toHaveBeenCalledWith(
+            'task-1',
+            expect.any(Date),
+            expect.stringContaining('needs the OBCF_QUEUE binding'),
+            expect.any(Date),
+        );
+        expect(dispatch).not.toHaveBeenCalled();
+    });
+
     it('persists handler payload validation failures through the executor', async () => {
         const repo = repository([task({ payload: '{}' })]);
 
@@ -238,8 +256,10 @@ describe('application Cron registry', () => {
     });
 
     it('runs the due tasks inline when no queue is bound', async () => {
-        vi.mocked(ScheduledTask.due).mockResolvedValue([row(task())] as never);
-        vi.mocked(ScheduledTask.findForApp).mockResolvedValue(row(task()) as never);
+        const prune = task({ task: 'audit:prune', payload: null });
+        vi.mocked(AuditLog.pruneOlderThan).mockResolvedValue(0);
+        vi.mocked(ScheduledTask.due).mockResolvedValue([row(prune)] as never);
+        vi.mocked(ScheduledTask.findForApp).mockResolvedValue(row(prune) as never);
         vi.mocked(ScheduledTask.acquireExecutionLock).mockResolvedValue(true);
         vi.mocked(ScheduledTask.completeExecution).mockResolvedValue(true);
         vi.spyOn(console, 'log').mockImplementation(() => {});

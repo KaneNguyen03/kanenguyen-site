@@ -289,6 +289,41 @@ describe('the per-address mail cooldown', () => {
     });
 });
 
+describe('a magic link redeemed for an address with no account (K10)', () => {
+    afterEach(() => vi.useRealTimers());
+
+    const redeem = (path: string) => {
+        const request = new Request(`https://app.example.com${path}`);
+        return handleAuthApiRequest({
+            request,
+            env: { OBCF_D1: {} } as any,
+            url: new URL(request.url),
+            withAuthCors: (response) => response,
+        });
+    };
+    const forwarded = () => new URL((mocks.handleAuthRequest.mock.calls[0][0] as Request).url).searchParams;
+
+    it.each(['/api/auth/callback/email', '/api/auth/callback/email/extra'])(
+        '%s reaches the package without its token, which the package refuses as an invalid link',
+        async (path) => {
+            await redeem(`${path}?token=t1&email=%20New%40Example.com&callbackUrl=%2F`);
+
+            expect(mocks.userFirst).toHaveBeenCalledWith({ email: 'new@example.com' });
+            expect(mocks.handleAuthRequest).toHaveBeenCalledOnce();
+            expect(forwarded().has('token')).toBe(false);
+            expect(forwarded().get('email')).toBe(' New@Example.com');
+        },
+    );
+
+    it("passes an existing account's link through with its token", async () => {
+        mocks.userFirst.mockResolvedValue(userModel({ id: 'user-1', email: 'a@example.com' }));
+
+        await redeem('/api/auth/callback/email?token=t1&email=a@example.com');
+
+        expect(forwarded().get('token')).toBe('t1');
+    });
+});
+
 describe('register signs the new account in itself', () => {
     it('returns the session and its cookie, from the shared sign-in tail', async () => {
         const response = await forms[2].call();

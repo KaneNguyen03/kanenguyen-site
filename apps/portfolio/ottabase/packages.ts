@@ -22,7 +22,6 @@
 import { definePackageList } from './registry';
 import { appPackage } from './packages/app';
 import { brandEnginePackage } from './packages/brand-engine';
-import { commentsPackage } from './packages/comments';
 import { corePackage } from './packages/core';
 import { ottablogPackage } from './packages/ottablog';
 import { legalPackage } from './packages/legal';
@@ -32,7 +31,6 @@ definePackageList(() => [
     appPackage,
     brandEnginePackage,
     ottablogPackage,
-    commentsPackage,
     legalPackage,
     // Premium: collected like the rest; routes and lifecycle are the premium registry's.
 ]);

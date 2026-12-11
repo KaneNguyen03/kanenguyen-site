@@ -37,12 +37,6 @@
     // TanStack Router creates a single worker entry point
     "main": "cloudflare-worker.ts",
 
-    // The DB-driven scheduler evaluates individual task expressions in UTC.
-    // Cloudflare only needs to wake the Worker once per minute.
-    "triggers": {
-        "crons": ["* * * * *"],
-    },
-
     // ottaorm MUST resolve to exactly ONE copy in the worker bundle.
     //
     // It holds module-level singletons (globalRLS's policy registry) and classes compared with
@@ -116,76 +110,6 @@
         },
     ],
 
-    // R2 Bucket bindings: one bucket per kind of data, because a bucket is the unit of exposure.
-    // Local dev: Uses local R2 storage (.wrangler/state/v3/r2)
-    // Preview/Prod: Uses real Cloudflare R2 buckets (`pnpm cf:setup` / `otta deploy` create all three)
-    //   OBCF_R2          public files only: every object in it is public by definition, served by key
-    //                    (/api/files/public/* or the bucket's custom domain, see R2_PUBLIC_URL)
-    //   OBCF_R2_PRIVATE  members/owner files and system artifacts; never served by key
-    //   OBCF_R2_VAULT    Vault backups only; no route reads it
-    "r2_buckets": [
-        {
-            "binding": "OBCF_R2",
-            "bucket_name": "ottabase-portfolio-bucket", // Create with: wrangler r2 bucket create ottabase-portfolio-bucket
-            "preview_bucket_name": "ottabase-portfolio-bucket-preview", // Create with: wrangler r2 bucket create ottabase-portfolio-bucket-preview
-        },
-        {
-            "binding": "OBCF_R2_PRIVATE",
-            "bucket_name": "ottabase-portfolio-files-private",
-            "preview_bucket_name": "ottabase-portfolio-files-private-preview",
-        },
-        {
-            "binding": "OBCF_R2_VAULT",
-            "bucket_name": "ottabase-portfolio-vault",
-            "preview_bucket_name": "ottabase-portfolio-vault-preview",
-        },
-    ],
-
-    // Analytics Engine: event tracking (datasets auto-created on first write)
-    // Ensure to make these https://dash.cloudflare.com/<your-account-id>/workers/analytics-engine
-    "analytics_engine_datasets": [
-        {
-            "dataset": "core_events",
-            "binding": "OBCF_ANALYTICS_CORE",
-        },
-        {
-            "dataset": "shortlink_clicks",
-            "binding": "OBCF_ANALYTICS_SHORTLINKS",
-        },
-        {
-            "dataset": "referral_clicks",
-            "binding": "OBCF_ANALYTICS_REFERRALS",
-        },
-    ],
-
-    // Queue bindings for async message processing
-    // Local dev: Uses local queue storage
-    // Preview/Prod: Uses real Cloudflare Queue
-    //
-    // A producer only fills the queue. The `consumers` entry is what runs this Worker's `queue()`
-    // handler (cloudflare-worker.ts) on the jobs; without it every dispatched job (queued events,
-    // Beacon incident mail, ...) sits unprocessed and nothing reports an error. A queue has at most
-    // ONE consumer, and `queues` is not inherited by `env.*`, so every environment below repeats
-    // both lists (packages/scripts/src/__tests__/cf-app.test.ts keeps them paired).
-    //
-    // `max_batch_size: 1`: a batch is ONE invocation, sharing its 1000 D1 queries, CPU and wall
-    // time. Every job (a `cron:run` task, an `events:deliver` fan-out) is sized to have one alone.
-    "queues": {
-        "producers": [
-            {
-                "binding": "OBCF_QUEUE",
-                "queue": "ottabase-portfolio-queue", // Create with: wrangler queues create ottabase-portfolio-queue
-            },
-        ],
-        "consumers": [
-            {
-                "queue": "ottabase-portfolio-queue",
-                "max_batch_size": 1,
-                "max_batch_timeout": 2,
-            },
-        ],
-    },
-
     // Cloudflare Email Service: transactional mail through a binding, no API key.
     // Off until you uncomment it, because a binding the account is not ready for must not get in
     // the way of a first deploy. To turn it on:
@@ -235,25 +159,6 @@
         ],
     },
 
-    // Workers AI binding — direct access to Cloudflare AI models.
-    //
-    // CURRENTLY UNREAD BY APPLICATION CODE. It was the `@ottabase/cf-ai` demo's binding; that
-    // package is gone and @ottabase/ottaai reaches providers through AI Gateway instead.
-    // Kept because this is the intended seam for Cloudflare-billed inference (`workers-ai` is
-    // registered as a PLATFORM-ONLY provider precisely because it needs this binding or the
-    // AI Gateway REST API, not the provider-native proxy shape). Binding it costs nothing and
-    // avoids a wrangler change when that transport lands. Delete it if you never want it.
-    // @see https://developers.cloudflare.com/workers-ai/
-    "ai": {
-        "binding": "OBCF_AI",
-    },
-
-    // Browser Rendering API — headless Chromium via @cloudflare/puppeteer.
-    // Enable Browser Rendering for the deployed Worker in the Cloudflare dashboard.
-    "browser": {
-        "binding": "OBCF_BROWSER",
-    },
-
     // Version metadata: which build is running (version id, deploy tag, creation time). Shown on
     // /admin readiness and in the Fleet report. CI deploys with `--tag <short sha>`, so the tag is
     // the commit. Bindings are not inherited by named envs, so each env block repeats it.
@@ -261,44 +166,6 @@
     "version_metadata": {
         "binding": "OBCF_VERSION",
     },
-
-    // Images binding: the WebP variants (thumb/card/full) the files service makes at upload, and
-    // the edge optimization pass for @ottabase/screenshot (local dev runs it through sharp).
-    // Counts against Cloudflare Images transformations (free tier: 5,000/month; up to three per
-    // uploaded image). Remove it and uploads keep only their original, screenshots are served as
-    // Chrome encodes them. Not inherited by named envs, so each env block repeats it.
-    // @see https://developers.cloudflare.com/images/transform-images/bindings/
-    "images": {
-        "binding": "OBCF_IMAGES",
-    },
-
-    // Durable Objects bindings for real-time features
-    "durable_objects": {
-        "bindings": [
-            {
-                "name": "OBCF_REALTIME",
-                "class_name": "RealtimeActor", // DOs are scoped per-worker. So inherently isolated
-            },
-        ],
-    },
-
-    // Migrations for Durable Objects
-    // NOTE: `migrations` is a top-level-only Wrangler key (cannot live under `env.*`).
-    "migrations": [
-        {
-            "tag": "v1",
-            "new_sqlite_classes": ["RealtimeActor"],
-        },
-        {
-            "tag": "v2",
-            "new_sqlite_classes": ["WebhookEndpointQuota"],
-        },
-        {
-            // The webhook endpoint quota enforced a licensed endpoint limit; webhooks are free now.
-            "tag": "v3",
-            "deleted_classes": ["WebhookEndpointQuota"],
-        },
-    ],
 
     // Static assets configuration
     // Local worker development starts alongside Vite, so point Wrangler at the
@@ -374,14 +241,6 @@
                     },
                 ],
             },
-            "durable_objects": {
-                "bindings": [
-                    {
-                        "name": "OBCF_REALTIME",
-                        "class_name": "RealtimeActor",
-                    },
-                ],
-            },
             // Production assets
             "assets": {
                 "binding": "OBCF_ASSETS",
@@ -399,69 +258,18 @@
             ],
             // Production KV – the placeholder names the value; otta deploy fills it at deploy time
             "version_metadata": { "binding": "OBCF_VERSION" },
-            "images": { "binding": "OBCF_IMAGES" },
-            "ai": { "binding": "OBCF_AI" },
-            "browser": { "binding": "OBCF_BROWSER" },
             "kv_namespaces": [
                 {
                     "binding": "OBCF_KV",
                     "id": "OTTABASE_PORTFOLIO_KV_NAMESPACE_ID",
                 },
             ],
-            // Production R2 Bucket
-            "r2_buckets": [
-                {
-                    "binding": "OBCF_R2",
-                    "bucket_name": "ottabase-portfolio-bucket", // Update if using a different bucket or app-prefixed bucket for isolation (e.g. app1-ottabase-bucket)
-                },
-                {
-                    "binding": "OBCF_R2_PRIVATE",
-                    "bucket_name": "ottabase-portfolio-files-private",
-                },
-                {
-                    "binding": "OBCF_R2_VAULT",
-                    "bucket_name": "ottabase-portfolio-vault",
-                },
-            ],
-            // Production Queue: producer AND consumer (see the top-level queues comment). Keep the
-            // two queue names equal, and change both when isolating per app (e.g. app1-ottabase-queue).
-            "queues": {
-                "producers": [
-                    {
-                        "binding": "OBCF_QUEUE",
-                        "queue": "ottabase-portfolio-queue", // Update if using a different queue or app-prefixed queue for isolation (e.g. app1-ottabase-queue)
-                    },
-                ],
-                "consumers": [
-                    {
-                        "queue": "ottabase-portfolio-queue",
-                        "max_batch_size": 1,
-                        "max_batch_timeout": 2,
-                    },
-                ],
-            },
             // Cloudflare Email Service for transactional mail: see the top-level send_email comment.
             // "send_email": [
             //     {
             //         "name": "OBCF_EMAIL",
             //     },
             // ],
-            // Production analytics datasets (auto-created on first write)
-            // Ensure to make these https://dash.cloudflare.com/<your-account-id>/workers/analytics-engine
-            "analytics_engine_datasets": [
-                {
-                    "dataset": "core_events",
-                    "binding": "OBCF_ANALYTICS_CORE",
-                },
-                {
-                    "dataset": "shortlink_clicks",
-                    "binding": "OBCF_ANALYTICS_SHORTLINKS",
-                },
-                {
-                    "dataset": "referral_clicks",
-                    "binding": "OBCF_ANALYTICS_REFERRALS",
-                },
-            ],
         },
         // Local staging topology. The app launcher always runs this with --local;
         // wiring these resource names into deployment CI is a separate operation.
@@ -494,14 +302,6 @@
                     },
                 ],
             },
-            "durable_objects": {
-                "bindings": [
-                    {
-                        "name": "OBCF_REALTIME",
-                        "class_name": "RealtimeActor",
-                    },
-                ],
-            },
             "assets": {
                 "binding": "OBCF_ASSETS",
                 "directory": "dist",
@@ -514,64 +314,18 @@
                 },
             ],
             "version_metadata": { "binding": "OBCF_VERSION" },
-            "images": { "binding": "OBCF_IMAGES" },
-            "ai": { "binding": "OBCF_AI" },
-            "browser": { "binding": "OBCF_BROWSER" },
             "kv_namespaces": [
                 {
                     "binding": "OBCF_KV",
                     "id": "OTTABASE_PORTFOLIO_YOUR_STAGING_KV_NAMESPACE_ID",
                 },
             ],
-            "r2_buckets": [
-                {
-                    "binding": "OBCF_R2",
-                    "bucket_name": "ottabase-portfolio-bucket-staging",
-                },
-                {
-                    "binding": "OBCF_R2_PRIVATE",
-                    "bucket_name": "ottabase-portfolio-files-private-staging",
-                },
-                {
-                    "binding": "OBCF_R2_VAULT",
-                    "bucket_name": "ottabase-portfolio-vault-staging",
-                },
-            ],
-            "queues": {
-                "producers": [
-                    {
-                        "binding": "OBCF_QUEUE",
-                        "queue": "ottabase-portfolio-queue-staging",
-                    },
-                ],
-                "consumers": [
-                    {
-                        "queue": "ottabase-portfolio-queue-staging",
-                        "max_batch_size": 1,
-                        "max_batch_timeout": 2,
-                    },
-                ],
-            },
             // Cloudflare Email Service for transactional mail: see the top-level send_email comment.
             // "send_email": [
             //     {
             //         "name": "OBCF_EMAIL",
             //     },
             // ],
-            "analytics_engine_datasets": [
-                {
-                    "binding": "OBCF_ANALYTICS_CORE",
-                    "dataset": "core_events_staging",
-                },
-                {
-                    "binding": "OBCF_ANALYTICS_SHORTLINKS",
-                    "dataset": "shortlink_clicks_staging",
-                },
-                {
-                    "binding": "OBCF_ANALYTICS_REFERRALS",
-                    "dataset": "referral_clicks_staging",
-                },
-            ],
         },
         // PR preview (otta deploy --preview pr-<N>: its own Worker <name>-pr-<N>) – placeholders filled at deploy time
         "preview": {
@@ -605,14 +359,6 @@
                     },
                 ],
             },
-            "durable_objects": {
-                "bindings": [
-                    {
-                        "name": "OBCF_REALTIME",
-                        "class_name": "RealtimeActor",
-                    },
-                ],
-            },
             "assets": {
                 "binding": "OBCF_ASSETS",
                 "directory": "dist",
@@ -627,66 +373,18 @@
             ],
             // Preview KV – the placeholder names the value; otta deploy fills it at deploy time
             "version_metadata": { "binding": "OBCF_VERSION" },
-            "images": { "binding": "OBCF_IMAGES" },
-            "ai": { "binding": "OBCF_AI" },
-            "browser": { "binding": "OBCF_BROWSER" },
             "kv_namespaces": [
                 {
                     "binding": "OBCF_KV",
                     "id": "OTTABASE_PORTFOLIO_KV_PREVIEW_NAMESPACE_ID",
                 },
             ],
-            "r2_buckets": [
-                {
-                    "binding": "OBCF_R2",
-                    "bucket_name": "ottabase-portfolio-bucket-preview",
-                },
-                {
-                    "binding": "OBCF_R2_PRIVATE",
-                    "bucket_name": "ottabase-portfolio-files-private-preview",
-                },
-                {
-                    "binding": "OBCF_R2_VAULT",
-                    "bucket_name": "ottabase-portfolio-vault-preview",
-                },
-            ],
-            // Preview queue - create with: wrangler queues create ottabase-portfolio-queue-preview
-            "queues": {
-                "producers": [
-                    {
-                        "binding": "OBCF_QUEUE",
-                        "queue": "ottabase-portfolio-queue-preview",
-                    },
-                ],
-                "consumers": [
-                    {
-                        "queue": "ottabase-portfolio-queue-preview",
-                        "max_batch_size": 1,
-                        "max_batch_timeout": 2,
-                    },
-                ],
-            },
             // Cloudflare Email Service for transactional mail: see the top-level send_email comment.
             // "send_email": [
             //     {
             //         "name": "OBCF_EMAIL",
             //     },
             // ],
-            // Preview analytics datasets (auto-created on first write; isolated from production)
-            "analytics_engine_datasets": [
-                {
-                    "binding": "OBCF_ANALYTICS_CORE",
-                    "dataset": "core_events_preview",
-                },
-                {
-                    "binding": "OBCF_ANALYTICS_SHORTLINKS",
-                    "dataset": "shortlink_clicks_preview",
-                },
-                {
-                    "binding": "OBCF_ANALYTICS_REFERRALS",
-                    "dataset": "referral_clicks_preview",
-                },
-            ],
         },
     },
 }

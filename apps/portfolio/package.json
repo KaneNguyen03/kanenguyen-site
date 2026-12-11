@@ -72,7 +72,6 @@
         "@ottabase/cf": "workspace:*",
         "@ottabase/cf-pdf": "workspace:*",
         "@ottabase/cf-realtime": "workspace:*",
-        "@ottabase/comments": "workspace:*",
         "@ottabase/config": "workspace:*",
         "@ottabase/cron": "workspace:*",
         "@ottabase/events": "workspace:*",

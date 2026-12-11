@@ -10,7 +10,7 @@ import {
     signInWithProvider,
 } from '@/lib/auth-api';
 import { api } from '@/lib/api';
-import { rememberReturnPath, resolveAuthRedirect } from '@/lib/auth-redirect';
+import { resolveAuthRedirect } from '@/lib/auth-redirect';
 import { getLoginConfig, type LoginConfig } from '@ottabase/auth/config';
 import { LoginForm } from '@ottabase/auth/components';
 import {
@@ -31,7 +31,7 @@ import {
     Skeleton,
 } from '@ottabase/ui';
 import { useTurnstile } from '@ottabase/ui/turnstile';
-import { Link, useNavigate } from '@tanstack/react-router';
+import { useNavigate } from '@tanstack/react-router';
 import { AlertCircle, CheckCircle2 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { TURNSTILE_ACTIONS } from '../../../ottabase/turnstile';
@@ -328,25 +328,8 @@ export function LoginPage() {
                         botCheck={human.widget}
                         title="Sign in to your account"
                         description="Choose your preferred login method"
-                        showSignUp
-                        onSignUpClick={() => {
-                            rememberReturnPath(redirectTarget.current);
-                            navigate({ to: '/register' });
-                        }}
                     />
                 )}
-
-                {/* Sign Up Link */}
-                <div className="rounded-xl bg-muted/40 p-4 text-center text-sm text-muted-foreground">
-                    Don't have an account?{' '}
-                    <Link
-                        to="/register"
-                        onClick={() => rememberReturnPath(redirectTarget.current)}
-                        className="font-medium text-foreground hover:underline"
-                    >
-                        Create one now
-                    </Link>
-                </div>
 
                 {/* Production Info */}
                 <Card>

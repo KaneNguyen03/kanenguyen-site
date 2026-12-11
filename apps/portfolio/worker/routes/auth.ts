@@ -1002,6 +1002,17 @@ export async function handleAuthApiRequest(context: AuthRouteContext): Promise<R
         }
     }
 
+    const [action, param] = (url.pathname.match(/\/api\/auth\/(.+)$/)?.[1] ?? '').split('/').filter(Boolean);
+    if (request.method === 'GET' && action === 'callback' && param === 'email') {
+        const email = (url.searchParams.get('email') || '').trim().toLowerCase();
+        if (!(await User.first({ email }))) {
+            const withoutToken = new URL(url);
+            withoutToken.searchParams.delete('token');
+            const refused = await handleAuthRequest(new Request(withoutToken, request), env as any, getAuthOptions(env));
+            return withAuthCors(refused);
+        }
+    }
+
     const response = await handleAuthRequest(request, env as any, getAuthOptions(env));
     return withAuthCors(response);
 }

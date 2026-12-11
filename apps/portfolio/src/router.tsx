@@ -3,7 +3,6 @@ import { NotFoundPage } from '@/components/NotFoundPage';
 import { ProtectedRoute } from '@/components/ProtectedRoute';
 import { RouteLoadingFallback } from '@/components/RouteLoadingFallback';
 import { UrlNotices } from '@/components/UrlNotices';
-import { usePageViewTracking } from '@/hooks/usePageViewTracking';
 import { ConfigurableLayout } from '@/ottabase/components/ConfigurableLayout';
 import { MEDIA_LIBRARY_ENABLED } from '@/ottabase/config';
 import { PACKAGE_ADMIN_PAGES, PACKAGE_ROUTES, PACKAGES_ENABLED } from '@/ottabase/config/packages';
@@ -31,9 +30,6 @@ type AdminRouteScope = 'platform' | 'org';
 
 function RootLayout() {
     const pathname = tanstackRouterAdapter.usePathname();
-
-    // Track page views automatically
-    usePageViewTracking();
 
     return (
         <>
@@ -241,9 +237,6 @@ const twoFactorRoute = publicRoute(
             remember: search.remember === false || search.remember === 'false' ? false : undefined,
         }),
     },
-);
-const registerRoute = publicRoute('/register', () =>
-    import('@/pages/auth/RegisterPage').then((m) => ({ default: m.RegisterPage })),
 );
 const verifyEmailRoute = publicRoute('/verify-email', () =>
     import('@/pages/auth/VerifyEmailPage').then((m) => ({ default: m.VerifyEmailPage })),
@@ -669,7 +662,6 @@ const coreRoutes = [
     changelogDetailRoute, // otta:only ottablog
     loginRoute,
     twoFactorRoute,
-    registerRoute,
     verifyEmailRoute,
     resetPasswordRoute,
     userProfileRoute,

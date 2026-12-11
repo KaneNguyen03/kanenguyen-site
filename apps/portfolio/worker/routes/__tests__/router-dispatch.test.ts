@@ -13,7 +13,7 @@
  * they are decline-and-continue / null-capable handlers: handleBrandApi and
  * handleCronTask.
  */
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 
 const { handlerMock } = vi.hoisted(() => ({
     // Each call returns a fresh Response so bodies can be read per-test.
@@ -134,9 +134,6 @@ vi.mock('../brand', () => ({
     handleBrandApi: vi.fn(async () => null),
 }));
 
-
-vi.mock('../cloudflare-storage', () => ({
-}));
 
 vi.mock('../files', () => ({
     handleFilesDelete: handlerMock('handleFilesDelete'),
@@ -571,6 +568,16 @@ describe('router dispatch parity', () => {
             const { response } = await dispatch('GET', '/api/auth/callback/google');
             expect(handleAuthApiRequest).toHaveBeenCalledWith(expect.objectContaining({ method: 'GET' }));
             expect(await response!.text()).toBe('handleAuthApiRequest');
+        });
+
+        it('POST /api/auth/register is refused with 403 REGISTRATION_CLOSED and reaches no handler (K10)', async () => {
+            onTestFinished(() => {
+                vi.useRealTimers();
+            });
+            const { response } = await dispatch('POST', '/api/auth/register');
+            expect(response!.status).toBe(403);
+            expect(await response!.json()).toMatchObject({ code: 'REGISTRATION_CLOSED' });
+            expectNoHandlersCalled();
         });
 
         it('GET /api/auth (bare, no trailing segment) matches nothing', async () => {

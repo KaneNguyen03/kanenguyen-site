@@ -226,7 +226,7 @@ describe('ensurePersonalOrganization', () => {
 });
 
 describe('signupRoleFallbacks', () => {
-    it('makes a sign-up owner of its own workspace by default (features.authBehavior.signupRole)', () => {
-        expect(signupRoleFallbacks()).toEqual(['owner']);
+    it('makes a sign-up a member of its own workspace, never its owner (features.authBehavior.signupRole)', () => {
+        expect(signupRoleFallbacks()).toEqual(['member', 'viewer']);
     });
 });
