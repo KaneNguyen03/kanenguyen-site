@@ -39,7 +39,7 @@
         "build": "cross-env NODE_OPTIONS=--max-old-space-size=4096 vite build",
         "preview": "pnpm build && wrangler dev --assets dist",
         "deploy": "pnpm -w otta deploy portfolio",
-        "lint": "eslint src worker ottabase cloudflare-worker.ts",
+        "lint": "eslint src worker ottabase db cloudflare-worker.ts",
         "type-check": "pnpm run --parallel \"/type-check:.*/\"",
         "type-check:app": "tsc -p tsconfig.json --noEmit",
         "type-check:test": "tsc -p tsconfig.test.json --noEmit",
