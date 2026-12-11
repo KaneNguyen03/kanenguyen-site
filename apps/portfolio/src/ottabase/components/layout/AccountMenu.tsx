@@ -30,14 +30,6 @@ import {
 import { PenLine } from 'lucide-react'; // otta:only ottablog
 import { Fragment, memo, useCallback, useState } from 'react';
 
-/**
- * The account menu: Login when anonymous, every signed-in destination when signed in,
- * so the top nav stays visitor-facing. Packages add their pages through a `menu` entry in their
- * client descriptor (`PACKAGE_ACCOUNT_LINKS`). The layout renders it in the first chrome it has,
- * as `accountPlacement` from @ottabase/ottalayout decides: the header, the sidebar, the drawer
- * (as `AccountLinks`) or a floating button.
- */
-
 interface AccountLink {
     to: string;
     label: string;
