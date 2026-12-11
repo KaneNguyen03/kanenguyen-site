@@ -10,7 +10,8 @@ The site's own documents, all of them, in one place. Everything else in this rep
 | [Decisions](decisions.md)                 | Kane's decisions, dated, and the coordinator's choices he may change.                                         |
 | [Rules](rules.md)                         | What every pull request, its builder and its reviewer are held to.                                            |
 | [The Free-plan test](free-plan-test.md)   | Entry 5's runbook: names, token rights, secrets, steps, outcomes and teardown.                                |
+| [The database](database.md)               | The schema as SQL: first setup, a migration, which init each uses, and the D1 query counter.                  |
 | [The writer study](writer-study.md)       | The parts of the two writer studies that 10a and 10b are built from, copied word for word.                    |
 
-Pages to come, each added with its line by the pull request that writes it: `database.md` (4), `update.md` (12),
-`writer.md` (10a), `runbook.md` (11).
+Pages to come, each added with its line by the pull request that writes it: `update.md` (12), `writer.md` (10a),
+`runbook.md` (11).

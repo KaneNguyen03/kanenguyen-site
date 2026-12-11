@@ -1,0 +1,102 @@
+# The database: first setup and migrations
+
+On Cloudflare's Free plan a Worker request may send at most 50 D1 queries. The framework's own first setup sends 183 in
+one request (the setup page's Database step, `POST /__bootstrap__/api/init`, trial F10), and its migrator sends about
+125 even on a database that is already up to date (the admin page's Migrate button, `POST /api/ottaorm/init`, trial
+report section 3). So the schema reaches D1 as a SQL file applied from outside the Worker, with
+`wrangler d1 execute --file`, and only the setup steps that stay under 50 queries run inside it. Entry 4 built this;
+the Free-plan test (entry 5) and the runbook (entry 11) apply it to the real account. A builder or reviewer runs only the
+local steps (`--local`); every `--remote` command below is the runbook's.
+
+Commands run in `apps/portfolio`, after `HUSKY=0 pnpm install --frozen-lockfile`, `pnpm build:pkg` and
+`pnpm otta build portfolio` (`wrangler dev --env production` serves `dist`), with `TURBO_TELEMETRY_DISABLED=1` and
+`WRANGLER_SEND_METRICS=false`. `$W` stands for `--env production --config wrangler.production.jsonc`, the filled
+config of [the Free-plan test](free-plan-test.md#names).
+
+## Which init each procedure uses
+
+| Procedure                          | Init                                         | Where it runs                                                                    | KV                                                                   |
+| ---------------------------------- | -------------------------------------------- | -------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
+| Writing `db/init.sql`              | The setup page's, `POST /__bootstrap__/api/init` | `wrangler dev` on an empty local database in a temporary folder, then discarded | It wipes the whole KV namespace first: the temporary local one only. |
+| Writing a migration                | The migrator's, `POST /api/ottaorm/init`     | `wrangler dev` on a local copy of production's database                          | It does not wipe KV; it records package installs in the local one.  |
+| First setup and migrations in production | Neither                                 | `wrangler d1 execute --remote --file` applies the file; no init request is sent | Untouched by the file; setup's last step writes the platform state.  |
+
+Never press the setup page's Database step or the admin page's Migrate button on the live site: on Free each request
+stops at its 51st query, and the Database step wipes the live KV namespace (sessions, caches, rate counts) before it
+starts. Never run `pnpm db:push`: drizzle-kit plans to drop `organizations` and `scheduled_tasks`, which the Drizzle
+schema does not export (review of entry 2). No SQL here is produced or applied through drizzle-kit.
+
+## What `db/init.sql` holds
+
+The database the setup page's Database step leaves, dumped: 34 tables, 106 indexes, the platform state
+`BOOTSTRAPPING`, the 7 core migrations marked as run, 12 permissions, and the roles `admin`, `editor` and `viewer`, whose
+ids the migrator fixes. It leaves out what the later setup steps write: the other roles, the brand kit, the layout
+route mappings and the `scheduled_tasks` row for the audit-log prune, which Roles (`seed`) creates in production as it
+does on any install. That row runs only from the cron trigger, which entry 3 removed, so nothing runs it by itself;
+the admin's Cron page can still run it by hand.
+
+The dump replaces each random id with a numbered fixed one of the same shape, in the order it first appears (the 12
+permission ids, 32 hexadecimal characters each; any version 4 UUID), and every millisecond time with the commit time
+of the commit the file is generated on. So the same commit always gives the same bytes.
+
+## Writing `db/init.sql` again
+
+Needed when the framework's schema changes (an upstream update, entry 12). On the commit before the generated one:
+
+1. Move `.dev.vars` and `.dev.vars.production` aside if they exist: the script passes its own random secrets, and
+   Wrangler would read those files instead.
+2. `node db/schema-sql.ts init --at "$(git log -1 --format=%ct)"`. It starts `wrangler dev --local --env production`
+   on an empty database in a temporary folder, sends the setup page's init, stops if the answer is not 200 with
+   `success: true` and no errors, then dumps, normalises, writes `db/init.sql` and removes the folder.
+3. Run it again in a second fresh install and compare the two files byte for byte.
+4. Commit the file alone, with `Generated-by: node apps/portfolio/db/schema-sql.ts init --at <that time>`. The reviewer
+   regenerates it on the parent commit with nothing ignored.
+
+## First setup
+
+On a new, empty D1 database (the Free-plan test's steps 2 to 7 hold the account side: create, fill the config, deploy,
+secrets):
+
+1. `wrangler d1 execute ottabase-portfolio-db --remote $W --file db/init.sql`; record the exit status.
+2. Deploy, and set `AUTH_SECRET`, `AUTH_URL` and `BOOTSTRAP_OWNER_SECRET`.
+3. Open `<address>/__bootstrap__` with the setup token. It opens past Database (more than 5 tables). If it opens on
+   Database, the import did not take: stop, and do not press it.
+4. Press Roles (`seed`), then Owner (`create-owner`, where Kane types his own email and password), then Launch
+   (`finalize`). Then delete `BOOTSTRAP_OWNER_SECRET`.
+
+Each step's D1 queries, counted locally with `wrangler dev --env production` on a database made from `init.sql`
+(entry 4's verification comment; the trial counted the same, F11):
+
+| Request                                  | Queries |
+| ---------------------------------------- | ------: |
+| `POST /__bootstrap__/api/seed`           |      28 |
+| `POST /__bootstrap__/api/create-owner`   |      41 |
+| `POST /__bootstrap__/api/finalize`       |       6 |
+| The owner signs in (`POST /api/auth/callback/credentials`) | 21 |
+
+## A migration
+
+When an update changes the schema of a live site. The files hold production's rows (accounts, password hashes): keep
+them out of the repository and every temporary folder, in the run's evidence folder, and delete the exports when the run
+is recorded.
+
+1. Export production: `wrangler d1 export ottabase-portfolio-db --remote $W --output current.sql`.
+2. Locally, with the update's code checked out and built:
+   `node db/schema-sql.ts migration current.sql migration.sql`. It loads `current.sql` into an empty local database,
+   runs the migrator (`POST /api/ottaorm/init`) with the query counter recording, stops if the answer is not 200 with
+   `success: true` and no errors, and writes every statement that request sent except reads (`SELECT`, `EXPLAIN`,
+   `PRAGMA` without a value), with its parameters written in. It prints what the migrator found to add (tables, columns,
+   migrations) or `migrator: up to date`.
+3. Read `migration.sql`. Most of it is `CREATE ... IF NOT EXISTS`, which changes nothing where the object exists.
+4. Apply it: `wrangler d1 execute ottabase-portfolio-db --remote $W --file migration.sql`.
+5. Check: export again and run step 2 on the new export. It must print `migrator: up to date`.
+
+The file is right only for the database it was made from: write it from a fresh export just before applying it.
+
+## The query counter
+
+`worker/lib/d1-counter.ts` counts the D1 queries of each request, a batch or an exec as one. It is on only when
+`wrangler dev` is started with `--var D1_QUERY_COUNTER:count` (one `[d1-count] <method> <path> <status> queries=<n>`
+line per request) or `--var D1_QUERY_COUNTER:sql` (also one `[d1-sql]` line per statement with its parameters: they
+can hold password hashes and tokens, so keep such logs private). No `wrangler.jsonc` environment sets the variable, and
+a test fails if one does; unset, every request goes straight to the Worker's own handler.
