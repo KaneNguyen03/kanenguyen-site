@@ -4,7 +4,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { DatabaseSync } from 'node:sqlite';
 import { describe, expect, it } from 'vitest';
-import { changes, dump, failure, inline, normalise, writes } from './schema-sql';
+import { changedStatements, changes, dump, failure, inline, normalise, writes } from './schema-sql';
 
 function sample(): DatabaseSync {
     const db = new DatabaseSync(':memory:');
@@ -111,6 +111,16 @@ describe('changes', () => {
             }),
         ).toEqual(['creates table tags', 'adds column users.bio', 'runs migration 011_x']);
         expect(changes({ details: { tablesCreated: [], columnsAdded: [], indexesEnsured: ['idx_a'] } })).toEqual([]);
+    });
+});
+
+describe('changedStatements', () => {
+    it('counts each statement as often as it appears, so identical rows are compared too', () => {
+        const before = ['CREATE TABLE t (k TEXT);', 'INSERT INTO t VALUES(NULL);', 'INSERT INTO t VALUES(NULL);'];
+        expect(changedStatements(before, [...before])).toBe(0);
+        expect(changedStatements(before, before.slice(0, 2))).toBe(1);
+        expect(changedStatements(before, [...before, 'CREATE INDEX i ON t(k);'])).toBe(1);
+        expect(changedStatements(before, ['CREATE TABLE t (k TEXT, v TEXT);', ...before.slice(1)])).toBe(2);
     });
 });
 

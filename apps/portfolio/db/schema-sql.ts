@@ -84,6 +84,13 @@ export function changes(body: unknown): string[] {
     ];
 }
 
+export function changedStatements(before: string[], after: string[]): number {
+    const count = new Map<string, number>();
+    for (const s of before) count.set(s, (count.get(s) ?? 0) + 1);
+    for (const s of after) count.set(s, (count.get(s) ?? 0) - 1);
+    return [...count.values()].reduce((n, c) => n + Math.abs(c), 0);
+}
+
 function literal(value: unknown): string {
     if (value === null || value === undefined) return 'NULL';
     if (typeof value === 'boolean') return value ? '1' : '0';
@@ -247,7 +254,7 @@ async function migration(current: string, out: string): Promise<void> {
             '--file',
             resolve(current),
         ]);
-        const before = new Set(localDump(dir));
+        const before = localDump(dir);
         let found: string[] = [];
         const log = await withDev(dir, ['--var', 'D1_QUERY_COUNTER:sql'], async (call) => {
             const { status, body } = await call('POST', '/api/ottaorm/init');
@@ -258,8 +265,7 @@ async function migration(current: string, out: string): Promise<void> {
         const statements = writes(log, 'POST /api/ottaorm/init');
         writeFileSync(out, `${statements.join('\n')}\n`);
         console.log(`${out}: ${statements.length} statements`);
-        const after = localDump(dir);
-        const changed = after.filter((s) => !before.delete(s)).length + before.size;
+        const changed = changedStatements(before, localDump(dir));
         if (changed > 0) found.push(`${changed} statements of the database's dump changed`);
         console.log(found.length > 0 ? `migrator: ${found.join(', ')}` : 'migrator: up to date');
     } finally {
