@@ -102,6 +102,7 @@ function optionalObject(payload: Record<string, unknown>, field: string): Record
 }
 
 async function dispatchQueuedCronJob<T>(env: CloudflareEnv, type: string, payload: T): Promise<void> {
+    if (!env.OBCF_QUEUE) throw new Error(`${type} needs the OBCF_QUEUE binding, which this Worker does not have`);
     const result = await dispatch(env.OBCF_QUEUE, type, payload);
     if (!result.success) throw result.error;
     try {
