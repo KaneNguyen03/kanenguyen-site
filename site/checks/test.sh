@@ -49,6 +49,7 @@ echo "$t1 $t2" > apps/otta-web/tmpl.txt
 echo 'export const HomePage = () => null;' > apps/otta-web/$hd/HomePage.tsx
 cp "$t/src/lib/b.txt" vendor/lib/b.txt
 echo base > README.md
+seq 5 > five.txt
 commit -m base
 git update-ref refs/remotes/origin/main HEAD
 
@@ -104,6 +105,10 @@ $id edits a generated file by hand: apps/portfolio/db/init.sql
 hand-written lines: 2" count
 fresh; mkdir -p site/docs; seq 5 > site/docs/x.md; seq 2 > a.txt; commit -m g6
 check "G6 site/docs is not counted" 0 "hand-written lines: 2" count
+fresh; git rm -q five.txt; commit -m g7
+check "G7 a commit that only deletes lines" 0 "hand-written lines: 5" count
+fresh; cpa; seq 901 > vendor/lib/big.txt; commit -m g8 -m "$cf"
+check "G8 901 lines in a Copied-from commit" 0 "hand-written lines: 0" count
 
 fresh; echo fine > a.txt; commit -m p0 -m "Co-Authored-By: Claude <noreply@anthropic.com>"
 check "P0 control: noreply author, attribution trailer" 0 "" scan
