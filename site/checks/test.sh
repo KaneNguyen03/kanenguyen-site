@@ -1,0 +1,192 @@
+#!/usr/bin/env bash
+set -u
+checks=$(cd "$(dirname "$0")" && pwd)
+t=$(mktemp -d)
+trap 'rm -rf "$t"' EXIT
+export HOME=$t GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1 LC_ALL=C.UTF-8 \
+  GIT_AUTHOR_NAME=t GIT_COMMITTER_NAME=t GIT_AUTHOR_EMAIL=1+t@users.noreply.github.com GIT_COMMITTER_EMAIL=1+t@users.noreply.github.com
+at=@ ten=10 b=172 c=192
+a10=$ten.20.30.40 a172=$b.16.5.6 a192=$c.168.7.8
+person=someone${at}corp-mail.dev owner=kane${at}owner-site.dev t1=dev${at}otta-tmpl.dev t2=$ten.0.0.9
+hd=src/pages/home
+tok=$(printf 'gh%s_%s' p "$(printf 'A%.0s' $(seq 36))")
+runs=0 fails=0
+
+check() {
+  local name=$1 rc=$2 want=$3 out got
+  shift 3
+  out=$("$@" 2>&1)
+  got=$?
+  runs=$((runs + 1))
+  if [ "$got" = "$rc" ] && { [ "$want" = '*' ] || [ "$out" = "$want" ]; }; then
+    echo "ok   $name"
+  else
+    fails=$((fails + 1))
+    printf 'FAIL %s: exit %s, want %s\n--- got\n%s\n--- want\n%s\n---\n' "$name" "$got" "$rc" "$out" "$want"
+  fi
+}
+fresh() { git checkout -q -f --detach origin/main && git clean -qfdx; }
+commit() { git add -A && git commit -q --allow-empty "$@" && id=$(git rev-parse HEAD | cut -c1-8); }
+count() { bash "$checks/count.sh"; }
+copy() { bash "$checks/copy-check.sh" HEAD "$t/src"; }
+scan() { bash "$checks/scan.sh" "$@"; }
+with_site() { SITE_SRC=$t/site-src bash "$checks/scan.sh" "$@"; }
+
+git init -q -b main "$t/src" && cd "$t/src" || exit 2
+mkdir -p "lib/sub dir"
+echo a > lib/a.txt && echo b > lib/b.txt && echo c > "lib/sub dir/c.txt" && echo u > lib/ünï.txt && echo d > lib/d.txt
+commit -m source
+sha=$(git rev-parse --short=7 HEAD)
+cf="Copied-from: me/src@$sha lib -> vendor/lib"
+
+git init -q -b main "$t/site-src" && cd "$t/site-src" || exit 2
+echo "<a href=\"mailto:$owner\">mail</a>" > index.html
+commit -m site && git tag 6a54247
+
+git init -q -b main "$t/site" && cd "$t/site" || exit 2
+mkdir -p apps/otta-web/$hd vendor/lib
+echo "$t1 $t2" > apps/otta-web/tmpl.txt
+echo 'export const HomePage = () => null;' > apps/otta-web/$hd/HomePage.tsx
+cp "$t/src/lib/b.txt" vendor/lib/b.txt
+echo base > README.md
+seq 5 > five.txt
+commit -m base
+git update-ref refs/remotes/origin/main HEAD
+
+cpa() { mkdir -p vendor/lib && cp "$t/src/lib/a.txt" vendor/lib/a.txt; }
+
+fresh; cp -R "$t/src/lib/." vendor/lib/; commit -m c1 -m "$cf"
+check "C1 clean copy (control)" 0 "" copy
+fresh; cpa; echo x >> vendor/lib/a.txt; commit -m c2 -m "$cf"
+check "C2 one byte changed" 1 "differs: vendor/lib/a.txt" copy
+fresh; cpa; commit -m c3 -m "Copied-from: me/src@$sha lib -> vendor/lbi"
+check "C3 target mistyped in the trailer" 1 "no file under: vendor/lbi
+outside every target: vendor/lib/a.txt" copy
+fresh; cpa; git rm -q vendor/lib/b.txt; commit -m c4 -m "$cf"
+check "C4 deletion inside a target" 1 "deleted: vendor/lib/b.txt" copy
+fresh; mkdir -p "vendor/lib/sub dir"; echo changed > "vendor/lib/sub dir/c.txt"; commit -m c5 -m "$cf"
+check "C5 changed file, space in its path" 1 "differs: vendor/lib/sub dir/c.txt" copy
+fresh; echo changed > vendor/lib/ünï.txt; commit -m c6 -m "$cf"
+check "C6 changed file, non-ASCII name" 1 "differs: vendor/lib/ünï.txt" copy
+fresh; mkdir -p "vendor/space dir"; cp "$t/src/lib/a.txt" "vendor/space dir/a.txt"
+commit -m c7 -m "Copied-from: me/src@$sha lib/a.txt -> vendor/space dir/a.txt"
+check "C7 target with a space, refused" 1 "unsupported trailer: me/src@$sha lib/a.txt -> vendor/space dir/a.txt
+outside every target: vendor/space dir/a.txt" copy
+fresh; cpa; chmod +x vendor/lib/a.txt; commit -m c9 -m "$cf"
+check "C9 mode changed to executable" 1 "differs: vendor/lib/a.txt" copy
+fresh; mkdir -p "vendor/l[i]b"; cp "$t/src/lib/a.txt" "$t/src/lib/b.txt" "vendor/l[i]b/"; echo x >> "vendor/l[i]b/a.txt"
+commit -m c10 -m "Copied-from: me/src@$sha lib -> vendor/l[i]b"
+check "C10 glob characters in a target, one file edited" 1 "differs: vendor/l[i]b/a.txt" copy
+fresh; cpa; commit -m c11 -m "$cf"
+check "C11 partial copy passes (stated limit)" 0 "" copy
+fresh; cpa; commit -m c12 -m "$cf" -m "a paragraph after it"
+check "C12 trailer not in the last paragraph" 1 "no Copied-from trailer
+outside every target: vendor/lib/a.txt" copy
+fresh; cpa; echo stray > stray.txt; commit -m c13 -m "$cf"
+check "C13 a file outside every target" 1 "outside every target: stray.txt" copy
+fresh; cpa; echo x > vendor/lib2.txt; commit -m c15 -m "$cf"
+check "C15 a file beside a target that shares its prefix" 1 "outside every target: vendor/lib2.txt" copy
+check "C14 copy check without arguments" 2 '*' bash "$checks/copy-check.sh"
+
+fresh; seq 900 > gen.txt; commit -m g1 -m "Generated-by: make gen.txt"
+check "G1 control: a generated commit only" 0 "hand-written lines: 0" count
+fresh; seq 900 > gen.txt; seq 900 > hand.txt; commit -m g2 -m "Generated-by: make gen.txt"
+check "G2 900 hand lines inside a Generated-by commit (stated limit)" 0 "hand-written lines: 0" count
+fresh; seq 3 > pnpm-lock.yaml; commit -m lock -m "Generated-by: pnpm install"; echo 4 >> pnpm-lock.yaml; commit -m g3
+check "G3 pnpm-lock.yaml edited by hand later" 0 "$id edits a generated file by hand: pnpm-lock.yaml
+hand-written lines: 1" count
+fresh; seq 900 > hand.txt; commit -m g4 -m "Generated-by: nothing"
+check "G4 900 hand lines with a Generated-by trailer (trailers trusted)" 0 "hand-written lines: 0" count
+fresh; seq 900 > hand.txt; commit -m g5 -m "Generated-by: nothing" -m "a paragraph after it"
+check "G5 900 hand lines, Generated-by mid-message" 0 "hand-written lines: 900" count
+fresh; mkdir -p apps/portfolio/db; seq 3 > apps/portfolio/db/agent-author.sql; commit -m c-a
+check "C-a hand-written agent-author.sql is not a generated file" 0 "hand-written lines: 3" count
+fresh; mkdir -p apps/portfolio/db/generated; echo 1 > apps/portfolio/db/init.sql; echo 1 > apps/portfolio/db/generated/posts.json; commit -m c-b
+check "C-b hand edits of init.sql and db/generated/" 0 "$id edits a generated file by hand: apps/portfolio/db/generated/posts.json
+$id edits a generated file by hand: apps/portfolio/db/init.sql
+hand-written lines: 2" count
+fresh; mkdir -p site/docs; seq 5 > site/docs/x.md; seq 2 > a.txt; commit -m g6
+check "G6 site/docs is not counted" 0 "hand-written lines: 2" count
+fresh; git rm -q five.txt; commit -m g7
+check "G7 a commit that only deletes lines" 0 "hand-written lines: 5" count
+fresh; cpa; seq 901 > vendor/lib/big.txt; commit -m g8 -m "$cf"
+check "G8 901 lines in a Copied-from commit" 0 "hand-written lines: 0" count
+
+fresh; echo fine > a.txt; commit -m p0 -m "Co-Authored-By: Claude <noreply@anthropic.com>"
+check "P0 control: noreply author, attribution trailer" 0 "" scan
+fresh; echo "host $a10" > a.txt; commit -m p1
+check "P1 private address in a text file" 1 "$id a.txt: $a10" scan
+fresh; commit -m "seen at $a172"
+check "P2 private address in a commit message" 1 "$id message: $a172" scan
+fresh; printf '\211PNG\0\0host %s\n' "$a192" > b.png; commit -m p3
+check "P3 private address, plain text in a binary" 1 "$id b.png: $a192" scan
+fresh; printf '\211PNG\0\0' > c.png; printf 'host %s\n' "$a192" | gzip -nc >> c.png; commit -m p4
+check "P4 compressed text in a binary passes (stated limit)" 0 "" scan
+fresh; { printf '\0\0'; printf 'host %s' "$a192" | iconv -t UTF-16LE; printf '\0\0'; } > d.bin; commit -m p5
+check "P5 private address, UTF-16LE in a binary" 1 "$id d.bin: $a192" scan
+fresh; { printf '\0\0'; printf 'host %s' "$a192" | iconv -t UTF-16BE; printf '\0\0'; } > e.bin; commit -m p5b
+check "P5b private address, UTF-16BE in a binary" 1 "$id e.bin: $a192" scan
+fresh; printf '%s\n%s\n' "${tok:0:4}" "${tok:4}" > f.txt; commit -m p6
+check "P6 token split over two lines passes (stated limit)" 0 "" scan
+fresh; echo "$tok" > f.txt; commit -m p6b
+check "P6b token on one line" 1 "$id f.txt: $tok" scan
+fresh; GIT_AUTHOR_EMAIL=$person git commit -q --allow-empty -m p7; id=$(git rev-parse HEAD | cut -c1-8)
+check "P7 personal email in the author field" 1 "$id message: $person" scan
+fresh; git checkout -q -b side; echo s > s.txt; commit -m side; git checkout -q --detach origin/main
+echo m > m.txt; commit -m main; git merge -q --no-ff --no-commit side >/dev/null 2>&1; echo "$a10" > r.txt; git add r.txt; git commit -q -m merge
+check "P8 private address only in a merge resolution" 1 "merge commit, not allowed: $(git rev-parse HEAD)" scan
+git branch -q -D side
+fresh; touch "host-$a10.txt" "$person.txt"; commit -m p10
+check "P10 private address and email only in file names" 1 "$id path: $a10
+$id path: $person.txt" scan
+fresh; cpa; echo "$a10" > hand.txt; commit -m p11 -m "$cf"
+check "P11 hand file in a Copied-from commit: the scan skips it" 0 "" scan
+check "P11 the copy check catches it" 1 "outside every target: hand.txt" copy
+fresh; mkdir -p apps/portfolio; echo "$t1 $t2 $a192" > apps/portfolio/tmpl.txt; commit -m p12 -m "Generated-by: make"
+check "P12 generated app file: the template's two and one new" 1 "$id apps/portfolio/tmpl.txt: $a192" scan
+fresh; echo "$t1 $t2" > tmpl.txt; commit -m p12b -m "Generated-by: make"
+check "P12b generated file outside apps/portfolio: the template's values are findings" 1 "$id tmpl.txt: $t1
+$id tmpl.txt: $t2" scan
+fresh; echo "$owner" > about.html; commit -m p13
+check "P13 owner's address in a page outside apps/portfolio" 1 "$id about.html: $owner" with_site
+fresh; echo "$a10" > "$t/body.md"
+check "P14 private address in a body about to be posted" 1 "../body.md: $a10" scan ../body.md
+fresh; echo "++ $a10" > pp.txt; commit -m p15
+check "P15 added line that starts with ++" 1 "$id pp.txt: $a10" scan
+fresh
+check "P16 file to be posted does not exist" 1 "cannot read: no-such-body.md" scan no-such-body.md
+fresh; mkdir -p apps/portfolio; echo "$owner" > apps/portfolio/about.html; commit -m p17
+check "P17 owner's address in his page, SITE_SRC set" 0 "" with_site
+check "P17b the same, SITE_SRC not set" 1 "$id apps/portfolio/about.html: $owner" scan
+fresh; mkdir -p site/docs; echo "$owner" > site/docs/x.md; commit -m p18
+check "P18 owner's address outside his pages, SITE_SRC set" 1 "$id site/docs/x.md: $owner" with_site
+fresh; mkdir -p apps/portfolio/src/kane; echo "$person" > apps/portfolio/src/kane/refs.ts; commit -m p19
+check "P19 another person's address in src/kane" 1 "$id apps/portfolio/src/kane/refs.ts: $person" with_site
+fresh; cpa; echo "$person" >> vendor/lib/a.txt; commit -m p20 -m "$cf"
+check "P20 another person's address in a Copied-from commit: the scan skips it" 0 "" with_site
+fresh; mkdir -p apps/portfolio/$hd; cp apps/otta-web/$hd/HomePage.tsx apps/portfolio/$hd/
+commit -m p21 -m "Generated-by: pnpm otta new web portfolio --preset blog"
+check "P21 generated file at the template's own home page path" 0 "" scan
+fresh; mkdir -p apps/portfolio/$hd; echo x > apps/portfolio/$hd/Extra.tsx; commit -m p21b -m "Generated-by: make"
+check "P21b generated file at a home path the template lacks" 1 "$id path: /${hd##*/}/" scan
+fresh; mkdir -p apps/portfolio/$hd; cp apps/otta-web/$hd/HomePage.tsx apps/portfolio/$hd/; commit -m p21c
+check "P21c hand-written file at the template's home page path" 1 "$id path: /${hd##*/}/" scan
+fresh; echo "127.0.0.1 localhost" > lo.txt; commit -m s13
+check "S13 loopback is not private" 0 "" scan
+fresh; echo "a${at}example.com b${at}x.test c${at}y.invalid d${at}h.example" > ex.txt; commit -m s14
+check "S14 reserved example names" 0 "" scan
+fresh; echo "a${at}test.com b${at}example.co c${at}invalid.dev" > j.md; commit -m s15
+check "S15 look-alikes of reserved names, hand-written" 1 "$id j.md: a${at}test.com
+$id j.md: b${at}example.co
+$id j.md: c${at}invalid.dev" scan
+fresh; echo "host $a10" >> README.md; commit -m p22
+check "P22 private address added to an existing file" 1 "$id README.md: $a10" scan
+fresh; mkdir -p apps/portfolio; echo "$person" > apps/portfolio/about.html; commit -m n7
+check "N7 another person's address in his page, SITE_SRC set" 1 "$id apps/portfolio/about.html: $person" with_site
+
+git init -q -b main "$t/bare" && cd "$t/bare" && commit -m only
+check "X1 scan without origin/main" 2 '*' bash "$checks/scan.sh"
+check "X2 count without origin/main" 2 '*' bash "$checks/count.sh"
+
+echo "$runs cases, $fails failed"
+[ "$fails" -eq 0 ]

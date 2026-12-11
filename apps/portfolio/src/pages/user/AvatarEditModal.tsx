@@ -1,0 +1,228 @@
+/**
+ * Avatar Edit Modal
+ * Shows cropper directly – drop or click the empty stage, or Replace from the toolbar.
+ * Supports pre-loading the current avatar (URL, base64, or blob).
+ */
+
+import { api } from '@/lib/api';
+import { Cropper } from '@ottabase/ui-cropper';
+import {
+    Button,
+    ConfirmDialog,
+    Dialog,
+    DialogContent,
+    DialogDescription,
+    DialogFooter,
+    DialogHeader,
+    DialogTitle,
+} from '@ottabase/ui';
+import { IconLoader2, IconTrash } from '@tabler/icons-react';
+import { useEffect, useRef, useState } from 'react';
+// Styles are imported once at the app level or here
+import '@ottabase/ui-cropper/styles.css';
+
+interface AvatarEditModalProps {
+    open: boolean;
+    onOpenChange: (open: boolean) => void;
+    onSuccess: (imageUrl: string) => void;
+    onRemove?: (image: string | null) => void;
+    onError?: (message: string) => void;
+    /** When true, shows "Remove current photo" option */
+    hasImage?: boolean;
+    /** Current avatar URL/base64 – pre-loaded into cropper when modal opens */
+    currentImageUrl?: string | null;
+}
+
+export function AvatarEditModal({
+    open,
+    onOpenChange,
+    onSuccess,
+    onRemove,
+    onError,
+    hasImage,
+    currentImageUrl,
+}: AvatarEditModalProps) {
+    const containerRef = useRef<HTMLDivElement>(null);
+    const cropperRef = useRef<Cropper | null>(null);
+    /** Tracks whether the user has loaded any image (via file picker or pre-load) */
+    const [hasLoadedImage, setHasLoadedImage] = useState(false);
+    const [isUploading, setIsUploading] = useState(false);
+    const [isRemoving, setIsRemoving] = useState(false);
+    const [removeConfirmOpen, setRemoveConfirmOpen] = useState(false);
+
+    // Mount cropper when modal opens; destroy on close
+    useEffect(() => {
+        if (!open) {
+            setHasLoadedImage(false);
+            cropperRef.current?.destroy();
+            cropperRef.current = null;
+            return;
+        }
+
+        // Wait one tick for the dialog DOM to render
+        const raf = requestAnimationFrame(() => {
+            if (!containerRef.current) return;
+
+            cropperRef.current = new Cropper(containerRef.current, {
+                aspectRatio: 1,
+                shape: 'circle',
+                height: 320,
+                aspectPresets: false,
+                // Avatars never need more than this; the crop is downscaled on export
+                maxOutput: 512,
+                // Fires when any image is loaded (file picker, drop or pre-load URL)
+                onImageLoad: () => setHasLoadedImage(true),
+            });
+
+            // Pre-load current avatar if available
+            if (currentImageUrl) {
+                cropperRef.current.loadFromUrl(currentImageUrl);
+            }
+        });
+
+        return () => {
+            cancelAnimationFrame(raf);
+            cropperRef.current?.destroy();
+            cropperRef.current = null;
+        };
+    }, [open, currentImageUrl]);
+
+    const handleRemove = async () => {
+        if (!hasImage || !onRemove) return;
+        setIsRemoving(true);
+        try {
+            // The uploaded file is deleted; `image` falls back to the OAuth provider's picture, if any.
+            const res = await api<{ image?: string | null }>('/api/users/me/avatar', { method: 'DELETE' });
+            // Close dialogs first, then notify parent
+            setRemoveConfirmOpen(false);
+            onRemove(res?.image ?? null);
+            onOpenChange(false);
+        } catch (err) {
+            console.error('Avatar remove failed:', err);
+            setRemoveConfirmOpen(false);
+            onError?.(err instanceof Error ? err.message : 'Failed to remove profile picture');
+        } finally {
+            setIsRemoving(false);
+        }
+    };
+
+    const handleSave = async () => {
+        const cropper = cropperRef.current;
+        if (!cropper || !hasLoadedImage) return;
+
+        setIsUploading(true);
+        try {
+            // PNG for circular crop (transparent corners); JPEG would render them black
+            const blob = await cropper.getBlob('image/png');
+            const file = new File([blob], 'avatar.png', { type: 'image/png' });
+
+            const formData = new FormData();
+            formData.append('file', file);
+
+            // One request: the server stores the file (a new key every time), points the account
+            // at it, deletes the previous avatar and answers the URL every view now shows.
+            const res = await api<{ success: boolean; image?: string | null }>('/api/users/me/avatar', {
+                method: 'PUT',
+                body: formData,
+            });
+            if (!res?.success || !res.image) {
+                throw new Error('Upload failed');
+            }
+            onSuccess(res.image);
+
+            onOpenChange(false);
+        } catch (err) {
+            console.error('Avatar upload failed:', err);
+            onError?.(err instanceof Error ? err.message : 'Failed to update profile picture');
+            throw err;
+        } finally {
+            setIsUploading(false);
+        }
+    };
+
+    return (
+        <>
+            <Dialog open={open} onOpenChange={onOpenChange}>
+                <DialogContent className="sm:max-w-md">
+                    <DialogHeader>
+                        <DialogTitle>Edit profile picture</DialogTitle>
+                        <DialogDescription>
+                            {currentImageUrl
+                                ? 'Re-crop or choose a new image for your avatar.'
+                                : 'Choose an image and crop it for your avatar.'}
+                        </DialogDescription>
+                    </DialogHeader>
+
+                    <div className="space-y-4">
+                        {/* The cropper owns its complete upload and editing surface. */}
+                        <div ref={containerRef} />
+
+                        {hasImage && (
+                            <Button
+                                type="button"
+                                variant="ghost"
+                                size="sm"
+                                className="text-destructive hover:text-destructive hover:bg-destructive/10"
+                                onClick={() => setRemoveConfirmOpen(true)}
+                                disabled={isRemoving}
+                            >
+                                {isRemoving ? (
+                                    <>
+                                        <IconLoader2 className="mr-2 h-4 w-4 animate-spin" />
+                                        Removing...
+                                    </>
+                                ) : (
+                                    <>
+                                        <IconTrash className="mr-2 h-4 w-4" />
+                                        Remove current photo
+                                    </>
+                                )}
+                            </Button>
+                        )}
+                    </div>
+
+                    <DialogFooter>
+                        <Button variant="outline" onClick={() => onOpenChange(false)} disabled={isUploading}>
+                            Cancel
+                        </Button>
+                        <Button onClick={handleSave} disabled={!hasLoadedImage || isUploading}>
+                            {isUploading ? (
+                                <>
+                                    <IconLoader2 className="mr-2 h-4 w-4 animate-spin" />
+                                    Saving...
+                                </>
+                            ) : (
+                                'Save'
+                            )}
+                        </Button>
+                    </DialogFooter>
+                </DialogContent>
+            </Dialog>
+
+            <ConfirmDialog
+                open={removeConfirmOpen}
+                onOpenChange={setRemoveConfirmOpen}
+                title="Remove profile picture?"
+                description="Are you sure you want to remove your profile picture? You can add a new one anytime."
+                tone="destructive"
+                secondaryActionText="Cancel"
+                primaryActionText={
+                    isRemoving ? (
+                        <>
+                            <IconLoader2 className="mr-2 h-4 w-4 animate-spin" />
+                            Removing...
+                        </>
+                    ) : (
+                        'Remove'
+                    )
+                }
+                onConfirm={(e) => {
+                    e.preventDefault();
+                    handleRemove();
+                }}
+                confirmProps={{ disabled: isRemoving }}
+                cancelProps={{ disabled: isRemoving }}
+            />
+        </>
+    );
+}

@@ -25,29 +25,32 @@ What does not count, and how a reviewer tells:
 
 | Kind      | What it is                                                                                     | How it is marked                                                                                         | How the reviewer checks it                                                                                          |
 | --------- | ---------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
-| Generated | The output of a named command: the scaffold, `otta strip`, `pnpm-lock.yaml`, a schema SQL dump. | Its own commit, nothing else in it, with the trailer `Generated-by: <the exact command>`.                | Re-runs the command on the commit's parent and diffs; the result must be empty.                                     |
+| Generated | The output of a named command: the scaffold, `otta strip`, `pnpm-lock.yaml`, a schema SQL dump. | Its own commit, nothing else in it, with the trailer `Generated-by: <the exact command>`.                | Re-runs the command on the commit's parent and diffs; the result must be empty. A `pnpm install` commit: below.   |
 | Copied    | Files taken unchanged from another repository at a fixed commit (Kane's current site, upstream). | Its own commit, nothing else in it, with one trailer line `Copied-from: <owner/repo>@<sha> <source> -> <target>` per folder or file copied, among the message's last-paragraph trailers. | Compares blob ids (below). Any edit to a copied file is a later, hand-written commit.                                |
 | Documents | Pages under `site/docs/`.                                                                       | Their path.                                                                                              | Read, not counted.                                                                                                  |
 
-The size count, the copy check below and the private-detail scan under [evidence](#evidence) are shell snippets for
-now, and provisional. Entry 2 turns them into tested scripts in `site/checks/`, run by CI against the seeded cases of
-both reviews of this plan; from then on this page says what each check must do and names its script.
+A commit made by `HUSKY=0 pnpm install` or `HUSKY=0 pnpm add` cannot be held to an empty diff: on the same parent,
+pnpm can resolve a range to either of two versions the parent's lockfile already locks, and three re-runs of the
+re-lock in pull request 2's review gave two different lockfiles. Such a commit counts as generated when all three hold:
 
-Everything else is hand-written, tests included. Count it on the branch before merge. The count also names any
-hand-written commit that edits a file which must stay regenerable: `pnpm-lock.yaml`, schema SQL in `apps/portfolio/db/`
-and anything in `apps/portfolio/db/generated/`.
+1. `HUSKY=0 pnpm install --frozen-lockfile` passes on it;
+2. `HUSKY=0 pnpm install`, run again on it, leaves `pnpm-lock.yaml` byte for byte unchanged;
+3. a fresh run of the same command on its parent differs from it, if at all, only in which already-locked version a
+   dependency range resolves to: no package, `resolution` or `integrity` line that the parent's lockfile and the
+   manifest change do not account for.
 
-```bash
-base=$(git merge-base origin/main HEAD) || exit 2
-regen='^(pnpm-lock\.yaml|apps/portfolio/db/[^/]*\.sql|apps/portfolio/db/generated/.*)$'
-n=0
-for c in $(git rev-list --no-merges "$base"..HEAD); do
-  [ -n "$(git log -1 --format='%(trailers:key=Generated-by,key=Copied-from)' "$c")" ] && continue
-  git diff-tree -r --no-commit-id --name-only "$c" | grep -E "$regen" | sed "s|^|${c:0:8} edits a generated file by hand: |"
-  n=$((n + $(git show --numstat --format= "$c" -- . ':(exclude)site/docs' | awk '{ n += $1 + $2 } END { print n + 0 }')))
-done
-echo "hand-written lines: $n"
-```
+Every other generated commit, the scaffold included, reproduces exactly.
+
+The size count, the copy check below and the private-detail scan under [evidence](#evidence) are scripts in
+[`site/checks/`](../checks/): `count.sh`, `copy-check.sh` and `scan.sh`. `site/checks/test.sh` runs them against the
+seeded cases of the reviews of entry 1, in scratch repositories, and fails on any wrong result; CI runs it on every pull
+request. This page says what each check must do.
+
+Everything else is hand-written, tests included. Count it on the branch before merge, with `bash site/checks/count.sh`:
+it prints `hand-written lines: <n>`, and run anywhere but a branch with `origin/main`, it stops with status 2. The count
+also names any hand-written commit that edits a file which must stay regenerable: `pnpm-lock.yaml`, the schema SQL
+`apps/portfolio/db/init.sql` (entry 4) and anything in `apps/portfolio/db/generated/`. Other SQL in `apps/portfolio/db/`,
+such as 9a's `agent-author.sql`, is hand-written.
 
 The count reads the `Generated-by` and `Copied-from` trailers only, that is, the message's last paragraph as Git parses
 trailers; the same words elsewhere in a message change nothing. It trusts them: whether a marked commit holds only what
@@ -55,38 +58,9 @@ its trailer says is proven by the reviewer's re-run of the command and by the co
 entry 2 generates from the template are the site's own afterwards, and later edits to them are hand-written lines like
 any other.
 
-Copy check, for a `Copied-from` commit `$c`, with `$src` a scratch clone of the named repository, run in bash:
-
-```bash
-export GIT_LITERAL_PATHSPECS=1
-trailer=$(git log -1 --format='%(trailers:key=Copied-from,valueonly)' "$c" | sed '/^$/d')
-[ -n "$trailer" ] || echo "no Copied-from trailer"
-printf '%s\n' "$trailer" |
-while read -r from source arrow target rest; do
-  [ -n "$from" ] || continue
-  if [ "$arrow" != "->" ] || [ -z "$target" ] || [ -n "$rest" ]; then echo "unsupported trailer: $from $source $arrow $target $rest"; continue; fi
-  sha=${from#*@} source=${source%/} target=${target%/}
-  [ -n "$(git diff-tree -r --no-commit-id --name-only "$c" -- "$target")" ] || echo "no file under: $target"
-  git diff-tree -r -z --no-commit-id "$c" -- "$target" |
-  while IFS= read -r -d '' meta && IFS= read -r -d '' path; do
-    set -- $meta
-    [ "$5" = D ] && { echo "deleted: $path"; continue; }
-    rel=${path#"$target"} rel=${rel#/}
-    want=$(git -C "$src" ls-tree "$sha" -- "$source${rel:+/$rel}" | awk '{ print $1, $3 }')
-    [ "$want" = "$2 $4" ] || echo "differs: $path"
-  done
-done
-git diff-tree -r -z --no-commit-id --name-only "$c" |
-while IFS= read -r -d '' path; do
-  printf '%s\n' "$trailer" | while read -r _ _ arrow target rest; do
-    [ "$arrow" = "->" ] && [ -z "$rest" ] || continue
-    target=${target%/}
-    case $path in "$target" | "$target"/*) exit 1 ;; esac
-  done && echo "outside every target: $path"
-done
-```
-
-No output means: every trailer line names a target with files in the commit; every file the commit adds or replaces
+Copy check, for a `Copied-from` commit, with a scratch clone of the named repository:
+`bash site/checks/copy-check.sh <commit> <clone>`. It prints each problem on a line of its own, and its exit status is
+0 only when it prints nothing. No output means: every trailer line names a target with files in the commit; every file the commit adds or replaces
 under a target has the same content and the same mode as its source; nothing under a target is deleted; and nothing in
 the commit lies outside every target. Paths are read NUL-delimited and taken literally, so names outside ASCII, with
 spaces or with glob characters compare as they are. A trailer whose source or target holds a space is refused
@@ -188,50 +162,16 @@ Until the repository has a log store of its own:
 | A file in `apps/portfolio/` that a `Generated-by` commit adds or replaces                               | Only matches the same file of `apps/otta-web` already holds at the base commit: the template's example and test addresses, its local addresses, its type hash.   |
 | Any other generated file: `pnpm-lock.yaml`, schema SQL, the posts' import file                          | Nothing.                                                                                                                                                          |
 
-The scan applies that table. Save it as a script and run it in bash from the branch, with the files about to be posted
-as its arguments (`bash scan.sh body.md comment.md`), and with `SITE_SRC` set to a scratch clone of the current site
-(without it, Kane's address is reported like any other). It prints each finding, and its exit status is 0 only when it
-prints nothing. An argument it cannot read is a finding; run anywhere but a branch with `origin/main`, it stops with
-status 2:
-
-```bash
-p='(^|[^0-9.])10\.[0-9]+\.[0-9]+\.[0-9]+|192\.168\.[0-9]+\.[0-9]+|172\.(1[6-9]|2[0-9]|3[01])\.[0-9]+\.[0-9]+|169\.254\.[0-9]+\.[0-9]+|100\.(6[4-9]|[7-9][0-9]|1[01][0-9]|12[0-7])\.[0-9]+\.[0-9]+|\bf[cd][0-9a-f]{2}:|\bfe80:|/(home|Users|root|tmp|var|private)/|[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}|\b[0-9a-f]{32}\b|gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|AKIA[0-9A-Z]{16}|sk-[A-Za-z0-9_-]{20,}|BEGIN [A-Z ]*PRIVATE KEY'
-ok='^[0-9]+\+[A-Za-z0-9-]+@users\.noreply\.github\.com$|^noreply@anthropic\.com$|@([a-z0-9-]+\.)*(example(\.(com|org|net))?|invalid|test|localhost)$'
-hits() { grep -oE "$p" | sed -E 's/^[^0-9]?(10\.)/\1/' | grep -viE "$ok"; }
-base=$(git merge-base origin/main HEAD) || exit 2
-pub=
-[ -n "${SITE_SRC:-}" ] && pub=$(git -C "$SITE_SRC" show 6a54247:index.html | grep -oE 'mailto:[^"?]+' | head -n 1 | sed 's/^mailto://')
-out=$(
-  git rev-list --merges "$base"..HEAD | sed 's/^/merge commit, not allowed: /'
-  for c in $(git rev-list --no-merges "$base"..HEAD); do
-    id=${c:0:8}
-    git log -1 --format='%an <%ae>%n%cn <%ce>%n%B' "$c" | hits | sed "s|^|$id message: |"
-    [ -n "$(git log -1 --format='%(trailers:key=Copied-from)' "$c")" ] && continue
-    gen=$(git log -1 --format='%(trailers:key=Generated-by)' "$c")
-    git diff-tree -r -z --no-commit-id --numstat --diff-filter=AM "$c" |
-    while IFS=$'\t' read -r -d '' added _ f; do
-      printf '%s\n' "$f" | hits | sed "s|^|$id path: |"
-      if [ "$added" = - ]; then
-        { git cat-file blob "$c:$f" | strings -n 6; git cat-file blob "$c:$f" | strings -n 6 -el; } | hits
-      else
-        git show --format= -U0 --output-indicator-new='>' "$c" -- "$f" | sed -n 's/^>//p' | hits
-      fi |
-      while IFS= read -r m; do
-        [ -n "$gen" ] && git show "$base:apps/otta-web/${f#apps/portfolio/}" 2>/dev/null | grep -qF -- "$m" && continue
-        case $f in apps/portfolio/*.html | apps/portfolio/src/kane/*) [ -n "$pub" ] && [ "$m" = "$pub" ] && continue ;; esac
-        echo "$id $f: $m"
-      done
-    done
-  done
-  for f in "$@"; do
-    if [ -f "$f" ] && [ -r "$f" ]; then hits < "$f" | sed "s|^|$f: |"; else echo "cannot read: $f"; fi
-  done
-)
-[ -z "$out" ] || { printf '%s\n' "$out"; false; }
-```
+The scan, `site/checks/scan.sh`, applies that table. Run it from the branch, with the files about to be posted as its
+arguments (`bash site/checks/scan.sh body.md comment.md`), and with `SITE_SRC` set to a scratch clone of the current
+site (without it, Kane's address is reported like any other). It prints each finding, and its exit status is 0 only
+when it prints nothing. An argument it cannot read is a finding; run anywhere but a branch with `origin/main`, it stops
+with status 2.
 
 It reads the path of every file a commit adds or replaces as well as its content, and an added line keeps its text
-whatever it starts with. A merge commit is reported, not scanned: a builder's branch has none. A commit with a `Copied-from` trailer is not
+whatever it starts with. The one path it does not read is that of a file a `Generated-by` commit adds or replaces under
+`apps/portfolio/` when the template has the same path under `apps/otta-web/` at the base commit: the scaffold keeps the
+template's home page folder, `src/pages/home`. A merge commit is reported, not scanned: a builder's branch has none. A commit with a `Copied-from` trailer is not
 read, because the copy check proves its files are their public sources: so the reviewer runs the copy check on every
 such commit. Binary files are read with `strings`, as 8-bit
 and as UTF-16 text, in every commit of the branch, because a blob a later commit fixes is still pushed with the earlier
