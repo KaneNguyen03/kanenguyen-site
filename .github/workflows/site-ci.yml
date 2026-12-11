@@ -27,8 +27,8 @@ jobs:
         with:
           node-version-file: .nvmrc
           package-manager-cache: false
-      - name: pnpm 10.27.0
-        run: npm install -g pnpm@10.27.0 && node --version && pnpm --version
+      - name: pnpm from packageManager
+        run: npm install -g "$(node -p "require('./package.json').packageManager")" && node --version && pnpm --version
       - name: install
         run: pnpm install --frozen-lockfile
       - name: build:pkg
