@@ -276,7 +276,6 @@ describe('the per-address mail cooldown', () => {
     });
 
     it('starts no cooldown when the magic link was not sent', async () => {
-        unverified();
         const kv = memoryKv();
         mocks.handleAuthRequest.mockImplementation(
             async () => new Response(JSON.stringify({ error: 'Failed to send magic link' }), { status: 502 }),
@@ -290,18 +289,36 @@ describe('the per-address mail cooldown', () => {
     });
 });
 
-describe('a magic link for an address with no account (K10)', () => {
-    it('is answered as if sent, and neither mails a link nor creates an account', async () => {
-        const kv = memoryKv();
+describe('a magic link redeemed for an address with no account (K10)', () => {
+    const redeem = (path: string) => {
+        const request = new Request(`https://app.example.com${path}`);
+        return handleAuthApiRequest({
+            request,
+            env: { OBCF_D1: {} } as any,
+            url: new URL(request.url),
+            withAuthCors: (response) => response,
+        });
+    };
+    const forwarded = () => new URL((mocks.handleAuthRequest.mock.calls[0][0] as Request).url).searchParams;
 
-        const response = await forms[1].call(undefined, { OBCF_KV: kv });
+    it.each(['/api/auth/callback/email', '/api/auth/callback/email/extra'])(
+        '%s reaches the package without its token, which the package refuses as an invalid link',
+        async (path) => {
+            await redeem(`${path}?token=t1&email=%20New%40Example.com&callbackUrl=%2F`);
 
-        expect(response.status).toBe(200);
-        expect(await response.json()).toEqual({ success: true });
-        expect(mocks.userFirst).toHaveBeenCalledWith({ email: 'a@example.com' });
-        expect(mocks.handleAuthRequest).not.toHaveBeenCalled();
-        expect(mocks.userCreate).not.toHaveBeenCalled();
-        expect(kv.put).not.toHaveBeenCalled();
+            expect(mocks.userFirst).toHaveBeenCalledWith({ email: 'new@example.com' });
+            expect(mocks.handleAuthRequest).toHaveBeenCalledOnce();
+            expect(forwarded().has('token')).toBe(false);
+            expect(forwarded().get('email')).toBe(' New@Example.com');
+        },
+    );
+
+    it("passes an existing account's link through with its token", async () => {
+        mocks.userFirst.mockResolvedValue(userModel({ id: 'user-1', email: 'a@example.com' }));
+
+        await redeem('/api/auth/callback/email?token=t1&email=a@example.com');
+
+        expect(forwarded().get('token')).toBe('t1');
     });
 });
 
