@@ -21,16 +21,6 @@
             "worker/routes/__tests__/blog-unlock.test.ts"
         ]
     },
-    "comments": {
-        "description": "Comments on blog posts. Their security context resolves the post, so they go with the blog.",
-        "needs": [
-            "ottablog"
-        ],
-        "paths": [
-            "src/hooks/commentHooks.ts",
-            "src/pages/admin/content/comments"
-        ]
-    },
     "legal": {
         "description": "The legal pages and the config they render from.",
         "paths": [

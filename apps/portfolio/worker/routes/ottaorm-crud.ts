@@ -1,6 +1,5 @@
 import { getSession } from '@ottabase/auth/backend';
 import { hashPassword } from '@ottabase/auth/backend'; // otta:only ottablog
-import { Comment, CommentReaction, UNPUBLISHED_COMMENT_STATUSES } from '@ottabase/comments'; // otta:only comments
 import { createD1Driver } from '@ottabase/db/drizzle-d1';
 import { ContentValidationError, Post, validatePostWrite, verifyUnlockToken } from '@ottabase/ottablog'; // otta:only ottablog
 import {
@@ -11,16 +10,12 @@ import {
     type PrepareAuthorizedMutation, // otta:only ottablog
 } from '@ottabase/ottaorm';
 import { Organization, OrganizationMember, UserGroupMember } from '@ottabase/ottaorm/models';
-import { User } from '@ottabase/ottaorm/models'; // otta:only comments
 import { errorResponse, redactErrorForLog } from '@ottabase/utils/http-errors';
 import { jsonResponse } from '@ottabase/utils/http-response';
 import { hasGrantedPermission } from '@ottabase/utils/permissions';
 import type { FileRecord } from '@ottabase/ottaupload/server';
 import { files } from '../../ottabase/files';
-import { TURNSTILE_ACTIONS } from '../../ottabase/turnstile'; // otta:only comments
 import { getAuthOptions, getSecurityContext, invalidateMembershipCache } from '../lib/auth-utils';
-import { guardPublicForm } from '../lib/turnstile'; // otta:only comments
-import { blogTokenSecret, getClientIpAddress } from '../lib/utils'; // otta:only comments
 
 export interface OttaormCrudContext {
     request: Request;
@@ -28,169 +23,6 @@ export interface OttaormCrudContext {
     url: URL;
 }
 
-// otta:begin comments
-/**
- * Resolve the authoritative organizationId for a comment from its TARGET entity — never from
- * the caller's own ambient/header-supplied org context. This closes two problems:
- *
- * 1. getSecurityContext only validates a caller-supplied organizationId against real membership
- *    when there IS a session (the check is gated on `userId &&`) — an anonymous request's
- *    x-org-id header flows through completely unverified. Deriving the org from the target
- *    instead means an anonymous caller's header value is simply never consulted.
- * 2. Even for an authenticated caller, comments were previously tagged with the COMMENTER's own
- *    active org rather than the TARGET's org — wrong for public content (an Org-Y member
- *    commenting on an Org-X blog post should produce a comment belonging to Org X, the post's
- *    own org, not Org Y).
- *
- * For 'post' targets (the only target type this app currently defines), the post's own
- * organizationId is authoritative regardless of the caller's own org membership — a comment on
- * a post is exactly as visible/commentable as the post itself; requiring the commenter to also
- * be a *member* of the post's org would break ordinary public blog commenting. The caller's
- * memberOrganizationIds is extended (in a local copy only, never persisted) to include the
- * resolved org: that is how server code tells the RLS engine's enforceOrgMembership "I derived
- * this org from the target row myself". The engine denies an org it cannot verify — including
- * an anonymous caller's `undefined` list — so the copy is always an array here.
- *
- * Unknown/custom target types have no registered resolver — for those we fall back to requiring
- * authentication and trusting only the caller's own already-membership-validated organizationId
- * (which getSecurityContext only sets from session state, not from an unverified header, once a
- * session exists). This closes the anonymous-spoofing gap for the general case, at the cost of
- * not supporting anonymous commenting on target types this app doesn't itself define.
- */
-async function resolveCommentSecurityContext(
-    targetType: unknown,
-    targetId: unknown,
-    session: any,
-    ambient: Awaited<ReturnType<typeof getSecurityContext>>,
-): Promise<
-    | {
-          ok: true;
-          organizationId: string | null;
-          securityContext: Awaited<ReturnType<typeof getSecurityContext>>;
-          /** False when the target has comments turned off (a post's `allowComments`). */
-          acceptsComments: boolean;
-          /** Set when the target is a password-protected post: its body is withheld until unlocked. */
-          lockedPost?: { authorId: string | null };
-      }
-    | { ok: false; response: Response }
-> {
-    if (typeof targetType !== 'string' || !targetType || typeof targetId !== 'string' || !targetId) {
-        return {
-            ok: false,
-            response: errorResponse('targetType and targetId are required', 400, { code: 'VALIDATION_ERROR' }),
-        };
-    }
-
-    if (targetType === 'post') {
-        // Resolve the target inside the caller's app scope before deriving the
-        // comment tenant. A bare ID could otherwise point at a post belonging
-        // to another app in the shared database.
-        const post = await Post.first({ id: targetId, appId: ambient.appId });
-        if (!post) {
-            return { ok: false, response: errorResponse('Target post not found', 404, { code: 'NOT_FOUND' }) };
-        }
-        const targetOrgId = (post.get('organizationId') as string | null) ?? null;
-        const memberOrganizationIds = [
-            ...new Set([...(ambient.memberOrganizationIds ?? []), ...(targetOrgId ? [targetOrgId] : [])]),
-        ];
-        return {
-            ok: true,
-            organizationId: targetOrgId,
-            securityContext: { ...ambient, organizationId: targetOrgId, memberOrganizationIds },
-            acceptsComments: post.get('allowComments') !== false,
-            // The same test the unlock route applies: protected and carrying a password.
-            ...(post.get('isProtected') === true && post.get('passwordHash')
-                ? { lockedPost: { authorId: (post.get('authorId') as string | null) ?? null } }
-                : {}),
-        };
-    }
-
-
-    if (!session?.user?.id) {
-        return { ok: false, response: errorResponse('Authentication required', 401, { code: 'UNAUTHENTICATED' }) };
-    }
-    if (!ambient.organizationId) {
-        return { ok: false, response: errorResponse('No active organization', 400, { code: 'VALIDATION_ERROR' }) };
-    }
-    return { ok: true, organizationId: ambient.organizationId, securityContext: ambient, acceptsComments: true };
-}
-
-/**
- * Comments are considered PUBLIC content scoped to their target (matching the target's own
- * visibility — a published blog post's comments are readable by anyone). Write actions that
- * mutate someone else's comment (edit body/status, moderate) require either authorship or a
- * moderation permission — plain tenant-membership is not authorship.
- *
- * `ambient` is the caller's ORIGINAL (pre-org-swap) security context, and `commentOrgId` is the
- * comment's resolved org. Moderation is ORG-scoped, so `comments:moderate`/`*:*` is honored only
- * when the caller is acting within the comment's own org (or is a platform admin) — otherwise a
- * moderator in org Y could edit/soft-delete a comment on a PUBLIC post belonging to org X.
- * Authorship stays identity-based and works across orgs.
- */
-function isCommentOwnerOrModerator(
-    comment: { get(field: string): unknown },
-    session: any,
-    ambient: Awaited<ReturnType<typeof getSecurityContext>>,
-    commentOrgId: string | null,
-): boolean {
-    const userId = session?.user?.id;
-    if (userId && comment.get('userId') === userId) return true;
-    return canModerateComments(ambient, commentOrgId);
-}
-
-/** Moderation authority over comments in `commentOrgId`: a platform admin, or `comments:moderate` in that org. */
-function canModerateComments(
-    ambient: Awaited<ReturnType<typeof getSecurityContext>>,
-    commentOrgId: string | null,
-): boolean {
-    if (ambient.platformAdmin) return true;
-    // Org-scoped moderation authority only applies inside the comment's own org.
-    if (ambient.organizationId == null || ambient.organizationId !== commentOrgId) return false;
-    const permissions = (ambient.permissions as string[] | undefined) ?? [];
-    return hasGrantedPermission(permissions, 'comments:moderate');
-}
-
-/**
- * A password-protected post takes comments only from a reader who unlocked it: an unlock token for
- * this post in `X-Post-Unlock`, minted by POST /api/blog/posts/unlock. Someone who reads it without
- * the password may comment too: its author, a comment moderator, or a post manager in its org (the
- * grants canManagePostInOrg in content-guard.ts checks, read here from the ambient context).
- */
-async function canCommentOnLockedPost(
-    request: Request,
-    env: CloudflareEnv,
-    session: { user?: { id?: string } } | null,
-    ambient: Awaited<ReturnType<typeof getSecurityContext>>,
-    post: { id: string; organizationId: string | null; authorId: string | null },
-): Promise<boolean> {
-    const userId = session?.user?.id;
-    if (userId && post.authorId === userId) return true;
-    if (canModerateComments(ambient, post.organizationId)) return true;
-    const permissions = (ambient.permissions as string[] | undefined) ?? [];
-    if (
-        post.organizationId !== null &&
-        ambient.organizationId === post.organizationId &&
-        (hasGrantedPermission(permissions, 'posts:manage') || hasGrantedPermission(permissions, 'org:admin'))
-    ) {
-        return true;
-    }
-    const token = request.headers.get('x-post-unlock');
-    const secret = blogTokenSecret(env);
-    if (!token || !secret) return false;
-    return verifyUnlockToken(secret, token, {
-        postId: post.id,
-        appId: String(ambient.appId),
-        organizationId: post.organizationId,
-    });
-}
-
-/** True when a where clause, at any depth of its `$and`/`$or` groups, names `field`. */
-function whereMentions(where: unknown, field: string): boolean {
-    if (!where || typeof where !== 'object') return false;
-    if (Array.isArray(where)) return where.some((child) => whereMentions(child, field));
-    return Object.entries(where).some(([key, value]) => key === field || whereMentions(value, field));
-}
-// otta:end comments
 
 // otta:begin ottablog
 /**
@@ -348,10 +180,6 @@ const GENERIC_CRUD_ALLOWLIST = new Set([
     // otta:end ottablog
     // Media library
     'media',
-    // otta:begin comments
-    // Comments (org is derived from the target entity, special-cased below)
-    'comments',
-    // otta:end comments
     // Organizations (member-scoped reads; a create also provisions the owner membership below)
     'organizations',
 ]);
@@ -373,7 +201,6 @@ export async function handleOttaormCrud(context: OttaormCrudContext): Promise<Re
     // TARGET, never the caller's own ambient/header-supplied org) — every other model uses the
     // ambient securityContext unchanged.
     let effectiveSecurityContext: typeof securityContext = securityContext;
-    let commentReactionsToDeleteId: string | null = null; // otta:only comments
     const crudRequest = await parseCrudRequest(request, url, '/api/ottaorm');
 
     if (!crudRequest) {
@@ -397,25 +224,6 @@ export async function handleOttaormCrud(context: OttaormCrudContext): Promise<Re
         });
     }
 
-    // otta:begin comments
-    if (crudRequest.model === 'comment_reactions') {
-        return errorResponse('Comment reactions CRUD is disabled via OttaORM', 403, {
-            code: 'CRUD_DISABLED',
-            hint: "Use /api/ottaorm/comments/:id PATCH with a '_reaction' field",
-        });
-    }
-
-    if (crudRequest.model === 'comments' && crudRequest.method === 'DELETE') {
-        // parentId has no FK/cascade — hard-deleting a comment would leave any replies as
-        // permanently unreachable orphans (still in the table, but never reachable from a
-        // parentId===null root walk). Moderation must go through PATCH status:'deleted'
-        // (soft-delete), which preserves the row and thread structure.
-        return errorResponse('Comments cannot be hard-deleted via OttaORM', 403, {
-            code: 'CRUD_DISABLED',
-            hint: "PATCH status to 'deleted' instead — soft-delete preserves thread structure for replies",
-        });
-    }
-    // otta:end comments
 
     if (crudRequest.model === 'organization_members') {
         return errorResponse('Organization members CRUD is disabled via OttaORM', 403, {
@@ -622,215 +430,6 @@ export async function handleOttaormCrud(context: OttaormCrudContext): Promise<Re
     }
     // otta:end ottablog
 
-    // otta:begin comments
-    if (crudRequest.model === 'comments') {
-        const user = session?.user;
-
-        if (crudRequest.method === 'POST' && crudRequest.body) {
-            const body = crudRequest.body as Record<string, unknown>;
-            // An anonymous comment is a public form: the per-IP rate limit, then Turnstile, before
-            // any lookup. A signed-in commenter (session or API key) skips both.
-            if (!user?.id) {
-                const denied = await guardPublicForm(request, env, {
-                    action: TURNSTILE_ACTIONS.comment,
-                    key: `comments:create:${getClientIpAddress(request)}`,
-                    unreachable: 'refuse',
-                });
-                if (denied) return denied;
-            }
-            const orgResolution = await resolveCommentSecurityContext(
-                body.targetType,
-                body.targetId,
-                session,
-                securityContext,
-            );
-            if (!orgResolution.ok) return orgResolution.response;
-            if (!orgResolution.acceptsComments) {
-                return errorResponse('Comments are closed for this post', 403, { code: 'COMMENTS_CLOSED' });
-            }
-            if (
-                orgResolution.lockedPost &&
-                !(await canCommentOnLockedPost(request, env, session, securityContext, {
-                    id: body.targetId as string,
-                    organizationId: orgResolution.organizationId,
-                    authorId: orgResolution.lockedPost.authorId,
-                }))
-            ) {
-                return errorResponse('Unlock this post with its password to comment on it', 403, {
-                    code: 'POST_LOCKED',
-                });
-            }
-
-            const parentId = typeof body.parentId === 'string' && body.parentId ? body.parentId : null;
-            const replyContext = await Comment.validateReplyParent(parentId, {
-                targetType: body.targetType as string,
-                targetId: body.targetId as string,
-                organizationId: orgResolution.organizationId,
-            });
-            if (!replyContext.ok) {
-                return errorResponse('parentId does not belong to this target', 400, {
-                    code: 'VALIDATION_ERROR',
-                    fieldErrors: { parentId: ['Parent comment not found for this target'] },
-                });
-            }
-
-            // Comment.create() checks an anonymous comment's authorName/authorEmail, starts it
-            // 'pending' for a moderator, and drops both fields for a signed-in author.
-            body.userId = user?.id ?? null;
-            body.organizationId = orgResolution.organizationId;
-            // The app from server config, so a moderator's queue (listed without a target) stays in its app.
-            body.appId = securityContext.appId;
-            // Never trust a client-supplied depth — always the server-computed value from the
-            // validated parent (0 for a top-level comment).
-            body.depth = replyContext.depth;
-            effectiveSecurityContext = orgResolution.securityContext;
-        }
-
-        // Both PATCH branches (reaction toggle and regular field update) act on an EXISTING
-        // row, so resolve the authoritative org from the comment's own stored target rather
-        // than the request body (which for a reaction toggle is just `{ _reaction: emoji }` and
-        // carries no target info at all). This is also what closes the cross-tenant reaction
-        // IDOR: a comment whose stored organizationId doesn't match its own target's real org
-        // (which can't happen for comments created after this fix, but is checked regardless)
-        // is treated as not-found rather than acted upon.
-        if (
-            (crudRequest.method === 'PATCH' || crudRequest.method === 'PUT' || crudRequest.method === 'GET') &&
-            crudRequest.id
-        ) {
-            const comment = await Comment.find(crudRequest.id);
-            if (!comment) {
-                return errorResponse('Comment not found', 404, { code: 'NOT_FOUND' });
-            }
-            const orgResolution = await resolveCommentSecurityContext(
-                comment.get('targetType'),
-                comment.get('targetId'),
-                session,
-                securityContext,
-            );
-            if (!orgResolution.ok) return orgResolution.response;
-            if ((comment.get('organizationId') ?? null) !== orgResolution.organizationId) {
-                // The row's org doesn't match its own target's real org (or the caller can't
-                // establish that org) — fail closed as not-found rather than leaking existence.
-                return errorResponse('Comment not found', 404, { code: 'NOT_FOUND' });
-            }
-            effectiveSecurityContext = orgResolution.securityContext;
-
-            // A pending or hidden comment exists only for its author and moderators.
-            if (
-                crudRequest.method === 'GET' &&
-                (UNPUBLISHED_COMMENT_STATUSES as readonly unknown[]).includes(comment.get('status')) &&
-                !isCommentOwnerOrModerator(comment, session, securityContext, orgResolution.organizationId)
-            ) {
-                return errorResponse('Comment not found', 404, { code: 'NOT_FOUND' });
-            }
-
-            if ((crudRequest.method === 'PATCH' || crudRequest.method === 'PUT') && crudRequest.body) {
-                const body = crudRequest.body as Record<string, unknown>;
-                const emoji = body._reaction;
-
-                if (emoji && typeof emoji === 'string') {
-                    if (!user?.id) {
-                        return errorResponse('Authentication required', 401, { code: 'UNAUTHENTICATED' });
-                    }
-                    try {
-                        await comment.toggleReaction(emoji, user.id);
-                        const reactions = await CommentReaction.reactionsFor([comment.get('id') as string]);
-                        return jsonResponse(
-                            { ...comment.toJson(), reactions: reactions.get(comment.get('id') as string) ?? {} },
-                            200,
-                        );
-                    } catch (err) {
-                        console.error(
-                            JSON.stringify({
-                                event: 'comment_reaction_update_failed',
-                                commentId: String(comment.get('id')).slice(0, 128),
-                                error: redactErrorForLog(err),
-                            }),
-                        );
-                        return errorResponse('Failed to update reaction', 500, {
-                            code: 'REACTION_UPDATE_FAILED',
-                        });
-                    }
-                }
-
-                // Any other PATCH (body edit and/or moderation status change) requires the
-                // caller to be the comment's author or hold a moderation permission — plain
-                // tenant scoping is not authorship. Pass the AMBIENT (pre-swap) context and the
-                // comment's org so moderation authority is scoped to the comment's own org and
-                // can't be exercised cross-tenant via the caller's other-org permissions.
-                if (!isCommentOwnerOrModerator(comment, session, securityContext, orgResolution.organizationId)) {
-                    return errorResponse('Forbidden', 403, { code: 'FORBIDDEN' });
-                }
-                // An author may edit and delete their own comment; any other status change
-                // (publishing a pending comment, un-hiding a hidden one) is a moderator's.
-                if (
-                    body.status !== undefined &&
-                    body.status !== 'deleted' &&
-                    !canModerateComments(securityContext, orgResolution.organizationId)
-                ) {
-                    return errorResponse('Forbidden', 403, { code: 'FORBIDDEN' });
-                }
-
-                // A transition to 'deleted' must blank the body and clear reactions
-                // server-side, regardless of what the client sent — this is the same guarantee
-                // Comment.softDelete() provides, applied uniformly so every consumer gets it
-                // even if they only PATCH {status: 'deleted'} without reimplementing the
-                // side-effects client-side.
-                if (body.status === 'deleted') {
-                    body.body = '[deleted]';
-                    // Defer the side effect until the snapshot/RLS-guarded comment update wins.
-                    // Otherwise a stale failed PATCH can strip reactions from an active comment.
-                    commentReactionsToDeleteId = comment.get('id') as string;
-                }
-            }
-        }
-
-        if (crudRequest.method === 'GET' && !crudRequest.id) {
-            const query = crudRequest.query ?? {};
-            const where = query.where ?? {};
-
-            // authorEmail is hidden from reads, so it may not be filtered, looked up or sorted on
-            // either: each would answer "did this address comment here".
-            if (
-                whereMentions(where, 'authorEmail') ||
-                query.field === 'authorEmail' ||
-                query.orderBy === 'authorEmail'
-            ) {
-                return errorResponse('authorEmail cannot be queried', 400, { code: 'VALIDATION_ERROR' });
-            }
-
-            if (
-                !whereMentions(where, 'targetId') &&
-                canModerateComments(securityContext, securityContext.organizationId ?? null)
-            ) {
-                // The moderation queue: no target, so every comment in the moderator's own scope.
-                // The ambient context already is that scope (the active org, or the platform's
-                // null org), and RLS filters to it; the app filter keeps another app's rows out.
-                crudRequest.query = { ...query, where: { $and: [where, { appId: securityContext.appId }] } };
-            } else {
-                // Anyone else lists one target's comments: requiring targetType/targetId gives the
-                // org derivation a target to resolve against, and prevents "browse every comment
-                // across every target in some org" as an unintended side channel.
-                const orgResolution = await resolveCommentSecurityContext(
-                    where.targetType,
-                    where.targetId,
-                    session,
-                    securityContext,
-                );
-                if (!orgResolution.ok) return orgResolution.response;
-                effectiveSecurityContext = orgResolution.securityContext;
-
-                // Pending and hidden comments are listed to moderators only, whatever the caller asked for.
-                if (!canModerateComments(securityContext, orgResolution.organizationId)) {
-                    crudRequest.query = {
-                        ...query,
-                        where: { $and: [where, { status: { $nin: [...UNPUBLISHED_COMMENT_STATUSES] } }] },
-                    };
-                }
-            }
-        }
-    }
-    // otta:end comments
 
     if (crudRequest.model === 'organizations' && crudRequest.body && crudRequest.method === 'POST') {
         const userId = session?.user?.id;
@@ -882,22 +481,6 @@ export async function handleOttaormCrud(context: OttaormCrudContext): Promise<Re
         });
     }
 
-    // otta:begin comments
-    if (commentReactionsToDeleteId) {
-        try {
-            await CommentReaction.deleteForComment(commentReactionsToDeleteId);
-        } catch (error) {
-            console.error(
-                JSON.stringify({
-                    event: 'comment_soft_delete_reaction_cleanup_failed',
-                    commentId: commentReactionsToDeleteId.slice(0, 128),
-                    error: redactErrorForLog(error),
-                }),
-            );
-            return errorResponse('Comment cleanup failed', 500, { code: 'COMMENT_CLEANUP_FAILED' });
-        }
-    }
-    // otta:end comments
 
     if (affectedMembershipUserIds.length > 0) {
         await Promise.all(affectedMembershipUserIds.map((uid) => invalidateMembershipCache(env.OBCF_KV, uid)));
@@ -955,53 +538,6 @@ export async function handleOttaormCrud(context: OttaormCrudContext): Promise<Re
         }
     }
 
-    // otta:begin comments
-    // Enrich comment list responses with author info (name, image, createdAt)
-    if (crudRequest.model === 'comments' && crudRequest.method === 'GET' && result.data) {
-        try {
-            const payload = result.data as { data?: any[]; pagination?: any } | any;
-            const rows: any[] = crudRequest.id
-                ? [payload]
-                : Array.isArray(payload.data)
-                  ? payload.data
-                  : Array.isArray(payload)
-                    ? payload
-                    : [];
-            const userIds = [...new Set(rows.map((r: any) => r.userId).filter(Boolean))] as string[];
-            const commentIds = rows.map((r: any) => r.id).filter(Boolean) as string[];
-
-            const [userMap, reactionsMap] = await Promise.all([
-                userIds.length > 0
-                    ? User.whereIn('id', userIds).then(
-                          (users) =>
-                              new Map(
-                                  users.map((u) => [
-                                      u.get('id'),
-                                      {
-                                          id: u.get('id'),
-                                          name: u.get('name'),
-                                          image: User.imageUrl({
-                                              avatarKey: u.get('avatarKey'),
-                                              image: u.get('image'),
-                                          }),
-                                          createdAt: u.get('createdAt'),
-                                      },
-                                  ]),
-                              ),
-                      )
-                    : Promise.resolve(new Map()),
-                CommentReaction.reactionsFor(commentIds),
-            ]);
-
-            for (const row of rows) {
-                row._user = userMap.get(row.userId) ?? null;
-                row.reactions = reactionsMap.get(row.id) ?? {};
-            }
-        } catch {
-            // Non-fatal: comments still returned without user/reaction enrichment
-        }
-    }
-    // otta:end comments
 
     // URLs are never stored: every media row read here gets the view fields (url, thumbnailUrl,
     // previewUrl) the files service computes from its key, audience and variants.

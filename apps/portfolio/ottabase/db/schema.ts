@@ -35,7 +35,6 @@ export {
     menuSlotAssignmentsTable,
     menusTable,
 } from '@ottabase/brand-engine/persistence';
-export { commentReactionsTable, commentsTable } from '@ottabase/comments/schema';
 export {
     categoriesTable,
     ottablogPluginsTable,
