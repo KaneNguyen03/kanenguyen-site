@@ -210,11 +210,16 @@ async function withDev(dir: string, extra: string[], work: (call: Call) => Promi
     return log;
 }
 
-function localDatabase(dir: string): DatabaseSync {
+function localDump(dir: string): string[] {
     const folder = join(dir, 'v3', 'd1', 'miniflare-D1DatabaseObject');
     const files = readdirSync(folder).filter((f) => f.endsWith('.sqlite') && f !== 'metadata.sqlite');
     if (files.length !== 1) throw new Error(`expected one database in ${folder}, found ${files.join(', ')}`);
-    return new DatabaseSync(join(folder, files[0]), { readOnly: true });
+    const db = new DatabaseSync(join(folder, files[0]), { readOnly: true });
+    try {
+        return dump(db);
+    } finally {
+        db.close();
+    }
 }
 
 async function init(atSeconds: number, out: string): Promise<void> {
@@ -225,9 +230,7 @@ async function init(atSeconds: number, out: string): Promise<void> {
             const why = failure(status, body);
             if (why) throw new Error(`the setup page's init failed: ${why}`);
         });
-        const db = localDatabase(dir);
-        const statements = normalise(dump(db), atSeconds);
-        db.close();
+        const statements = normalise(localDump(dir), atSeconds);
         writeFileSync(out, `${statements.join('\n')}\n`);
         console.log(`${out}: ${statements.length} statements`);
     } finally {
@@ -244,6 +247,7 @@ async function migration(current: string, out: string): Promise<void> {
             '--file',
             resolve(current),
         ]);
+        const before = new Set(localDump(dir));
         let found: string[] = [];
         const log = await withDev(dir, ['--var', 'D1_QUERY_COUNTER:sql'], async (call) => {
             const { status, body } = await call('POST', '/api/ottaorm/init');
@@ -254,6 +258,9 @@ async function migration(current: string, out: string): Promise<void> {
         const statements = writes(log, 'POST /api/ottaorm/init');
         writeFileSync(out, `${statements.join('\n')}\n`);
         console.log(`${out}: ${statements.length} statements`);
+        const after = localDump(dir);
+        const changed = after.filter((s) => !before.delete(s)).length + before.size;
+        if (changed > 0) found.push(`${changed} statements of the database's dump changed`);
         console.log(found.length > 0 ? `migrator: ${found.join(', ')}` : 'migrator: up to date');
     } finally {
         rmSync(dir, { recursive: true, force: true });

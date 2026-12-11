@@ -88,8 +88,9 @@ twice.
    which it removes at the end, it loads `current.sql` into an empty local database,
    runs the migrator (`POST /api/ottaorm/init`) with the query counter recording, stops if the answer is not 200 with
    `success: true` and no errors, and writes every statement that request sent except reads (`SELECT`, `EXPLAIN`,
-   `PRAGMA` without a value), with its parameters written in. It prints what the migrator found to add (tables, columns,
-   migrations) or `migrator: up to date`.
+   `PRAGMA` without a value), with its parameters written in. It dumps the local copy before and after the migrator and
+   prints `migrator: up to date` only when the two dumps are the same, indexes and rows included; otherwise it prints
+   what the migrator added (tables, columns, migrations) and how many statements of the dump changed.
 3. Read `migration.sql`. Most of it is `CREATE ... IF NOT EXISTS`, which changes nothing where the object exists.
 4. Apply it: `wrangler d1 execute ottabase-portfolio-db --remote $W --file "$E/migration.sql"`.
 5. Check: export again and run step 2 on the new export. It must print `migrator: up to date`.
