@@ -77,18 +77,21 @@ Each step's D1 queries, counted locally with `wrangler dev --env production` on 
 ## A migration
 
 When an update changes the schema of a live site. The files hold production's rows (accounts, password hashes): keep
-them out of the repository and every temporary folder, in the run's evidence folder, and delete the exports when the run
-is recorded.
+them out of the repository and every temporary folder, in the run's evidence folder (`$E` below, a folder outside the
+checkout), and delete the exports when the run is recorded. From the export to step 4, change nothing on the live site:
+the file replays what the migrator did to the export, not the checks it made, so a row added in between can be added
+twice.
 
-1. Export production: `wrangler d1 export ottabase-portfolio-db --remote $W --output current.sql`.
+1. Export production: `wrangler d1 export ottabase-portfolio-db --remote $W --output "$E/current.sql"`.
 2. Locally, with the update's code checked out and built:
-   `node db/schema-sql.ts migration current.sql migration.sql`. It loads `current.sql` into an empty local database,
+   `node db/schema-sql.ts migration "$E/current.sql" "$E/migration.sql"`. In a new folder beside `migration.sql`,
+   which it removes at the end, it loads `current.sql` into an empty local database,
    runs the migrator (`POST /api/ottaorm/init`) with the query counter recording, stops if the answer is not 200 with
    `success: true` and no errors, and writes every statement that request sent except reads (`SELECT`, `EXPLAIN`,
    `PRAGMA` without a value), with its parameters written in. It prints what the migrator found to add (tables, columns,
    migrations) or `migrator: up to date`.
 3. Read `migration.sql`. Most of it is `CREATE ... IF NOT EXISTS`, which changes nothing where the object exists.
-4. Apply it: `wrangler d1 execute ottabase-portfolio-db --remote $W --file migration.sql`.
+4. Apply it: `wrangler d1 execute ottabase-portfolio-db --remote $W --file "$E/migration.sql"`.
 5. Check: export again and run step 2 on the new export. It must print `migrator: up to date`.
 
 The file is right only for the database it was made from: write it from a fresh export just before applying it.
@@ -99,4 +102,6 @@ The file is right only for the database it was made from: write it from a fresh 
 `wrangler dev` is started with `--var D1_QUERY_COUNTER:count` (one `[d1-count] <method> <path> <status> queries=<n>`
 line per request) or `--var D1_QUERY_COUNTER:sql` (also one `[d1-sql]` line per statement with its parameters: they
 can hold password hashes and tokens, so keep such logs private). No `wrangler.jsonc` environment sets the variable, and
-a test fails if one does; unset, every request goes straight to the Worker's own handler.
+a test fails if one does; unset, every request goes straight to the Worker's own handler. The count is one counter for
+the whole Worker, read before and after each request, so it is right only for requests sent one at a time, as the
+scripts and the setup page send them.

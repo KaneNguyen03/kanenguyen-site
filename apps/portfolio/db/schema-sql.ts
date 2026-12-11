@@ -236,7 +236,7 @@ async function init(atSeconds: number, out: string): Promise<void> {
 }
 
 async function migration(current: string, out: string): Promise<void> {
-    const dir = mkdtempSync(join(tmpdir(), 'schema-sql-'));
+    const dir = mkdtempSync(join(dirname(resolve(out)), 'schema-sql-'));
     try {
         wrangler([
             ...'d1 execute OBCF_D1 --local --env production --persist-to'.split(' '),
