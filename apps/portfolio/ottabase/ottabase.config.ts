@@ -116,7 +116,7 @@ export default defineOttabaseConfig({
             disableCredentials: false,
             verbose: false,
             // Account policy (config file only). 'member': sign-ups use their workspace without an admin area.
-            signupRole: 'owner',
+            signupRole: 'member',
             // true: Google/GitHub may sign in to a user created ahead of an email invite (verified email,
             // no password, no linked sign-in yet).
             oauthClaimsUnclaimedUsers: false,
