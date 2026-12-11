@@ -170,8 +170,8 @@ with status 2.
 
 It reads the path of every file a commit adds or replaces as well as its content, and an added line keeps its text
 whatever it starts with. The one path it does not read is that of a file a `Generated-by` commit adds or replaces under
-`apps/portfolio/` when the template has the same path under `apps/otta-web/` at the base commit: the scaffold keeps the
-template's home page folder, `src/pages/home`. A merge commit is reported, not scanned: a builder's branch has none. A commit with a `Copied-from` trailer is not
+`apps/portfolio/` when the template has the same path under `apps/otta-web/` at the base commit, so a template path the
+scaffold keeps is never a finding; a repository path such as `src/pages/home/` is not a machine path in any commit. A merge commit is reported, not scanned: a builder's branch has none. A commit with a `Copied-from` trailer is not
 read, because the copy check proves its files are their public sources: so the reviewer runs the copy check on every
 such commit. Binary files are read with `strings`, as 8-bit
 and as UTF-16 text, in every commit of the branch, because a blob a later commit fixes is still pushed with the earlier

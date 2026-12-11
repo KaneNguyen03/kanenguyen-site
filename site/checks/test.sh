@@ -8,7 +8,7 @@ export HOME=$t GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1 LC_ALL=C.UTF-8 
 at=@ ten=10 b=172 c=192
 a10=$ten.20.30.40 a172=$b.16.5.6 a192=$c.168.7.8
 person=someone${at}corp-mail.dev owner=kane${at}owner-site.dev t1=dev${at}otta-tmpl.dev t2=$ten.0.0.9
-hd=src/pages/home
+hd=src/pages/home hm=src/pages/dir=/home
 tok=$(printf 'gh%s_%s' p "$(printf 'A%.0s' $(seq 36))")
 runs=0 fails=0
 
@@ -44,9 +44,10 @@ echo "<a href=\"mailto:$owner\">mail</a>" > index.html
 commit -m site && git tag 6a54247
 
 git init -q -b main "$t/site" && cd "$t/site" || exit 2
-mkdir -p apps/otta-web/$hd vendor/lib
+mkdir -p apps/otta-web/$hd apps/otta-web/$hm vendor/lib
 echo "$t1 $t2" > apps/otta-web/tmpl.txt
 echo 'export const HomePage = () => null;' > apps/otta-web/$hd/HomePage.tsx
+cp apps/otta-web/$hd/HomePage.tsx apps/otta-web/$hm/
 cp "$t/src/lib/b.txt" vendor/lib/b.txt
 echo base > README.md
 seq 5 > five.txt
@@ -167,10 +168,19 @@ check "P20 another person's address in a Copied-from commit: the scan skips it" 
 fresh; mkdir -p apps/portfolio/$hd; cp apps/otta-web/$hd/HomePage.tsx apps/portfolio/$hd/
 commit -m p21 -m "Generated-by: pnpm otta new web portfolio --preset blog"
 check "P21 generated file at the template's own home page path" 0 "" scan
-fresh; mkdir -p apps/portfolio/$hd; echo x > apps/portfolio/$hd/Extra.tsx; commit -m p21b -m "Generated-by: make"
-check "P21b generated file at a home path the template lacks" 1 "$id path: /${hd##*/}/" scan
-fresh; mkdir -p apps/portfolio/$hd; cp apps/otta-web/$hd/HomePage.tsx apps/portfolio/$hd/; commit -m p21c
-check "P21c hand-written file at the template's home page path" 1 "$id path: /${hd##*/}/" scan
+fresh; mkdir -p apps/portfolio/$hm; echo x > apps/portfolio/$hm/Extra.tsx; commit -m p21b -m "Generated-by: make"
+check "P21b generated file at a home path the template lacks" 1 "$id path: /${hm##*/}/" scan
+fresh; mkdir -p apps/portfolio/$hm; cp apps/otta-web/$hm/HomePage.tsx apps/portfolio/$hm/; commit -m p21c
+check "P21c hand-written file at the template's home page path" 1 "$id path: /${hm##*/}/" scan
+fresh; mkdir -p apps/portfolio/$hd; echo 'export const HomePage = () => 1;' > apps/portfolio/$hd/HomePage.tsx; commit -m p23
+echo "Edits apps/portfolio/$hd/HomePage.tsx and ./$hd/." > "$t/body.md"
+check "P23 a repository path through a home folder is not a machine path" 0 "" scan ../body.md
+fresh; mh=home mu=Users mt=tmp mr=root
+printf '%s\n' "/$mh/u/a.txt" "cat '/$mu/u/b'" "DIR=/$mt/c" "see /$mr/d" > m.txt; commit -m p24
+check "P24 absolute machine paths, at a line's start and after a quote, an equals sign or a space" 1 "$id m.txt: /$mh/
+$id m.txt: /$mu/
+$id m.txt: /$mt/
+$id m.txt: /$mr/" scan
 fresh; echo "127.0.0.1 localhost" > lo.txt; commit -m s13
 check "S13 loopback is not private" 0 "" scan
 fresh; echo "a${at}example.com b${at}x.test c${at}y.invalid d${at}h.example" > ex.txt; commit -m s14
