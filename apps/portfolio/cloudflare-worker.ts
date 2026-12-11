@@ -1,4 +1,3 @@
-import { RealtimeActor } from '@ottabase/cf-realtime/server';
 import type { QueuedJob } from '@ottabase/queue';
 import { errorResponse } from '@ottabase/utils/http-errors';
 import { handleAppScheduled } from './ottabase/cron';
@@ -20,8 +19,6 @@ import { ensureDbConnection } from './worker/lib/db-utils';
 import { handleUnhandledRequestError } from './worker/lib/http-error-boundary';
 import { checkKillSwitches, rejectScannerProbe } from './worker/lib/killswitch';
 import { handleApiRequest } from './worker/routes/router';
-
-export { RealtimeActor };
 
 const SPA_REDIRECT_STATUSES = new Set([301, 302, 303, 307, 308]);
 

@@ -135,9 +135,6 @@ vi.mock('../brand', () => ({
 }));
 
 
-vi.mock('../cloudflare-storage', () => ({
-}));
-
 vi.mock('../files', () => ({
     handleFilesDelete: handlerMock('handleFilesDelete'),
     handleFilesPublic: handlerMock('handleFilesPublic'),
