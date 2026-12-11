@@ -137,6 +137,9 @@ check "P11 hand file in a Copied-from commit: the scan skips it" 0 "" scan
 check "P11 the copy check catches it" 1 "outside every target: hand.txt" copy
 fresh; mkdir -p apps/portfolio; echo "$t1 $t2 $a192" > apps/portfolio/tmpl.txt; commit -m p12 -m "Generated-by: make"
 check "P12 generated app file: the template's two and one new" 1 "$id apps/portfolio/tmpl.txt: $a192" scan
+fresh; echo "$t1 $t2" > tmpl.txt; commit -m p12b -m "Generated-by: make"
+check "P12b generated file outside apps/portfolio: the template's values are findings" 1 "$id tmpl.txt: $t1
+$id tmpl.txt: $t2" scan
 fresh; echo "$owner" > about.html; commit -m p13
 check "P13 owner's address in a page outside apps/portfolio" 1 "$id about.html: $owner" with_site
 fresh; echo "$a10" > "$t/body.md"
@@ -165,6 +168,12 @@ fresh; echo "127.0.0.1 localhost" > lo.txt; commit -m s13
 check "S13 loopback is not private" 0 "" scan
 fresh; echo "a${at}example.com b${at}x.test c${at}y.invalid d${at}h.example" > ex.txt; commit -m s14
 check "S14 reserved example names" 0 "" scan
+fresh; echo "a${at}test.com b${at}example.co c${at}invalid.dev" > j.md; commit -m s15
+check "S15 look-alikes of reserved names, hand-written" 1 "$id j.md: a${at}test.com
+$id j.md: b${at}example.co
+$id j.md: c${at}invalid.dev" scan
+fresh; echo "host $a10" >> README.md; commit -m p22
+check "P22 private address added to an existing file" 1 "$id README.md: $a10" scan
 fresh; mkdir -p apps/portfolio; echo "$person" > apps/portfolio/about.html; commit -m n7
 check "N7 another person's address in his page, SITE_SRC set" 1 "$id apps/portfolio/about.html: $person" with_site
 
