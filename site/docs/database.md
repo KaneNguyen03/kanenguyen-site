@@ -83,8 +83,8 @@ the file replays what the migrator did to the export, not the checks it made, so
 twice.
 
 1. Export production: `wrangler d1 export ottabase-portfolio-db --remote $W --output "$E/current.sql"`.
-2. Locally, with the update's code checked out and built:
-   `node db/schema-sql.ts migration "$E/current.sql" "$E/migration.sql"`. In a new folder beside `migration.sql`,
+2. Locally, with the update's code checked out and built, and `.dev.vars` and `.dev.vars.production` moved aside as for
+   `init.sql`: `node db/schema-sql.ts migration "$E/current.sql" "$E/migration.sql"`. In a new folder beside `migration.sql`,
    which it removes at the end, it loads `current.sql` into an empty local database,
    runs the migrator (`POST /api/ottaorm/init`) with the query counter recording, stops if the answer is not 200 with
    `success: true` and no errors, and writes every statement that request sent except reads (`SELECT`, `EXPLAIN`,
@@ -95,14 +95,19 @@ twice.
 4. Apply it: `wrangler d1 execute ottabase-portfolio-db --remote $W --file "$E/migration.sql"`.
 5. Check: export again and run step 2 on the new export. It must print `migrator: up to date`.
 
-The file is right only for the database it was made from: write it from a fresh export just before applying it.
+The file is right only for the database it was made from: write it from a fresh export just before applying it. It
+cannot carry every value: the script stops on a blob parameter, a NUL byte or a statement over D1's 100 KB limit makes
+the apply fail (locally it rolled back), a lone UTF-16 surrogate is stored as U+FFFD, and a number bound into a text or
+untyped column is stored as the file writes it (`1`), where the migrator's own bound write gives `1.0` or a REAL.
 
 ## The query counter
 
-`worker/lib/d1-counter.ts` counts the D1 queries of each request, a batch or an exec as one. It is on only when
-`wrangler dev` is started with `--var D1_QUERY_COUNTER:count` (one `[d1-count] <method> <path> <status> queries=<n>`
+`worker/lib/d1-counter.ts` counts the D1 queries of each request, a batch or an exec as one. It is on only for a
+request to `127.0.0.1` or `localhost` (`wrangler dev --local` keeps the request's own host), and only when `wrangler dev`
+is started with `--var D1_QUERY_COUNTER:count` (one `[d1-count] <method> <path> <status> queries=<n>`
 line per request) or `--var D1_QUERY_COUNTER:sql` (also one `[d1-sql]` line per statement with its parameters: they
 can hold password hashes and tokens, so keep such logs private). No `wrangler.jsonc` environment sets the variable, and
 a test fails if one does; unset, every request goes straight to the Worker's own handler. The count is one counter for
 the whole Worker, read before and after each request, so it is right only for requests sent one at a time, as the
-scripts and the setup page send them.
+scripts and the setup page send them. It does not see a query sent through `withSession()`, or one deferred past the
+response with `ctx.waitUntil`; the framework's counted paths use neither (review of entry 4).
