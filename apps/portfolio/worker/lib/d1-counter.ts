@@ -85,8 +85,8 @@ export function withD1Counter<H extends { fetch: Fetch<never> }>(app: H): H {
         ...app,
         async fetch(request: Request, env: CounterEnv, ctx: ExecutionContext): Promise<Response> {
             const mode = LOCAL_HOSTS.has(new URL(request.url).hostname) ? env.D1_QUERY_COUNTER : undefined;
-            if ((mode !== 'count' && mode !== 'sql') || !env.OBCF_D1) return app.fetch(request, env as never, ctx);
             recording = mode === 'sql';
+            if ((mode !== 'count' && mode !== 'sql') || !env.OBCF_D1) return app.fetch(request, env as never, ctx);
             // eslint-disable-next-line ottabase/no-raw-d1 -- wraps the binding to count its queries; sends none itself
             env.OBCF_D1 = countD1(env.OBCF_D1);
             const before = queries;

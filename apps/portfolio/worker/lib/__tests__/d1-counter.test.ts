@@ -78,6 +78,16 @@ describe('withD1Counter', () => {
         expect(log).not.toHaveBeenCalled();
     });
 
+    it('logs nothing for a later request to another host on the same env', async () => {
+        const log = vi.spyOn(console, 'log').mockImplementation(() => {});
+        const env: CounterEnv = { OBCF_D1: fakeD1(), D1_QUERY_COUNTER: 'sql' };
+        const wrapped = withD1Counter(app().handler);
+        await wrapped.fetch(request('http://127.0.0.1:3007/'), env, ctx);
+        log.mockClear();
+        await wrapped.fetch(request('https://site.example/'), env, ctx);
+        expect(log).not.toHaveBeenCalled();
+    });
+
     it('counts a batch and an exec as one query each with count, and logs no statement', async () => {
         const log = vi.spyOn(console, 'log').mockImplementation(() => {});
         const { handler } = app();
