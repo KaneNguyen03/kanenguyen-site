@@ -85,6 +85,20 @@ describe('withD1Counter', () => {
         expect(log.mock.calls.map((c) => c[0])).toEqual(['[d1-count] POST /__bootstrap__/api/seed 200 queries=3']);
     });
 
+    it('counts a statement run twice as two queries', async () => {
+        const log = vi.spyOn(console, 'log').mockImplementation(() => {});
+        const handler = {
+            async fetch(_request: Request, env: CounterEnv, _ctx: ExecutionContext): Promise<Response> {
+                const statement = env.OBCF_D1!.prepare('SELECT 1');
+                await statement.first();
+                await statement.first();
+                return new Response('ok');
+            },
+        };
+        await withD1Counter(handler).fetch(request(), { OBCF_D1: fakeD1(), D1_QUERY_COUNTER: 'count' }, ctx);
+        expect(log.mock.calls.map((c) => c[0])).toEqual(['[d1-count] POST /__bootstrap__/api/seed 200 queries=2']);
+    });
+
     it('logs every statement with its parameters with sql', async () => {
         const log = vi.spyOn(console, 'log').mockImplementation(() => {});
         const { handler } = app();

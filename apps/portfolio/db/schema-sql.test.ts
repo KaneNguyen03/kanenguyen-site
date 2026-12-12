@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { DatabaseSync } from 'node:sqlite';
 import ts from 'typescript';
 import { describe, expect, it } from 'vitest';
-import { changedStatements, changes, dump, failure, inline, normalise, writes } from './schema-sql';
+import { changedStatements, changes, dump, failure, inline, normalise, summary, writes } from './schema-sql';
 
 function sample(): DatabaseSync {
     const db = new DatabaseSync(':memory:');
@@ -60,6 +60,7 @@ function setup(): string[] {
         ),
         ...roleIds.map((id) => `INSERT INTO "roles" VALUES('${id}','admin','x','["*:*"]',1,${now},${now});`),
         `INSERT INTO "scheduled_tasks" VALUES('${task}','audit:prune',NULL,'${task}',${now + 40});`,
+        'INSERT INTO "seconds" VALUES(1796754647);',
         'CREATE TABLE t (n INTEGER DEFAULT 1796754649000);',
     ];
 }
@@ -85,6 +86,7 @@ describe('normalise', () => {
                     `INSERT INTO "roles" VALUES('00000000-0000-0000-0000-00000000000${n}','admin','x','["*:*"]',1,${t},${t});`,
             ),
             `INSERT INTO "scheduled_tasks" VALUES('00000000-0000-4000-8000-000000000001','audit:prune',NULL,'00000000-0000-4000-8000-000000000001',${t});`,
+            'INSERT INTO "seconds" VALUES(1796754647);',
             'CREATE TABLE t (n INTEGER DEFAULT 1796754649000);',
         ]);
         expect(normalise(out, 1796700000)).toEqual(out);
@@ -125,6 +127,19 @@ describe('changedStatements', () => {
     });
 });
 
+describe('summary', () => {
+    it('says up to date only when the migrator reports nothing and the dump did not change', () => {
+        const dump = ['CREATE TABLE t (k TEXT);'];
+        expect(summary({ details: { tablesCreated: [] } }, dump, [...dump])).toBe('migrator: up to date');
+        expect(summary({ details: {} }, dump, [...dump, 'CREATE INDEX i ON t(k);'])).toBe(
+            "migrator: 1 statements of the database's dump changed",
+        );
+        expect(summary({ details: { tablesCreated: ['t'] } }, [], dump)).toBe(
+            "migrator: creates table t, 1 statements of the database's dump changed",
+        );
+    });
+});
+
 describe('inline', () => {
     it('puts each parameter in place as a SQL literal, outside quotes and comments', () => {
         expect(inline(`INSERT INTO t VALUES (?, ?, '?', ?) -- why?\n`, ["it's", null, true])).toBe(
@@ -142,12 +157,14 @@ describe('inline', () => {
 describe('writes', () => {
     const log = [
         '[d1-sql] {"sql":"SELECT name FROM sqlite_master","params":[]}',
-        '[d1-count] GET /__bootstrap__/api/status 200 queries=1',
+        '[d1-sql] {"sql":"INSERT INTO sessions VALUES (?)","params":["s1"]}',
+        '[d1-count] GET /__bootstrap__/api/status 200 queries=2',
         '[wrangler:info] GET /__bootstrap__/api/status 200 OK (12ms)',
         '[d1-sql] {"sql":"SELECT name FROM sqlite_master WHERE type=\'table\'","params":[]}',
         '[d1-sql] {"sql":"PRAGMA table_info(\\"tags\\")","params":[]}',
         '[d1-sql] {"sql":"CREATE TABLE IF NOT EXISTS tags (id text)","params":[]}',
         '[d1-sql] {"sql":"CREATE INDEX IF NOT EXISTS idx_tags ON tags(id);","params":[]}',
+        '[d1-sql] {"sql":"PRAGMA defer_foreign_keys = true","params":[]}',
         '[d1-sql] {"sql":"insert into \\"brand_kits\\" (\\"id\\", \\"name\\") values (?, ?)","params":["k1","Ottabase"]}',
         '[d1-count] POST /api/ottaorm/init 200 queries=5',
     ].join('\n');
@@ -156,6 +173,7 @@ describe('writes', () => {
         expect(writes(log, 'POST /api/ottaorm/init')).toEqual([
             'CREATE TABLE IF NOT EXISTS tags (id text);',
             'CREATE INDEX IF NOT EXISTS idx_tags ON tags(id);',
+            'PRAGMA defer_foreign_keys = true;',
             `insert into "brand_kits" ("id", "name") values ('k1', 'Ottabase');`,
         ]);
     });
