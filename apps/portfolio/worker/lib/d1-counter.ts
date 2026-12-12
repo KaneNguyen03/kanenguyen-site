@@ -51,6 +51,7 @@ function countD1(db: D1Database): D1Database {
             if (typeof value !== 'function') return value;
             if (prop === 'prepare') return (sql: string) => wrapStatement(value.call(target, sql), sql, []);
             if (prop === 'batch') {
+                // A db.batch() is one query against the per-invocation limit: https://developers.cloudflare.com/d1/platform/limits/
                 return (stmts: D1PreparedStatement[]) => {
                     note(
                         stmts.map((s) => ({
@@ -78,11 +79,6 @@ function countD1(db: D1Database): D1Database {
     return proxy;
 }
 
-/**
- * Counts the D1 queries each request makes (a batch or an exec counts as one, as Cloudflare counts them:
- * https://developers.cloudflare.com/d1/platform/limits/) and, with `sql`, logs each statement with its
- * parameters. Off unless `D1_QUERY_COUNTER` is `count` or `sql`, which only `wrangler dev --var` sets.
- */
 export function withD1Counter<H extends { fetch: Fetch<never> }>(app: H): H {
     return {
         ...app,
