@@ -29,6 +29,7 @@ export default defineConfig({
             '__tests__/**/*.{test,spec}.{ts,tsx}',
             'ottabase/**/*.{test,spec}.{ts,tsx}',
             'worker/**/*.{test,spec}.{ts,tsx}',
+            'db/**/*.{test,spec}.{ts,tsx}',
         ],
         testTimeout: 10000,
     },

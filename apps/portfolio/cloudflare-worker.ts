@@ -15,6 +15,7 @@ import { injectBlogPostSeo } from './worker/lib/blog-seo-inject'; // otta:only o
 import { injectBlogThemeCss } from './worker/lib/blog-theme-inject'; // otta:only ottablog
 import { injectBrandCriticalCSS } from './worker/lib/brand-html-inject';
 import { injectTurnstileSiteKey } from './worker/lib/turnstile';
+import { withD1Counter } from './worker/lib/d1-counter';
 import { ensureDbConnection } from './worker/lib/db-utils';
 import { handleUnhandledRequestError } from './worker/lib/http-error-boundary';
 import { checkKillSwitches, rejectScannerProbe } from './worker/lib/killswitch';
@@ -50,7 +51,7 @@ function createAssetRequest(request: Request, url: string | URL = request.url): 
     });
 }
 
-export default {
+export default withD1Counter({
     async fetch(request: Request, env: CloudflareEnv, ctx: ExecutionContext): Promise<Response> {
         try {
             const url = new URL(request.url);
@@ -157,4 +158,4 @@ export default {
     },
     scheduled: handleAppScheduled,
     queue: queueHandler,
-} satisfies ExportedHandler<CloudflareEnv, QueuedJob<unknown>>;
+} satisfies ExportedHandler<CloudflareEnv, QueuedJob<unknown>>);
