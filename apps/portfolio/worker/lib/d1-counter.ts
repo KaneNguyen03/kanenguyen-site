@@ -11,6 +11,7 @@ interface Statement {
 }
 
 const RUNS = new Set<PropertyKey>(['first', 'all', 'run', 'raw']);
+const LOCAL_HOSTS = new Set(['127.0.0.1', 'localhost']);
 const statements = new WeakMap<object, Statement & { target: D1PreparedStatement }>();
 const counted = new WeakMap<D1Database, D1Database>();
 const proxies = new WeakSet<object>();
@@ -83,7 +84,7 @@ export function withD1Counter<H extends { fetch: Fetch<never> }>(app: H): H {
     return {
         ...app,
         async fetch(request: Request, env: CounterEnv, ctx: ExecutionContext): Promise<Response> {
-            const mode = env.D1_QUERY_COUNTER;
+            const mode = LOCAL_HOSTS.has(new URL(request.url).hostname) ? env.D1_QUERY_COUNTER : undefined;
             if ((mode !== 'count' && mode !== 'sql') || !env.OBCF_D1) return app.fetch(request, env as never, ctx);
             recording = mode === 'sql';
             // eslint-disable-next-line ottabase/no-raw-d1 -- wraps the binding to count its queries; sends none itself

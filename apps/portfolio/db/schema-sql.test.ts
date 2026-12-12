@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { DatabaseSync } from 'node:sqlite';
+import ts from 'typescript';
 import { describe, expect, it } from 'vitest';
 import { changedStatements, changes, dump, failure, inline, normalise, writes } from './schema-sql';
 
@@ -166,7 +167,12 @@ describe('writes', () => {
 
 describe('the query counter', () => {
     it('is switched on by no environment of wrangler.jsonc', () => {
-        const config = readFileSync(join(dirname(fileURLToPath(import.meta.url)), '..', 'wrangler.jsonc'), 'utf8');
-        expect(config).not.toContain('D1_QUERY_COUNTER');
+        const file = join(dirname(fileURLToPath(import.meta.url)), '..', 'wrangler.jsonc');
+        const { config, error } = ts.parseConfigFileTextToJson(file, readFileSync(file, 'utf8'));
+        expect(error).toBeUndefined();
+        const blocks = [config, ...Object.values(config.env ?? {})] as { vars?: object }[];
+        const keys = blocks.flatMap((b) => Object.keys(b.vars ?? {}));
+        expect(keys).toContain('ENVIRONMENT');
+        expect(keys).not.toContain('D1_QUERY_COUNTER');
     });
 });

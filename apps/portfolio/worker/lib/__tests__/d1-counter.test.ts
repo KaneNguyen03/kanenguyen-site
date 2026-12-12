@@ -27,7 +27,7 @@ async function threeQueries(env: CounterEnv): Promise<void> {
 }
 
 const ctx = {} as ExecutionContext;
-const request = () => new Request('http://localhost/__bootstrap__/api/seed', { method: 'POST' });
+const request = (url = 'http://localhost/__bootstrap__/api/seed') => new Request(url, { method: 'POST' });
 
 function app() {
     const seen: CounterEnv[] = [];
@@ -64,6 +64,20 @@ describe('withD1Counter', () => {
         expect(log).not.toHaveBeenCalled();
     });
 
+    it('stays off for any host but the local machine, whatever the variable says', async () => {
+        const log = vi.spyOn(console, 'log').mockImplementation(() => {});
+        const hosts = ['https://site.example/', 'https://portfolio.example.workers.dev/', 'http://127.0.0.1.example/'];
+        for (const url of hosts) {
+            const { handler, seen } = app();
+            const db = fakeD1();
+            const env: CounterEnv = { OBCF_D1: db, D1_QUERY_COUNTER: 'sql' };
+            await withD1Counter(handler).fetch(request(url), env, ctx);
+            expect(seen[0].OBCF_D1).toBe(db);
+            expect(env.OBCF_D1).toBe(db);
+        }
+        expect(log).not.toHaveBeenCalled();
+    });
+
     it('counts a batch and an exec as one query each with count, and logs no statement', async () => {
         const log = vi.spyOn(console, 'log').mockImplementation(() => {});
         const { handler } = app();
@@ -74,7 +88,8 @@ describe('withD1Counter', () => {
     it('logs every statement with its parameters with sql', async () => {
         const log = vi.spyOn(console, 'log').mockImplementation(() => {});
         const { handler } = app();
-        await withD1Counter(handler).fetch(request(), { OBCF_D1: fakeD1(), D1_QUERY_COUNTER: 'sql' }, ctx);
+        const local = request('http://127.0.0.1:3007/__bootstrap__/api/seed');
+        await withD1Counter(handler).fetch(local, { OBCF_D1: fakeD1(), D1_QUERY_COUNTER: 'sql' }, ctx);
         expect(log.mock.calls.map((c) => c[0])).toEqual([
             '[d1-sql] {"sql":"SELECT 1","params":[]}',
             '[d1-sql] {"sql":"INSERT INTO t VALUES (?)","params":["a"]}',
