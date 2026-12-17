@@ -21,7 +21,7 @@ deploys; a path that starts with `packages/` or `apps/otta-web/` is read from th
 
 | Who         | Does                                                                                                                                       |
 | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| Kane        | Confirms the plan and that no resource has these names (step 0); creates and later revokes the token; types the setup token and his own owner password into the framework's setup page (step 7); signs in three times (step 8); reads the CPU figures (step 8); decides, from the records, anything that spends money or keeps anything. |
+| Kane        | Confirms the plan and that no resource has these names (step 0); creates and later revokes the token; opens the setup address the coordinator sends him, which carries the setup token, and types his own owner password into the framework's setup page (step 7); signs in three times (step 8); reads the CPU figures (step 8); decides, from the records, anything that spends money or keeps anything. |
 | Coordinator | Runs every command, from a clean checkout of `main` at entry 4's merge commit in its own folder, never from a builder's worktree; keeps the evidence; runs the teardown. |
 | No agent    | Ever sees Kane's owner password. The only sign-ins an agent sends use addresses that have no account (step 8).                              |
 
@@ -100,7 +100,7 @@ Wrangler installed elsewhere on the machine is used. Paths in these commands are
    its `secret` query parameter (`worker/bootstrap/routes.ts:113`), percent-encoded: with a base64 token as it is, the
    page can still answer 401, since a `+` in a query reads as a space, and on 17 December 2026 it did. The coordinator sends Kane that
    full address, the way it sends the token (step 6); the token field (`worker/bootstrap/pages.ts:998`) is inside the
-   page that opens. The page resumes at the first step that still has work
+   page that opens, and the page fills it from the address (`worker/bootstrap/pages.ts:1265-1266`). The page resumes at the first step that still has work
    (`worker/bootstrap/pages.ts:1843-1862`): after step 4 the Database step is already done (more than 5 tables), and so is Roles if the
    import seeded them (5 roles or more). If it opens on Database, stop: the import did not take, and pressing that
    button would run `init` (183 queries in the trial, F10), so the test stops and the teardown runs. Otherwise Kane presses the remaining steps: Roles if shown
@@ -126,7 +126,9 @@ Wrangler installed elsewhere on the machine is used. Paths in these commands are
    browser a sign-in with his password and a visit while a session is still live look alike, and on 17 December 2026
    "signed in three times" was read both ways. A sign-in with a password shows in the tail as a
    `POST /api/auth/callback/credentials` and in KV as a new `auth:usr:<user id>:sess:<session id>` key; a visit with a
-   live session makes neither. He reads the
+   live session makes neither. The tail's check above does not show that it caught his requests, so a sign-in of his
+   with no credentials call in the tail is told apart by step 10's key list, and is recorded as unknown if that list is
+   not whole. He reads the
    Worker's CPU time per request (median and highest) on its Metrics page in the dashboard and reports the figures.
    Those figures pool every request the Worker served in the period, page loads and the warm-up included; the tail's
    entry for each sign-in is the per-request figure to read.
@@ -139,7 +141,9 @@ Wrangler installed elsewhere on the machine is used. Paths in these commands are
 10. **KV, written by the Worker and read back.** At the end of setup the Worker writes the platform state to its KV
     through the binding (`worker/bootstrap/routes.ts:811`, `worker/bootstrap/state-resolver.ts:57-69`). The coordinator
     reads that key back: `wrangler kv key get "_ottabase:platform_state" --namespace-id <kv id> --remote` (the key's name,
-    `worker/bootstrap/types.ts:61`), and records the output.
+    `worker/bootstrap/types.ts:61`), and records the output. It then lists the keys,
+    `wrangler kv key list --namespace-id <kv id> --remote`, and keeps the list whole, removing only the IP address and
+    place each session carries: a new session key is how step 8 tells a sign-in with a password from a visit.
 11. **Teardown**, below.
 
 The uploads limiter, `OBCF_RATE_LIMITER_UPLOADS`, is not exercised: uploads are off without R2 (C6, F17), and reaching
@@ -180,8 +184,10 @@ In this order, each command and its result recorded, skipping what does not exis
 1. `wrangler delete --name <worker>`: the Worker, its secrets and its limiters.
 2. `wrangler d1 delete ottabase-portfolio-db`: the database, with the owner account Kane made in step 7.
 3. `wrangler kv namespace delete --namespace-id <kv id>`.
-4. `wrangler d1 list` and `wrangler kv namespace list` show neither name; the address from step 5, if it existed, no
-   longer answers.
+4. `wrangler d1 list` and `wrangler kv namespace list` show neither name, and `wrangler deployments list --name <worker>`
+   answers that the Worker does not exist (code 10007). The address from step 5, if it existed, answers 404; that alone
+   does not show the Worker gone, since on 17 December 2026 the live Worker answered 404 to a `GET /login` not sent the
+   way a browser sends it.
 5. On the coordinator's disk: `apps/portfolio/wrangler.production.jsonc` and the checkout's build output deleted. The
    evidence stays.
 6. Kane revokes the token. A `workers.dev` subdomain that step 5 registered, if any, is an account setting: it stays
