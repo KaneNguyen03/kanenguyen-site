@@ -68,12 +68,6 @@ export interface Award {
 	role?: string; // Added optional role if needed for compatibility
 }
 
-export interface Reference {
-	name: string;
-	position: string;
-	email: string;
-}
-
 export interface PortfolioData {
 	personalInfo: PersonalInfo;
 	education: Education[];
@@ -90,5 +84,4 @@ export interface PortfolioData {
 	};
 	certifications: Certification[];
 	awards: Award[];
-	references: Reference[];
 }
