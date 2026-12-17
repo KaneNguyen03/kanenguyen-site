@@ -97,8 +97,8 @@ Wrangler installed elsewhere on the machine is used. Paths in these commands are
 6. **Secrets.** `openssl rand -base64 48 | wrangler secret put AUTH_SECRET $W`; the address from step 5 into `AUTH_URL`
    the same way; then `BOOTSTRAP_OWNER_SECRET` from a shell variable. Send the setup token to Kane.
 7. **Setup, by Kane.** In production `<address>/__bootstrap__` answers 401 until the setup token is on the address as
-   its `secret` query parameter (`worker/bootstrap/routes.ts:113`), percent-encoded: a base64 token as it is can answer
-   401 too, since a `+` in a query reads as a space, and on 17 December 2026 it did. The coordinator sends Kane that
+   its `secret` query parameter (`worker/bootstrap/routes.ts:113`), percent-encoded: with a base64 token as it is, the
+   page can still answer 401, since a `+` in a query reads as a space, and on 17 December 2026 it did. The coordinator sends Kane that
    full address, the way it sends the token (step 6); the token field (`worker/bootstrap/pages.ts:998`) is inside the
    page that opens. The page resumes at the first step that still has work
    (`worker/bootstrap/pages.ts:1843-1862`): after step 4 the Database step is already done (more than 5 tables), and so is Roles if the
