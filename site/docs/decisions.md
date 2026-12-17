@@ -110,8 +110,9 @@ milliseconds.
   hitting the limit consistently, its execution will be terminated according to the limit configured." "When a Worker
   exceeds its CPU time limit, Cloudflare returns Error 1102 to the client with the message `Worker exceeded resource
   limits`. […] In analytics and Logpush, the invocation outcome is `exceededCpu`."
-- Suggests: a sign-in takes more than Free's documented 10 ms of CPU, every time. None was terminated: no answer was
-  Error 1102, and no outcome `exceededCpu`.
+- Suggests: every password check the tail recorded took more than Free's documented 10 ms of CPU: all 27 (step 8's
+  21, five of step 9's eleven and Kane's one). Step 9's other six have no CPU figure. None was terminated: no answer
+  was Error 1102, and no outcome `exceededCpu`.
 - Could mislead: the page puts no number on "infrequently" or "consistently", and the records do not show where
   overruns turn into terminations. They show 33 sign-ins that ran the password check (step 8's 21 at 10 seconds apart,
   step 9's eleven at one second apart, Kane's one), none of them terminated. The tail does not say which isolate served
@@ -123,10 +124,11 @@ milliseconds.
   05:02:19 the tail shows one credentials call, at 05:02:17: status 200, 50 ms of CPU. The KV key list shows a session
   made at 05:02:18. Before that call, `/login` loaded four times in two visits (05:00:47 to 05:00:48, and 05:02:05 to
   05:02:07) with no credentials call, while the session made at setup (03:23:53) was still live: `PATCH /api/users/me`
-  answered 200 at 05:01:13 and 05:01:15, and that session's key had its expiry moved to 30 days after 05:01:16. He gave
-  no dashboard figures, and the Worker is gone, so there are none.
-- Suggests: a sign-in with his own password works on Free, at 50 ms of CPU, inside the counted range. The other two
-  of his three read as visits his live session served.
+  answered 200 at 05:01:13 and 05:01:15, and that session's key had its expiry moved to 30 days after 05:01:16. The
+  tail's record ends at 05:02:19; no record says when it stopped. That he gave no dashboard figures is also the
+  coordinator's account, and none were recorded.
+- Suggests: at least one sign-in with his own password worked on Free, at 50 ms of CPU, inside the counted range. The
+  records cannot show whether the other two of his three were sign-ins with his password too.
 - Could mislead: in the browser a visit with a live session and a sign-in with a password look alike, so "three that
   worked" was read two ways; the credentials call in the tail and a new session key in KV tell them apart. The tail
   misses requests under a burst (the limiter, below), so a call missing from it is not proof by itself. The key list as
@@ -161,7 +163,7 @@ milliseconds.
   10007), the address answered 404 to `GET /`, and the filled config was gone from the checkout. The account had a
   `workers.dev` subdomain before the test, so step 5 registered none. The records do not show the token's revocation,
   which is Kane's.
-- Suggests: nothing the test made is left on the account.
+- Suggests: nothing the test created with the token is left on the account.
 - Could mislead: a 404 alone does not show the Worker gone, since the live Worker answered 404 to a `GET /login` not
   sent the way a browser sends it (step 7's record). Wrangler's "does not exist" is what shows it.
 
@@ -235,4 +237,4 @@ Kane's, and became K10 to K13 and O1 to O3.
 | C22 | CI runs on the Node version `.nvmrc` names (24).                                                                                                                                                                                                                        | The trial ran only Node 26, where 20 tests fail for Node's own reasons (F7).                                                              | 2          |
 | C23 | Everything the Free-plan test creates is removed when the test ends, including when it stops early at any step, unless Kane says to keep it.                                                                                                                                                                       | It holds test data only, and a live Worker left on his account would be his to watch.                                                     | 5          |
 | C24 | `apps/otta-web` stays as it is. Entry 12 records that, under the `apps` map, upstream's template changes reach `apps/portfolio` instead of it.                                                                                                                         | It is upstream's template, not Kane's: keeping it spends nothing, publishes nothing, sets nothing public, and deleting it later is one commit. | 12         |
-| C25 | If a sign-in, the setup or the writer's daily call ever ends with Error 1102 or outcome `exceededCpu`, the coordinator puts the Paid question (K15) to Kane again, with that record. Nobody changes the plan without his answer. | K15 was made from records in which no request was terminated, and Cloudflare terminates a Worker that hits its CPU limit consistently ([the records](#the-free-plan-tests-records-17-dec-2026)). | 9a onward |
+| C25 | If a sign-in, the setup or the writer's daily call ever ends with Error 1102 or outcome `exceededCpu`, the coordinator puts the Paid question (K15) to Kane again, with that record. Nobody changes the plan without his answer. Where it shows, in Cloudflare's words: "In the dashboard, this appears as `Exceeded CPU Time Limits` under **Metrics** > **Errors** > **Invocation Statuses**. In analytics and Logpush, the invocation outcome is `exceededCpu`." ([limits](https://developers.cloudflare.com/workers/platform/limits/#cpu-time)) | K15 was made from records in which no request was terminated, and Cloudflare terminates a Worker that hits its CPU limit consistently ([the records](#the-free-plan-tests-records-17-dec-2026)). | 9a onward |
