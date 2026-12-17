@@ -18,7 +18,7 @@ evidence behind each is in [what the trial settled](trial-findings.md) (F and R 
 | 2    | 2   | `feat(portfolio): scaffold the app with the blog preset, and its CI`                      | 1          | none        |
 | 3    | 3   | `fix(auth): close sign-up and cut the Worker's bindings to what the site uses`            | 2          | none        |
 | 4    | 4   | `feat(db): apply the schema as SQL from outside the Worker`                               | 3          | none        |
-| 5    | 5   | The Free-plan test on the real account. Not a pull request.                               | 4          | 12, 6       |
+| 5    | 5   | The Free-plan test on the real account. Not a pull request. Done 17 Dec 2026.             | 4          | 12, 6       |
 | 5    | 12  | `chore(upstream): restore the update procedure, write the ledger, rehearse one update`    | 4          | 5, 6        |
 | 5    | 6   | `feat(home): Kane's home page as its own HTML entry, with a first-load budget`            | 4          | 5, 12       |
 | 6    | 7a  | `feat(pages): about, projects, experience and education`                                  | 6          | none        |
@@ -34,11 +34,12 @@ evidence behind each is in [what the trial settled](trial-findings.md) (F and R 
 | 16   | 10c | `feat(writer): the AI line, publishing, and the scheduled start`                          | 10b        | none        |
 | 17   | 11  | `docs(ops): deploy and cutover runbook`                                                   | 10c, 5     | none        |
 
-Entries that wait for Kane ([Open for Kane](decisions.md#open-for-kane)): 8c cannot merge before O2 and O3; 9a
+Entries that wait for Kane ([Open for Kane](decisions.md#open-for-kane)): 6 cannot merge before O10; 8c cannot merge
+before O2 and O3; 9a
 cannot start before O1; 10a
 cannot merge before O4; 10b cannot start before O8, nor merge before O4's thresholds; 10c cannot merge before O1, O2
-and O9; 11 cannot merge before O5 and O7, nor start before O6. O2 and O3 are asked when 8c is briefed, since
-8c needs them and everything after it waits on 8c.
+and O9; 11 cannot merge before O5 and O7. O2 and O3 are asked when 8c is briefed, since 8c needs them and everything
+after it waits on 8c; O10 is asked when 6 is briefed.
 
 Only the three in step 5 run at the same time: 5 changes no file, and the "May touch" globs of 12 and 6 are disjoint
 ([the check](#checking-the-may-touch-globs)). The site goes live in 11; the writer's scheduled runs start after it.
@@ -195,6 +196,9 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
   [decisions](decisions.md#open-for-kane)).
 - **Leaves:** nothing on the account. The teardown runs whenever the test ends, also after a stop at any step, and
   removes what exists then, unless Kane says to keep something. The records, dated, go into [decisions](decisions.md).
+- **Done:** on 17 December 2026, and torn down the same day. Its records:
+  [the Free-plan test's records](decisions.md#the-free-plan-tests-records-17-dec-2026). From them Kane chose to stay on
+  Free (K15).
 
 ### 12. `chore(upstream): restore the update procedure, write the ledger, rehearse one update`
 
@@ -246,6 +250,7 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
     `modulepreload`s and stylesheets; it fails above 192,081 bytes (C13), if the editor chunk is preloaded, or if
     three.js is in the entry (the trial's method, `trial:logs/103-port-a3-final-first-load.txt`).
 - **Depends on:** 4. **Runs beside:** 5, 12.
+- **Waits for Kane:** cannot merge before O10 (where the framework's pages load their fonts from).
 - **May touch:** `apps/portfolio/src/kane/**`, `apps/portfolio/index.html`, `apps/portfolio/app.html`,
   `apps/portfolio/public/**`, `apps/portfolio/vite.config.ts`, `apps/portfolio/cloudflare-worker.ts`,
   `apps/portfolio/src/router.tsx`, `apps/portfolio/package.json`, `apps/portfolio/tsconfig*.json`,
@@ -507,8 +512,8 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
   while the old hosting still exists). It follows 5's outcome. If the upstream base is more than a month old, an update
   (12) lands first.
 - **Depends on:** 10c, and 5's result.
-- **Waits for Kane:** cannot start before O6 (Free or Paid, from 5's records), nor merge before O5 (who deploys) and
-  O7 (when the old hosting goes).
+- **Waits for Kane:** cannot merge before O5 (who deploys) and O7 (when the old hosting goes). O6 is answered: the
+  Free plan (K15).
 - **May touch:** `site/docs/runbook.md`, `site/docs/README.md`, `apps/portfolio/wrangler.jsonc`.
 - **Must not change:** every other path.
 - **Verification:** the reviewer follows the runbook on a fresh local database with local flags in place of
