@@ -126,7 +126,8 @@ Wrangler installed elsewhere on the machine is used. Paths in these commands are
    browser a sign-in with his password and a visit while a session is still live look alike, and on 17 December 2026
    "signed in three times" was read both ways. A sign-in with a password shows in the tail as a
    `POST /api/auth/callback/credentials` and in KV as a new `auth:usr:<user id>:sess:<session id>` key; a visit with a
-   live session makes neither. The tail's check above does not show that it caught his requests, so a sign-in of his
+   live session makes neither. A sign-in followed by a sign-out leaves an `auth:usr:<user id>:revoked-jti:<session id>`
+   key instead of the `sess` key (`packages/auth/src/session-store.ts:989-1000`). The tail's check above does not show that it caught his requests, so a sign-in of his
    with no credentials call in the tail is told apart by step 10's key list, and is recorded as unknown if that list is
    not whole. He reads the
    Worker's CPU time per request (median and highest) on its Metrics page in the dashboard and reports the figures.
@@ -142,8 +143,10 @@ Wrangler installed elsewhere on the machine is used. Paths in these commands are
     through the binding (`worker/bootstrap/routes.ts:811`, `worker/bootstrap/state-resolver.ts:57-69`). The coordinator
     reads that key back: `wrangler kv key get "_ottabase:platform_state" --namespace-id <kv id> --remote` (the key's name,
     `worker/bootstrap/types.ts:61`), and records the output. It then lists the keys,
-    `wrangler kv key list --namespace-id <kv id> --remote`, and keeps the list whole, removing only the IP address and
-    place each session carries: a new session key is how step 8 tells a sign-in with a password from a visit.
+    `wrangler kv key list --namespace-id <kv id> --remote`, and keeps the list whole, with placeholders for the user id
+    and session id in each key's name and for the browser string, IP address and place each session carries
+    (`packages/auth/src/session-store.ts:558-563`): a new `sess` key, or a `revoked-jti` key after a sign-out, is how
+    step 8 tells a sign-in with a password from a visit.
 11. **Teardown**, below.
 
 The uploads limiter, `OBCF_RATE_LIMITER_UPLOADS`, is not exercised: uploads are off without R2 (C6, F17), and reaching

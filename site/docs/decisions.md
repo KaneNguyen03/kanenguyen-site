@@ -132,9 +132,9 @@ milliseconds.
   21, five of step 9's eleven and Kane's one). Step 9's other six have no CPU figure. None was terminated: no answer
   was Error 1102, and no outcome `exceededCpu`.
 - Could mislead: the page puts no number on "infrequently" or "consistently", and the records do not show where
-  overruns turn into terminations. They show 33 sign-ins that ran the password check (step 8's 21 at 10 seconds apart,
-  step 9's eleven at one second apart, Kane's one), none of them terminated. The tail does not say which isolate served
-  a request: the highest, 158 ms, may be a new isolate's two hashes.
+  overruns turn into terminations. They show at least 33 sign-ins that ran the password check (step 8's 21 at 10
+  seconds apart, step 9's eleven at one second apart, Kane's one), none of them terminated. The tail does not say which
+  isolate served a request: the highest, 158 ms, may be a new isolate's two hashes.
 
 **Kane's own sign-ins.**
 
