@@ -192,8 +192,8 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
   password; the CPU of sign-ins on addresses with no account, after a warm-up and spaced so the limiter is not what is
   measured, and whether Kane's own sign-ins work; the sign-in limiter refusing within 20 quick tries; KV read back after
   the Worker wrote it. Each is recorded raw, with what it suggests and what could mislead. It hands down no verdict.
-- **Decides nothing itself:** whether to pay for Workers Paid is Kane's, from the records (O6 in
-  [decisions](decisions.md#open-for-kane)).
+- **Decides nothing itself:** whether to pay for Workers Paid is Kane's, from the records (O6, answered as
+  [K15](decisions.md#kanes-decisions)).
 - **Leaves:** nothing on the account. The teardown runs whenever the test ends, also after a stop at any step, and
   removes what exists then, unless Kane says to keep something. The records, dated, go into [decisions](decisions.md).
 - **Done:** on 17 December 2026, and torn down the same day. Its records:

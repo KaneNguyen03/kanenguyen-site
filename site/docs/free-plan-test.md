@@ -11,8 +11,8 @@ everything it made.
 
 It hands down no verdict. Each observation is recorded raw, as the request, the response, the CPU figure or the count,
 and [What is recorded](#what-is-recorded-and-how-to-read-it) says what each suggests and what could make it misleading.
-Whether to pay for Workers Paid is Kane's decision (O6 in [decisions](decisions.md#open-for-kane)), made from those
-records; this page computes no pass or fail.
+Whether to pay for Workers Paid is Kane's decision (O6, answered as [K15](decisions.md#kanes-decisions)), made from
+those records; this page computes no pass or fail.
 
 Code lines below are read in this repository at `de47fd47`, the merge of entry 3, in `apps/portfolio`, the app this test
 deploys; a path that starts with `packages/` or `apps/otta-web/` is read from the repository's root at the same commit.
