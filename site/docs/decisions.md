@@ -52,6 +52,119 @@ What the coordinator adds to these (coordinator):
   version has its own `<html lang>`, its own tags and reciprocal `hreflang`, with English as `x-default` (F26). The five
   existing posts keep their current slugs.
 
+His answer of 17 December 2026 to O6, asked after he had read [the Free-plan test's
+records](#the-free-plan-tests-records-17-dec-2026). The question is the coordinator's wording, as it was put to him;
+the choice is Kane's.
+
+| #   | Date        | Question (the coordinator's)              | Kane's choice | English gloss          |
+| --- | ----------- | ----------------------------------------- | ------------- | ---------------------- |
+| K15 | 17 Dec 2026 | "Portfolio sẽ chạy trên gói Workers nào?" | "Ở lại Free"  | Stay on the Free plan. |
+
+The question in English: which Workers plan will the portfolio run on? What the coordinator recommended, and when
+(coordinator):
+
+- Before the test, O6 held the coordinator's recommendation: "(a) if the records show sign-ins over the CPU limit or
+  the limiter or KV not working; the records themselves decide nothing", (a) being Workers Paid. The records show
+  sign-ins over the CPU limit: every one of the twenty counted took more than Free's 10 ms.
+- After reading the records, the coordinator recommended Free to Kane instead, for these reasons, as it gave them to
+  him: no request was terminated; Cloudflare documents a tolerance for a Worker that infrequently runs over its limit;
+  only Kane signs in, so a sign-in is rare; a move to Paid takes minutes and no code change.
+- It did not tell him then that this went against its recommendation in O6. He was told of that row on the same day,
+  after he had answered.
+- When the question comes back to him: C25.
+
+### The Free-plan test's records, 17 Dec 2026
+
+Entry 5 ran on 17 December 2026, from 02:34 to 05:13 UTC, with the checkout's Wrangler 4.145.0 and on the
+`workers.dev` address only, and was torn down the same day. Each observation is written the way
+[the Free-plan test](free-plan-test.md#what-is-recorded-and-how-to-read-it) asks: recorded raw, what it suggests, what
+could mislead. The figures come from the logs in `free-plan-test/` in the coordinator's evidence folder, one for each
+step and one line for each request the Worker's tail recorded. Times are UTC; CPU times are the tail's, in whole
+milliseconds.
+
+**First setup.**
+
+- Recorded: step 4's import ran the 164 statements of `db/init.sql` ("Processed 164 queries"), exit status 0, and left
+  34 tables. Before setup, the status call with the setup header answered `BOOTSTRAPPING`, 34 tables, 0 users and 3
+  roles, with the bindings `d1`, `kv` and `assets` true and the three R2 buckets and `queue` false. The setup page then
+  made three calls, each answered 200: `seed` (56 ms of CPU), `create-owner` (67 ms) and `finalize` (3 ms). It made no
+  `init` call. The status call then answered `READY`. Once `BOOTSTRAP_OWNER_SECRET` was deleted, the page and the
+  status call answered 401.
+- Suggests: the SQL route and the setup page complete on Free.
+- Could mislead: setup ran once, on an empty database; a second run, a migration and the five posts' import were not
+  tried. The import left 3 roles, fewer than the 5 the page counts as done, so `seed` ran inside the Worker. It and
+  `create-owner` took more than 10 ms of CPU, and both completed.
+
+**Sign-in CPU.**
+
+- Recorded: step 8 sent a warm-up and twenty counted sign-ins, 10 seconds apart, each from its own address with no
+  account. Each answered 401 `INVALID_CREDENTIALS`, and the tail recorded each with outcome `ok` and no exception. CPU
+  time: the warm-up 98 ms; the twenty counted 24 to 158 ms, median 51 (24, 25, 25, 26, 27, 27, 41, 41, 45, 51, 51, 53,
+  57, 63, 82, 85, 86, 89, 91, 158). The `GET /api/auth/csrf` before each took 0 to 10 ms. The whole tail holds 129
+  requests: every one ended with outcome `ok`, and 40 took more than 10 ms. Those 40 are the 27 credentials calls that
+  reached the password check (step 8's 21, five of step 9's and Kane's one), five loads of `/login`, three of
+  `/api/ottaorm/organizations`, two of `/api/auth/session`, `seed`, `create-owner` and one `/api/blog/studio/state`.
+- Cloudflare's [Workers limits](https://developers.cloudflare.com/workers/platform/limits/#cpu-time), as the page read
+  on 17 December 2026: CPU time per HTTP request is "10 ms" on Workers Free. "Each isolate has some built-in
+  flexibility to allow for cases where your Worker infrequently runs over the configured limit. If your Worker starts
+  hitting the limit consistently, its execution will be terminated according to the limit configured." "When a Worker
+  exceeds its CPU time limit, Cloudflare returns Error 1102 to the client with the message `Worker exceeded resource
+  limits`. […] In analytics and Logpush, the invocation outcome is `exceededCpu`."
+- Suggests: a sign-in takes more than Free's documented 10 ms of CPU, every time. None was terminated: no answer was
+  Error 1102, and no outcome `exceededCpu`.
+- Could mislead: the page puts no number on "infrequently" or "consistently", and the records do not show where
+  overruns turn into terminations. They show 33 sign-ins that ran the password check (step 8's 21 at 10 seconds apart,
+  step 9's eleven at one second apart, Kane's one), none of them terminated. The tail does not say which isolate served
+  a request: the highest, 158 ms, may be a new isolate's two hashes.
+
+**Kane's own sign-ins.**
+
+- Recorded: he reported three that worked; that report is the coordinator's account, not a log. Between 05:00:47 and
+  05:02:19 the tail shows one credentials call, at 05:02:17: status 200, 50 ms of CPU. The KV key list shows a session
+  made at 05:02:18. Before that call, `/login` loaded four times in two visits (05:00:47 to 05:00:48, and 05:02:05 to
+  05:02:07) with no credentials call, while the session made at setup (03:23:53) was still live: `PATCH /api/users/me`
+  answered 200 at 05:01:13 and 05:01:15, and that session's key had its expiry moved to 30 days after 05:01:16. He gave
+  no dashboard figures, and the Worker is gone, so there are none.
+- Suggests: a sign-in with his own password works on Free, at 50 ms of CPU, inside the counted range. The other two
+  of his three read as visits his live session served.
+- Could mislead: in the browser a visit with a live session and a sign-in with a password look alike, so "three that
+  worked" was read two ways; the credentials call in the tail and a new session key in KV tell them apart. The tail
+  misses requests under a burst (the limiter, below), so a call missing from it is not proof by itself. The key list as
+  kept is cut off after four keys.
+
+**The sign-in limiter.**
+
+- Recorded: step 9, after a 65-second pause, started twenty sign-ins one second apart, from 04:50:04 to 04:50:22, each
+  from its own address. The first eleven answered 401 `INVALID_CREDENTIALS`, the last nine 429 with code
+  `RATE_LIMITED`, none with a `Retry-After` header. None answered `TOO_MANY_ATTEMPTS`. The tail recorded 23 of the
+  step's 40 requests: 17 of the 20 csrf calls, and 6 of the 20 sign-ins (five 401s, and one 429 at 1 ms of CPU).
+- Suggests: the sign-in limiter exists on Free and refuses within twenty quick tries.
+- Could mislead: the binding is set to 10 per 60 seconds and the twelfth try was the first refused; how it counts was
+  not verified. The tail missed 17 requests in 19 seconds, so this step's record is the client's answers.
+
+**KV.**
+
+- Recorded: the deploy listed `env.OBCF_KV` as a KV namespace binding, and the status call before setup said
+  `kv: true`. Step 10 read `_ottabase:platform_state` through the API: `READY`, exit status 0.
+- Suggests: the Worker wrote KV through its binding on Free.
+- Could mislead: step 10 reads through the API, so it shows the write only.
+
+**The uploads limiter.**
+
+- Recorded: the deploy listed `env.OBCF_RATE_LIMITER_UPLOADS (ratelimit)`.
+- Suggests: only that Free accepted the binding; it was never called.
+
+**The teardown.**
+
+- Recorded: `wrangler delete` (the Worker), `wrangler d1 delete` and `wrangler kv namespace delete` each exited 0. Then
+  `wrangler d1 list` and `wrangler kv namespace list` showed neither name, Wrangler said the Worker does not exist (code
+  10007), the address answered 404 to `GET /`, and the filled config was gone from the checkout. The account had a
+  `workers.dev` subdomain before the test, so step 5 registered none. The records do not show the token's revocation,
+  which is Kane's.
+- Suggests: nothing the test made is left on the account.
+- Could mislead: a 404 alone does not show the Worker gone, since the live Worker answered 404 to a `GET /login` not
+  sent the way a browser sends it (step 7's record). Wrangler's "does not exist" is what shows it.
+
 ### Kane's standing rules for agent work (undated)
 
 1. No code comments beyond a short keep list: licence headers, a rule forced by a dependency, platform, vendor or
