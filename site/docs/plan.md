@@ -34,12 +34,10 @@ evidence behind each is in [what the trial settled](trial-findings.md) (F and R 
 | 16   | 10c | `feat(writer): the AI line, publishing, and the scheduled start`                          | 10b        | none        |
 | 17   | 11  | `docs(ops): deploy and cutover runbook`                                                   | 10c, 5     | none        |
 
-Entries that wait for Kane ([Open for Kane](decisions.md#open-for-kane)): 6 cannot merge before O10; 8c cannot merge
-before O2 and O3; 9a
-cannot start before O1; 10a
-cannot merge before O4; 10b cannot start before O8, nor merge before O4's thresholds; 10c cannot merge before O1, O2
-and O9; 11 cannot merge before O5 and O7. O2 and O3 are asked when 8c is briefed, since 8c needs them and everything
-after it waits on 8c; O10 is asked when 6 is briefed.
+Entries that wait for Kane ([Open for Kane](decisions.md#open-for-kane)): 8c cannot merge before O2 and O3; 9a cannot
+start before O1; 10a cannot merge before O4; 10b cannot start before O8, nor merge before O4's thresholds; 10c cannot
+merge before O1, O2 and O9; 11 cannot merge before O5 and O7. O2 and O3 are asked when 8c is briefed, since 8c needs
+them and everything after it waits on 8c.
 
 Only the three in step 5 run at the same time: 5 changes no file, and the "May touch" globs of 12 and 6 are disjoint
 ([the check](#checking-the-may-touch-globs)). The site goes live in 11; the writer's scheduled runs start after it.
@@ -250,7 +248,6 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
     `modulepreload`s and stylesheets; it fails above 192,081 bytes (C13), if the editor chunk is preloaded, or if
     three.js is in the entry (the trial's method, `trial:logs/103-port-a3-final-first-load.txt`).
 - **Depends on:** 4. **Runs beside:** 5, 12.
-- **Waits for Kane:** cannot merge before O10 (where the framework's pages load their fonts from).
 - **May touch:** `apps/portfolio/src/kane/**`, `apps/portfolio/index.html`, `apps/portfolio/app.html`,
   `apps/portfolio/public/**`, `apps/portfolio/vite.config.ts`, `apps/portfolio/cloudflare-worker.ts`,
   `apps/portfolio/src/router.tsx`, `apps/portfolio/package.json`, `apps/portfolio/tsconfig*.json`,

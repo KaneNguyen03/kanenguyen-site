@@ -73,6 +73,24 @@ The question in English: which Workers plan will the portfolio run on? What the 
   after he had answered.
 - When the question comes back to him: C25.
 
+His answers of 17 December 2026 to the two questions asked before entry 6 was briefed. The question is the
+coordinator's wording, as it was put to him; the choice is Kane's.
+
+| #   | Date        | Question (the coordinator's)                                                             | Kane's choice              | English gloss                                                     |
+| --- | ----------- | ---------------------------------------------------------------------------------------- | -------------------------- | ----------------------------------------------------------------- |
+| K16 | 17 Dec 2026 | "Trang portfolio mới lấy font từ đâu?"                                                   | "Đặt font ngay trong site" | The fonts are served from the site itself, not from Google Fonts. |
+| K17 | 17 Dec 2026 | "Phần references có email của hai người tham chiếu: đưa lên repo công khai mới thế nào?" | "Bỏ hẳn phần references"   | The references part is left out altogether.                       |
+
+The questions in English: where does the new portfolio get its fonts from? The references part holds two referees'
+email addresses: how does it go into the new public repository? What the coordinator adds (coordinator):
+
+- K16 answers O10, which asked it of the framework's pages and recommended (a), the site itself. The question as put
+  to him names the portfolio, so it covers every page the site serves, Kane's and the framework's. How: plan entry
+  6a. The one exception, the admin's Appearance pages: C26.
+- K17: no referee's name, position or address enters this repository, its history, a pull request or a built page.
+  How: plan entries 6a and 7b. This question was not first written as a row of Open for Kane, so the options and
+  recommendation shown with it are not recorded in this repository.
+
 ### The Free-plan test's records, 17 Dec 2026
 
 Entry 5 ran on 17 December 2026, from 02:34 to 05:13 UTC, with the checkout's Wrangler 4.145.0 and on the
@@ -188,9 +206,10 @@ repeat them:
   the links in `index.html`;
 - his phone number and his city: `personalInfo.phone` and `personalInfo.location` in the same files.
 
-Other people's details on that site are not his to publish and are not on this list: the two referees' email
-addresses in `references`, in the same data files. The [private-detail scan](rules.md#evidence) allows the first item in
-hand-written lines of his own pages; the scan does not look for the others.
+Other people's details on that site are not his to publish and are not on this list: the references, the two referees'
+names, positions and email addresses in `references`, in the same data files. Kane chose to leave them out altogether
+(K17). The [private-detail scan](rules.md#evidence) allows the first item in hand-written lines of his own pages; the
+scan does not look for the others.
 
 ## Open for Kane
 
@@ -208,7 +227,6 @@ recommendation.
 | O7 | When is the old hosting retired?                                                                 | (a) a set number of days after the new site has served without a rollback; (b) at once after the cutover; (c) kept as a fallback.                                             | (a), 14 days.                                                                                                                                                                                                                | When 11 is briefed          | 11 cannot merge                                                       |
 | O8 | Which second model checks the writer's posts (10b), and its monthly budget?                     | (a) a cheaper model of the same vendor, with a monthly cap; (b) a model of another vendor, more independent but with another key and account; (c) none: no second-model check, so the other checks decide alone. | Claude Haiku 5.5, capped at USD 5 a month: the blog-job study prices the whole daily job at about USD 0.26 a month on that model (`studies/blog-job-research.json`, summary).                                                | When 10b is briefed         | 10b cannot start                                                      |
 | O9 | Where does the writer's message about each run go?                                               | (a) the scheduler's own notice of the run; (b) email; (c) a chat Kane already uses.                                                                                            | (a): no new account or key.                                                                                                                                                                                                  | When 10c is briefed         | 10c cannot merge                                                      |
-| O10 | Where do the framework's pages load their fonts from? | (a) From the site itself: the font files among the app's own static assets. (b) Google Fonts, as now: every framework page asks `fonts.googleapis.com` and `fonts.gstatic.com` for its fonts (`apps/portfolio/index.html`, the font links). | (a): a visitor's address then reaches no third party for a font. | When 6 is briefed | 6 cannot merge |
 
 ## The coordinator's choices (Kane may change any)
 
