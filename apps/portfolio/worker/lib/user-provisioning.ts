@@ -56,6 +56,9 @@ export async function ensureAppBrandDefaults(fallbackBrandName: string, appId: s
             themePresetId: 'verdant',
             defaultColorScheme: 'system',
             allowDarkModeToggle: true,
+            tokensJson: JSON.stringify({
+                typography: { heading: { url: '' }, body: { url: '' }, handwriting: { url: '' }, mono: { url: '' } },
+            }),
         })) as BrandKit;
     }
 
