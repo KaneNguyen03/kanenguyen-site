@@ -73,6 +73,32 @@ The question in English: which Workers plan will the portfolio run on? What the 
   after he had answered.
 - When the question comes back to him: C25.
 
+His answers of 17 December 2026 to the two questions asked before entry 6 was briefed. The question is the
+coordinator's wording, as it was put to him; the choice is Kane's.
+
+| #   | Date        | Question (the coordinator's)                                                             | Kane's choice              | English gloss                                                     |
+| --- | ----------- | ---------------------------------------------------------------------------------------- | -------------------------- | ----------------------------------------------------------------- |
+| K16 | 17 Dec 2026 | "Trang portfolio mới lấy font từ đâu?"                                                   | "Đặt font ngay trong site" | The fonts are served from the site itself, not from Google Fonts. |
+| K17 | 17 Dec 2026 | "Phần references có email của hai người tham chiếu: đưa lên repo công khai mới thế nào?" | "Bỏ hẳn phần references"   | The references part is left out altogether.                       |
+
+The questions in English: where does the new portfolio get its fonts from? The references part holds two referees'
+email addresses: how does it go into the new public repository? Both were asked on the project's tracking item on 17
+December 2026, with these options; the recommendation was the coordinator's:
+
+| #   | Options shown                                                                                                                                                | Recommended |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------- |
+| K16 | (a) from the site itself; (b) keep Google Fonts                                                                                                              | (a)         |
+| K17 | (a) leave the part out altogether; (b) keep the names and titles and leave out the addresses; (c) keep it as it is, because the referees agreed to be public | (a)         |
+
+What the coordinator adds (coordinator):
+
+- K16 answers O10, which asked it of the framework's pages and recommended (a), the site itself. The question as put
+  to him names the portfolio, so it covers every page the site serves, Kane's and the framework's. How: plan entry
+  6a. The one exception, the admin's Appearance pages: C26.
+- K17: no referee's name, position or address enters this repository, its history, a pull request or a built page.
+  How: plan entries 6a and 7b. The question had been recorded as a condition of entry 6, not as a row of Open for
+  Kane, so rule 1 of [questions for Kane](rules.md#questions-for-kane) was skipped for it; its options are above.
+
 ### The Free-plan test's records, 17 Dec 2026
 
 Entry 5 ran on 17 December 2026, from 02:34 to 05:13 UTC, with the checkout's Wrangler 4.145.0 and on the
@@ -114,9 +140,9 @@ milliseconds.
   21, five of step 9's eleven and Kane's one). Step 9's other six have no CPU figure. None was terminated: no answer
   was Error 1102, and no outcome `exceededCpu`.
 - Could mislead: the page puts no number on "infrequently" or "consistently", and the records do not show where
-  overruns turn into terminations. They show 33 sign-ins that ran the password check (step 8's 21 at 10 seconds apart,
-  step 9's eleven at one second apart, Kane's one), none of them terminated. The tail does not say which isolate served
-  a request: the highest, 158 ms, may be a new isolate's two hashes.
+  overruns turn into terminations. They show at least 33 sign-ins that ran the password check (step 8's 21 at 10
+  seconds apart, step 9's eleven at one second apart, Kane's one), none of them terminated. The tail does not say which
+  isolate served a request: the highest, 158 ms, may be a new isolate's two hashes.
 
 **Kane's own sign-ins.**
 
@@ -188,9 +214,10 @@ repeat them:
   the links in `index.html`;
 - his phone number and his city: `personalInfo.phone` and `personalInfo.location` in the same files.
 
-Other people's details on that site are not his to publish and are not on this list: the two referees' email
-addresses in `references`, in the same data files. The [private-detail scan](rules.md#evidence) allows the first item in
-hand-written lines of his own pages; the scan does not look for the others.
+Other people's details on that site are not his to publish and are not on this list: the references, the two referees'
+names, positions and email addresses in `references`, in the same data files. Kane chose to leave them out altogether
+(K17). The [private-detail scan](rules.md#evidence) allows the first item in hand-written lines of his own pages; the
+scan does not look for the others.
 
 ## Open for Kane
 
@@ -208,7 +235,6 @@ recommendation.
 | O7 | When is the old hosting retired?                                                                 | (a) a set number of days after the new site has served without a rollback; (b) at once after the cutover; (c) kept as a fallback.                                             | (a), 14 days.                                                                                                                                                                                                                | When 11 is briefed          | 11 cannot merge                                                       |
 | O8 | Which second model checks the writer's posts (10b), and its monthly budget?                     | (a) a cheaper model of the same vendor, with a monthly cap; (b) a model of another vendor, more independent but with another key and account; (c) none: no second-model check, so the other checks decide alone. | Claude Haiku 5.5, capped at USD 5 a month: the blog-job study prices the whole daily job at about USD 0.26 a month on that model (`studies/blog-job-research.json`, summary).                                                | When 10b is briefed         | 10b cannot start                                                      |
 | O9 | Where does the writer's message about each run go?                                               | (a) the scheduler's own notice of the run; (b) email; (c) a chat Kane already uses.                                                                                            | (a): no new account or key.                                                                                                                                                                                                  | When 10c is briefed         | 10c cannot merge                                                      |
-| O10 | Where do the framework's pages load their fonts from? | (a) From the site itself: the font files among the app's own static assets. (b) Google Fonts, as now: every framework page asks `fonts.googleapis.com` and `fonts.gstatic.com` for its fonts (`apps/portfolio/index.html`, the font links). | (a): a visitor's address then reaches no third party for a font. | When 6 is briefed | 6 cannot merge |
 
 ## The coordinator's choices (Kane may change any)
 
@@ -238,3 +264,4 @@ Kane's, and became K10 to K13 and O1 to O3.
 | C23 | Everything the Free-plan test creates is removed when the test ends, including when it stops early at any step, unless Kane says to keep it.                                                                                                                                                                       | It holds test data only, and a live Worker left on his account would be his to watch.                                                     | 5          |
 | C24 | `apps/otta-web` stays as it is. Entry 12 records that, under the `apps` map, upstream's template changes reach `apps/portfolio` instead of it.                                                                                                                         | It is upstream's template, not Kane's: keeping it spends nothing, publishes nothing, sets nothing public, and deleting it later is one commit. | 12         |
 | C25 | If a sign-in, the setup or the writer's daily call ever ends with Error 1102 or outcome `exceededCpu`, the coordinator puts the Paid question (K15) to Kane again, with that record. Nobody changes the plan without his answer. Where it shows, in Cloudflare's words: "In the dashboard, this appears as `Exceeded CPU Time Limits` under **Metrics** > **Errors** > **Invocation Statuses**. In analytics and Logpush, the invocation outcome is `exceededCpu`." ([limits](https://developers.cloudflare.com/workers/platform/limits/#cpu-time)) | K15 was made from records in which no request was terminated, and Cloudflare terminates a Worker that hits its CPU limit consistently ([the records](#the-free-plan-tests-records-17-dec-2026)). | 9a onward |
+| C26 | The site's fonts (K16) come from Fontsource's npm packages at the versions plan entry 6a names, bundled by Vite into the app's static assets; no font file is committed. The font files are outside C13's budget, and the budget script lists them apart; their `@font-face` rules, in the entry's stylesheet, are inside it. The admin's Appearance pages (`apps/portfolio/src/pages/admin/appearance/`), which list and preview Google's fonts for a brand kit (`packages/brand-engine/src/fonts/google-fonts.ts`), stay as the framework has them, and a font or preset Kane picks there brings Google's link back to the framework's pages. | A versioned package, with its licence and the lockfile's checksum, is a download a brief can name exactly. The current site's 192,081 bytes hold no font, since its fonts came from Google, so counting them now would compare unlike with unlike; a browser fetches only the subsets a page's text needs. Leaving the Appearance pages as the template has them is a choice: they are the site's files (`apps/portfolio/**`, [rules](rules.md#upstream-files-and-site-files)), but the font list and the presets they show are upstream's (`packages/brand-engine/src/fonts/google-fonts.ts`, `packages/brand-engine/src/themes/`), and changing the pages would make this admin differ from the template's, which every update (12) would then have to merge. They are Kane's own tool, behind sign-in. | 6a, 6b |

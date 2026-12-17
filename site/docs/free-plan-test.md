@@ -25,7 +25,7 @@ deploys; a path that starts with `packages/` or `apps/otta-web/` is read from th
 | Coordinator | Runs every command, from a clean checkout of `main` at entry 4's merge commit in its own folder, never from a builder's worktree; keeps the evidence; runs the teardown. |
 | No agent    | Ever sees Kane's owner password. The only sign-ins an agent sends use addresses that have no account (step 8).                              |
 
-Run it after entry 4 merges, beside 12 and 6. It uses the `workers.dev` address only, never `kanenguyen.com`.
+Run it after entry 4 merges, beside 12 and 6a. It uses the `workers.dev` address only, never `kanenguyen.com`.
 
 ## Names
 
@@ -126,10 +126,11 @@ Wrangler installed elsewhere on the machine is used. Paths in these commands are
    browser a sign-in with his password and a visit while a session is still live look alike, and on 17 December 2026
    "signed in three times" was read both ways. A sign-in with a password shows in the tail as a
    `POST /api/auth/callback/credentials` and in KV as a new `auth:usr:<user id>:sess:<session id>` key; a visit with a
-   live session makes neither. The tail's check above does not show that it caught his requests, so a sign-in of his
-   with no credentials call in the tail is told apart by step 10's key list, and is recorded as unknown if that list is
-   not whole. He reads the
-   Worker's CPU time per request (median and highest) on its Metrics page in the dashboard and reports the figures.
+   live session makes neither. A sign-in followed by a sign-out leaves an `auth:usr:<user id>:revoked-jti:<session id>`
+   key instead of the `sess` key (`packages/auth/src/session-store.ts:989-1000`). The tail's check above does not show
+   that it caught his requests, so a sign-in of his with no credentials call in the tail is told apart by step 10's key
+   list, and is recorded as unknown if that list is not whole. He reads the Worker's CPU time per request (median and
+   highest) on its Metrics page in the dashboard and reports the figures.
    Those figures pool every request the Worker served in the period, page loads and the warm-up included; the tail's
    entry for each sign-in is the per-request figure to read.
 9. **The sign-in rate limiter.** After a full minute's pause, twenty sign-ins inside 20 seconds, again each with its own
@@ -142,8 +143,10 @@ Wrangler installed elsewhere on the machine is used. Paths in these commands are
     through the binding (`worker/bootstrap/routes.ts:811`, `worker/bootstrap/state-resolver.ts:57-69`). The coordinator
     reads that key back: `wrangler kv key get "_ottabase:platform_state" --namespace-id <kv id> --remote` (the key's name,
     `worker/bootstrap/types.ts:61`), and records the output. It then lists the keys,
-    `wrangler kv key list --namespace-id <kv id> --remote`, and keeps the list whole, removing only the IP address and
-    place each session carries: a new session key is how step 8 tells a sign-in with a password from a visit.
+    `wrangler kv key list --namespace-id <kv id> --remote`, and keeps the list whole, with placeholders for the user id
+    and session id in each key's name and for the browser string, IP address and place each session carries
+    (`packages/auth/src/session-store.ts:558-563`): a new `sess` key, or a `revoked-jti` key after a sign-out, is how
+    step 8 tells a sign-in with a password from a visit.
 11. **Teardown**, below.
 
 The uploads limiter, `OBCF_RATE_LIMITER_UPLOADS`, is not exercised: uploads are off without R2 (C6, F17), and reaching
