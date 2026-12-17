@@ -96,17 +96,22 @@ Wrangler installed elsewhere on the machine is used. Paths in these commands are
    to register a `workers.dev` subdomain, stop (and tear down): that is an account setting, and Kane decides.
 6. **Secrets.** `openssl rand -base64 48 | wrangler secret put AUTH_SECRET $W`; the address from step 5 into `AUTH_URL`
    the same way; then `BOOTSTRAP_OWNER_SECRET` from a shell variable. Send the setup token to Kane.
-7. **Setup, by Kane.** Kane opens `<address>/__bootstrap__` and enters the setup token in the token field
-   (`worker/bootstrap/pages.ts:998`). The page resumes at the first step that still has work
+7. **Setup, by Kane.** In production `<address>/__bootstrap__` answers 401 until the setup token is on the address as
+   its `secret` query parameter (`worker/bootstrap/routes.ts:113`), percent-encoded: a base64 token as it is can answer
+   401 too, since a `+` in a query reads as a space, and on 17 December 2026 it did. The coordinator sends Kane that
+   full address, the way it sends the token (step 6); the token field (`worker/bootstrap/pages.ts:998`) is inside the
+   page that opens. The page resumes at the first step that still has work
    (`worker/bootstrap/pages.ts:1843-1862`): after step 4 the Database step is already done (more than 5 tables), and so is Roles if the
    import seeded them (5 roles or more). If it opens on Database, stop: the import did not take, and pressing that
    button would run `init` (183 queries in the trial, F10), so the test stops and the teardown runs. Otherwise Kane presses the remaining steps: Roles if shown
    (`seed`), Owner, where he types his email and his own password (`worker/bootstrap/pages.ts:1133-1139`; the request carries them,
-   `worker/bootstrap/routes.ts:528-552`), and Launch (`finalize`). The coordinator then calls `GET <address>/__bootstrap__/api/status`
-   with the `X-Bootstrap-Secret` header, records `state` and `bindings`, and runs
-   `wrangler secret delete BOOTSTRAP_OWNER_SECRET $W`.
-8. **Sign-in CPU.** The coordinator starts `wrangler tail <worker> --format json`, writing to the evidence folder.
-   Sign-ins are sent the way the trial did (`trial:tools/auth.sh:8-14`: `GET /api/auth/csrf`, then
+   `worker/bootstrap/routes.ts:528-552`), and Launch (`finalize`). Before Kane starts, the coordinator calls
+   `GET <address>/__bootstrap__/api/status` with the `X-Bootstrap-Secret` header and records `bindings`: once the state
+   is READY, the call returns the state and a time and nothing else. After Launch it calls it again, records `state`,
+   and runs `wrangler secret delete BOOTSTRAP_OWNER_SECRET $W`.
+8. **Sign-in CPU.** The coordinator starts `wrangler tail <worker> --format json`, writing to the evidence folder. The
+   tail is not complete under a burst (step 9), so before a result rests on it, the coordinator checks that it recorded
+   a request the coordinator sent itself. Sign-ins are sent the way the trial did (`trial:tools/auth.sh:8-14`: `GET /api/auth/csrf`, then
    `POST /api/auth/callback/credentials` with `email`, `password` and `csrfToken`), each with its own address that has
    no account and the same wrong password, one every 10 seconds:
    - first one warm-up, `cpu-00@example.invalid`, left out of the count: an isolate computes the framework's dummy hash
@@ -117,7 +122,11 @@ Wrangler installed elsewhere on the machine is used. Paths in these commands are
      (`worker/routes/auth.ts:957-978`, `wrangler.jsonc:224-231`), and one try per address stays under the cap of 10
      tries per address in 15 minutes (`packages/auth/src/factors.ts:280-305`); no real account collects a failed try.
 
-   Then Kane signs in at `<address>/login` three times in his own browser and says whether each worked. He reads the
+   Then Kane signs in at `<address>/login` three times in his own browser and says whether each worked. In his
+   browser a sign-in with his password and a visit while a session is still live look alike, and on 17 December 2026
+   "signed in three times" was read both ways. A sign-in with a password shows in the tail as a
+   `POST /api/auth/callback/credentials` and in KV as a new `auth:usr:<user id>:sess:<session id>` key; a visit with a
+   live session makes neither. He reads the
    Worker's CPU time per request (median and highest) on its Metrics page in the dashboard and reports the figures.
    Those figures pool every request the Worker served in the period, page loads and the warm-up included; the tail's
    entry for each sign-in is the per-request figure to read.
@@ -125,7 +134,8 @@ Wrangler installed elsewhere on the machine is used. Paths in these commands are
    address (`limit-01@example.invalid` to `limit-20@example.invalid`), recording each answer's status and code. The
    limiter answers 429 with code `RATE_LIMITED` (`worker/lib/rate-limiting.ts:177-178`); a 429 with code
    `TOO_MANY_ATTEMPTS` would be the per-address cap instead (`packages/auth/src/backend-handler.ts:270-278`), which one
-   try per address rules out.
+   try per address rules out. The record of this step is the client's answers: the tail is not complete under a burst,
+   and on 17 December 2026 it recorded 23 of this step's 40 requests.
 10. **KV, written by the Worker and read back.** At the end of setup the Worker writes the platform state to its KV
     through the binding (`worker/bootstrap/routes.ts:811`, `worker/bootstrap/state-resolver.ts:57-69`). The coordinator
     reads that key back: `wrangler kv key get "_ottabase:platform_state" --namespace-id <kv id> --remote` (the key's name,
