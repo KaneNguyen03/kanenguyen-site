@@ -1,7 +1,7 @@
 import { motion, useMotionValueEvent, useScroll } from "framer-motion";
 import { Menu, Moon, Sun } from "lucide-react";
 import { memo, useState } from "react";
-import { Link, NavLink } from "react-router-dom";
+import { Link, NavLink } from "../router-shim";
 import { useLanguage } from "../contexts/LanguageContext";
 import { useTheme } from "../contexts/ThemeContext";
 import { useTranslation } from "../i18n/useTranslation";

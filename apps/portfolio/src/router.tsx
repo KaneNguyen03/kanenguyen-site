@@ -211,7 +211,11 @@ function makeStudioRoute<const TPath extends string, TSearch = Record<string, un
 
 // ─── Marketing / app surface ─────────────────────────────────────────────────
 
-const indexRoute = publicRoute('/', () => import('@/pages/home/HomePage').then((m) => ({ default: m.HomePage })));
+function PublicHome() {
+    window.location.assign('/');
+    return null;
+}
+const indexRoute = new Route({ getParentRoute: () => rootRoute, path: '/', component: PublicHome });
 
 // otta:begin legal
 // Legal pages (@ottabase/legal): /legal is the index, /legal/terms, /legal/privacy, ... each document, all from

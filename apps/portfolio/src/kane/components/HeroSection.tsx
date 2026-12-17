@@ -14,7 +14,7 @@ import {
 	Send,
 } from "lucide-react";
 import { memo, useMemo, useRef, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "../router-shim";
 import cvFile from "../assets/Kane_Nguyen_CV.pdf";
 import { usePortfolioData } from "../data/portfolio";
 import { useTranslation } from "../i18n/useTranslation";
