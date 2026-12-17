@@ -18,34 +18,37 @@ evidence behind each is in [what the trial settled](trial-findings.md) (F and R 
 | 2    | 2   | `feat(portfolio): scaffold the app with the blog preset, and its CI`                      | 1          | none        |
 | 3    | 3   | `fix(auth): close sign-up and cut the Worker's bindings to what the site uses`            | 2          | none        |
 | 4    | 4   | `feat(db): apply the schema as SQL from outside the Worker`                               | 3          | none        |
-| 5    | 5   | The Free-plan test on the real account. Not a pull request. Done 17 Dec 2026.             | 4          | 12, 6       |
-| 5    | 12  | `chore(upstream): restore the update procedure, write the ledger, rehearse one update`    | 4          | 5, 6        |
-| 5    | 6   | `feat(home): Kane's home page as its own HTML entry, with a first-load budget`            | 4          | 5, 12       |
-| 6    | 7a  | `feat(pages): about, projects, experience and education`                                  | 6          | none        |
-| 7    | 7b  | `feat(pages): contact, and a real 404`                                                    | 7a         | none        |
-| 8    | 8a  | `feat(blog): list and post pages in Kane's look, reading the blog API`                    | 7b         | none        |
-| 9    | 8b  | `feat(blog): tags in the first HTML for both languages, hreflang, share image`            | 8a         | none        |
-| 10   | 8c  | `feat(blog): diagrams, images, and the five existing posts`                               | 8b         | none        |
-| 11   | 8d  | `feat(blog): sitemap, feeds and robots at the root`                                       | 8c         | none        |
-| 12   | 9a  | `feat(writer-api): key-authenticated drafts and publish, one post a day`                  | 8d         | none        |
-| 13   | 9b  | `feat(writer-api): translations, tags and the kept check report`                          | 9a         | none        |
-| 14   | 10a | `feat(writer): sources, candidate format, structural checks and a dry run`                | 9b         | none        |
-| 15   | 10b | `feat(writer): content checks against the sources, in both languages`                     | 10a        | none        |
-| 16   | 10c | `feat(writer): the AI line, publishing, and the scheduled start`                          | 10b        | none        |
-| 17   | 11  | `docs(ops): deploy and cutover runbook`                                                   | 10c, 5     | none        |
+| 5    | 5   | The Free-plan test on the real account. Not a pull request. Done 17 Dec 2026.             | 4          | 12, 6a      |
+| 5    | 12  | `chore(upstream): restore the update procedure, write the ledger, rehearse one update`    | 4          | 5, 6a, 6b   |
+| 5    | 6a  | `feat(home): Kane's home page as its own HTML entry, its fonts from the site`             | 4          | 5, 12       |
+| 6    | 6b  | `feat(home): the rest of the home page, and its first-load budget in CI`                  | 6a         | 12          |
+| 7    | 7a  | `feat(pages): about, projects, experience and education`                                  | 6b         | none        |
+| 8    | 7b  | `feat(pages): contact, and a real 404`                                                    | 7a         | none        |
+| 9    | 8a  | `feat(blog): list and post pages in Kane's look, reading the blog API`                    | 7b         | none        |
+| 10   | 8b  | `feat(blog): tags in the first HTML for both languages, hreflang, share image`            | 8a         | none        |
+| 11   | 8c  | `feat(blog): diagrams, images, and the five existing posts`                               | 8b         | none        |
+| 12   | 8d  | `feat(blog): sitemap, feeds and robots at the root`                                       | 8c         | none        |
+| 13   | 9a  | `feat(writer-api): key-authenticated drafts and publish, one post a day`                  | 8d         | none        |
+| 14   | 9b  | `feat(writer-api): translations, tags and the kept check report`                          | 9a         | none        |
+| 15   | 10a | `feat(writer): sources, candidate format, structural checks and a dry run`                | 9b         | none        |
+| 16   | 10b | `feat(writer): content checks against the sources, in both languages`                     | 10a        | none        |
+| 17   | 10c | `feat(writer): the AI line, publishing, and the scheduled start`                          | 10b        | none        |
+| 18   | 11  | `docs(ops): deploy and cutover runbook`                                                   | 10c, 5     | none        |
 
 Entries that wait for Kane ([Open for Kane](decisions.md#open-for-kane)): 8c cannot merge before O2 and O3; 9a cannot
 start before O1; 10a cannot merge before O4; 10b cannot start before O8, nor merge before O4's thresholds; 10c cannot
 merge before O1, O2 and O9; 11 cannot merge before O5 and O7. O2 and O3 are asked when 8c is briefed, since 8c needs
 them and everything after it waits on 8c.
 
-Only the three in step 5 run at the same time: 5 changes no file, and the "May touch" globs of 12 and 6 are disjoint
-([the check](#checking-the-may-touch-globs)). The site goes live in 11; the writer's scheduled runs start after it.
+Only the three in step 5, and then 12 and 6b, run at the same time: 5 changes no file, and the "May touch" globs of 12
+are disjoint from those of 6a and of 6b ([the check](#checking-the-may-touch-globs)). The site goes live in 11; the
+writer's scheduled runs start after it.
 
 ## Changes to the proposed order
 
-- **7, 8, 9 and 10 are split** (7a and 7b; 8a to 8d; 9a and 9b; 10a to 10c), because each would pass about 600
-  hand-written lines. Each entry gives its estimate and what it rests on.
+- **6, 7, 8, 9 and 10 are split** (6a and 6b; 7a and 7b; 8a to 8d; 9a and 9b; 10a to 10c), because each would pass
+  about 600 hand-written lines. Each entry gives its estimate and what it rests on. Where these pages name 6 without a
+  letter, they mean 6a and 6b.
 - **12 moves up**, to run after 4 and beside 6, not last:
   - the ledger's `owned` rows must exist before any update runs: the removed `CLAUDE.MD`, which on a case-insensitive
     disk is the same file as this repository's `CLAUDE.md`, the removed automation, and Kane's `index.html` (F31);
@@ -230,43 +233,158 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
   in the rehearsal go first.
 - **Size:** about 250 (estimate: the runbook is a document; the JSON, the ledger and the workflow are short).
 
-### 6. `feat(home): Kane's home page as its own HTML entry, with a first-load budget`
+### 6a. `feat(home): Kane's home page as its own HTML entry, its fonts from the site`
 
 - **Delivers:**
-  - A `Copied-from` commit: the home page's import closure from `KaneNguyen03/Porfolio@6a54247` into
-    `apps/portfolio/src/kane/`, keeping each file's path under `src/` so the copy check holds (the trial's 23 source files
-    and assets, `trial:patches/06-port-verbatim-copy-of-porfolio-sources.patch`; the rest of the page's 14 files and
-    `Footer.tsx`: F35), its `index.html` into `apps/portfolio/index.html`, and the public files the page uses.
+  - A `Copied-from` commit: the first section's import closure from `KaneNguyen03/Porfolio@6a54247` into
+    `apps/portfolio/src/kane/`, keeping each file's path under `src/` so the copy check holds (the trial's 23 source
+    files and assets, `trial:patches/06-port-verbatim-copy-of-porfolio-sources.patch`), except the two data files
+    below; its `index.html` into `apps/portfolio/index.html`; and the public files that `index.html` names. Not the
+    trial's patch as it is: it carries both data files whole.
+  - **The references left out (K17).** At `6a54247` they reach these lines and no others: the data,
+    `src/data/portfolio.en.ts:442-453` and `src/data/portfolio.vi.ts:444-455`; the types, `src/types/portfolio.ts:71-75`
+    (`Reference`) and `:93` (`references: Reference[];`); the heading's label, `src/i18n/strings.ts:141`, `:388` and
+    `:666`; the contact page, `src/pages/ContactPage.tsx:62` and `:126-139` (7b's). Not `index.html` (its no-JS block
+    included), the CV (its text, extracted, names neither referee), `public/`, `scripts/`, `src/lib/navigation.ts`, or
+    a test (the site has none). The home page imports both data files (`src/data/portfolio.ts`), so a copy would ship
+    the references in its script. So:
+    - the two data files are not copied: a hand-written commit adds each as its source without those lines, nothing
+      else changed (Kane's own details in them are [his to publish](decisions.md#what-kane-publishes-on-purpose));
+    - `src/types/portfolio.ts` is copied, and a hand-written commit removes its lines 71 to 76 (the interface and the
+      blank line after it) and 93;
+    - `src/i18n/strings.ts` is copied unchanged: its three lines name a heading, not a person; 7b removes them.
+
+    No `Copied-from` commit then holds a data file, so the copy check prints nothing; the reference check below shows
+    what the two files are.
   - The framework's `index.html` renamed to `app.html`; the trial's A3 changes on top (F22; `trial:patches/08-port-attempt-a3-own-entry-final.patch`, `trial:patches/09-port-edits-on-top-of-porfolio.patch`):
-    the entry, the link shim, two Vite inputs, a 4 KB inline limit for `src/kane`, `manualChunks` as a function naming
-    `vendor` and `icons`, the Worker and dev-server fallback to `/app`, and the framework route `/` sending the browser
-    to `/`.
+    the entry, the link shim, two Vite inputs, a 4 KB inline limit for `src/kane` and none for a font file wherever it
+    lives (under the template's 96 KB, `vite.config.ts:102`, which the trial kept outside `src/kane`, every woff2 file
+    would be written into the stylesheet), `manualChunks` as a function naming `vendor` and `icons`, the Worker and
+    dev-server fallback to `/app`, and the framework route `/` sending the browser to `/`.
+  - **Fonts from the site (K16).** What the two entries load today, read from the files; every face upright:
+
+    | Pages     | Asked for by                                                                                                       | Families and weights                                                              |
+    | --------- | ------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------- |
+    | Kane's    | `index.html:53-55` at `6a54247`: two `preconnect`s and a Google stylesheet                                        | IBM Plex Sans 400, 500, 600; JetBrains Mono 400, 500; Space Grotesk 500, 600, 700 |
+    | Framework | `apps/portfolio/index.html:16-22` (to be `app.html`): a comment, two `preconnect`s and a Google stylesheet        | Inter 400, 500, 600, 700; JetBrains Mono 400, 500, 600                            |
+    | Framework | The brand engine. The kit the site creates has no tokens (`worker/lib/user-provisioning.ts:50-59`), so its typography is the defaults, each a Google stylesheet (`packages/brand-engine/src/defaults.ts:251-268`), which the Worker writes into every HTML response it serves (`worker/lib/brand-html-inject.ts:28-39`, `cloudflare-worker.ts:137`) and the browser adds again (`packages/brand-engine/src/dom.ts:64-75`) | Inter 400, 500, 600, 700 (heading, body); Indie Flower 400 (handwriting); JetBrains Mono 400, 500, 600 (mono) |
+
+    The trial's first HTML of a blog post holds both framework rows: 7 lines name Google's font hosts
+    (`trial:blog/first-html-en.html:17-20,268-271`). Kane's stylesheets name no italic and no other family
+    (`src/index.css:82-84`).
+
+    The files come from Fontsource's npm packages, each OFL-1.1 with its licence text in the package, at the latest
+    versions the npm registry listed on 17 December 2026: `@fontsource/ibm-plex-sans` 5.3.1,
+    `@fontsource/jetbrains-mono` 5.3.1, `@fontsource/space-grotesk` 5.3.1, `@fontsource/inter` 5.3.2 and
+    `@fontsource/indie-flower` 5.3.1. Each weight's stylesheet, `@fontsource/<family>/<weight>.css`, declares the family
+    under Google's name, one `@font-face` per subset with its `unicode-range`, Vietnamese in every family but Indie
+    Flower. No font file is committed: Vite copies each file those stylesheets name into `dist/assets/` under a hashed name, and the Worker's
+    static assets serve it.
+    - Kane's page: `src/kane/fonts.ts` imports his eight weights, `entry.tsx` imports it (7a's entries will too), and
+      the hand-written commit on top of the copy removes `index.html`'s three Google lines. The family names stay, so
+      `src/index.css:82-84` and the boot style in `index.html` keep working unchanged.
+    - The framework's pages: `src/main.tsx` imports their eight weights; `app.html` loses its seven font lines; and the
+      kit the site creates gets a `tokensJson` with the four typography roles, each with an empty `url`. A role is
+      merged field by field with the default (`packages/brand-engine/src/resolve-core.ts:140-148`), so the family stays
+      and the link goes: the Worker writes a link only for an `https://` address, the browser only for a non-empty
+      one. A case in `worker/lib/__tests__/user-provisioning.test.ts` pins it. Setup's `seed` creates the kit
+      (`worker/bootstrap/routes.ts:486`), and no production database exists yet, so every database set up from here on
+      has it.
+    - Why the two differ: Kane's page is static and never runs the framework, so its own HTML and CSS are all its
+      fonts. A framework page also gets fonts from the brand kit, at the edge and in the browser, so removing the
+      shell's link alone would leave three Google links on every one.
+    - The first-load budget (C13) counts the entry's script, its modulepreloads and its stylesheets, so the
+      `@font-face` rules are inside it and the font files outside (C26): the current site's 192,081 bytes hold no font,
+      since its fonts came from Google; woff2 is compressed already; and a browser fetches only the subsets its text
+      needs.
   - Dependencies, at the versions the current site's `package-lock.json` resolves: `framer-motion` 12.42.2, `three`
     0.187.0, `@types/three` 0.187.0, and `lucide-react` 0.563.0 under an npm alias for Kane's pages only, so the
-    framework keeps its own (the icon glyphs were the visible difference: F20).
-  - `apps/portfolio/scripts/first-load.mjs`, run by CI after the build: the gzipped size of every entry's script, its
-    `modulepreload`s and stylesheets; it fails above 192,081 bytes (C13), if the editor chunk is preloaded, or if
-    three.js is in the entry (the trial's method, `trial:logs/103-port-a3-final-first-load.txt`).
+    framework keeps its own (the icon glyphs were the visible difference: F20). `clsx` and `tailwind-merge`, which
+    Kane's `src/lib/utils.ts` imports and the app lacks, as `catalog:` (2.1.1 and 3.7.0 in `pnpm-lock.yaml`), as the
+    trial did (`trial:patches/05-port-dependencies.patch`). The five font packages above.
 - **Depends on:** 4. **Runs beside:** 5, 12.
 - **May touch:** `apps/portfolio/src/kane/**`, `apps/portfolio/index.html`, `apps/portfolio/app.html`,
   `apps/portfolio/public/**`, `apps/portfolio/vite.config.ts`, `apps/portfolio/cloudflare-worker.ts`,
-  `apps/portfolio/src/router.tsx`, `apps/portfolio/package.json`, `apps/portfolio/tsconfig*.json`,
-  `apps/portfolio/scripts/**`, `pnpm-lock.yaml`, `.github/workflows/site-ci.yml`.
-- **Must not change:** `apps/portfolio/worker/**`, `apps/portfolio/ottabase/**`, `apps/portfolio/wrangler.jsonc`,
-  `apps/portfolio/db/**`, `pnpm-workspace.yaml`, every upstream path.
+  `apps/portfolio/src/router.tsx`, `apps/portfolio/src/main.tsx`, `apps/portfolio/worker/lib/user-provisioning.ts`,
+  `apps/portfolio/worker/lib/__tests__/user-provisioning.test.ts`, `apps/portfolio/package.json`,
+  `apps/portfolio/tsconfig*.json`, `pnpm-lock.yaml`.
+- **Must not change:** the rest of `apps/portfolio/worker/**`, `apps/portfolio/ottabase/**`,
+  `apps/portfolio/wrangler.jsonc`, `apps/portfolio/db/**`, `pnpm-workspace.yaml`, every upstream path,
+  `packages/brand-engine/**` among them.
 - **Verification:**
-  - CI, with the budget step's per-file sizes and total in the comment; the copy check prints nothing.
+  - CI; the copy check prints nothing; the size count, and the reason below in the body.
+  - The reference check (K17), with `SITE_SRC` a scratch clone of the current site at `6a54247`. It prints no name or
+    address; `$refs` is never printed, posted or committed:
+
+    ```sh
+    for l in en vi; do diff <(git -C "$SITE_SRC" show "6a54247:src/data/portfolio.$l.ts") \
+      "apps/portfolio/src/kane/data/portfolio.$l.ts" | grep -v '^[<>-]'; done  # 442,453d441 and 444,455d443, no more
+    refs=$(mktemp)
+    awk '/^\treferences: \[/,/^\t\],/' "$SITE_SRC"/src/data/portfolio.{en,vi}.ts |
+      sed -nE 's/.*(name|email): "([^"]+)".*/\2/p' | sort -u > "$refs"
+    wc -l < "$refs"                                       # 4: two names, two addresses
+    git log -p origin/main..HEAD | grep -cF -f "$refs"    # 0
+    grep -rlF -f "$refs" apps/portfolio/src apps/portfolio/*.html apps/portfolio/dist | wc -l  # 0, after the build
+    ```
+
+  - Fonts (K16):
+    - `grep -rnE 'fonts\.(googleapis|gstatic)\.com' apps/portfolio/*.html apps/portfolio/src/kane apps/portfolio/src/main.tsx`
+      prints nothing.
+    - Live, on a local database set up through the setup page's calls, so that `seed` creates the kit: the first HTML
+      of `/`, `/login`, `/admin` and `/blog` (`curl -s`), each through `grep -cE 'fonts\.(googleapis|gstatic)\.com'`,
+      prints 0 (the trial's blog post: 7).
+    - In the browser, every request recorded on `/`, `/login`, `/admin` signed in, and `/blog`: none goes to another
+      host for a stylesheet or a font, and every font is a file of `dist/assets/` from the page's own origin. The list
+      is in the comment. The admin's Appearance pages are not covered (C26).
+    - The new case in `user-provisioning.test.ts` passes in CI.
+  - First load, measured the trial's way (`trial:logs/103-port-a3-final-first-load.txt`: the entry script, its
+    modulepreloads and stylesheets, gzipped): at most 192,081 bytes, the editor chunk not preloaded, three.js not in
+    the entry; the figures and the font files' sizes in the comment. 6b makes it a CI step.
   - Live, against a local build: the current site (a scratch clone at `6a54247`, built and previewed) and the port
-    shot at 1440×900 and 390×844, light and dark, full page; differences only inside the animated canvas. The theme
-    and language toggles persist across a reload. `/`'s first HTML carries Kane's title, description, canonical and
-    Open Graph tags; no framework script, stylesheet or provider loads on `/`; three.js is requested only after load;
-    `/admin` and `/login` still get the framework app. The headless browser this needs is an install the brief must
-    name. A real browser on a high-DPI screen needs a person and real hardware, which an agent reviewer lacks: Kane
-    checks it on his own devices once the site is live (11), and until then it is listed as not verified.
+    shot at 1440×900 and 390×844, light and dark, the first section as the trial compared it (F20); differences only
+    inside the animated canvas, or in text, where the body names the font file that differs. The theme and language
+    toggles persist across a reload. `/`'s first HTML carries Kane's title, description, canonical and Open Graph tags;
+    no framework script, stylesheet or provider loads on `/`; three.js is requested only after load; `/admin` and
+    `/login` still get the framework app. The headless browser this needs is an install the brief must name. A real
+    browser on a high-DPI screen needs a person and real hardware, which an agent reviewer lacks: Kane checks it on his
+    own devices once the site is live (11), and until then it is listed as not verified.
+- **Leaves:** the rest of the home page and the budget in CI (6b), the other pages (7a, 7b), the blog (8a on).
+- **Size:** about 1,430, of which about 890 are Kane's two data files: his own text without the references, which the
+  reference check proves line for line. They cannot be copied (K17), nor arrive after the section that reads them,
+  and the body gives that as its reason ([rules](rules.md#size)); without them, about 540. Estimate, the way 6 was
+  made: of 6's 550, about 470 for the trial's A3 changes (`git apply --numstat` of its two patches, less the copied
+  `index.html`) and 80 for the budget script, which goes to 6b; about 70 for the fonts (`package.json`, `fonts.ts` and
+  its import, `main.tsx`, the Google lines out of `index.html` and `app.html`, the kit's typography and its test); the
+  data files' 442 and 444 lines; the type's 7.
+
+### 6b. `feat(home): the rest of the home page, and its first-load budget in CI`
+
+- **Delivers:**
+  - A `Copied-from` commit: the rest of the home page, its 14 files and `Footer.tsx` (F35), into
+    `apps/portfolio/src/kane/`, each path under `src/` kept. None of them reaches the references. `KaneHome.tsx` then
+    renders the whole page.
+  - `apps/portfolio/scripts/first-load.mjs`, run by CI after the build: the gzipped size of every entry's script, its
+    `modulepreload`s and stylesheets. It fails above 192,081 bytes (C13), if the editor chunk is preloaded, if three.js
+    is in the entry (the trial's method, `trial:logs/103-port-a3-final-first-load.txt`), or if the home page's built
+    `index.html` or a file it counts names `fonts.googleapis.com` or `fonts.gstatic.com`, or loads a stylesheet or a
+    font from another host. It prints the font files the entry's stylesheets name, each with its size, and their total,
+    apart from the budget (C26).
+- **Depends on:** 6a. **Runs beside:** 12.
+- **May touch:** `apps/portfolio/src/kane/**`, `apps/portfolio/public/**`, `apps/portfolio/vite.config.ts`,
+  `apps/portfolio/scripts/**`, `.github/workflows/site-ci.yml`.
+- **Must not change:** `apps/portfolio/index.html`, `apps/portfolio/app.html`, `apps/portfolio/package.json`,
+  `pnpm-lock.yaml`, `apps/portfolio/worker/**`, `apps/portfolio/ottabase/**`, `apps/portfolio/wrangler.jsonc`,
+  `apps/portfolio/db/**`, every upstream path.
+- **Verification:**
+  - CI, with the budget step's per-file sizes, total and font line in the comment; the copy check prints nothing; 6a's
+    reference check, run on this branch, prints what it printed there.
+  - On a scratch branch, the budget script fails, each on its own, for a Google stylesheet link put back in
+    `index.html`, the editor chunk preloaded, and three.js imported by the entry.
+  - Live: the whole page shot against the current site at both sizes, light and dark; differences only inside the
+    animated canvas. 6a's browser check of fonts, again on `/`.
 - **Leaves:** the other pages (7a, 7b), the blog (8a on).
-- **Size:** about 550 (estimate: the two patches add 475 and remove 98 lines by `git apply --numstat`, part of them the copied
-  `index.html`; plus the budget script). Over 600, it splits into 6a (entry, chunks, fallback) and 6b (the rest of the
-  page and the budget).
+- **Size:** about 130 (estimate: 80 for the budget script, as 6 had it, about 30 for its font line and check, about 20
+  for `KaneHome.tsx`).
 
 ### 7a. `feat(pages): about, projects, experience and education`
 
@@ -274,7 +392,7 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
   `projects.html`, `experience.html` and `education.html`, each with its own title, description, canonical and Open
   Graph tags in the first HTML (the values Kane's `SEO.tsx` sets today); Vite inputs; the shared header and footer;
   the budget for every entry.
-- **Depends on:** 6.
+- **Depends on:** 6b.
 - **May touch:** `apps/portfolio/src/kane/**`, `apps/portfolio/about.html`, `apps/portfolio/projects.html`,
   `apps/portfolio/experience.html`, `apps/portfolio/education.html`, `apps/portfolio/public/**`,
   `apps/portfolio/vite.config.ts`, `apps/portfolio/scripts/**`.
@@ -295,14 +413,18 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
   - `404.html`, and a Worker rule: an HTML path with no static asset gets the framework shell (`app.html`) only when
     it is one of the framework's own routes, listed from the app's route tree; every other path gets `404.html` with
     status 404.
+  - The references left out (K17): `src/pages/ContactPage.tsx` is copied unchanged, then a hand-written commit removes
+    its read of `references` (line 62 at `6a54247`) and its references section (lines 126 to 139), and the heading's
+    three lines in `src/kane/i18n/strings.ts` (141, 388 and 666 at `6a54247`). Nothing else of the page changes.
 - **Depends on:** 7a.
 - **May touch:** `apps/portfolio/src/kane/**`, `apps/portfolio/contact.html`, `apps/portfolio/404.html`,
   `apps/portfolio/vite.config.ts`, `apps/portfolio/cloudflare-worker.ts`, `apps/portfolio/worker/**`,
   `apps/portfolio/package.json`, `pnpm-lock.yaml`, `apps/portfolio/scripts/**`.
 - **Must not change:** `apps/portfolio/ottabase/**`, `apps/portfolio/wrangler.jsonc`, `apps/portfolio/db/**`.
-- **Verification:** CI and the copy check. Live: `curl -s -o /dev/null -w '%{http_code}'` on an unknown path prints
-  404 and the body is Kane's 404; `/admin` and `/login` answer 200 with the framework shell; the contact form,
-  submitted with the network intercepted, builds the EmailJS request; no email is sent.
+- **Verification:** CI and the copy check; 6a's reference check, run on this branch, prints what it printed there. Live:
+  `curl -s -o /dev/null -w '%{http_code}'` on an unknown path prints 404 and the body is Kane's 404; `/admin` and
+  `/login` answer 200 with the framework shell; the contact form, submitted with the network intercepted, builds the
+  EmailJS request; no email is sent.
 - **Leaves:** unknown blog posts (8a).
 - **Size:** about 350 (estimate).
 
@@ -521,9 +643,9 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
 ## Checking the "May touch" globs
 
 Two things must hold: every glob matches a path that exists now or that its own entry or an earlier one creates, and no
-path can match two entries that run at the same time (12 and 6). This reads the globs from this page, takes today's
-paths from Git, maps the template's paths to `apps/portfolio` for what 2 creates, and adds the paths each later entry
-names as new. For the overlap it compares the globs themselves: a path matched by two globs starts with both their
+path can match two entries that run at the same time (12 beside 6a, and 12 beside 6b). This reads the globs from this
+page, takes today's paths from Git, maps the template's paths to `apps/portfolio` for what 2 creates, and adds the
+paths each later entry names as new. For the overlap it compares the globs themselves: a path matched by two globs starts with both their
 literal prefixes (the text before the first `*`, `?` or `[`), so if neither prefix starts with the other, no path,
 listed or not, can match both. Run from the repository root:
 
@@ -531,8 +653,8 @@ listed or not, can match both. Run from the repository root:
 python3 -I - site/docs/plan.md <<'EOF'
 import fnmatch, re, subprocess, sys
 text = open(sys.argv[1], encoding="utf-8").read()
-order = ["1", "2", "3", "4", "12", "6", "7a", "7b", "8a", "8b", "8c", "8d", "9a", "9b", "10a", "10b", "10c", "11"]
-together = [("12", "6")]
+order = ["1", "2", "3", "4", "12", "6a", "6b", "7a", "7b", "8a", "8b", "8c", "8d", "9a", "9b", "10a", "10b", "10c", "11"]
+together = [("12", "6a"), ("12", "6b")]
 git = subprocess.run(["git", "ls-files"], capture_output=True, text=True, check=True).stdout.split()
 template = [p.replace("apps/otta-web/", "apps/portfolio/", 1) for p in git if p.startswith("apps/otta-web/")]
 created = {
@@ -540,7 +662,8 @@ created = {
     "4": ["apps/portfolio/db/init.sql", "site/docs/database.md"],
     "12": ["site/update/apply.mjs", "site/docs/update.md", "OTTABASE_LOCAL.md", ".ottabase-upstream.json",
            ".github/workflows/site-ledger.yml"],
-    "6": ["apps/portfolio/src/kane/entry.tsx", "apps/portfolio/app.html", "apps/portfolio/scripts/first-load.mjs"],
+    "6a": ["apps/portfolio/src/kane/entry.tsx", "apps/portfolio/app.html"],
+    "6b": ["apps/portfolio/scripts/first-load.mjs"],
     "7a": [f"apps/portfolio/{n}.html" for n in ("about", "projects", "experience", "education")],
     "7b": ["apps/portfolio/contact.html", "apps/portfolio/404.html"],
     "8a": ["apps/portfolio/blog.html", "apps/portfolio/blog-post.html"],
