@@ -133,6 +133,27 @@ What the coordinator adds (coordinator):
   commit, `fdbaf9ad`), on his current site until 11 retires its hosting, and in that site's public repository, which
   no entry of this plan changes.
 
+His answer of 18 December 2026 to O12, the question entry 7a waited on. The question is the coordinator's wording, as
+it was put to him; the choice is Kane's.
+
+| #   | Date        | Question (the coordinator's)                                         | Kane's choice            | English gloss                        |
+| --- | ----------- | -------------------------------------------------------------------- | ------------------------ | ------------------------------------ |
+| K19 | 18 Dec 2026 | "Video demo nhúng trên thẻ dự án Claritas: trang mới có giữ không?"  | "Giữ như trang hiện tại" | Keep it, as the current site has it. |
+
+The question in English: the video demo embedded on the Claritas project card: does the new site keep it? It was asked
+on 18 December 2026 with these options. The coordinator recommended none, because nobody had watched the video:
+
+| #   | Options shown                                                                                                                                                                                                                                                                      | Recommended |
+| --- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
+| K19 | (a) "Giữ như trang hiện tại": the video stays embedded, and its poster is the covered picture; (b) "Bỏ video": the card shows the covered picture alone; (c) "Giữ, sau khi tôi xem lại": keep it once he, or someone he names, has watched it and found no one else's detail in it | none        |
+
+What the coordinator adds (coordinator):
+
+- K19 answers O12. Nobody has watched the video, before his answer or since. It may show what entry 13 covers in its
+  poster, `Claritas.webp`: a company table with four companies' logos, names and street addresses.
+- How: plan entry 7a embeds it as the current site does, and 13 still covers the poster. The video is not in this
+  repository: the card loads it from the site that hosts it, so neither 13 nor any check here reads it.
+
 ### The Free-plan test's records, 17 Dec 2026
 
 Entry 5 ran on 17 December 2026, from 02:34 to 05:13 UTC, with the checkout's Wrangler 4.145.0 and on the
@@ -274,7 +295,6 @@ recommendation.
 | O8 | Which second model checks the writer's posts (10b), and its monthly budget?                     | (a) a cheaper model of the same vendor, with a monthly cap; (b) a model of another vendor, more independent but with another key and account; (c) none: no second-model check, so the other checks decide alone. | Claude Haiku 5.5, capped at USD 5 a month: the blog-job study prices the whole daily job at about USD 0.26 a month on that model (`studies/blog-job-research.json`, summary).                                                | When 10b is briefed         | 10b cannot start                                                      |
 | O9 | Where does the writer's message about each run go?                                               | (a) the scheduler's own notice of the run; (b) email; (c) a chat Kane already uses.                                                                                            | (a): no new account or key.                                                                                                                                                                                                  | When 10c is briefed         | 10c cannot merge                                                      |
 | O11 | The seven pictures as entry 13 covers them, at the head of its pull request, each shown beside its source: yes as they are, with what 13 leaves uncovered on purpose? That is: an event's public branding, date, venue and organisers; a product's trademark line; a project team's credit line; his employer's name and logo; the series' title, synopsis and posters around the covered face; his own signed-in name and his bookmarks bars. And `tropical-phim.webp`, where the option he picked (K18) named no face: an actor's face under a mosaic? | (a) yes, all seven as covered, the face under the mosaic; (b) a box added, moved or dropped, named by picture; (c) for `tropical-phim.webp`, a new screenshot of his app that he supplies instead; (d) for `tropical-phim.webp`, nothing covered there. | (a): every detail the review found is covered, the app's interface stays readable, and the face is covered whole. The mosaic hides the face, not who is pictured: the series' title beside it names whose key art it is, and the hair, neck and shoulders stay. Drafted for the coordinator to confirm. | When 13's pictures are pushed: the coordinator shows him each before and after | 13 cannot merge |
-| O12 | The project card of `Claritas.webp` embeds a video demo, hosted on another site, with that picture as its poster. Nobody has watched it, and it may show what entry 13 covers in the picture. Does the new site keep it? | (a) keep it embedded, as his current site does; (b) drop it, so the card shows the covered picture alone; (c) keep it once he, or someone he names, has watched it and found no one else's detail in it. | None until someone has watched it. | When 7a is briefed: 7a builds the projects page | 7a cannot merge |
 
 ## The coordinator's choices (Kane may change any)
 
