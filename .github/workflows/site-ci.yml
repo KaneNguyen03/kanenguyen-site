@@ -51,5 +51,7 @@ jobs:
         run: pnpm otta test portfolio
       - name: build
         run: pnpm otta build portfolio
+      - name: first-load budget
+        run: node apps/portfolio/scripts/first-load.mjs
       - name: site checks
         run: bash site/checks/test.sh
