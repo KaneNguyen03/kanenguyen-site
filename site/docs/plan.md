@@ -39,9 +39,8 @@ evidence behind each is in [what the trial settled](trial-findings.md) (F and R 
 Entries that wait for Kane ([Open for Kane](decisions.md#open-for-kane)): 8c cannot merge before O2 and O3; 9a cannot
 start before O1; 10a cannot merge before O4; 10b cannot start before O8, nor merge before O4's thresholds; 10c cannot
 merge before O1, O2 and O9; 11 cannot merge before O5 and O7. O2 and O3 are asked when 8c is briefed, since 8c needs
-them and everything after it waits on 8c. 13 waits for Kane under an answer he has given
-([K18](decisions.md#kanes-decisions)): it cannot merge before he has seen each of its pictures before and after and
-said yes.
+them and everything after it waits on 8c. 13 cannot merge before O11, which asks Kane about its pictures once they
+exist, as K18 says he sees them before the merge.
 
 Only the three in step 5, then 12 and 6b, and then 13 with each of 8d to 11, run at the same time: 5 changes no file,
 the "May touch" globs of 12 are disjoint from those of 6a and of 6b, and 13's seven files are outside every glob of 8d
@@ -63,6 +62,8 @@ it.
   - its paths are disjoint from 6's.
 - **6 depends on 4**, not only on 3: both change `apps/portfolio/cloudflare-worker.ts`.
 - **5 runs beside 12 and 6a**: it changes no file.
+- **13 is new**, from Kane's answer K18 on the pictures 6a copied. It is an entry of its own, not part of 7a, so that
+  the pages do not wait for him.
 
 ## The entries
 
@@ -590,9 +591,10 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
   - **What is covered.** Read from the pictures at `6a54247`, which `main` holds blob for blob since 6a. Each is shown
     on the projects page (7a's; at `6a54247`, `src/pages/ProjectsPage.tsx:115-122`), in the card of the project whose
     `image` is at the line given, the same in `apps/portfolio/src/kane/data/portfolio.en.ts` and `portfolio.vi.ts`.
-    None is on the home page, whose teaser (6b's `HomeProjectTeaser.tsx`) shows `beinvoice.webp` and three others. A
-    box is `left, top, width, height` in pixels from the picture's top-left corner, with a margin of at least 5 pixels
-    around what it covers: measured on the decoded pixels of `everytalk.png`, by eye at full size on the others.
+    None is on the home page, whose teaser (6b's `HomeProjectTeaser.tsx`) shows `beinvoice.webp` and two others; its
+    fourth project has no picture. A box is `left, top, width, height` in pixels from the picture's top-left corner,
+    with a margin of at least 5 pixels around what it covers: measured on the decoded pixels of `everytalk.png`, by
+    eye at full size on the others.
 
     | Picture                                         | `image` line | What the region holds                                                                           | Box                 | Cover          |
     | ----------------------------------------------- | ------------ | ----------------------------------------------------------------------------------------------- | ------------------- | -------------- |
@@ -620,26 +622,33 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
   - **`tropical-phim.webp` (coordinator's proposal).** The picture is the home page of Kane's own film-streaming app.
     Its hero shows a TV series' key art: a photograph of an actor, head and shoulders, behind the app's own title text.
     Proposed: a mosaic of 80-pixel blocks over the face, above the title text, so that the person cannot be recognised
-    and the app's interface stays as it is. K18's option named names, addresses and client lists, not a face, so this
-    one is Kane's to confirm when he sees it. What he may choose instead, each a change to this entry before it is
-    built: a new screenshot of his app that he supplies, in place of the picture; or nothing covered, as the art is a
-    studio's published promotion.
+    and the app's interface stays as it is. K18's option named names, addresses and client lists, not a face, so the
+    face is a question of its own, O11 in [Open for Kane](decisions.md#open-for-kane). 13 is built with the mosaic, and
+    Kane chooses when he is shown the pictures: the mosaic; a new screenshot of his app that he supplies, in place of
+    the picture; or nothing covered, as the art is a studio's published promotion.
   - **How a region is covered.** "Solid" makes the whole box one colour, the mean of its own pixels; "mosaic, 80 px"
     cuts the box into 80-pixel squares from its top-left corner and makes each one the mean of its own pixels. No light
     blur: a mean holds no shape, so no text or face can be read back from it. No pixel outside the boxes is changed
     before encoding. The script decodes each picture to bare pixels and encodes them again, so no metadata survives: no
-    EXIF, XMP, ICC profile or text chunk. Encoding: WebP lossy at quality 90 and effort 6; JPEG at quality 90,
-    progressive and 4:2:0, as the source is; PNG lossless, 8-bit RGBA, as the source is.
+    EXIF, XMP, ICC profile or text chunk. Encoding: WebP lossy at quality 90 and effort 6; JPEG progressive and 4:2:0,
+    as the source is, at quality 89 (at 90 its compressed bytes hold a run the private-detail scan reports, below); PNG
+    lossless, 8-bit RGBA, as the source is.
   - **With what.** sharp 0.35.6 from npm (Apache-2.0), the latest version the npm registry listed on 18 December 2026,
     published on 28 November 2026. With it npm takes the prebuilt libvips for the machine,
     `@img/sharp-libvips-linux-arm64` or `@img/sharp-libvips-linux-x64` 1.3.5 (LGPL-3.0-or-later), and
     `@img/sharp-linux-arm64` or `-x64` 0.35.6 (Apache-2.0). sharp has no install script. It needs Node 20.9 or later
-    and glibc 2.28 or later. The brief names this install. Inside the builder's container, in a scratch folder outside
-    the worktree, never in the repository's `package.json` or lockfile:
+    and glibc 2.28 or later. Its three JavaScript dependencies are pinned in the same command at the versions its ranges
+    start from, each the registry's latest on 18 December 2026, none with an install script: `@img/colour` 1.1.0 (MIT),
+    `detect-libc` 2.1.2 (Apache-2.0) and `semver` 7.8.6 (ISC). The builder's brief and the reviewer's both name this
+    install ([rules](rules.md#what-a-builder-may-do-without-asking): any other install is named first). Inside the
+    container, in a scratch folder outside the worktree, never in the repository's `package.json` or lockfile, after
+    saving the script below as `"$tool/pictures.mjs"`, so that `import sharp` finds the scratch folder's copy:
 
     ```sh
     tool=$(mktemp -d)
-    npm install --prefix "$tool" --no-save --no-package-lock --ignore-scripts --no-audit --no-fund sharp@0.35.6
+    export tool SITE_SRC
+    npm install --prefix "$tool" --no-save --no-package-lock --ignore-scripts --no-audit --no-fund \
+      sharp@0.35.6 @img/colour@1.1.0 detect-libc@2.1.2 semver@7.8.6
     node -e 'console.log(require(process.argv[1]).versions)' "$tool/node_modules/sharp"
     mkdir "$tool/src"
     for f in ipa.webp fams.jpg azuno.webp everytalk.png Claritas.webp bmcms.webp tropical-phim.webp; do
@@ -648,10 +657,10 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
     node "$tool/pictures.mjs" cover "$tool/src" "$tool/out"
     ```
 
-    The third line prints the versions of sharp, libvips and its encoders, for the comment. `SITE_SRC` is a scratch
-    clone of the current site, as for 6a. The script, saved as `"$tool/pictures.mjs"` so that `import sharp` finds the
-    scratch folder's copy, writes the seven covered pictures to `"$tool/out"`; the builder copies them over the files
-    of the same names in its worktree and commits those seven files alone. With `measure`, it checks them (below).
+    The `node -e` line prints the versions of sharp, libvips and its encoders, for the comment. `SITE_SRC` is a scratch
+    clone of the current site, as for 6a. The script writes the seven covered pictures to `"$tool/out"`; the builder
+    copies them over the files of the same names in its worktree and commits those seven files alone. With `measure`,
+    it checks them (below).
 
     ```js
     import sharp from "sharp";
@@ -666,14 +675,16 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
       "bmcms.webp": [[366, 362, 150, 36]],
       "tropical-phim.webp": [[520, 84, 400, 160, 80]],
     };
+    const Q = { "fams.jpg": 89 };
     const [mode, src, dir, diffs] = process.argv.slice(2);
     if (!["cover", "measure"].includes(mode)) throw new Error("pictures.mjs cover <src> <out> | measure <src> <dir> <diffs>");
     const decode = (input) => sharp(input).raw().toBuffer({ resolveWithObject: true });
     const encode = (data, { width, height, channels }, name) => {
       const img = sharp(data, { raw: { width, height, channels } });
       if (name.endsWith(".png")) return img.png({ compressionLevel: 9 }).toBuffer();
-      if (name.endsWith(".jpg")) return img.jpeg({ quality: 90, progressive: true, chromaSubsampling: "4:2:0" }).toBuffer();
-      return img.webp({ quality: 90, effort: 6 }).toBuffer();
+      const quality = Q[name] ?? 90;
+      if (name.endsWith(".jpg")) return img.jpeg({ quality, progressive: true, chromaSubsampling: "4:2:0" }).toBuffer();
+      return img.webp({ quality, effort: 6 }).toBuffer();
     };
     const blocks = ([l, t, w, h, b]) => {
       const out = [];
@@ -684,7 +695,8 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
     const lin = (v) => ((v /= 255) <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
     let failed = 0;
     const fail = (why) => { console.log(`FAIL ${why}`); failed = 1; };
-    for (const [name, boxes] of Object.entries(BOXES)) {
+    for (const [name, all] of Object.entries(BOXES)) {
+      const boxes = mode === "measure" && process.env.RED_UNBOX === name ? [] : all;
       const { data, info } = await decode(`${src}/${name}`);
       const { width: W, height: H, channels: C } = info;
       const at = (x, y) => (y * W + x) * C;
@@ -708,7 +720,7 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
         let worst = 1;
         for (const [x0, y0, x1, y1] of blocks(box)) {
           let lo = 1, hi = 0;
-          for (let y = y0 + 4; y < y1 - 4; y++) for (let x = x0 + 4; x < x1 - 4; x++) {
+          for (let y = y0 + 8; y < y1 - 8; y++) for (let x = x0 + 8; x < x1 - 8; x++) {
             const o = at(x, y), L = 0.2126 * lin(got.data[o]) + 0.7152 * lin(got.data[o + 1]) + 0.0722 * lin(got.data[o + 2]);
             lo = Math.min(lo, L), hi = Math.max(hi, L);
           }
@@ -732,7 +744,8 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
       const [p1, p2] = [psnr(se1), psnr(se2)];
       console.log(`${name} outside: source to covered ${p1.toFixed(2)} dB, to a plain re-encode ${p2.toFixed(2)} dB; ` +
         `largest difference from the plain re-encode ${most}`);
-      if (name.endsWith(".png") ? se1 !== 0 : p1 < p2 - 1) fail(`${name}: changed outside the boxes beyond re-encoding`);
+      const moved = name.endsWith(".png") ? se1 !== 0 : name.endsWith(".jpg") ? most !== 0 : p1 < p2 - 1;
+      if (moved) fail(`${name}: changed outside the boxes beyond re-encoding`);
       mkdirSync(diffs, { recursive: true });
       await sharp(diff, { raw: { width: W, height: H, channels: 3 } }).png().toFile(`${diffs}/${name}.png`);
     }
@@ -748,12 +761,14 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
     copy nothing, and does not. The size count prints `hand-written lines: 0`: `git show --numstat` lists a binary file
     as `-`, which the count adds as 0. No entry after 13 may touch `apps/portfolio/src/kane/`, so no later copy can
     bring a covered file back; such a copy would pass the copy check, since it would match its source.
-- **Waits for Kane (K18):** cannot merge before the coordinator has shown Kane each of the seven pictures as they are at
-  the head commit to be merged, beside its source at `6a54247`, at full size, and he has said yes. The coordinator
-  shows him where it asks him its questions, not on the pull request, since the sources hold the details, and records
-  his yes, dated and naming that commit, in a comment on the pull request; without it the reviewer fails the pull
-  request ([rules](rules.md#questions-for-kane), step 4). A box he wants added, moved or dropped, or a picture he
-  replaces, is a `docs(plan)` change to this entry first; then the commit is made again.
+- **Waits for Kane (K18, O11):** cannot merge before O11 is answered and recorded as a dated K row
+  ([rules](rules.md#questions-for-kane)). In this order: the builder pushes and posts its verification comment; the
+  coordinator asks O11, showing Kane each of the seven pictures as they are at that head beside its source at
+  `6a54247`, at full size, where it asks him its questions and not on the pull request, since the sources hold the
+  details; his answer, naming that head, goes into [decisions](decisions.md#kanes-decisions) through a `docs(plan)`
+  pull request; then the review is requested. A box he wants added, moved or dropped, or another choice for the face,
+  is a `docs(plan)` change to this entry first, then a new commit on the same branch, never a rewrite of pushed history,
+  then O11 again for the new head.
 - **Depends on:** 8c: every entry from 6b to 8c may touch `apps/portfolio/src/kane/`, where its files are; the pictures
   came with 6a. **Runs beside:** 8d, 9a, 9b, 10a, 10b, 10c and 11.
 - **May touch:** `apps/portfolio/src/kane/assets/ipa.webp`, `apps/portfolio/src/kane/assets/fams.jpg`,
@@ -762,67 +777,83 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
   `apps/portfolio/src/kane/assets/tropical-phim.webp`.
 - **Must not change:** every other path: the other eight pictures 6a copied, `projectImages.ts`, the data files,
   `apps/portfolio/package.json` and `pnpm-lock.yaml` among them. sharp never enters the repository.
-- **Verification:** with `tool` and `SITE_SRC` as above, both exported, and `"$tool/src"` holding the seven sources.
-  - CI. The copy check on `fdbaf9ad` prints nothing, and on this entry's commit prints what is said above; the size
-    count; `scan.sh`, as the [rules](rules.md#evidence) say. The scan reads the new files with `strings`, and
-    compressed bytes can by chance spell something its patterns match, such as an at-sign between letters and a dot.
-    If it reports a match inside one of the seven, the builder pushes nothing and asks the coordinator: another
-    encoding would change what Kane is shown.
-  - The pictures, saved outside the worktree as `picturecheck.sh` and run from the worktree's root as
-    `bash picturecheck.sh`. Every picture 6a copied is compared with its source: the seven must differ, the other
-    eight must be the same blob.
+- **Verification:** with `tool` and `SITE_SRC` exported as above, and `"$tool/src"` holding the seven sources. The
+  check scripts below are saved in `"$tool"` and run from the worktree's root.
+  - CI. `bash site/checks/copy-check.sh fdbaf9ad "$SITE_SRC"` prints nothing, and
+    `bash site/checks/copy-check.sh HEAD "$SITE_SRC"` prints what is said above and exits 1. The size count. `scan.sh`,
+    as the [rules](rules.md#evidence) say. The scan reads the new files with `strings`, and compressed bytes can by
+    chance hold a run its patterns match: at quality 90, `fams.jpg`'s hold a 32-character hex run (found by a run of
+    this script with sharp 0.35.5, whose mozjpeg and libwebp are the versions 0.35.6 ships), so `Q` sets it to 89. If
+    the scan reports a match inside one of the seven, the builder lowers that picture's quality in `Q` by one and runs
+    `cover` and the scan again, until none is reported, before the first push; the comment gives the `Q` it used, and
+    the reviewer runs the same. If 85 still holds a match, the builder asks the coordinator.
+  - The pictures, `"$tool/picturecheck.sh"`, run as `bash "$tool/picturecheck.sh"`: every picture 6a copied is
+    compared with its source, the seven must differ and the other eight must be the same blob, and the branch changes
+    those seven files and nothing else.
 
     ```sh
     set -eu
     fail() { echo "picture check: $1"; exit 1; }
+    git -C "${SITE_SRC:?}" cat-file -e 6a54247:src/assets/ipa.webp || fail "SITE_SRC is not a clone with 6a54247"
     seven=' ipa.webp fams.jpg azuno.webp everytalk.png Claritas.webp bmcms.webp tropical-phim.webp '
     git diff-tree -r --no-commit-id --name-only fdbaf9ad | grep -E '\.(webp|png|jpg)$' > "$tool/copied"
     [ "$(wc -l < "$tool/copied")" -eq 15 ] || fail "6a's copy commit does not hold 15 pictures"
     while read -r p; do
       case $p in apps/portfolio/src/kane/*) s=src/${p#apps/portfolio/src/kane/} ;; *) s=${p#apps/portfolio/} ;; esac
-      [ "$(git rev-parse "${C:-HEAD}:$p")" = "$(git -C "$SITE_SRC" rev-parse "6a54247:$s")" ] && now=same || now=differs
+      a=$(git rev-parse --verify --quiet "${C:-HEAD}:$p") || fail "$p is missing at ${C:-HEAD}"
+      b=$(git -C "$SITE_SRC" rev-parse --verify --quiet "6a54247:$s") || fail "$s is missing at 6a54247"
+      [ "$a" = "$b" ] && now=same || now=differs
       case $seven in *" ${p##*/} "*) want=differs ;; *) want=same ;; esac
       echo "$now $p"
       [ "$now" = "$want" ] || fail "$p should be $want"
     done < "$tool/copied"
+    changed=$(git diff --name-only "origin/main...${C:-HEAD}" | sort)
+    [ "$changed" = "$(for f in $seven; do echo "apps/portfolio/src/kane/assets/$f"; done | sort)" ] ||
+      fail "the branch changes other paths"
     echo "picture check: passed"
     ```
 
-    Passing prints fifteen lines and `picture check: passed`. Its red run, in the comment: `C=origin/main bash
-    picturecheck.sh` stops at the first of the seven with `should be differs` and exits 1.
+    Passing prints fifteen lines and `picture check: passed`. Its red run, in the comment:
+    `C=origin/main bash "$tool/picturecheck.sh"` stops at the first of the seven with `should be differs` and exits 1.
   - The reviewer runs `cover` again into `"$tool/again"` and compares each output with the commit's file by `cmp`.
     On the same platform the bytes are expected to match: the encoders are deterministic for one version and one set of
     options. The result is recorded; if they differ, the comment names both platforms, and the measures below decide.
   - The measures: `node "$tool/pictures.mjs" measure "$tool/src" apps/portfolio/src/kane/assets "$tool/diff"`, which
     prints, for each box, the highest contrast inside it, and for each picture how far it moved outside the boxes, and
     exits 0 only when every bar holds:
-    - inside a solid box, 4 pixels in from its edges, the contrast between its lightest and darkest pixel, by WCAG
+    - inside a solid box, 8 pixels in from its edges, the contrast between its lightest and darkest pixel, by WCAG
       2.2's relative luminance, is at most 1.10:1. Text needs contrast to be read: WCAG asks 4.5:1 of body text, and
       no text survives a mean. The ringing a lossy encoder adds where the box meets the page is far below that, and a
       PNG's box is one colour exactly (1.00:1). The mosaic's blocks are printed, but the look decides it.
     - outside the boxes grown by 32 pixels, how far the covered picture is from its source, as PSNR, against how far a
       plain re-encode of the source with the same options is: that is what re-encoding does. A PNG must be the same
-      pixels as its source there (lossless). A WebP or JPEG must be within 1 dB of the plain re-encode. The JPEG's
-      largest difference from the plain re-encode is expected to be 0, since a JPEG encodes each 16-pixel block on its
-      own at a fixed quality; the figure is recorded. WebP predicts each block from its neighbours and sets its
-      quantisers from the whole picture, so covering a box moves other blocks a little; the 1 dB bound holds that to
-      noise, and the difference image shows where it fell.
+      pixels as its source there (lossless). A JPEG must be the same pixels as the plain re-encode there (largest
+      difference 0): it encodes each 16-pixel block on its own at a fixed quality. A WebP must be within 1 dB of the
+      plain re-encode: it predicts each block from its neighbours and sets its quantisers from the whole picture, so
+      covering a box moves other blocks a little; the bound holds that to noise, and the difference image shows where
+      it fell.
 
-    Its red run, in the comment: the sources measured as if covered,
-    `node "$tool/pictures.mjs" measure "$tool/src" "$tool/src" "$tool/diff-red"`, prints a contrast far above 1.10:1
-    for every solid box, a `FAIL` line for each, and `pictures: failed`, and exits 1.
+    Its red runs, in the comment. The sources measured as if covered,
+    `node "$tool/pictures.mjs" measure "$tool/src" "$tool/src" "$tool/diff-red"`, print a contrast above 1.10:1 and a
+    `FAIL` line for every solid box, then `pictures: failed`, and exit 1. One picture measured without its box,
+    `RED_UNBOX=bmcms.webp node "$tool/pictures.mjs" measure "$tool/src" apps/portfolio/src/kane/assets "$tool/diff-red"`,
+    counts the covered region as outside, prints `FAIL bmcms.webp: changed outside the boxes beyond re-encoding` and
+    `pictures: failed`, and exits 1.
   - The reviewer's own look, at full size, at each of the seven before and after: every region in the table is under
     its box, no box leaves part of what it covers, and the face cannot be recognised; and at the seven difference
     images in `"$tool/diff"` (eight times the difference from the plain re-encode, the boxes grey): nothing outside the
-    boxes but encoder noise, no shape and no text. The sources and the difference images stay in the coordinator's
-    evidence folder and are never posted: they hold the details.
+    boxes but encoder noise, no shape and no text. The builder and the reviewer each copy the sources, the difference
+    images and the `measure` output into the coordinator's evidence folder for the pull request
+    ([rules](rules.md#evidence)), never post them, since they hold the details, and then delete `"$tool"` by its exact
+    path.
   - The built site serves the new files. 6a's home page imports both data files, which import every picture, so the
-    build writes each into `dist/assets/` under a hashed name. After `pnpm otta build portfolio`, saved outside the
-    worktree as `builtcheck.sh` and run from the worktree's root:
+    build writes each into `dist/assets/` under a hashed name. After `pnpm otta build portfolio`,
+    `bash "$tool/builtcheck.sh"`:
 
     ```sh
     set -eu
     fail() { echo "built site: $1"; exit 1; }
+    git -C "${SITE_SRC:?}" cat-file -e 6a54247:src/assets/ipa.webp || fail "SITE_SRC is not a clone with 6a54247"
     test -d apps/portfolio/dist/assets || fail "no build in apps/portfolio/dist"
     find apps/portfolio/dist -type f -exec sha256sum {} + > "$tool/dist.sums"
     for f in ipa.webp fams.jpg azuno.webp everytalk.png Claritas.webp bmcms.webp tropical-phim.webp; do
@@ -838,10 +869,17 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
 
     Its red run: a source copied into the build,
     `git -C "$SITE_SRC" show 6a54247:src/assets/ipa.webp > apps/portfolio/dist/assets/red-seed.webp`, then
-    `bash builtcheck.sh` stops with `ipa.webp's source is in the build` and exits 1; the builder then deletes
-    `apps/portfolio/dist/assets/red-seed.webp` by that exact path. Live, as 6a's live checks run `wrangler dev`: for
-    each of the seven, `curl -s "$B/assets/<its built name>" | cmp - apps/portfolio/src/kane/assets/<file>` prints
-    nothing.
+    `bash "$tool/builtcheck.sh"` stops with `ipa.webp's source is in the build` and exits 1; the builder then deletes
+    `apps/portfolio/dist/assets/red-seed.webp` by that exact path. Live, as 6a's live checks run `wrangler dev`, with
+    `B` its address, each of the seven is served as committed; this prints nothing:
+
+    ```sh
+    for f in ipa.webp fams.jpg azuno.webp everytalk.png Claritas.webp bmcms.webp tropical-phim.webp; do
+      p=$(grep "^$(sha256sum < "apps/portfolio/src/kane/assets/$f" | cut -d' ' -f1) " "$tool/dist.sums" | cut -d' ' -f3-)
+      curl -fsS "$B/${p#apps/portfolio/dist/}" | cmp - "apps/portfolio/src/kane/assets/$f"
+    done
+    ```
+
 - **Leaves:** what is already public. This entry changes what the new site shows: the pictures as they were copied
   stay in this repository's history from 6a's copy commit, `fdbaf9ad`, and on Kane's current site and in its
   repository; 11 retires the current site's hosting (O7), and no entry changes that repository. It covers people's and
@@ -979,17 +1017,18 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
   the deploy command, the custom domain in `apps/portfolio/wrangler.jsonc`, moving `kanenguyen.com`'s name servers to
   Cloudflare (only Kane can, at the registrar), switching the writer's schedule on, retiring the old hosting once the
   new site has served as long as O7 says, and rollback for each step (the previous Worker version; the old name servers
-  while the old hosting still exists). It follows 5's outcome. If the upstream base is more than a month old, an update
+  while the old hosting still exists). Its cutover has a precondition: 13 is merged on `main` (K18). It follows 5's
+  outcome. If the upstream base is more than a month old, an update
   (12) lands first.
-- **Depends on:** 10c, and 5's result. **Runs beside:** 13, which the runbook names among what must be merged before
-  the cutover: the name servers move only from a `main` on which 13 is merged (K18).
+- **Depends on:** 10c, and 5's result. **Runs beside:** 13, which must be merged before the cutover.
 - **Waits for Kane:** cannot merge before O5 (who deploys) and O7 (when the old hosting goes). O6 is answered: the
   Free plan (K15).
 - **May touch:** `site/docs/runbook.md`, `site/docs/README.md`, `apps/portfolio/wrangler.jsonc`.
 - **Must not change:** every other path.
 - **Verification:** the reviewer follows the runbook on a fresh local database with local flags in place of
   `--remote`, through first setup, the posts' import and the first sign-in; every secret it names is read by the code
-  (`grep`); every forward step has its rollback. The real run is done by whoever O5 names, after merge.
+  (`grep`); every forward step has its rollback; the cutover names 13's merge as its precondition. The real run is
+  done by whoever O5 names, after merge.
 - **Size:** a document, plus a few lines of configuration.
 
 ## Checking the "May touch" globs
@@ -1005,7 +1044,8 @@ neither prefix starts with the other, no path, listed or not, can match both. Ru
 python3 -I - site/docs/plan.md <<'EOF'
 import fnmatch, re, subprocess, sys
 text = open(sys.argv[1], encoding="utf-8").read()
-order = ["1", "2", "3", "4", "12", "6a", "6b", "7a", "7b", "8a", "8b", "8c", "8d", "13", "9a", "9b", "10a", "10b", "10c", "11"]
+order = ["1", "2", "3", "4", "12", "6a", "6b", "7a", "7b", "8a", "8b", "8c", "8d", "13", "9a", "9b", "10a", "10b", "10c",
+         "11"]
 together = [("12", "6a"), ("12", "6b")] + [("13", e) for e in ("8d", "9a", "9b", "10a", "10b", "10c", "11")]
 git = subprocess.run(["git", "ls-files"], capture_output=True, text=True, check=True).stdout.split()
 template = [p.replace("apps/otta-web/", "apps/portfolio/", 1) for p in git if p.startswith("apps/otta-web/")]

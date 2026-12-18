@@ -119,8 +119,9 @@ What the coordinator adds (coordinator):
 - K18: the seven are `ipa.webp`, `fams.jpg`, `azuno.webp`, `everytalk.png`, `Claritas.webp`, `bmcms.webp` and
   `tropical-phim.webp`, in `apps/portfolio/src/kane/assets/`. How: plan entry 13. A light blur can be undone, so
   "blur" is done so that nothing can be read back: text under a solid block, a face under a coarse mosaic. Entry 13
-  cannot merge before Kane has seen each picture before and after and said yes: the option's "he sees the pictures
-  before the merge".
+  cannot merge before Kane has seen each picture before and after and said yes, the option's "he sees the pictures
+  before the merge": that is O11, asked once the pictures exist. The option did not name a face; O11 asks about
+  `tropical-phim.webp`'s too.
 - "Replace": no replacement picture exists, and one would be new content of Kane's, such as a new screenshot of his
   own project. If he gives one, a `docs(plan)` pull request names it in entry 13 before that entry is built.
 - The question had not been written as a row of Open for Kane first, so rule 1 of
@@ -269,6 +270,7 @@ recommendation.
 | O7 | When is the old hosting retired?                                                                 | (a) a set number of days after the new site has served without a rollback; (b) at once after the cutover; (c) kept as a fallback.                                             | (a), 14 days.                                                                                                                                                                                                                | When 11 is briefed          | 11 cannot merge                                                       |
 | O8 | Which second model checks the writer's posts (10b), and its monthly budget?                     | (a) a cheaper model of the same vendor, with a monthly cap; (b) a model of another vendor, more independent but with another key and account; (c) none: no second-model check, so the other checks decide alone. | Claude Haiku 5.5, capped at USD 5 a month: the blog-job study prices the whole daily job at about USD 0.26 a month on that model (`studies/blog-job-research.json`, summary).                                                | When 10b is briefed         | 10b cannot start                                                      |
 | O9 | Where does the writer's message about each run go?                                               | (a) the scheduler's own notice of the run; (b) email; (c) a chat Kane already uses.                                                                                            | (a): no new account or key.                                                                                                                                                                                                  | When 10c is briefed         | 10c cannot merge                                                      |
+| O11 | The seven pictures as entry 13 covers them, at the head of its pull request, each shown beside its source: yes as they are? And `tropical-phim.webp`, where the option he picked (K18) named no face: an actor's face under a mosaic? | (a) yes, all seven as covered, the face under the mosaic; (b) a box added, moved or dropped, named by picture; (c) for `tropical-phim.webp`, a new screenshot of his app that he supplies instead, or nothing covered there. | (a): every detail the review found is covered, the app's interface stays readable, and the face is the one part of that picture that is a person. Drafted for the coordinator to confirm. | When 13's pictures are pushed: the coordinator shows him each before and after | 13 cannot merge |
 
 ## The coordinator's choices (Kane may change any)
 
