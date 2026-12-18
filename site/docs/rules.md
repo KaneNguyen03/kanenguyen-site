@@ -74,16 +74,40 @@ are merged with a merge commit, never squashed, so these commits stay separate o
   this plan, not the builder's conclusions.
 - The reviewer repeats the entry's "Verification" on the head commit: every command, and the live scenario.
 - CI passes on the head commit (from pull request 2 on).
-- The coordinator merges once the reviewer has passed the head commit (decision K8). A new push needs a new pass.
+- The coordinator merges once the reviewer has passed the head commit (decision K8). A new push needs a whole new
+  pass, with one exception: the merge commit of an update that passes its checks ([below](#a-branch-behind-main)).
   Builders and reviewers never merge.
-- A builder never merges `main` into its branch. `main` takes a pull request only when its branch is up to date, so a
-  branch left behind by another merge is brought up to date only by the coordinator, and only through GitHub's update
-  of the pull request ("Update branch"). That update adds a merge commit GitHub makes, the only kind a branch may hold,
-  and so a new head, which needs a new pass. The reviewer of that head checks, and says in its review, that the
-  commit's committer is GitHub, that it has two parents, and that its changes against its first parent are exactly
-  `main`'s and touch no file of the pull request. For a merge commit `m`, `git log -1 --format='%cn %P' m` prints
-  `GitHub` and two commits, and `git diff m^1 m` prints the same bytes as `git diff $(git merge-base m^1 m^2) m^2`; a
-  file changed on both sides makes them differ.
+
+### A branch behind `main`
+
+`main` takes a pull request only when its branch is up to date. A builder never merges `main` into its branch. After
+the coordinator has updated the branch, the builder takes the update with `git pull --rebase origin <its branch>`
+before any further commit: never a merge, never `git config`, never a force-push.
+
+A branch left behind by another merge is brought up to date only by the coordinator, and only with GitHub's "Update
+branch" as "Update with merge commit". "Update with rebase" is never used, since it rewrites the branch. Each update
+adds a merge commit GitHub makes, the only kind a branch may hold. The reviewer checks each merge commit on the
+branch, with its id in `m`, and says in its review what each check printed:
+
+1. GitHub signed it: `gh api repos/KaneNguyen03/kanenguyen-site/commits/$m --jq .commit.verification.verified`
+   prints `true`. The committer's name alone proves nothing: anyone can write `GitHub` there.
+2. It has two parents: `git log -1 --format=%P $m` prints two commits.
+3. Its changes against its first parent are exactly `main`'s and touch no file of the pull request:
+   `cmp <(git diff $m^1 $m) <(git diff $(git merge-base $m^1 $m^2) $m^2)` exits 0. A file changed on both sides
+   makes it exit 1, even when GitHub merged the file cleanly.
+4. Its author, committer and message are read: `git log -1 --format='%an <%ae>%n%cn <%ce>%n%B' $m` is written to a
+   file, and the scan runs on that file, as on any file about to be posted. GitHub's own committer address, which
+   every merge GitHub makes carries, is the one line expected there; any other line is a finding.
+
+What follows:
+
+- The checks pass: the head keeps the pass of its first parent, and the reviewer who gave that pass confirms it in a
+  short review of the new head, with these checks and CI green on that head and nothing else repeated.
+- GitHub made the update but check 3 fails, because a file changed on both sides: the head has no pass, and gets a
+  whole new pass in which the reviewer reads each file changed on both sides as merged.
+- GitHub refuses the update, because of a conflict: nobody merges by hand or force-pushes; the builder makes a new
+  branch from the current `main`, cherry-picks its commits onto it in order, resolving each conflict there, and opens
+  a new pull request that names the old one; the coordinator closes the old one, and the new one gets a whole pass.
 
 ## Questions for Kane
 
@@ -136,7 +160,8 @@ Not by a builder, not by a reviewer, not with any token:
 - log in to Cloudflare (`pnpm cf:login`, `wrangler login`), or run any `wrangler` command with `--remote`, or
   `wrangler secret put`;
 - publish: a post on the live site, a package to a registry, a release;
-- `git config` without `--file` (every worktree reads one shared config); a force-push to a shared branch; a merge.
+- `git config` without `--file` (every worktree reads one shared config); a force-push to a shared branch, which a
+  pull request's branch is; a merge.
 
 Deploys and the live site belong to the runbook (pull request 11), run by whoever Kane names (O5 in
 [decisions](decisions.md#open-for-kane)), from a clean checkout of a merged commit of `main`. One deploy comes before
@@ -180,7 +205,8 @@ It reads the path of every file a commit adds or replaces as well as its content
 whatever it starts with. The one path it does not read is that of a file a `Generated-by` commit adds or replaces under
 `apps/portfolio/` when the template has the same path under `apps/otta-web/` at the base commit: the scaffold keeps the
 template's home page folder, `src/pages/home`. A merge commit is reported, not read: a branch may hold only those
-GitHub's update makes ([review](#review)), and the reviewer checks each instead. Its line,
+GitHub's update makes, and the reviewer checks each instead, its author, committer and message included
+([a branch behind `main`](#a-branch-behind-main)). Its line,
 `merge commit, not allowed: <sha>`, still makes the exit status 1; for GitHub's merge it is not a finding to remove,
 and every other line still is. A commit with a `Copied-from` trailer is not read, because the copy check proves its
 files are their public sources: so the reviewer runs the copy check on every such commit. Binary files are read with
