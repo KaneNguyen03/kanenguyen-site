@@ -76,6 +76,14 @@ are merged with a merge commit, never squashed, so these commits stay separate o
 - CI passes on the head commit (from pull request 2 on).
 - The coordinator merges once the reviewer has passed the head commit (decision K8). A new push needs a new pass.
   Builders and reviewers never merge.
+- A builder never merges `main` into its branch. `main` takes a pull request only when its branch is up to date, so a
+  branch left behind by another merge is brought up to date only by the coordinator, and only through GitHub's update
+  of the pull request ("Update branch"). That update adds a merge commit GitHub makes, the only kind a branch may hold,
+  and so a new head, which needs a new pass. The reviewer of that head checks, and says in its review, that the
+  commit's committer is GitHub, that it has two parents, and that its changes against its first parent are exactly
+  `main`'s and touch no file of the pull request. For a merge commit `m`, `git log -1 --format='%cn %P' m` prints
+  `GitHub` and two commits, and `git diff m^1 m` prints the same bytes as `git diff $(git merge-base m^1 m^2) m^2`; a
+  file changed on both sides makes them differ.
 
 ## Questions for Kane
 
@@ -171,9 +179,12 @@ with status 2.
 It reads the path of every file a commit adds or replaces as well as its content, and an added line keeps its text
 whatever it starts with. The one path it does not read is that of a file a `Generated-by` commit adds or replaces under
 `apps/portfolio/` when the template has the same path under `apps/otta-web/` at the base commit: the scaffold keeps the
-template's home page folder, `src/pages/home`. A merge commit is reported, not scanned: a builder's branch has none. A commit with a `Copied-from` trailer is not
-read, because the copy check proves its files are their public sources: so the reviewer runs the copy check on every
-such commit. Binary files are read with `strings`, as 8-bit
+template's home page folder, `src/pages/home`. A merge commit is reported, not read: a branch may hold only those
+GitHub's update makes ([review](#review)), and the reviewer checks each instead. Its line,
+`merge commit, not allowed: <sha>`, still makes the exit status 1; for GitHub's merge it is not a finding to remove,
+and every other line still is. A commit with a `Copied-from` trailer is not read, because the copy check proves its
+files are their public sources: so the reviewer runs the copy check on every such commit. Binary files are read with
+`strings`, as 8-bit
 and as UTF-16 text, in every commit of the branch, because a blob a later commit fixes is still pushed with the earlier
 one. A finding is removed from every unpushed commit that holds it, by rewriting that unpushed history, before the first
 push. Commits on a public branch are public for good: once pushed, the coordinator is told at once.
