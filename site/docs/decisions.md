@@ -99,6 +99,36 @@ What the coordinator adds (coordinator):
   How: plan entries 6a and 7b. The question had been recorded as a condition of entry 6, not as a row of Open for
   Kane, so rule 1 of [questions for Kane](rules.md#questions-for-kane) was skipped for it; its options are above.
 
+His answer of 18 December 2026 to the question asked after the independent review of entry 6a found, in its Note N4,
+other people's details in seven of the project pictures 6a copied
+([the review](https://github.com/KaneNguyen03/kanenguyen-site/pull/7#pullrequestreview-6402636971)). The question is
+the coordinator's wording, as it was put to him; the choice is Kane's.
+
+| #   | Date        | Question (the coordinator's)                                                        | Kane's choice      | English gloss    |
+| --- | ----------- | ----------------------------------------------------------------------------------- | ------------------ | ---------------- |
+| K18 | 18 Dec 2026 | "Bảy ảnh dự án có chi tiết của người khác: xử lý thế nào trước khi trang mới lên?"  | "Làm mờ hoặc thay" | Blur or replace. |
+
+The question in English: seven project pictures hold other people's details: what happens to them before the new
+site goes live? It was asked on the project's tracking item on 18 December 2026. The option he picked read, in
+English: an agent blurs the places with names, addresses and client lists, and he sees the pictures before the merge.
+The other options shown with it, and whether the coordinator recommended one, are not recorded on this page; the
+coordinator, who asked, can add them.
+
+What the coordinator adds (coordinator):
+
+- K18: the seven are `ipa.webp`, `fams.jpg`, `azuno.webp`, `everytalk.png`, `Claritas.webp`, `bmcms.webp` and
+  `tropical-phim.webp`, in `apps/portfolio/src/kane/assets/`. How: plan entry 13. A light blur can be undone, so
+  "blur" is done so that nothing can be read back: text under a solid block, a face under a coarse mosaic. Entry 13
+  cannot merge before Kane has seen each picture before and after and said yes: the option's "he sees the pictures
+  before the merge".
+- "Replace": no replacement picture exists, and one would be new content of Kane's, such as a new screenshot of his
+  own project. If he gives one, a `docs(plan)` pull request names it in entry 13 before that entry is built.
+- The question had not been written as a row of Open for Kane first, so rule 1 of
+  [questions for Kane](rules.md#questions-for-kane) was skipped for it, as for K17.
+- What K18 does not reach: the pictures as they were copied stay public in this repository's history (6a's copy
+  commit, `fdbaf9ad`), on his current site until 11 retires its hosting, and in that site's public repository, which
+  no entry of this plan changes.
+
 ### The Free-plan test's records, 17 Dec 2026
 
 Entry 5 ran on 17 December 2026, from 02:34 to 05:13 UTC, with the checkout's Wrangler 4.145.0 and on the
@@ -218,6 +248,10 @@ Other people's details on that site are not his to publish and are not on this l
 names, positions and email addresses in `references`, in the same data files. Kane chose to leave them out altogether
 (K17). The [private-detail scan](rules.md#evidence) allows the first item in hand-written lines of his own pages; the
 scan does not look for the others.
+
+Nor are the details of other people and organisations that seven of his project pictures show: client lists, contact
+addresses, people's names and a username, a test environment's host, an actor's face. K18 says what happens to them,
+and plan entry 13 does it. The scan cannot find them: it does not read text drawn in a picture.
 
 ## Open for Kane
 
