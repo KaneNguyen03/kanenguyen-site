@@ -18,6 +18,10 @@ export function isActivePath(to: string, path: string): boolean {
     return path === to || path.startsWith(`${to}/`);
 }
 
+export function useLocation(): { pathname: string } {
+    return { pathname: window.location.pathname };
+}
+
 export function Link({ to, children, ...rest }: LinkProps) {
     return (
         <a href={to} {...rest}>
