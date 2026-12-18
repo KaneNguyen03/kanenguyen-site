@@ -19,7 +19,7 @@ const attrs = (tag) =>
 const tags = (html, name) => [...html.matchAll(new RegExp(`<${name}\\b[^>]*>`, 'gi'))].map(([tag]) => attrs(tag));
 const offsiteLoads = (css) =>
     [
-        ...[...css.matchAll(/@import\s+(?:url\()?\s*["']?([^"')\s;]+)/gi)].map((m) => m[1]),
+        ...[...css.matchAll(/@import\s*(?:url\()?\s*["']?([^"')\s;]+)/gi)].map((m) => m[1]),
         ...[...css.matchAll(/@font-face\s*{[^}]*}/gi)].flatMap(([face]) =>
             [...face.matchAll(/url\(\s*["']?([^"')]+)/gi)].map((m) => m[1]),
         ),
