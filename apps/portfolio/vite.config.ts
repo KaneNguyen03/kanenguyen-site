@@ -1,4 +1,5 @@
 import react from '@vitejs/plugin-react';
+import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { defineConfig, Plugin } from 'vite';
@@ -9,11 +10,19 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 const BYPASS_PATHS = ['/api', '/s/', '/__bootstrap__'];
 
-/**
- * SPA fallback plugin – ensures that any non‑API request that expects HTML
- * serves `index.html`. This enables proper client‑side routing on page reloads
- * (F5) or direct navigation to nested routes.
- */
+const kaneIconsDir = fs.realpathSync(path.resolve(__dirname, 'node_modules/lucide-react-kane'));
+
+function kaneIcons(): Plugin {
+    return {
+        name: 'kane-icons',
+        enforce: 'pre',
+        resolveId(source, importer, options) {
+            if (source !== 'lucide-react' || !importer?.includes('/src/kane/')) return null;
+            return this.resolve('lucide-react-kane', importer, { ...options, skipSelf: true });
+        },
+    };
+}
+
 function spaFallback(): Plugin {
     return {
         name: 'spa-fallback',
@@ -25,9 +34,8 @@ function spaFallback(): Plugin {
                 // Strip query/fragment and check for a file extension
                 const pathname = url.split(/[?#]/)[0];
                 const isFile = pathname.includes('.');
-                // If it's not a file and the client expects HTML, rewrite to index.html
                 if (!isFile && req.headers.accept?.includes('text/html')) {
-                    req.url = '/index.html';
+                    req.url = pathname === '/' ? '/index.html' : '/app.html';
                 }
                 next();
             });
@@ -48,6 +56,7 @@ export default defineConfig(({ command }) => ({
             // Enable the new JSX runtime and fast refresh
             jsxRuntime: 'automatic',
         }),
+        kaneIcons(),
         spaFallback(),
     ],
     resolve: {
@@ -99,18 +108,22 @@ export default defineConfig(({ command }) => ({
         target: 'esnext',
         // Smaller chunks improve caching and initial load
         chunkSizeWarningLimit: 1500,
-        assetsInlineLimit: 96 * 1024, // 96 KB – keep small assets inlined
+        assetsInlineLimit: (file: string, content: Buffer) =>
+            !/\.woff2?$/.test(file) && content.length < (file.includes('/src/kane/') ? 4 * 1024 : 96 * 1024),
         cssCodeSplit: true,
         // Enable module preload polyfill for better HTTP/2 performance
         modulePreload: { polyfill: true },
         commonjsOptions: { transformMixedEsModules: true },
         rollupOptions: {
+            input: { index: path.resolve(__dirname, 'index.html'), app: path.resolve(__dirname, 'app.html') },
             output: {
-                manualChunks: {
-                    // A manualChunks entry here would get modulepreload-ed into index.html on every page
-                    // So keep only the most important libraries in a separate chunk for caching and performance
-                    tanstack: ['@tanstack/react-query', '@tanstack/react-query-devtools', '@tanstack/react-router'],
-                    ottaeditor: ['@ottabase/ottaeditor'],
+                manualChunks(id: string) {
+                    if (/node_modules\/@tanstack\/(react-query|react-query-devtools|react-router)\//.test(id)) return 'tanstack';
+                    if (id.includes('/packages/ottaeditor/')) return 'ottaeditor';
+                    if (/node_modules\/(react|react-dom|scheduler|clsx|tailwind-merge)\//.test(id)) return 'vendor';
+                    if (id.includes('vite/preload-helper')) return 'vendor';
+                    if (id.startsWith(kaneIconsDir)) return 'icons';
+                    return undefined;
                 },
             },
             onwarn(warning) {

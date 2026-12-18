@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
+    ensureAppBrandDefaults,
     ensurePersonalOrganization,
     provisionDefaultOrganizationForUser,
     signupRoleFallbacks,
@@ -178,6 +179,22 @@ describe('provisionDefaultOrganizationForUser', () => {
 
         expect(user.assignRole).toHaveBeenCalledWith('owner-role', undefined, 'org-1');
         expect(mocks.organizationDelete).not.toHaveBeenCalled();
+    });
+});
+
+describe('ensureAppBrandDefaults', () => {
+    it('creates the kit with every typography role and no font link, so the fonts come from the site (K16)', async () => {
+        vi.clearAllMocks();
+        mocks.brandKitFirst.mockResolvedValue(null);
+        mocks.brandKitCreate.mockResolvedValue(model({ id: 'brand-kit-1' }));
+        mocks.mappingWhere.mockResolvedValue([]);
+
+        await ensureAppBrandDefaults('Portfolio', 'portfolio');
+
+        expect(mocks.brandKitCreate).toHaveBeenCalledTimes(1);
+        expect(JSON.parse(mocks.brandKitCreate.mock.calls[0][0].tokensJson)).toEqual({
+            typography: { heading: { url: '' }, body: { url: '' }, handwriting: { url: '' }, mono: { url: '' } },
+        });
     });
 });
 
