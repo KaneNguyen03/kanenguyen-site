@@ -10,6 +10,8 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 const BYPASS_PATHS = ['/api', '/s/', '/__bootstrap__'];
 
+const KANE_PAGES = ['about', 'projects', 'experience', 'education'];
+
 const kaneIconsDir = fs.realpathSync(path.resolve(__dirname, 'node_modules/lucide-react-kane'));
 
 function kaneIcons(): Plugin {
@@ -35,7 +37,9 @@ function spaFallback(): Plugin {
                 const pathname = url.split(/[?#]/)[0];
                 const isFile = pathname.includes('.');
                 if (!isFile && req.headers.accept?.includes('text/html')) {
-                    req.url = pathname === '/' ? '/index.html' : '/app.html';
+                    const page = pathname.slice(1);
+                    req.url =
+                        pathname === '/' ? '/index.html' : KANE_PAGES.includes(page) ? `/${page}.html` : '/app.html';
                 }
                 next();
             });
@@ -116,7 +120,11 @@ export default defineConfig(({ command }) => ({
         modulePreload: { polyfill: true },
         commonjsOptions: { transformMixedEsModules: true },
         rollupOptions: {
-            input: { index: path.resolve(__dirname, 'index.html'), app: path.resolve(__dirname, 'app.html') },
+            input: {
+                index: path.resolve(__dirname, 'index.html'),
+                app: path.resolve(__dirname, 'app.html'),
+                ...Object.fromEntries(KANE_PAGES.map((page) => [page, path.resolve(__dirname, `${page}.html`)])),
+            },
             output: {
                 manualChunks(id: string) {
                     if (/node_modules\/@tanstack\/(react-query|react-query-devtools|react-router)\//.test(id)) return 'tanstack';
