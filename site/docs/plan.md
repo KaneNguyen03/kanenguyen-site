@@ -478,7 +478,8 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
   `6a54247`). The projects page shows whatever pictures `main` has when 7a is built: 13 changes seven of them later,
   under the same file names, so the page needs no change for it. The card of `Claritas.webp` keeps its video demo,
   hosted on another site, embedded as on the current site (K19), and 13 still covers its poster, that picture. Nobody
-  has watched the video, and it may show what 13 covers in the poster.
+  has watched the video, and it may show what 13 covers in the poster. Nobody watches it for 7a either: Kane chose to
+  keep it as it is, not to keep it after a look.
 - **Depends on:** 6b.
 - **May touch:** `apps/portfolio/src/kane/**`, `apps/portfolio/about.html`, `apps/portfolio/projects.html`,
   `apps/portfolio/experience.html`, `apps/portfolio/education.html`, `apps/portfolio/public/**`,

@@ -141,7 +141,8 @@ it was put to him; the choice is Kane's.
 | K19 | 18 Dec 2026 | "Video demo nhúng trên thẻ dự án Claritas: trang mới có giữ không?"  | "Giữ như trang hiện tại" | Keep it, as the current site has it. |
 
 The question in English: the video demo embedded on the Claritas project card: does the new site keep it? It was asked
-on 18 December 2026 with these options. The coordinator recommended none, because nobody had watched the video:
+on the project's tracking item on 18 December 2026, with these options. The coordinator recommended none, because
+nobody had watched the video:
 
 | #   | Options shown                                                                                                                                                                                                                                                                      | Recommended |
 | --- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
