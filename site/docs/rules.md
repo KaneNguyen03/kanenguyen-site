@@ -108,6 +108,11 @@ What follows:
 - GitHub refuses the update, because of a conflict: nobody merges by hand or force-pushes; the builder makes a new
   branch from the current `main`, cherry-picks its commits onto it in order, resolving each conflict there, and opens
   a new pull request that names the old one; the coordinator closes the old one, and the new one gets a whole pass.
+- A merge commit fails check 1 or 2, so it is not GitHub's update, or check 4, so it carries a line that may not be
+  public: the head has no pass and cannot get one, the pull request is not merged, and the way on is the same as for a
+  refused update, a new branch from the current `main` with the builder's commits cherry-picked, a new pull request
+  that names the old one, and a whole pass. For a failed check 4 the reviewer reports the finding by commit and kind,
+  never by its text.
 
 ## Questions for Kane
 
