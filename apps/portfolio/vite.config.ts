@@ -46,6 +46,7 @@ function spaFallback(): Plugin {
 export default defineConfig(({ command }) => ({
     // Base URL – keep it relative for most deployments
     base: '/',
+    define: { 'import.meta.env.VITE_SITE_URL': JSON.stringify('https://kanenguyen.com') },
     plugins: [
         tsconfigPaths({
             projects: [path.resolve(__dirname, './tsconfig.json')],
