@@ -40,14 +40,15 @@ Entries that wait for Kane ([Open for Kane](decisions.md#open-for-kane)): 8c can
 start before O1; 10a cannot merge before O4; 10b cannot start before O8, nor merge before O4's thresholds; 10c cannot
 merge before O1, O2 and O9; 11 cannot merge before O5 and O7. O2 and O3 are asked when 8c is briefed, since 8c needs
 them and everything after it waits on 8c. 13 cannot merge before O11, which asks Kane about its pictures once they
-exist, as K18 says he sees them before the merge.
+exist, as K18 says he sees them before the merge. 7a cannot merge before O12, asked when 7a is briefed.
 
 Only the three in step 5, then 12 and 6b, and then 13 with each of 8d to 11, run at the same time: 5 changes no file,
 the "May touch" globs of 12 are disjoint from those of 6a and of 6b, and 13's seven files are outside every glob of 8d
 to 11 ([the check](#checking-the-may-touch-globs)). 13 starts after 8c because every entry from 6b to 8c may touch
-`apps/portfolio/src/kane/`, where its files are, and it has until the cutover to finish, so its wait for Kane holds up
-no other entry. The site goes live in 11, from a `main` on which 13 is merged; the writer's scheduled runs start after
-it.
+`apps/portfolio/src/kane/`, where its files are. It has until 11's first production deploy to finish, so its wait
+for Kane holds up no other entry. That deploy is public at once, at the Worker's `workers.dev` address
+(`apps/portfolio/wrangler.jsonc` does not turn it off), so no build that holds the project pictures is deployed to
+production before 13 is merged. The site goes live in 11; the writer's scheduled runs start after it.
 
 ## Changes to the proposed order
 
@@ -475,7 +476,8 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
   the budget for every entry. Each entry takes Kane's fonts from the site (K16): its script imports 6a's
   `src/kane/fonts.ts`, and its HTML leaves out the Google lines the current `index.html` carries (`:53-55` at
   `6a54247`). The projects page shows whatever pictures `main` has when 7a is built: 13 changes seven of them later,
-  under the same file names, so the page needs no change for it.
+  under the same file names, so the page needs no change for it. The card of `Claritas.webp` embeds a video demo
+  hosted on another site, which may show what 13 covers in that picture; whether it stays is O12.
 - **Depends on:** 6b.
 - **May touch:** `apps/portfolio/src/kane/**`, `apps/portfolio/about.html`, `apps/portfolio/projects.html`,
   `apps/portfolio/experience.html`, `apps/portfolio/education.html`, `apps/portfolio/public/**`,
@@ -589,12 +591,14 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
   pictures, each region below covered so that nothing in it can be read back (K18). Each keeps its file name, format,
   width and height, so no code changes.
   - **What is covered.** Read from the pictures at `6a54247`, which `main` holds blob for blob since 6a. Each is shown
-    on the projects page (7a's; at `6a54247`, `src/pages/ProjectsPage.tsx:115-122`), in the card of the project whose
-    `image` is at the line given, the same in `apps/portfolio/src/kane/data/portfolio.en.ts` and `portfolio.vi.ts`.
+    on the projects page (7a's), in the card of the project whose `image` is at the line given, the same in
+    `apps/portfolio/src/kane/data/portfolio.en.ts` and `portfolio.vi.ts`. At `6a54247`, `src/pages/ProjectsPage.tsx`
+    draws six of them as the card's image (`:115-122`), and `Claritas.webp` as the poster of the card's embedded video
+    demo (`:113-114`), which O12 asks about.
     None is on the home page, whose teaser (6b's `HomeProjectTeaser.tsx`) shows `beinvoice.webp` and two others; its
     fourth project has no picture. A box is `left, top, width, height` in pixels from the picture's top-left corner,
-    with a margin of at least 5 pixels around what it covers: measured on the decoded pixels of `everytalk.png`, by
-    eye at full size on the others.
+    with a margin of at least 5 pixels around what it covers, measured on the decoded pixels: by this page for
+    `everytalk.png` and the face, and by the review of this page for the others.
 
     | Picture                                         | `image` line | What the region holds                                                                           | Box                 | Cover          |
     | ----------------------------------------------- | ------------ | ----------------------------------------------------------------------------------------------- | ------------------- | -------------- |
@@ -608,26 +612,34 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
     |                                                 |              | the chat rooms: room names, one naming a well-known person in full                              | 1096, 270, 256, 214 | solid          |
     | `Claritas.webp`, 1600 × 1138, lossy WebP        | 391          | the company table: four companies' logos, names and street addresses                            | 296, 340, 420, 530  | solid          |
     | `bmcms.webp`, 1600 × 991, lossy WebP            | 313          | the sign-in form: a username shaped as a person's family and given names                        | 366, 362, 150, 36   | solid          |
-    | `tropical-phim.webp`, 1600 × 835, lossy WebP    | 212          | the hero: an actor's face, in a TV series' key art                                              | 520, 84, 400, 160   | mosaic, 80 px  |
+    | `tropical-phim.webp`, 1600 × 835, lossy WebP    | 212          | the hero: an actor's face, in a TV series' key art, from above the hero's top edge to the chin  | 520, 78, 400, 175   | mosaic, 80 px  |
+    |                                                 |              | the chin's lower curve, beside the last letter of the title                                     | 649, 253, 80, 12    | mosaic, 80 px  |
 
     The review's seven are all confirmed, but one of its items needs nothing: `fams.jpg`'s bookmarks bar holds the
-    browser's default bookmarks and a social site's count of zero messages, Kane's own browser and nobody else's
-    detail, as does the same bar in `ipa.webp`. Nothing it missed: `ipa.webp`'s signed-in name is Kane's own, as his
-    share image spells it. Left on purpose, as what their owners publish: an event's public branding, date, venue and
-    organisers in `azuno.webp`; a product's trademark line in `proofn.webp`; the project team's credit line in
+    browser's default bookmarks and a social site's count of zero messages, Kane's own browser and nobody else's detail.
+    `ipa.webp`'s holds more of his own browsing, a timer page, a video page with a notification count and two song
+    chord-sheet pages, and needs nothing for the same reason. Nothing it missed: `ipa.webp`'s signed-in name is Kane's
+    own, as his share image spells it. Left on purpose, as what their owners publish: an event's public branding, date,
+    venue and organisers in `azuno.webp`; a product's trademark line in `proofn.webp`; the project team's credit line in
     `fams.jpg`; the series' title, synopsis and posters in `tropical-phim.webp`; his employer's name and logo, which his
-    own data names. The other eight pictures 6a copied show no one else's detail and stay as they are:
-    `beinvoice.webp`, `moon-rabbit-tea-garden.webp`, `neon-arcade.webp`, `poke.webp`, `proofn.webp` and `uobong.png`
-    (its one text chunk holds an orientation tag), and `og-image.jpg` and `kane-logo.webp` in `apps/portfolio/public/`.
+    own data names. The other eight pictures 6a copied show no one else's detail and stay as they are: `beinvoice.webp`,
+    `moon-rabbit-tea-garden.webp`, `neon-arcade.webp`, `poke.webp`, `proofn.webp` and `uobong.png` (its one text chunk
+    holds an orientation tag), and `og-image.jpg` and `kane-logo.webp` in `apps/portfolio/public/`.
   - **`tropical-phim.webp` (coordinator's proposal).** The picture is the home page of Kane's own film-streaming app.
     Its hero shows a TV series' key art: a photograph of an actor, head and shoulders, behind the app's own title text.
-    Proposed: a mosaic of 80-pixel blocks over the face, above the title text, so that the person cannot be recognised
-    and the app's interface stays as it is. K18's option named names, addresses and client lists, not a face, so the
+    On the decoded pixels the face spans columns 573 to 772, and rows 83, the hero's top edge, to 259, the chin, with a
+    shadow line under it to row 261; rows 78 to 82 show it faintly through the darkened navigation bar, which holds no
+    text there. The title's letters start at row 253 and reach column 651 beside the chin. Proposed: a mosaic of
+    80-pixel blocks over the whole face, in two boxes: one from row 78 to just above the title's letters, and one over
+    the chin to the right of them, which touches only the edge pixels of the title's last letter. The app's interface
+    stays readable. The mosaic hides the face, not who is pictured: the series' title beside it names whose key art it
+    is, and the hair, neck and shoulders stay. K18's option named names, addresses and client lists, not a face, so the
     face is a question of its own, O11 in [Open for Kane](decisions.md#open-for-kane). 13 is built with the mosaic, and
     Kane chooses when he is shown the pictures: the mosaic; a new screenshot of his app that he supplies, in place of
     the picture; or nothing covered, as the art is a studio's published promotion.
   - **How a region is covered.** "Solid" makes the whole box one colour, the mean of its own pixels; "mosaic, 80 px"
-    cuts the box into 80-pixel squares from its top-left corner and makes each one the mean of its own pixels. No light
+    cuts the box into 80-pixel squares from its top-left corner, the last row and column narrower where the box ends,
+    and makes each one the mean of its own pixels. No light
     blur: a mean holds no shape, so no text or face can be read back from it. No pixel outside the boxes is changed
     before encoding. The script decodes each picture to bare pixels and encodes them again, so no metadata survives: no
     EXIF, XMP, ICC profile or text chunk. Encoding: WebP lossy at quality 90 and effort 6; JPEG progressive and 4:2:0,
@@ -640,13 +652,20 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
     and glibc 2.28 or later. Its three JavaScript dependencies are pinned in the same command at the versions its ranges
     start from, each the registry's latest on 18 December 2026, none with an install script: `@img/colour` 1.1.0 (MIT),
     `detect-libc` 2.1.2 (Apache-2.0) and `semver` 7.8.6 (ISC). The builder's brief and the reviewer's both name this
-    install ([rules](rules.md#what-a-builder-may-do-without-asking): any other install is named first). Inside the
-    container, in a scratch folder outside the worktree, never in the repository's `package.json` or lockfile, after
-    saving the script below as `"$tool/pictures.mjs"`, so that `import sharp` finds the scratch folder's copy:
+    install ([rules](rules.md#what-a-builder-may-do-without-asking): any other install is named first), and the
+    container it runs in: one the brief names, with Linux on glibc 2.28 or later (on x64, a CPU with SSE4.2), Node 20.9
+    or later, `git`, and access to the npm registry. In it, a scratch folder outside the worktree, never the
+    repository's `package.json` or lockfile, made first:
 
     ```sh
     tool=$(mktemp -d)
     export tool SITE_SRC
+    ```
+
+    Then the script below is saved as `"$tool/pictures.mjs"`, so that `import sharp` finds the scratch folder's copy,
+    and the rest runs:
+
+    ```sh
     npm install --prefix "$tool" --no-save --no-package-lock --ignore-scripts --no-audit --no-fund \
       sharp@0.35.6 @img/colour@1.1.0 detect-libc@2.1.2 semver@7.8.6
     node -e 'console.log(require(process.argv[1]).versions)' "$tool/node_modules/sharp"
@@ -673,7 +692,7 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
       "everytalk.png": [[1782, 33, 122, 20], [262, 270, 160, 545], [1096, 270, 256, 214]],
       "Claritas.webp": [[296, 340, 420, 530]],
       "bmcms.webp": [[366, 362, 150, 36]],
-      "tropical-phim.webp": [[520, 84, 400, 160, 80]],
+      "tropical-phim.webp": [[520, 78, 400, 175, 80], [649, 253, 80, 12, 80]],
     };
     const Q = { "fams.jpg": 89 };
     const [mode, src, dir, diffs] = process.argv.slice(2);
@@ -715,25 +734,31 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
       }
       const got = await decode(`${dir}/${name}`);
       if (got.info.width !== W || got.info.height !== H || got.info.channels !== C) { fail(`${name}: size changed`); continue; }
+      const [a, m] = [await sharp(`${src}/${name}`).metadata(), await sharp(`${dir}/${name}`).metadata()];
+      console.log(`${name}: ${m.format}${m.isProgressive ? ", progressive" : ""}${m.chromaSubsampling ? `, ${m.chromaSubsampling}` : ""}; ` +
+        `EXIF ${!!m.exif}, XMP ${!!m.xmp}, ICC ${!!m.icc}, text chunks ${m.comments?.length ?? 0}`);
+      if (m.format !== a.format || m.isProgressive !== a.isProgressive || m.chromaSubsampling !== a.chromaSubsampling ||
+        m.exif || m.xmp || m.icc || m.comments?.length) fail(`${name}: format or metadata changed`);
       const ctl = (await decode(await encode(data, info, name))).data;
       boxes.forEach((box, i) => {
         let worst = 1;
         for (const [x0, y0, x1, y1] of blocks(box)) {
           let lo = 1, hi = 0;
-          for (let y = y0 + 8; y < y1 - 8; y++) for (let x = x0 + 8; x < x1 - 8; x++) {
+          const mx = Math.min(8, (x1 - x0 - 1) >> 1), my = Math.min(8, (y1 - y0 - 1) >> 1);
+          for (let y = y0 + my; y < y1 - my; y++) for (let x = x0 + mx; x < x1 - mx; x++) {
             const o = at(x, y), L = 0.2126 * lin(got.data[o]) + 0.7152 * lin(got.data[o + 1]) + 0.0722 * lin(got.data[o + 2]);
             lo = Math.min(lo, L), hi = Math.max(hi, L);
           }
           worst = Math.max(worst, (hi + 0.05) / (lo + 0.05));
         }
-        console.log(`${name} box ${i + 1}: contrast ${worst.toFixed(2)}:1${box[4] ? ", a mosaic: the look decides" : ""}`);
-        if (!box[4] && worst > 1.1) fail(`${name} box ${i + 1}: contrast above 1.10:1`);
+        console.log(`${name} box ${i + 1}: contrast ${worst.toFixed(2)}:1`);
+        if (worst > 1.1) fail(`${name} box ${i + 1}: contrast above 1.10:1`);
       });
       const inBox = (x, y, g) => boxes.some(([l, t, w, h]) => x >= l - g && x < l + w + g && y >= t - g && y < t + h + g);
       const diff = Buffer.alloc(W * H * 3, 128);
       let se1 = 0, se2 = 0, n = 0, most = 0;
       for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
-        const far = !inBox(x, y, 32), inside = inBox(x, y, 0);
+        const far = !inBox(x, y, name.endsWith(".png") ? 0 : 32), inside = inBox(x, y, 0);
         for (let c = 0; c < C; c++) {
           const o = at(x, y) + c, d = Math.abs(got.data[o] - ctl[o]);
           if (c < 3 && !inside) diff[(y * W + x) * 3 + c] = Math.min(255, d * 8);
@@ -786,7 +811,8 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
     this script with sharp 0.35.5, whose mozjpeg and libwebp are the versions 0.35.6 ships), so `Q` sets it to 89. If
     the scan reports a match inside one of the seven, the builder lowers that picture's quality in `Q` by one and runs
     `cover` and the scan again, until none is reported, before the first push; the comment gives the `Q` it used, and
-    the reviewer runs the same. If 85 still holds a match, the builder asks the coordinator.
+    the reviewer runs the same. If 85 still holds a match, the builder asks the coordinator. A match inside
+    `everytalk.png` goes to the coordinator at once: it is lossless, and `Q` changes nothing in it.
   - The pictures, `"$tool/picturecheck.sh"`, run as `bash "$tool/picturecheck.sh"`: every picture 6a copied is
     compared with its source, the seven must differ and the other eight must be the same blob, and the branch changes
     those seven files and nothing else.
@@ -819,15 +845,18 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
     On the same platform the bytes are expected to match: the encoders are deterministic for one version and one set of
     options. The result is recorded; if they differ, the comment names both platforms, and the measures below decide.
   - The measures: `node "$tool/pictures.mjs" measure "$tool/src" apps/portfolio/src/kane/assets "$tool/diff"`, which
-    prints, for each box, the highest contrast inside it, and for each picture how far it moved outside the boxes, and
-    exits 0 only when every bar holds:
-    - inside a solid box, 8 pixels in from its edges, the contrast between its lightest and darkest pixel, by WCAG
-      2.2's relative luminance, is at most 1.10:1. Text needs contrast to be read: WCAG asks 4.5:1 of body text, and
-      no text survives a mean. The ringing a lossy encoder adds where the box meets the page is far below that, and a
-      PNG's box is one colour exactly (1.00:1). The mosaic's blocks are printed, but the look decides it.
-    - outside the boxes grown by 32 pixels, how far the covered picture is from its source, as PSNR, against how far a
-      plain re-encode of the source with the same options is: that is what re-encoding does. A PNG must be the same
-      pixels as its source there (lossless). A JPEG must be the same pixels as the plain re-encode there (largest
+    prints, for each picture, its format and metadata, for each box the highest contrast inside it, and how far the
+    picture moved outside the boxes, and exits 0 only when every bar holds:
+    - each covered file has its source's format, progressive scan and chroma subsampling, and no EXIF, XMP, ICC
+      profile or text chunk, read from the file itself, so this holds on any platform.
+    - inside every block of every box, solid or mosaic, 8 pixels in from its edges (in a block thinner than 17
+      pixels, in to its middle row or column), the contrast between its lightest and darkest pixel, by WCAG 2.2's
+      relative luminance, is at most 1.10:1. Text needs contrast to be read: WCAG asks 4.5:1 of body text, and no text
+      survives a mean. The ringing a lossy encoder adds where a block meets its neighbours is far below that, and a
+      PNG's box is one colour exactly (1.00:1). Whether the face can be recognised stays the reviewer's look.
+    - outside the boxes grown by 32 pixels (for the PNG, outside the boxes themselves), how far the covered picture is
+      from its source, as PSNR, against how far a plain re-encode of the source with the same options is: that is what
+      re-encoding does. A PNG must be the same pixels as its source there (lossless). A JPEG must be the same pixels as the plain re-encode there (largest
       difference 0): it encodes each 16-pixel block on its own at a fixed quality. A WebP must be within 1 dB of the
       plain re-encode: it predicts each block from its neighbours and sets its quantisers from the whole picture, so
       covering a box moves other blocks a little; the bound holds that to noise, and the difference image shows where
@@ -835,17 +864,19 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
 
     Its red runs, in the comment. The sources measured as if covered,
     `node "$tool/pictures.mjs" measure "$tool/src" "$tool/src" "$tool/diff-red"`, print a contrast above 1.10:1 and a
-    `FAIL` line for every solid box, then `pictures: failed`, and exit 1. One picture measured without its box,
+    `FAIL` line for every box, the face's two included, and `FAIL fams.jpg: changed outside the boxes beyond
+    re-encoding`, since a JPEG must equal its plain re-encode there and its source does not: thirteen `FAIL` lines,
+    then `pictures: failed`, and exit 1. One picture measured without its box,
     `RED_UNBOX=bmcms.webp node "$tool/pictures.mjs" measure "$tool/src" apps/portfolio/src/kane/assets "$tool/diff-red"`,
     counts the covered region as outside, prints `FAIL bmcms.webp: changed outside the boxes beyond re-encoding` and
     `pictures: failed`, and exits 1.
   - The reviewer's own look, at full size, at each of the seven before and after: every region in the table is under
     its box, no box leaves part of what it covers, and the face cannot be recognised; and at the seven difference
-    images in `"$tool/diff"` (eight times the difference from the plain re-encode, the boxes grey): nothing outside the
-    boxes but encoder noise, no shape and no text. The builder and the reviewer each copy the sources, the difference
-    images and the `measure` output into the coordinator's evidence folder for the pull request
-    ([rules](rules.md#evidence)), never post them, since they hold the details, and then delete `"$tool"` by its exact
-    path.
+    images in `"$tool/diff"` (eight times the difference from the plain re-encode, the boxes grey): outside the boxes,
+    only faint noise along edges the source already has, such as its text, its lines and the hair's outline, and
+    nothing new, no shape or text the source does not show at that place. The builder and the reviewer each copy the
+    sources, the difference images and the `measure` output into the coordinator's evidence folder for the pull
+    request ([rules](rules.md#evidence)) and never post them, since they hold the details.
   - The built site serves the new files. 6a's home page imports both data files, which import every picture, so the
     build writes each into `dist/assets/` under a hashed name. After `pnpm otta build portfolio`,
     `bash "$tool/builtcheck.sh"`:
@@ -871,21 +902,26 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
     `git -C "$SITE_SRC" show 6a54247:src/assets/ipa.webp > apps/portfolio/dist/assets/red-seed.webp`, then
     `bash "$tool/builtcheck.sh"` stops with `ipa.webp's source is in the build` and exits 1; the builder then deletes
     `apps/portfolio/dist/assets/red-seed.webp` by that exact path. Live, as 6a's live checks run `wrangler dev`, with
-    `B` its address, each of the seven is served as committed; this prints nothing:
+    `B` its address exported, `bash "$tool/livecheck.sh"` shows each of the seven served as committed; it prints
+    nothing and exits 0:
 
     ```sh
     for f in ipa.webp fams.jpg azuno.webp everytalk.png Claritas.webp bmcms.webp tropical-phim.webp; do
       p=$(grep "^$(sha256sum < "apps/portfolio/src/kane/assets/$f" | cut -d' ' -f1) " "$tool/dist.sums" | cut -d' ' -f3-)
-      curl -fsS "$B/${p#apps/portfolio/dist/}" | cmp - "apps/portfolio/src/kane/assets/$f"
+      [ -n "$p" ] || { echo "$f: not in the build"; exit 1; }
+      curl -fsS "$B/${p#apps/portfolio/dist/}" | cmp - "apps/portfolio/src/kane/assets/$f" || exit 1
     done
     ```
+
+  - Last, after every step above, the builder and the reviewer each delete `"$tool"` by its exact path.
 
 - **Leaves:** what is already public. This entry changes what the new site shows: the pictures as they were copied
   stay in this repository's history from 6a's copy commit, `fdbaf9ad`, and on Kane's current site and in its
   repository; 11 retires the current site's hosting (O7), and no entry changes that repository. It covers people's and
   organisations' details, not third-party art: the series' key art around the covered face and the posters in
   `tropical-phim.webp` stay. Pictures a later entry copies are not in it: 7a's About page brings `src/assets/ava.jpg`,
-  a portrait of one person, the page's own.
+  a portrait of one person, the page's own. Nor is the video demo embedded in `Claritas.webp`'s card, which nobody has
+  watched: O12.
 - **Size:** 0 hand-written lines by the count: seven binary files. The comment gives each one's bytes before and after.
 
 ### 9a. `feat(writer-api): key-authenticated drafts and publish, one post a day`
@@ -1017,18 +1053,20 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
   the deploy command, the custom domain in `apps/portfolio/wrangler.jsonc`, moving `kanenguyen.com`'s name servers to
   Cloudflare (only Kane can, at the registrar), switching the writer's schedule on, retiring the old hosting once the
   new site has served as long as O7 says, and rollback for each step (the previous Worker version; the old name servers
-  while the old hosting still exists). Its cutover has a precondition: 13 is merged on `main` (K18). It follows 5's
-  outcome. If the upstream base is more than a month old, an update
+  while the old hosting still exists). Its first production deploy of a build that holds the project pictures, and so
+  everything after it, has a precondition: 13 is merged on `main` (K18). A deploy is public at once, at the Worker's
+  `workers.dev` address, which `apps/portfolio/wrangler.jsonc` does not turn off. It follows 5's outcome. If the
+  upstream base is more than a month old, an update
   (12) lands first.
-- **Depends on:** 10c, and 5's result. **Runs beside:** 13, which must be merged before the cutover.
+- **Depends on:** 10c, and 5's result. **Runs beside:** 13, which must be merged before the first production deploy.
 - **Waits for Kane:** cannot merge before O5 (who deploys) and O7 (when the old hosting goes). O6 is answered: the
   Free plan (K15).
 - **May touch:** `site/docs/runbook.md`, `site/docs/README.md`, `apps/portfolio/wrangler.jsonc`.
 - **Must not change:** every other path.
 - **Verification:** the reviewer follows the runbook on a fresh local database with local flags in place of
   `--remote`, through first setup, the posts' import and the first sign-in; every secret it names is read by the code
-  (`grep`); every forward step has its rollback; the cutover names 13's merge as its precondition. The real run is
-  done by whoever O5 names, after merge.
+  (`grep`); every forward step has its rollback; the first production deploy names 13's merge as its precondition.
+  The real run is done by whoever O5 names, after merge.
 - **Size:** a document, plus a few lines of configuration.
 
 ## Checking the "May touch" globs
