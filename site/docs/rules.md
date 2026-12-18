@@ -72,42 +72,59 @@ are merged with a merge commit, never squashed, so these commits stay separate o
 
 - Each pull request gets one independent reviewer: an agent or person that did not build it and is given the code and
   this plan, not the builder's conclusions.
-- The reviewer repeats the entry's "Verification" on the head commit: every command, and the live scenario.
+- The reviewer repeats the entry's "Verification" on the head commit: every command, and the live scenario, except
+  for the merge commit of an update that keeps a pass ([below](#a-branch-behind-main)).
 - CI passes on the head commit (from pull request 2 on).
 - The coordinator merges once the reviewer has passed the head commit (decision K8). A new push needs a whole new
-  pass, with one exception: the merge commit of an update that passes its checks ([below](#a-branch-behind-main)).
-  Builders and reviewers never merge.
+  pass, with one exception: the merge commit of an update that passes its checks, when its first parent is the very
+  commit that reviewer passed, or a merge commit that kept that pass ([below](#a-branch-behind-main)). Builders and
+  reviewers never merge.
 
 ### A branch behind `main`
 
 `main` takes a pull request only when its branch is up to date. A builder never merges `main` into its branch. After
-the coordinator has updated the branch, the builder takes the update with `git pull --rebase origin <its branch>`
-before any further commit: never a merge, never `git config`, never a force-push.
+the coordinator has updated the branch, the builder commits its work and then takes the update with
+`git pull --rebase origin <its branch>` before its next push: never a merge, never `git config`, never a force-push.
 
 A branch left behind by another merge is brought up to date only by the coordinator, and only with GitHub's "Update
 branch" as "Update with merge commit". "Update with rebase" is never used, since it rewrites the branch. Each update
 adds a merge commit GitHub makes, the only kind a branch may hold. The reviewer checks each merge commit on the
 branch, with its id in `m`, and says in its review what each check printed:
 
-1. GitHub signed it: `gh api repos/KaneNguyen03/kanenguyen-site/commits/$m --jq .commit.verification.verified`
-   prints `true`. The committer's name alone proves nothing: anyone can write `GitHub` there.
+1. GitHub signed it, as its committer: this prints `true` and `GitHub`. The committer's name alone proves nothing:
+   anyone can write `GitHub` there.
+
+   ```sh
+   gh api repos/KaneNguyen03/kanenguyen-site/commits/$m \
+     --jq '[.commit.verification.verified, .commit.committer.name] | @tsv'
+   ```
+
 2. It has two parents: `git log -1 --format=%P $m` prints two commits.
 3. Its changes against its first parent are exactly `main`'s and touch no file of the pull request:
    `cmp <(git diff $m^1 $m) <(git diff $(git merge-base $m^1 $m^2) $m^2)` exits 0. A file changed on both sides
    makes it exit 1, even when GitHub merged the file cleanly.
 4. Its author, committer and message are read: `git log -1 --format='%an <%ae>%n%cn <%ce>%n%B' $m` is written to a
-   file, and the scan runs on that file, as on any file about to be posted. GitHub's own committer address, which
-   every merge GitHub makes carries, is the one line expected there; any other line is a finding.
+   file, and the scan runs on that file, as on any file about to be posted. Of its lines about that file, the one
+   expected is the committer's address, on the file's second line: GitHub's own, which every merge GitHub makes
+   carries. Any other line about the file is a finding. The scan's own `merge commit, not allowed` lines are covered
+   where the rules [describe the scan](#evidence).
 
 What follows:
 
-- The checks pass: the head keeps the pass of its first parent, and the reviewer who gave that pass confirms it in a
-  short review of the new head, with these checks and CI green on that head and nothing else repeated.
+- The checks pass, and the merge's first parent is the very commit that reviewer passed, or a merge commit that kept
+  that pass: the head keeps that pass, and the reviewer who gave it confirms it in a short review of the new head,
+  with these checks, CI green on that head, and `git rev-parse $m^1` printed beside the commit named in the first line
+  of its earlier review, and nothing else repeated.
+- The checks pass, but the merge's first parent is any other commit, such as a fix the builder pushed after the
+  review: the head gets a whole new pass.
+- A pass with conditions is a pass the head keeps only once its conditions are closed; and when the reviewer who gave
+  the pass is gone, a fresh reviewer gives a whole pass.
 - GitHub made the update but check 3 fails, because a file changed on both sides: the head has no pass, and gets a
   whole new pass in which the reviewer reads each file changed on both sides as merged.
 - GitHub refuses the update, because of a conflict: nobody merges by hand or force-pushes; the builder makes a new
-  branch from the current `main`, cherry-picks its commits onto it in order, resolving each conflict there, and opens
-  a new pull request that names the old one; the coordinator closes the old one, and the new one gets a whole pass.
+  branch from the current `main`, cherry-picks its commits onto it in order, resolving each conflict there, except
+  that a commit with a `Generated-by` trailer is made again by its command, not cherry-picked, and opens a new pull
+  request that names the old one; the coordinator closes the old one, and the new one gets a whole pass.
 - A merge commit fails check 1 or 2, so it is not GitHub's update, or check 4, so it carries a line that may not be
   public: the head has no pass and cannot get one, the pull request is not merged, and the way on is the same as for a
   refused update, a new branch from the current `main` with the builder's commits cherry-picked, a new pull request
