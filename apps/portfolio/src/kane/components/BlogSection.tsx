@@ -1,7 +1,7 @@
 import { motion } from "framer-motion";
 import { ArrowRight } from "lucide-react";
 import { memo } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "../router-shim";
 import { useBlogPosts } from "../data/blog";
 import { useTranslation } from "../i18n/useTranslation";
 import { EASING } from "../lib/motion";

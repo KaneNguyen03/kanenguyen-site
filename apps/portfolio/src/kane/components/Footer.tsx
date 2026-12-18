@@ -1,6 +1,6 @@
 import { ArrowUpRight } from "lucide-react";
 import { memo } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "../router-shim";
 import { usePortfolioData } from "../data/portfolio";
 import { useTranslation } from "../i18n/useTranslation";
 import { NAV_ITEMS } from "../lib/navigation";

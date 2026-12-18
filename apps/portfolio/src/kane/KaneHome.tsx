@@ -1,10 +1,10 @@
 import { MotionConfig } from 'framer-motion';
+import Footer from './components/Footer';
 import Header from './components/Header';
-import HeroSection from './components/HeroSection';
-import HomeImpactStats from './components/HomeImpactStats';
 import { LanguageProvider } from './contexts/LanguageContext';
 import { ThemeProvider } from './contexts/ThemeContext';
 import './index.css';
+import HomePage from './pages/HomePage';
 
 export function KaneHome() {
     return (
@@ -21,10 +21,10 @@ export function KaneHome() {
                         <Header />
                         <main id="main" tabIndex={-1} className="flex flex-1 flex-col outline-none">
                             <div className="flex-1">
-                                <HeroSection />
-                                <HomeImpactStats />
+                                <HomePage />
                             </div>
                         </main>
+                        <Footer />
                         <div className="grain" aria-hidden="true" />
                     </div>
                 </LanguageProvider>
