@@ -1,0 +1,55 @@
+import { motion } from "framer-motion";
+import { memo } from "react";
+import { useTranslation } from "../i18n/useTranslation";
+import { EASING } from "../lib/motion";
+import SectionHeading from "./SectionHeading";
+
+const CLUSTERS = [
+	{ layer: "interface", technologies: ["React", "Next.js", "Angular", "TypeScript", "React Query", "Tailwind CSS"] },
+	{ layer: "api", technologies: ["Node.js", "NestJS", "Fastify", "GraphQL", "REST", "WebSockets", "gRPC"] },
+	{ layer: "data", technologies: ["PostgreSQL", "Prisma", "MongoDB", "Redis", "Zod"] },
+	{ layer: "cloud", technologies: ["AWS (EC2, Lambda, SQS)", "Docker", "Cloudflare Workers", "GitHub Actions", "Jenkins"] },
+] as const;
+
+const TechStack = memo(() => {
+	const { t } = useTranslation();
+
+	return (
+		<section className="section-padding pt-0" aria-labelledby="stack-title">
+			<div className="container-width">
+				<SectionHeading id="stack-title" index="04" eyebrow={t.home.stackEyebrow} title={t.home.techStackTitle} subtitle={t.home.techStackSubtitle} />
+				<div className="grid gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">
+					{CLUSTERS.map((cluster, i) => (
+						<motion.div
+							key={cluster.layer}
+							initial={{ opacity: 0, y: 20 }}
+							whileInView={{ opacity: 1, y: 0 }}
+							viewport={{ once: true, margin: "-10% 0px" }}
+							transition={{ duration: 0.8, ease: EASING, delay: i * 0.06 }}
+							className="group"
+						>
+							<h3 className="flex items-center justify-between border-b border-line pb-3 font-mono text-[11px] uppercase tracking-[0.18em] text-muted">
+								<span className="flex items-center gap-2.5">
+									<span aria-hidden="true" className="h-2 w-2 rounded-sm" style={{ background: `var(--layer-${cluster.layer})` }} />
+									{t.home.stackLayers[cluster.layer].label}
+								</span>
+								<span className="text-faint">{String(cluster.technologies.length).padStart(2, "0")}</span>
+							</h3>
+							<ul className="mt-4 space-y-1.5">
+								{cluster.technologies.map((tech) => (
+									<li key={tech} className="display text-xl leading-snug text-ink/80 transition-colors duration-300 hover:text-accent group-hover:text-ink">
+										{tech}
+									</li>
+								))}
+							</ul>
+						</motion.div>
+					))}
+				</div>
+			</div>
+		</section>
+	);
+});
+
+TechStack.displayName = "TechStack";
+
+export default TechStack;
