@@ -138,7 +138,6 @@ export interface Strings {
 		sendMessage: string;
 		sending: string;
 		contactInfoHeading: string;
-		referencesHeading: string;
 		emailLabel: string;
 		phoneLabel: string;
 		locationLabel: string;
@@ -385,7 +384,6 @@ export const strings: Record<Language, Strings> = {
 			sendMessage: "Send Message",
 			sending: "Sending...",
 			contactInfoHeading: "Contact Information",
-			referencesHeading: "References",
 			emailLabel: "Email",
 			phoneLabel: "Phone",
 			locationLabel: "Location",
@@ -663,7 +661,6 @@ export const strings: Record<Language, Strings> = {
 			sendMessage: "Gửi lời nhắn",
 			sending: "Đang gửi...",
 			contactInfoHeading: "Thông Tin Liên Hệ",
-			referencesHeading: "Người Tham Chiếu",
 			emailLabel: "Email",
 			phoneLabel: "Điện thoại",
 			locationLabel: "Địa điểm",

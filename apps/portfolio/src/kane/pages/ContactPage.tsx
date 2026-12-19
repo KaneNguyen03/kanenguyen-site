@@ -59,7 +59,7 @@ const SubmitButton = ({ t }: { t: Strings["contact"] }) => {
 };
 
 const ContactPage = () => {
-  const { personalInfo, references } = usePortfolioData();
+  const { personalInfo } = usePortfolioData();
   const { t } = useTranslation();
   const submitContactForm = useCallback(
     (prevState: FormState, formData: FormData) =>
@@ -123,20 +123,6 @@ const ContactPage = () => {
               </dl>
             </section>
 
-            <section aria-labelledby="references-title">
-              <h2 id="references-title" className="eyebrow border-t border-line pt-4">{t.contact.referencesHeading}</h2>
-              <ul className="mt-4">
-                {references.map((ref) => (
-                  <li key={ref.email} className="border-b border-line py-4">
-                    <p className="display text-xl">{ref.name}</p>
-                    <p className="mt-0.5 font-mono text-[11px] uppercase tracking-[0.14em] text-muted">{ref.position}</p>
-                    <a href={`mailto:${ref.email}`} className="link-underline mt-2 inline-block break-all text-sm text-accent">
-                      {ref.email}
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </section>
           </div>
         </div>
       </div>
