@@ -216,7 +216,7 @@ const MOTE_VERTEX = `
 		gl_Position = projectionMatrix * mv;
 		float spark = step(0.94, aSeed);
 		gl_PointSize = uSize * (0.55 + aSeed * 0.9 + spark * 1.2) / -mv.z;
-		float edge = smoothstep(0.0, 0.18, (p.y + uHeight * 0.42) / uHeight) * smoothstep(1.0, 0.7, (p.y + uHeight * 0.42) / uHeight);
+		float edge = smoothstep(0.0, 0.18, (p.y + uHeight * 0.42) / uHeight) * (1.0 - smoothstep(0.7, 1.0, (p.y + uHeight * 0.42) / uHeight));
 		float twinkle = 0.65 + 0.35 * sin(uTime * (1.2 + aSeed * 2.0) + aSeed * 90.0);
 		vAlpha = edge * twinkle * (0.45 + spark * 1.6);
 	}
@@ -230,7 +230,7 @@ const MOTE_FRAGMENT = `
 	void main() {
 		vec2 d = gl_PointCoord - 0.5;
 		float r = length(d);
-		float disc = smoothstep(0.5, 0.0, r);
+		float disc = 1.0 - smoothstep(0.0, 0.5, r);
 		gl_FragColor = vec4(vColor * uGain, disc * disc * vAlpha * uOpacity);
 		#include <tonemapping_fragment>
 		#include <colorspace_fragment>
