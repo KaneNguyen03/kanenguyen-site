@@ -57,6 +57,8 @@
 	--stage-mid: #f3f6fa;
 	--stage-lo: #e2e8f0;
 	--halo-opacity: 0.5;
+	--gallery-hi: #f1f5f9;
+	--gallery-lo: #d9e1ec;
 }
 
 .dark {
@@ -84,6 +86,8 @@
 	--stage-mid: #0a1426;
 	--stage-lo: #030712;
 	--halo-opacity: 0.55;
+	--gallery-hi: #111c36;
+	--gallery-lo: #040915;
 }
 
 @theme inline {
@@ -224,6 +228,10 @@
 			radial-gradient(45% 32% at 92% 52%, color-mix(in srgb, var(--layer-api) 34%, transparent), transparent 70%);
 		filter: blur(36px);
 		opacity: var(--halo-opacity);
+	}
+
+	.gallery-stage {
+		background: radial-gradient(130% 95% at 50% 28%, var(--gallery-hi), var(--gallery-lo));
 	}
 
 	.chip {
