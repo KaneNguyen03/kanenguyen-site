@@ -481,7 +481,7 @@ export function createStack(options: StackOptions): StackHandle | null {
 		Object.assign(packets[i], { lane: i % LANES.length, t: (i * 0.37) % 1, speed: 0.16 + (i % 3) * 0.04, down: i % 2 === 0, active: true });
 	}
 
-	let composer: EffectComposer | null = null;
+	let composer = null as EffectComposer | null;
 	let bloom: UnrealBloomPass | null = null;
 	const ensureComposer = () => {
 		if (composer || compact) return;
@@ -927,6 +927,10 @@ export function createStack(options: StackOptions): StackHandle | null {
 	canvas.addEventListener("webglcontextlost", onContextLost);
 
 	for (let i = 0; i < 90; i++) step(1 / 30);
+	if (composer) {
+		resize();
+		composer.render();
+	}
 	let disposed = false;
 	const begin = () => {
 		if (disposed) return;
