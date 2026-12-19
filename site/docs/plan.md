@@ -72,7 +72,7 @@ production before 13 is merged. The site goes live in 11; the writer's scheduled
   gallery in Selected Work (Depth Gallery), two of the three samples his answers name. `samples:` in these pages is
   the samples' folder in the coordinator's evidence folder on the build server: their `report.md`, each one's patch
   against `main` at `343f25e`, its `checks/`, `stills/` and `clips/`, and the harness in `tools/`. Not in this
-  repository.
+  repository. The coordinator keeps it unchanged until 15b merges.
   - They come once the pages are ported (7b) and before 8a: each may touch `apps/portfolio/src/kane/`, as every
     entry from 6b to 8c does, so none of them can run beside those. Placed there, 13 still starts after 8c, no entry
     after 13 touches that folder, and the part of the order that runs side by side is as it was.
@@ -577,7 +577,15 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
     - on teardown, the composer and the bloom pass are disposed but the `OutputPass` is not
       (`EffectComposer.dispose()` frees its render targets and copy pass only): dispose it too;
     - in `HeroSection.tsx`, the card's markup is not re-indented under its new wrapper: indent it as the file is, in
-      a commit that changes whitespace only (`git show -w` of it shows no change).
+      a commit that changes whitespace only (`git show -w` of it shows no change);
+    - in the dark scheme the scene draws through `EffectComposer` into a half-float target, but
+      `compileAsync(scene, camera)` (`stackRenderer.ts:740`) warms its programs for the canvas only. In three.js r187
+      a program's key holds the tone mapping and the output colour space, which differ for a render target
+      (`src/renderers/webgl/WebGLPrograms.js:120`, `:183-185`, `:217`), so the first composer frame compiles the
+      tone-mapped materials again, and the passes' shaders, at once: when the scene starts in the dark scheme, and at
+      the first switch from light to dark, a click. Warm the composer path before `ready`: compile with the target
+      bound, or render once into it before the canvas fades in. This is reasoned from three.js r187's source, not
+      measured; check 8 measures it.
 
     Kept on purpose: the `data-scene` and `data-state` attributes the patch adds to the scene's element, which the
     checks below read.
@@ -607,9 +615,18 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
     refuses (`StackScene.tsx:13`), so the harness tells the page it has eight; nothing else is emulated.
     - The harness lacks some of what the checks ask, so the builder copies `samples:tools/` into its scratch folder
       and adds it there: each request's start against `loadEventEnd`, place by place; reduced motion in both schemes;
-      a switch of language; draws counted over the same window as frames; the textures' sizes; one plan with both
-      scenes. The copy and its diff against `samples:tools/` go in the coordinator's evidence folder for the pull
-      request; the reviewer reads that diff and runs the same copy.
+      a switch of language; draws counted over the same window as frames; long tasks from the stack chunk's request
+      until `live`, and after a switch from light to dark; the textures' sizes; check 3's assertion; one plan with
+      both scenes, which gives each an on-screen and an off-screen place (the stack's off-screen place at Selected
+      Work, the gallery's at the top) and the gallery's timing in check 4. The copy and its diff against
+      `samples:tools/` go in the coordinator's evidence folder for the pull request; the reviewer reads that diff and
+      runs the same copy.
+    - 14's parent has no `data-scene`, so checks 4, 5 and 8 use places both builds have: the stack is
+      `section[aria-labelledby="hero-title"] canvas`, as `samples:tools/plans/main.mjs` finds it, its draws are
+      counted under that section's key on both builds, and `contrast.mjs` waits until that canvas is shown (computed
+      opacity 1), not on `[data-scene]`. At 390×844 the only scene is the stack.
+    - The builds, both `wrangler dev` servers and the browser run in the one container the briefs name, as the
+      samples ran, so the harness reaches the servers at `127.0.0.1`.
     - Every figure goes in the comment, the parent's beside the head's; the stills and captures go in the evidence
       folder, and the comment names each file ([rules](rules.md#evidence)). SwiftShader's frame rate moves with the
       build server's load, so counts of draws are compared as 0 or above 0, never as numbers.
@@ -621,10 +638,11 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
        Each chunk loaded after first paint, with its gzipped size.
     2. **Reduced motion** (`reducedMotion: 'reduce'`): a still at 1440×900, at the top and at Selected Work, in each
        scheme; no chunk that holds three.js is requested, and nothing is drawn in 2 seconds at either place.
-    3. **No WebGL** (the harness's `getContext` answers `null` for WebGL): the scene's `data-state` is `still`, and
-       the poster (14) or the stage's active picture (15a, 15b) shows; no error in the console.
+    3. **No WebGL** (the harness's `getContext` answers `null` for WebGL). Asserted: the scene's `data-state` is
+       `still`; the computed opacity of the poster (14) or of the stage's active picture (15a, 15b) is 1, and that of
+       the scene's canvas, where it has one, is 0; no error in the console.
     4. **Stops.** The harness counts draws: it wraps `drawArrays`, `drawElements` and their instanced forms on both
-       WebGL prototypes, and counts them by the nearest `data-scene`. In 2 seconds, at 1440×900 and at 390×844: on
+       WebGL prototypes, and counts them by scene, keyed as above. In 2 seconds, at 1440×900 and at 390×844: on
        screen, above 0; off screen, 0; in a hidden tab, 0 (the harness sets `document.hidden` and sends
        `visibilitychange`, since a headless page is never hidden); visible again, above 0 for the stack. The gallery
        (15b) draws only after something moves, and stops after a number of frames, which in software takes seconds:
@@ -633,8 +651,11 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
     5. **Contrast.** `contrast.mjs` at the samples' six places (the first screen, the hero scrolled, two places in
        Selected Work, the ship loop, the credentials), in each scheme: it reads each visible text's colour, hides the
        text, and takes the worst pixel behind it. On the head, every text the entry adds or restyles, and every text
-       at 4.5:1 or more on the parent, is at 4.5:1 or more. The number of texts, and every text under 4.5:1 on either,
-       go in the comment.
+       at 4.5:1 or more on the parent, is at 4.5:1 or more. Texts are paired as `contrast.mjs` keys them, by line box
+       and its first 40 characters; a text found on the head only is one the entry adds, such as Poke Life v2's card
+       on 15a's stage. In 15b that card's text is drawn into the scene's texture, which check 5 cannot read; it is
+       drawn in `--ink` and `--muted` on `--paper-2`. The number of texts, and every text under 4.5:1 on either, go in
+       the comment.
     6. **Layout shift.** The `layout-shift` entries without recent input, at 1440×900 and at 390×844: the head's CLS
        is within 0.001 of the parent's, and no entry of 0.001 or more starts after the first scene chunk is
        requested. `main`'s early shifts, the second of about 0.0003, move from run to run, and stay under that.
@@ -643,20 +664,21 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
        only inside Selected Work at 1440, and not at all at 390, apart from the live stack's own motion in its card.
     8. **What a graphics card would show, measured instead:** for each scene, the draws per frame (the draws over the
        frames `requestAnimationFrame` gives in the same 2 seconds) and the time per frame as a ratio to the parent's,
-       at the same place, size and scheme (for 15b's gallery, the parent's 2D stage); for 15b, each texture's width
-       and height, and its memory with mipmaps (width × height × 4 × 4/3).
+       at the same place, size and scheme (for 15b's gallery, the parent's 2D stage); the long tasks from the stack
+       chunk's request until `live`, and after a switch from light to dark, head against parent; for 15b, each
+       texture's width and height, and its memory with mipmaps (width × height × 4 × 4/3).
   - **Red runs**, each a change made locally and never committed, shown failing in the comment, then undone with
-    `git checkout --`: the renderer imported statically instead of with `import()`, so check 1 sees three.js before
-    `loadEventEnd` and the budget step fails; `reduceMotion` taken out of the gate in `StackScene.tsx`, so check 2
-    sees three.js requested; `canRunScene` throwing where it finds no WebGL2 context, in place of returning `false`,
-    so check 3 sees an error in the console; the scene's `IntersectionObserver` no longer stopping it, so check 4
+    `git checkout -- <file>`: the renderer imported statically instead of with `import()`, so check 1 sees three.js
+    before `loadEventEnd` and the budget step fails; `reduceMotion` taken out of the gate in `StackScene.tsx`, so
+    check 2 sees three.js requested; `setStill(true)` taken out of `StackScene.tsx`, so `data-state` stays `poster`
+    and check 3 fails; the scene's `IntersectionObserver` no longer stopping it, so check 4
     counts draws off screen; the labels' text in the pills' own colour (`text-paper`), so check 5 lists them; a 40 px
     block added above the card once the scene is live, so check 6 sees a shift after the chunk's request.
 - **Leaves:** the project gallery (15a, 15b); Kane's look on his own devices (11).
-- **Size:** about 610 by the count: the patch's 367 (298 added and 69 removed, by `git apply --numstat`), about 240
-  for the card's re-indent (its 119 lines, each counted once removed and once added), and the dispose. Above 600, the
-  body gives the reason ([rules](rules.md#size)): the re-indent is whitespace only, which `git show -w` shows;
-  without it, about 370.
+- **Size:** about 620 by the count: the patch's 367 (298 added and 69 removed, by `git apply --numstat`), about 240
+  for the card's re-indent (its 119 lines, each counted once removed and once added), the dispose, and about 10 for
+  warming the composer. Above 600, the body gives the reason ([rules](rules.md#size)): the re-indent is whitespace
+  only, which `git show -w` shows; without it, about 380.
 
 ### 15a. `feat(home): Selected Work on a sticky stage beside its texts, on a desktop`
 
@@ -701,8 +723,8 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
   - **What the samples could not test:** a screen reader on the gallery's layout. The builder compares instead the
     accessibility tree of Selected Work at 1440×900 in each language (Playwright's `ariaSnapshot()` of the section),
     the parent's and the head's: the same headings, texts and links in the same order; gone are the three pictures'
-    `alt` text and the title and period on Poke Life v2's card, which the stage hides. A screen reader stays not
-    verified.
+    `alt` text and the title and period on Poke Life v2's card, which the stage hides. A screen reader stays
+    unverified: Kane checks it on his own devices once the site is live (11).
 - **Depends on:** 14. **Runs beside:** none.
 - **May touch:** `apps/portfolio/src/kane/components/HomeProjectTeaser.tsx`,
   `apps/portfolio/src/kane/components/gallery/**`, `apps/portfolio/src/kane/index.css`.
@@ -751,30 +773,46 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
     so nothing shifts when the scene starts.
   - **Prototype shortcuts to replace**, found in the patch:
     - four fixed places: `SPOTS` holds four, and the planes, the camera's curve and its last stop
-      (`SPOTS.length - 1`) come from it, not from the items, so a fifth featured project would get no plane, and
-      with fewer than four the camera stops short of the last place, whose empty plane stays in view beyond the last
-      project. The places, the curve and the last stop follow the number of items;
+      (`SPOTS.length - 1`) come from it, not from the items. A fifth featured project would get no plane, and the
+      scene would never go live: `total` counts every item with a picture, but only four places load one, so
+      `loaded === total` never holds. With fewer than four the camera stops short of the last place, whose empty
+      plane stays in view beyond the last project. The places, the curve, the last stop and `total` follow the
+      planes built, one per item;
     - a picture that fails to load is counted as loaded and leaves its plane empty, while the 2D stage is hidden
-      under the live canvas: it gets the typographic card, as a project without a picture does.
+      under the live canvas: it gets the typographic card, as a project without a picture does;
+    - the card's text is drawn once, from the items the scene was built with, and `WorkGallery` rebuilds the scene
+      only when `itemKey` (each item's `image ?? title`) changes, which a switch of language does not. So after a
+      switch, Poke Life v2's card keeps the old language's period ("2026 (in progress)" against
+      "2026 (đang phát triển)") until the page reloads: repaint the card when an item's text changes, or key the
+      scene on the period too;
+    - `paintPlaceholder` draws the card's title on one line at 170 px with no fitting: "Poke Life v2" fits, but
+      "Moon Rabbit Tea Garden" would overflow the card when the fix above sends a failed picture there. Fit the title
+      to the card.
 
     Kept on purpose: `data-scene` and `data-state` on the stage, which the checks read.
   - **What the samples could not test:** as for 14, the scene on a graphics card, measured instead by check 8; and
     the two scenes on one page, first built here. Kane, on his own devices once the site is live (11): the camera's
-    glide and the pointer at his display's rate, with both scenes on the page; Safari and Firefox; a high-DPI screen.
+    glide and the pointer at his display's rate, with both scenes on the page; Safari and Firefox; a high-DPI screen;
+    a screen reader, which stays unverified until then.
 - **Depends on:** 15a. **Runs beside:** none.
 - **May touch:** `apps/portfolio/src/kane/components/gallery/**`,
   `apps/portfolio/src/kane/components/stack/StackScene.tsx`.
 - **Must not change:** every other path, as 14 lists them, `HomeProjectTeaser.tsx` and `index.css` among them.
 - **Verification:** CI and the size count; 14's three.js checks, all of them, with both scenes on the page; 15a's
-  accessibility tree, again. Its red runs, on the gallery's scene: `galleryRenderer` imported statically (check 1 and
+  accessibility tree, again. In check 7, Poke Life v2's place is also captured after a switch from English to
+  Vietnamese, with the scene live: its card shows the Vietnamese period. The shortcuts' fixes, each shown in the
+  comment: with the harness aborting one picture's request (`page.route`), the scene goes live and that picture's
+  plane shows the card, its title within the card; on a scratch change, never committed, `FEATURED` with three and
+  with five items: the scene goes live, each item has its plane, and the camera stops at the last. Its red runs, on
+  the gallery's scene: `galleryRenderer` imported statically (check 1 and
   the budget step); `GALLERY_QUERY` without its reduced-motion part, so check 2 sees the gallery's chunk requested;
   the stage's pictures kept at opacity 0 when the scene is not live, so check 3 sees no picture; its stop when nothing
   moves and its `IntersectionObserver`'s stop both taken out, since either alone stops it, so check 4 still counts
   draws after 60 seconds idle, and off screen; the stage's counter in the stage's own colour, so check 5 lists it
   over the live canvas; a 40 px block added above the stage once the scene is live (check 6).
 - **Leaves:** Kane's look on his own devices (11).
-- **Size:** about 570: the renderer's 485, `WorkGallery`'s scene about 60, the two exports' 4 (2 added and 2
-  removed), and about 20 for the shortcuts. Near the guide's limit; above 600, the body gives the reason.
+- **Size:** about 590: the renderer's 485, `WorkGallery`'s scene about 60, the two exports' 4 (2 added and 2
+  removed), and about 40 for the shortcuts. Near the guide's limit; above 600, the body gives the reason.
 
 ### 8a. `feat(blog): list and post pages in Kane's look, reading the blog API`
 

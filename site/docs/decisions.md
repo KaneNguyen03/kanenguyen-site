@@ -156,8 +156,9 @@ What the coordinator adds (coordinator):
   repository: the card loads it from the site that hosts it, so neither 13 nor any check here reads it.
 
 His answers of 18 and 19 December 2026 on more three.js for the portfolio, which he had asked for on 18 December 2026:
-"gắn threejs vào portfolio thêm dc k? Tôi cần nó đẹp lung linh hơn ý" (can more three.js go into the portfolio? I need
-it to look more dazzling). The questions are the coordinator's wording, as they were put to him; the choices are Kane's.
+"y nhưng mà gắn threejs vào portfolio thêm dc k? Tôi cần nó đẹp lung linh hơn ý" (yes, but can more three.js go into
+the portfolio? I need it to look more dazzling). The questions are the coordinator's wording, as they were put to him;
+the choices are Kane's.
 
 | #   | Date        | Question (the coordinator's)                           | Kane's choice                      | English gloss                             |
 | --- | ----------- | ------------------------------------------------------ | ---------------------------------- | ----------------------------------------- |
