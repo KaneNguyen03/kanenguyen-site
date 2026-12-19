@@ -481,8 +481,9 @@ export function createStack(options: StackOptions): StackHandle | null {
 		Object.assign(packets[i], { lane: i % LANES.length, t: (i * 0.37) % 1, speed: 0.16 + (i % 3) * 0.04, down: i % 2 === 0, active: true });
 	}
 
-	let composer = null as EffectComposer | null;
+	let composer: EffectComposer | null = null;
 	let bloom: UnrealBloomPass | null = null;
+	let output: OutputPass | null = null;
 	const ensureComposer = () => {
 		if (composer || compact) return;
 		const target = new WebGLRenderTarget(1, 1, { type: HalfFloatType, samples: 4 });
@@ -490,7 +491,8 @@ export function createStack(options: StackOptions): StackHandle | null {
 		composer.addPass(new RenderPass(scene, camera));
 		bloom = new UnrealBloomPass(new Vector2(1, 1), 0.72, 0.62, 0.55);
 		composer.addPass(bloom);
-		composer.addPass(new OutputPass());
+		output = new OutputPass();
+		composer.addPass(output);
 	};
 
 	let palette = PALETTES[options.theme];
@@ -926,10 +928,6 @@ export function createStack(options: StackOptions): StackHandle | null {
 	canvas.addEventListener("webglcontextlost", onContextLost);
 
 	for (let i = 0; i < 90; i++) step(1 / 30);
-	if (composer) {
-		resize();
-		composer.render();
-	}
 	let disposed = false;
 	const begin = () => {
 		if (disposed) return;
@@ -938,7 +936,32 @@ export function createStack(options: StackOptions): StackHandle | null {
 		render();
 		start();
 	};
-	renderer.compileAsync(scene, camera).then(begin, begin);
+	const warmCanvas = () => renderer.compileAsync(scene, camera);
+	const warmComposer = () => {
+		ensureComposer();
+		if (!composer || !bloom || !output) return;
+		// OutputPass sets these defines on its first render: https://github.com/mrdoob/three.js/blob/r187/examples/jsm/postprocessing/OutputPass.js
+		output.material.defines = { SRGB_TRANSFER: "", NEUTRAL_TONE_MAPPING: "" };
+		const quad = new BufferGeometry();
+		quad.setAttribute("position", new BufferAttribute(new Float32Array([-1, 3, 0, -1, -1, 0, 3, -1, 0]), 3));
+		quad.setAttribute("uv", new BufferAttribute(new Float32Array([0, 2, 0, 0, 2, 0]), 2));
+		const passes = new Scene();
+		for (const m of [bloom.materialHighPassFilter, ...bloom.separableBlurMaterials, bloom.compositeMaterial, bloom.blendMaterial, output.material]) passes.add(new Mesh(quad, m));
+		const probe = new WebGLRenderTarget(1, 1, { type: HalfFloatType });
+		renderer.setRenderTarget(probe);
+		const done = Promise.all([renderer.compileAsync(scene, camera), renderer.compileAsync(passes, camera)]);
+		renderer.setRenderTarget(null);
+		return done.finally(() => {
+			probe.dispose();
+			quad.dispose();
+		});
+	};
+	const [first, later] = useBloom ? [warmComposer, warmCanvas] : [warmCanvas, warmComposer];
+	Promise.resolve(first())
+		.then(begin, begin)
+		.then(() => {
+			if (!disposed) later();
+		});
 
 	return {
 		setTheme(theme) {
