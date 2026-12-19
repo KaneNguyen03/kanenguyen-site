@@ -53,6 +53,10 @@
 	--layer-cloud: #92400e;
 	--grid-dot: rgb(15 23 42 / 0.09);
 	--grain-opacity: 0.03;
+	--stage-hi: #ffffff;
+	--stage-mid: #f3f6fa;
+	--stage-lo: #e2e8f0;
+	--halo-opacity: 0.5;
 }
 
 .dark {
@@ -76,6 +80,10 @@
 	--layer-cloud: #fbbf24;
 	--grid-dot: rgb(148 163 184 / 0.13);
 	--grain-opacity: 0.05;
+	--stage-hi: #15244a;
+	--stage-mid: #0a1426;
+	--stage-lo: #030712;
+	--halo-opacity: 0.55;
 }
 
 @theme inline {
@@ -204,6 +212,18 @@
 	.link-underline:hover,
 	.link-underline:focus-visible {
 		background-size: 100% 1px;
+	}
+
+	.stage {
+		background: radial-gradient(120% 95% at 62% 34%, var(--stage-hi), var(--stage-mid) 48%, var(--stage-lo));
+	}
+
+	.stage-halo {
+		background:
+			radial-gradient(45% 32% at 12% 14%, color-mix(in srgb, var(--layer-interface) 40%, transparent), transparent 70%),
+			radial-gradient(45% 32% at 92% 52%, color-mix(in srgb, var(--layer-api) 34%, transparent), transparent 70%);
+		filter: blur(36px);
+		opacity: var(--halo-opacity);
 	}
 
 	.chip {
