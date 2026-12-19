@@ -719,7 +719,6 @@ export function createStack(options: StackOptions): StackHandle | null {
 			const x = (anchor.x * 0.5 + 0.5) * width;
 			const y = (-anchor.y * 0.5 + 0.5) * height;
 			el.style.transform = `translate3d(${Math.min(x + 16, width - lw - 10).toFixed(1)}px, ${(y - 8).toFixed(1)}px, 0)`;
-			el.style.opacity = String(1 - s.dim * 0.15);
 		});
 	};
 
