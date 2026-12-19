@@ -215,127 +215,127 @@ const HeroSection = memo(() => {
 				</motion.div>
 
 				<div className="relative min-w-0 lg:col-span-5">
-				<div aria-hidden="true" className="stage-halo pointer-events-none absolute -inset-x-12 -inset-y-10 -z-10" />
-				<motion.div
-					{...rise(0.2)}
-					className="surface relative min-w-0 overflow-hidden"
-				>
-					<div className="flex min-h-12 items-center border-b border-line px-4 py-2">
-						<h2 className="flex items-center gap-2.5 font-mono text-xs uppercase tracking-[0.14em] text-ink">
-							<span aria-hidden="true" className="flex gap-1">
-								{STACK_LAYERS.map((k) => (
-									<span
-										key={k}
-										className="h-2 w-2 rounded-full"
-										style={{ background: `var(--layer-${k})` }}
-									/>
-								))}
-							</span>
-							{t.home.stackTitle}
-						</h2>
-					</div>
-
-					<div className="relative">
-						<StackScene
-							labels={sceneLabels}
-							active={active}
-							paused={paused}
-							progress={scrollYProgress}
-							pingSignal={pingSignal}
-							onLiveChange={setLive}
-							onPick={setSelected}
-							onHover={setHovered}
-							className="stage h-[clamp(280px,72vw,340px)] w-full md:h-[clamp(320px,36vw,430px)]"
-						/>
-						{live && (
-							<div className="absolute bottom-3 left-3 z-10 flex items-center gap-2">
-								{!paused && (
-									<button
-										type="button"
-										onClick={() => setPingSignal((n) => n + 1)}
-										className="inline-flex min-h-11 items-center gap-2 rounded-full border border-line-strong bg-paper/85 px-3.5 font-mono text-[11px] uppercase tracking-[0.12em] text-ink backdrop-blur-sm hover:border-accent hover:text-accent"
-									>
-										<Send size={13} aria-hidden="true" />
-										{t.home.sendRequest}
-									</button>
-								)}
-								<button
-									type="button"
-									aria-pressed={paused}
-									onClick={() => setPaused((p) => !p)}
-									className="inline-flex min-h-11 items-center gap-2 rounded-full border border-line-strong bg-paper/85 px-3.5 font-mono text-[11px] uppercase tracking-[0.12em] text-ink backdrop-blur-sm hover:border-accent hover:text-accent"
-								>
-									{paused ? (
-										<Play size={13} aria-hidden="true" />
-									) : (
-										<Pause size={13} aria-hidden="true" />
-									)}
-									{paused ? t.home.playMotion : t.home.pauseMotion}
-									<span className="sr-only"> {t.home.motionTargetStack}</span>
-								</button>
-							</div>
-						)}
-					</div>
-
-					<div className="border-t border-line">
-						<ul className="grid grid-cols-4">
-							{STACK_LAYERS.map((k, i) => (
-								<li key={k} className={cn(i > 0 && "border-l border-line")}>
-									<button
-										type="button"
-										aria-current={selected === k ? "true" : undefined}
-										onPointerEnter={(e) =>
-											e.pointerType === "mouse" && setHovered(k)
-										}
-										onPointerLeave={() => setHovered(null)}
-										onFocus={() => setHovered(k)}
-										onBlur={() => setHovered(null)}
-										onClick={() => setSelected(k)}
-										className={cn(
-											"relative flex min-h-12 w-full flex-col items-start justify-center gap-0.5 px-3 py-2 text-left transition-colors hover:bg-line",
-											active === k && "bg-line",
-										)}
-									>
+					<div aria-hidden="true" className="stage-halo pointer-events-none absolute -inset-x-12 -inset-y-10 -z-10" />
+					<motion.div
+						{...rise(0.2)}
+						className="surface relative min-w-0 overflow-hidden"
+					>
+						<div className="flex min-h-12 items-center border-b border-line px-4 py-2">
+							<h2 className="flex items-center gap-2.5 font-mono text-xs uppercase tracking-[0.14em] text-ink">
+								<span aria-hidden="true" className="flex gap-1">
+									{STACK_LAYERS.map((k) => (
 										<span
-											aria-hidden="true"
-											className={cn(
-												"absolute inset-x-0 top-0 h-0.5 transition-opacity",
-												active === k ? "opacity-100" : "opacity-0",
-											)}
+											key={k}
+											className="h-2 w-2 rounded-full"
 											style={{ background: `var(--layer-${k})` }}
 										/>
-										<span
-											className="font-mono text-[11px] tracking-[0.12em]"
-											style={{ color: `var(--layer-${k})` }}
+									))}
+								</span>
+								{t.home.stackTitle}
+							</h2>
+						</div>
+
+						<div className="relative">
+							<StackScene
+								labels={sceneLabels}
+								active={active}
+								paused={paused}
+								progress={scrollYProgress}
+								pingSignal={pingSignal}
+								onLiveChange={setLive}
+								onPick={setSelected}
+								onHover={setHovered}
+								className="stage h-[clamp(280px,72vw,340px)] w-full md:h-[clamp(320px,36vw,430px)]"
+							/>
+							{live && (
+								<div className="absolute bottom-3 left-3 z-10 flex items-center gap-2">
+									{!paused && (
+										<button
+											type="button"
+											onClick={() => setPingSignal((n) => n + 1)}
+											className="inline-flex min-h-11 items-center gap-2 rounded-full border border-line-strong bg-paper/85 px-3.5 font-mono text-[11px] uppercase tracking-[0.12em] text-ink backdrop-blur-sm hover:border-accent hover:text-accent"
 										>
-											0{i + 1}
-										</span>
-										<span className="text-sm font-medium text-ink">
-											{t.home.stackLayers[k].label}
-										</span>
+											<Send size={13} aria-hidden="true" />
+											{t.home.sendRequest}
+										</button>
+									)}
+									<button
+										type="button"
+										aria-pressed={paused}
+										onClick={() => setPaused((p) => !p)}
+										className="inline-flex min-h-11 items-center gap-2 rounded-full border border-line-strong bg-paper/85 px-3.5 font-mono text-[11px] uppercase tracking-[0.12em] text-ink backdrop-blur-sm hover:border-accent hover:text-accent"
+									>
+										{paused ? (
+											<Play size={13} aria-hidden="true" />
+										) : (
+											<Pause size={13} aria-hidden="true" />
+										)}
+										{paused ? t.home.playMotion : t.home.pauseMotion}
+										<span className="sr-only"> {t.home.motionTargetStack}</span>
 									</button>
-								</li>
-							))}
-						</ul>
-						<p className="sr-only" aria-live="polite">
-							{`${t.home.stackLayers[selected].label}: ${t.home.stackLayers[selected].proof}`}
-						</p>
-						<div className="min-h-[8.5rem] border-t border-line px-4 py-4">
-							<p
-								className="font-mono text-[11px] uppercase tracking-[0.12em]"
-								style={{ color: `var(--layer-${active})` }}
-							>
-								{layer.tech}
+								</div>
+							)}
+						</div>
+
+						<div className="border-t border-line">
+							<ul className="grid grid-cols-4">
+								{STACK_LAYERS.map((k, i) => (
+									<li key={k} className={cn(i > 0 && "border-l border-line")}>
+										<button
+											type="button"
+											aria-current={selected === k ? "true" : undefined}
+											onPointerEnter={(e) =>
+												e.pointerType === "mouse" && setHovered(k)
+											}
+											onPointerLeave={() => setHovered(null)}
+											onFocus={() => setHovered(k)}
+											onBlur={() => setHovered(null)}
+											onClick={() => setSelected(k)}
+											className={cn(
+												"relative flex min-h-12 w-full flex-col items-start justify-center gap-0.5 px-3 py-2 text-left transition-colors hover:bg-line",
+												active === k && "bg-line",
+											)}
+										>
+											<span
+												aria-hidden="true"
+												className={cn(
+													"absolute inset-x-0 top-0 h-0.5 transition-opacity",
+													active === k ? "opacity-100" : "opacity-0",
+												)}
+												style={{ background: `var(--layer-${k})` }}
+											/>
+											<span
+												className="font-mono text-[11px] tracking-[0.12em]"
+												style={{ color: `var(--layer-${k})` }}
+											>
+												0{i + 1}
+											</span>
+											<span className="text-sm font-medium text-ink">
+												{t.home.stackLayers[k].label}
+											</span>
+										</button>
+									</li>
+								))}
+							</ul>
+							<p className="sr-only" aria-live="polite">
+								{`${t.home.stackLayers[selected].label}: ${t.home.stackLayers[selected].proof}`}
 							</p>
-							<p className="mt-2 text-[15px] leading-relaxed text-ink">
-								{layer.proof}
+							<div className="min-h-[8.5rem] border-t border-line px-4 py-4">
+								<p
+									className="font-mono text-[11px] uppercase tracking-[0.12em]"
+									style={{ color: `var(--layer-${active})` }}
+								>
+									{layer.tech}
+								</p>
+								<p className="mt-2 text-[15px] leading-relaxed text-ink">
+									{layer.proof}
+								</p>
+							</div>
+							<p className="min-h-[3.75rem] border-t border-line px-4 py-3 text-[13px] leading-snug text-muted">
+								{live ? t.home.stackHint : t.home.stackHintStatic}
 							</p>
 						</div>
-						<p className="min-h-[3.75rem] border-t border-line px-4 py-3 text-[13px] leading-snug text-muted">
-							{live ? t.home.stackHint : t.home.stackHintStatic}
-						</p>
-					</div>
-				</motion.div>
+					</motion.div>
 				</div>
 			</div>
 		</section>
