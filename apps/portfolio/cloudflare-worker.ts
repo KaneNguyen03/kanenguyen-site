@@ -13,6 +13,7 @@ import {
 } from './worker/bootstrap';
 import { injectBlogPostSeo } from './worker/lib/blog-seo-inject'; // otta:only ottablog
 import { injectBlogThemeCss } from './worker/lib/blog-theme-inject'; // otta:only ottablog
+import { isAppRoute } from './worker/lib/app-routes';
 import { injectBrandCriticalCSS } from './worker/lib/brand-html-inject';
 import { injectTurnstileSiteKey } from './worker/lib/turnstile';
 import { withD1Counter } from './worker/lib/d1-counter';
@@ -126,9 +127,14 @@ export default withD1Counter({
             let response = await env.OBCF_ASSETS.fetch(createAssetRequest(request));
 
             if (isHtmlRequest(request) && (response.status === 404 || SPA_REDIRECT_STATUSES.has(response.status))) {
-                const indexUrl = new URL(request.url);
-                indexUrl.pathname = '/app';
-                response = await env.OBCF_ASSETS.fetch(createAssetRequest(request, indexUrl));
+                if (isAppRoute(normalizedPathname)) {
+                    const indexUrl = new URL(request.url);
+                    indexUrl.pathname = '/app';
+                    response = await env.OBCF_ASSETS.fetch(createAssetRequest(request, indexUrl));
+                } else if (response.status === 404) {
+                    const notFound = await env.OBCF_ASSETS.fetch(new URL('/404', request.url));
+                    response = new Response(notFound.body, { status: 404, headers: notFound.headers });
+                }
             }
 
             if (isHtmlRequest(request) && response.ok) {
