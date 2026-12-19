@@ -214,9 +214,11 @@ const HeroSection = memo(() => {
 					</motion.ul>
 				</motion.div>
 
+				<div className="relative min-w-0 lg:col-span-5">
+				<div aria-hidden="true" className="stage-halo pointer-events-none absolute -inset-x-12 -inset-y-10 -z-10" />
 				<motion.div
 					{...rise(0.2)}
-					className="surface relative min-w-0 overflow-hidden lg:col-span-5"
+					className="surface relative min-w-0 overflow-hidden"
 				>
 					<div className="flex min-h-12 items-center border-b border-line px-4 py-2">
 						<h2 className="flex items-center gap-2.5 font-mono text-xs uppercase tracking-[0.14em] text-ink">
@@ -243,7 +245,7 @@ const HeroSection = memo(() => {
 							onLiveChange={setLive}
 							onPick={setSelected}
 							onHover={setHovered}
-							className="h-[clamp(280px,72vw,340px)] w-full md:h-[clamp(320px,36vw,430px)]"
+							className="stage h-[clamp(280px,72vw,340px)] w-full md:h-[clamp(320px,36vw,430px)]"
 						/>
 						{live && (
 							<div className="absolute bottom-3 left-3 z-10 flex items-center gap-2">
@@ -334,6 +336,7 @@ const HeroSection = memo(() => {
 						</p>
 					</div>
 				</motion.div>
+				</div>
 			</div>
 		</section>
 	);

@@ -74,6 +74,7 @@ const StackScene = memo(({ labels, active, paused, progress, pingSignal, onLiveC
 		latest.current = { theme, active, paused, onLiveChange, onPick, onHover };
 	});
 	const [live, setLive] = useState(false);
+	const [still, setStill] = useState(false);
 	const [canvasKey, setCanvasKey] = useState(0);
 
 	useEffect(() => {
@@ -99,7 +100,11 @@ const StackScene = memo(({ labels, active, paused, progress, pingSignal, onLiveC
 	useMotionValueEvent(progress, "change", (v) => handleRef.current?.setScroll(v));
 
 	useEffect(() => {
-		if (reduceMotion || !canRunScene()) return;
+		if (reduceMotion || !canRunScene()) {
+			setStill(true);
+			return;
+		}
+		setStill(false);
 		let cancelled = false;
 		const teardown = () => {
 			handleRef.current?.dispose();
@@ -140,7 +145,7 @@ const StackScene = memo(({ labels, active, paused, progress, pingSignal, onLiveC
 	}, [reduceMotion, progress]);
 
 	return (
-		<div ref={containerRef} aria-hidden="true" className={cn("relative overflow-hidden", live && "touch-pan-y touch-pinch-zoom select-none", className)}>
+		<div ref={containerRef} aria-hidden="true" data-scene="stack" data-state={live ? "live" : still ? "still" : "poster"} className={cn("relative overflow-hidden", live && "touch-pan-y touch-pinch-zoom select-none", className)}>
 			<StackPoster
 				labels={labels}
 				active={active}
@@ -158,7 +163,7 @@ const StackScene = memo(({ labels, active, paused, progress, pingSignal, onLiveC
 						labelRefs.current[layer] = el;
 					}}
 					className={cn(
-						"pointer-events-none absolute left-0 top-0 whitespace-nowrap font-mono text-[11px] uppercase leading-4 tracking-[0.16em] text-ink/75 will-change-transform",
+						"pointer-events-none absolute left-0 top-0 whitespace-nowrap rounded bg-paper px-1.5 py-0.5 font-mono text-[11px] uppercase leading-4 tracking-[0.16em] text-ink will-change-transform",
 						live ? "hidden md:block" : "hidden",
 					)}
 				>

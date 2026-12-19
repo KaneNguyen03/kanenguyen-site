@@ -9,18 +9,23 @@ import {
 	DirectionalLight,
 	EdgesGeometry,
 	Group,
+	HalfFloatType,
 	HemisphereLight,
 	InstancedMesh,
 	LineBasicMaterial,
 	LineSegments,
 	Mesh,
 	MeshBasicMaterial,
+	MeshPhysicalMaterial,
 	MeshStandardMaterial,
 	NeutralToneMapping,
 	NormalBlending,
 	Object3D,
 	PerspectiveCamera,
+	Plane,
 	PlaneGeometry,
+	PMREMGenerator,
+	PointLight,
 	Points,
 	PointsMaterial,
 	Raycaster,
@@ -31,9 +36,15 @@ import {
 	Vector2,
 	Vector3,
 	WebGLRenderer,
+	WebGLRenderTarget,
 	type Blending,
 } from "three";
+import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
+import { EffectComposer } from "three/examples/jsm/postprocessing/EffectComposer.js";
+import { OutputPass } from "three/examples/jsm/postprocessing/OutputPass.js";
+import { RenderPass } from "three/examples/jsm/postprocessing/RenderPass.js";
+import { UnrealBloomPass } from "three/examples/jsm/postprocessing/UnrealBloomPass.js";
 import { LAYER_COLORS, STACK_LAYERS, type StackLayer, type StackTheme } from "./types";
 
 export interface StackHandle {
@@ -58,6 +69,10 @@ export interface StackOptions {
 
 interface Palette {
 	body: number;
+	bodyRough: number;
+	bodyMetal: number;
+	clearcoat: number;
+	env: number;
 	module: number;
 	grid: number;
 	gridOpacity: number;
@@ -67,50 +82,79 @@ interface Palette {
 	glowBlend: Blending;
 	underglow: number;
 	edge: number;
+	hdr: number;
 	tint: number;
 	hemiSky: number;
 	hemiGround: number;
 	hemi: number;
 	key: number;
 	rim: number;
+	lamp: number;
+	lampColor: number;
+	moteOpacity: number;
+	moteGain: number;
+	pool: number;
+	bloom: boolean;
 }
 
 const PALETTES: Record<StackTheme, Palette> = {
 	dark: {
-		body: 0x1b2539,
+		body: 0x16264a,
+		bodyRough: 0.32,
+		bodyMetal: 0.72,
+		clearcoat: 0.55,
+		env: 0.32,
 		module: 0x2c3a52,
 		grid: 0x94a3b8,
-		gridOpacity: 0.16,
+		gridOpacity: 0.12,
 		request: 0x4ade80,
 		response: 0x38bdf8,
 		hero: 0xf8fafc,
 		glowBlend: AdditiveBlending,
-		underglow: 0.55,
-		edge: 0.55,
+		underglow: 0.7,
+		edge: 0.6,
+		hdr: 2.4,
 		tint: 0,
 		hemiSky: 0xc7d2fe,
 		hemiGround: 0x0b1120,
-		hemi: 1.1,
-		key: 2.4,
-		rim: 1.6,
+		hemi: 0.7,
+		key: 1.6,
+		rim: 2.2,
+		lamp: 15,
+		lampColor: 0xbfdbfe,
+		moteOpacity: 0.85,
+		moteGain: 1.15,
+		pool: 0.5,
+		bloom: true,
 	},
 	light: {
 		body: 0xffffff,
+		bodyRough: 0.42,
+		bodyMetal: 0.05,
+		clearcoat: 1,
+		env: 0.6,
 		module: 0xe2e8f0,
 		grid: 0x0f172a,
-		gridOpacity: 0.1,
+		gridOpacity: 0.09,
 		request: 0x16a34a,
 		response: 0x0284c7,
 		hero: 0x0f172a,
 		glowBlend: NormalBlending,
-		underglow: 0.28,
-		edge: 0.8,
-		tint: 0.28,
+		underglow: 0.45,
+		edge: 0.85,
+		hdr: 1,
+		tint: 0.45,
 		hemiSky: 0xffffff,
-		hemiGround: 0xcbd5e1,
-		hemi: 1.6,
-		key: 1.8,
+		hemiGround: 0xb6c2d2,
+		hemi: 0.85,
+		key: 2.4,
 		rim: 0.6,
+		lamp: 9,
+		lampColor: 0xffffff,
+		moteOpacity: 0.65,
+		moteGain: 0.7,
+		pool: 0.22,
+		bloom: false,
 	},
 };
 
@@ -129,43 +173,69 @@ const MAX_PACKETS = 20;
 const damp = (current: number, target: number, rate: number, dt: number) =>
 	current + (target - current) * (1 - Math.exp(-rate * dt));
 
-function packetTexture(): CanvasTexture {
-	const size = 64;
+function radialTexture(stops: Array<[number, string]>, size = 128, core = 0): CanvasTexture {
 	const canvas = document.createElement("canvas");
 	canvas.width = canvas.height = size;
 	const ctx = canvas.getContext("2d");
 	if (ctx) {
-		const g = ctx.createRadialGradient(32, 32, 0, 32, 32, 32);
-		g.addColorStop(0, "rgba(255,255,255,0.85)");
-		g.addColorStop(0.3, "rgba(255,255,255,0.35)");
-		g.addColorStop(1, "rgba(255,255,255,0)");
+		const h = size / 2;
+		const g = ctx.createRadialGradient(h, h, 0, h, h, h);
+		for (const [at, color] of stops) g.addColorStop(at, color);
 		ctx.fillStyle = g;
 		ctx.fillRect(0, 0, size, size);
-		ctx.fillStyle = "#fff";
-		ctx.fillRect(26, 26, 12, 12);
+		if (core) {
+			ctx.fillStyle = "#fff";
+			ctx.fillRect(h - core / 2, h - core / 2, core, core);
+		}
 	}
 	const tex = new CanvasTexture(canvas);
 	tex.colorSpace = SRGBColorSpace;
 	return tex;
 }
 
-function glowTexture(): CanvasTexture {
-	const size = 128;
-	const canvas = document.createElement("canvas");
-	canvas.width = canvas.height = size;
-	const ctx = canvas.getContext("2d");
-	if (ctx) {
-		const g = ctx.createRadialGradient(64, 64, 0, 64, 64, 64);
-		g.addColorStop(0, "rgba(255,255,255,1)");
-		g.addColorStop(0.45, "rgba(255,255,255,0.35)");
-		g.addColorStop(1, "rgba(255,255,255,0)");
-		ctx.fillStyle = g;
-		ctx.fillRect(0, 0, size, size);
+const MOTE_VERTEX = `
+	attribute float aSeed;
+	uniform float uTime;
+	uniform float uLift;
+	uniform float uSize;
+	uniform float uHeight;
+	uniform vec3 uColors[4];
+	varying vec3 vColor;
+	varying float vAlpha;
+	void main() {
+		vec3 p = position;
+		float speed = 0.05 + aSeed * 0.09;
+		p.y = mod(p.y + uTime * speed + uLift * (0.6 + aSeed), uHeight) - uHeight * 0.42;
+		float a = uTime * (0.15 + aSeed * 0.2) + aSeed * 40.0;
+		p.x += sin(a) * 0.18;
+		p.z += cos(a * 0.8) * 0.18;
+		float band = clamp((1.6 - p.y) / 3.6 * 3.0, 0.0, 3.0);
+		int i = int(floor(band));
+		vColor = mix(uColors[i], uColors[min(i + 1, 3)], fract(band));
+		vec4 mv = modelViewMatrix * vec4(p, 1.0);
+		gl_Position = projectionMatrix * mv;
+		float spark = step(0.94, aSeed);
+		gl_PointSize = uSize * (0.55 + aSeed * 0.9 + spark * 1.2) / -mv.z;
+		float edge = smoothstep(0.0, 0.18, (p.y + uHeight * 0.42) / uHeight) * smoothstep(1.0, 0.7, (p.y + uHeight * 0.42) / uHeight);
+		float twinkle = 0.65 + 0.35 * sin(uTime * (1.2 + aSeed * 2.0) + aSeed * 90.0);
+		vAlpha = edge * twinkle * (0.45 + spark * 1.6);
 	}
-	const tex = new CanvasTexture(canvas);
-	tex.colorSpace = SRGBColorSpace;
-	return tex;
-}
+`;
+
+const MOTE_FRAGMENT = `
+	uniform float uOpacity;
+	uniform float uGain;
+	varying vec3 vColor;
+	varying float vAlpha;
+	void main() {
+		vec2 d = gl_PointCoord - 0.5;
+		float r = length(d);
+		float disc = smoothstep(0.5, 0.0, r);
+		gl_FragColor = vec4(vColor * uGain, disc * disc * vAlpha * uOpacity);
+		#include <tonemapping_fragment>
+		#include <colorspace_fragment>
+	}
+`;
 
 interface Packet {
 	lane: number;
@@ -218,18 +288,26 @@ export function createStack(options: StackOptions): StackHandle | null {
 		return item;
 	};
 
+	const pmrem = new PMREMGenerator(renderer);
+	const room = new RoomEnvironment();
+	const envMap = track(pmrem.fromScene(room, 0.04).texture);
+	room.dispose();
+	pmrem.dispose();
+	scene.environment = envMap;
+
 	const hemi = new HemisphereLight(0xffffff, 0x000000, 1);
 	const key = new DirectionalLight(0xffffff, 1);
 	key.position.set(-4, 8, 6);
 	const rim = new DirectionalLight(0x93c5fd, 1);
 	rim.position.set(5, 3, -6);
-	scene.add(hemi, key, rim);
+	const lamp = new PointLight(0xffffff, 1, 0, 2);
+	scene.add(hemi, key, rim, lamp);
 
 	const bodyGeo = track(new RoundedBoxGeometry(SLAB, SLAB_H, SLAB, 3, 0.07));
 	const edgeGeo = track(new EdgesGeometry(new BoxGeometry(SLAB + 0.02, SLAB_H + 0.02, SLAB + 0.02)));
 	const glowGeo = track(new PlaneGeometry(SLAB * 1.9, SLAB * 1.9));
-	const glowTex = track(glowTexture());
-	const bodyMat = track(new MeshStandardMaterial({ roughness: 0.62, metalness: 0.08 }));
+	const glowTex = track(radialTexture([[0, "rgba(255,255,255,1)"], [0.45, "rgba(255,255,255,0.35)"], [1, "rgba(255,255,255,0)"]]));
+	const bodyMat = track(new MeshPhysicalMaterial({ clearcoat: 1, clearcoatRoughness: 0.3 }));
 
 	const moduleGeos = {
 		panel: track(new BoxGeometry(0.78, 0.05, 0.5)),
@@ -279,9 +357,9 @@ export function createStack(options: StackOptions): StackHandle | null {
 		const group = new Group();
 		const body = new Mesh(bodyGeo, bodyMat);
 		body.userData.layer = layer;
-		const edgeMat = track(new LineBasicMaterial({ transparent: true, depthWrite: false }));
+		const edgeMat = track(new LineBasicMaterial({ transparent: true, depthWrite: false, toneMapped: false }));
 		const edges = new LineSegments(edgeGeo, edgeMat);
-		const moduleMat = track(new MeshStandardMaterial({ roughness: 0.5, metalness: 0.1, emissiveIntensity: 0.35 }));
+		const moduleMat = track(new MeshStandardMaterial({ roughness: 0.4, metalness: 0.2, emissiveIntensity: 0.35 }));
 		const { geo, at } = layout[layer];
 		const modules = new InstancedMesh(geo, moduleMat, at.length);
 		at.forEach(([x, y, z], i) => {
@@ -323,34 +401,73 @@ export function createStack(options: StackOptions): StackHandle | null {
 	grid.rotation.x = -Math.PI / 2;
 	rig.add(grid);
 
-	const packetTex = track(packetTexture());
+	const poolMat = track(new MeshBasicMaterial({ map: glowTex, transparent: true, depthWrite: false, opacity: 0 }));
+	const pool = new Mesh(track(new PlaneGeometry(9, 9)), poolMat);
+	pool.rotation.x = -Math.PI / 2;
+	rig.add(pool);
+
+	const MOTES = compact ? 480 : 1800;
+	const HEIGHT = 5.4;
+	const motePos = new Float32Array(MOTES * 3);
+	const moteSeed = new Float32Array(MOTES);
+	for (let i = 0; i < MOTES; i++) {
+		const r = 0.6 + Math.sqrt(Math.random()) * 3.4;
+		const a = Math.random() * Math.PI * 2;
+		motePos.set([Math.cos(a) * r, Math.random() * HEIGHT, Math.sin(a) * r], i * 3);
+		moteSeed[i] = Math.random();
+	}
+	const moteGeo = track(new BufferGeometry());
+	moteGeo.setAttribute("position", new BufferAttribute(motePos, 3));
+	moteGeo.setAttribute("aSeed", new BufferAttribute(moteSeed, 1));
+	const moteMat = track(
+		new ShaderMaterial({
+			transparent: true,
+			depthWrite: false,
+			uniforms: {
+				uTime: { value: 0 },
+				uLift: { value: 0 },
+				uSize: { value: 30 },
+				uHeight: { value: HEIGHT },
+				uOpacity: { value: 1 },
+				uGain: { value: 1 },
+				uColors: { value: STACK_LAYERS.map(() => new Color()) },
+			},
+			vertexShader: MOTE_VERTEX,
+			fragmentShader: MOTE_FRAGMENT,
+		}),
+	);
+	const motes = new Points(moteGeo, moteMat);
+	motes.frustumCulled = false;
+	scene.add(motes);
+
+	const packetTex = track(radialTexture([[0, "rgba(255,255,255,0.85)"], [0.3, "rgba(255,255,255,0.35)"], [1, "rgba(255,255,255,0)"]], 64, 12));
 	const packetGeo = track(new BufferGeometry());
 	const packetPos = new Float32Array(MAX_PACKETS * 3);
 	const packetCol = new Float32Array(MAX_PACKETS * 3);
 	packetGeo.setAttribute("position", new BufferAttribute(packetPos, 3));
 	packetGeo.setAttribute("color", new BufferAttribute(packetCol, 3));
 	const packetMat = track(
-		new PointsMaterial({ size: 0.6, map: packetTex, vertexColors: true, transparent: true, depthWrite: false, sizeAttenuation: true }),
+		new PointsMaterial({ size: 0.6, map: packetTex, vertexColors: true, transparent: true, depthWrite: false, sizeAttenuation: true, toneMapped: false }),
 	);
 	const packetPoints = new Points(packetGeo, packetMat);
 	packetPoints.frustumCulled = false;
 	rig.add(packetPoints);
 
-	const TRAIL = 5;
+	const TRAIL = 9;
 	const heroGeo = track(new BufferGeometry());
 	const heroPos = new Float32Array(TRAIL * 3);
 	const heroCol = new Float32Array(TRAIL * 3);
 	heroGeo.setAttribute("position", new BufferAttribute(heroPos, 3));
 	heroGeo.setAttribute("color", new BufferAttribute(heroCol, 3));
 	const heroMat = track(
-		new PointsMaterial({ size: 1.15, map: packetTex, vertexColors: true, transparent: true, depthWrite: false, depthTest: false, sizeAttenuation: true }),
+		new PointsMaterial({ size: 1.15, map: packetTex, vertexColors: true, transparent: true, depthWrite: false, depthTest: false, sizeAttenuation: true, toneMapped: false }),
 	);
 	const heroPoints = new Points(heroGeo, heroMat);
 	heroPoints.frustumCulled = false;
 	heroPoints.renderOrder = 2;
 	rig.add(heroPoints);
 
-	const ringMat = track(new MeshBasicMaterial({ transparent: true, depthWrite: false, opacity: 0 }));
+	const ringMat = track(new MeshBasicMaterial({ transparent: true, depthWrite: false, opacity: 0, toneMapped: false }));
 	const ring = new Mesh(track(new RingGeometry(0.92, 1, 64)), ringMat);
 	ring.rotation.x = -Math.PI / 2;
 	rig.add(ring);
@@ -364,6 +481,18 @@ export function createStack(options: StackOptions): StackHandle | null {
 		Object.assign(packets[i], { lane: i % LANES.length, t: (i * 0.37) % 1, speed: 0.16 + (i % 3) * 0.04, down: i % 2 === 0, active: true });
 	}
 
+	let composer: EffectComposer | null = null;
+	let bloom: UnrealBloomPass | null = null;
+	const ensureComposer = () => {
+		if (composer || compact) return;
+		const target = new WebGLRenderTarget(1, 1, { type: HalfFloatType, samples: 4 });
+		composer = new EffectComposer(renderer, target);
+		composer.addPass(new RenderPass(scene, camera));
+		bloom = new UnrealBloomPass(new Vector2(1, 1), 0.72, 0.62, 0.55);
+		composer.addPass(bloom);
+		composer.addPass(new OutputPass());
+	};
+
 	let palette = PALETTES[options.theme];
 	const layerColors = { light: new Map<StackLayer, Color>(), dark: new Map<StackLayer, Color>() };
 	for (const theme of ["light", "dark"] as StackTheme[]) {
@@ -373,35 +502,56 @@ export function createStack(options: StackOptions): StackHandle | null {
 	const requestColor = new Color();
 	const responseColor = new Color();
 	const heroColor = new Color();
+	let useBloom = false;
 
 	const applyTheme = (theme: StackTheme) => {
 		currentTheme = theme;
 		palette = PALETTES[theme];
+		useBloom = palette.bloom && !compact;
+		if (useBloom) ensureComposer();
+		const hdr = useBloom ? palette.hdr : 1;
 		bodyMat.color.set(palette.body);
+		bodyMat.roughness = palette.bodyRough;
+		bodyMat.metalness = palette.bodyMetal;
+		bodyMat.clearcoat = palette.clearcoat;
+		bodyMat.envMapIntensity = palette.env;
 		hemi.color.set(palette.hemiSky);
 		hemi.groundColor.set(palette.hemiGround);
 		hemi.intensity = palette.hemi;
 		key.intensity = palette.key;
 		rim.intensity = palette.rim;
+		lamp.color.set(palette.lampColor);
 		gridMat.uniforms.uColor.value.set(palette.grid);
 		gridMat.uniforms.uOpacity.value = palette.gridOpacity;
 		packetMat.blending = palette.glowBlend;
+		packetMat.color.setScalar(hdr);
 		packetMat.needsUpdate = true;
 		heroMat.blending = palette.glowBlend;
+		heroMat.color.setScalar(hdr);
 		heroMat.needsUpdate = true;
+		moteMat.blending = palette.glowBlend;
+		moteMat.uniforms.uOpacity.value = palette.moteOpacity;
+		moteMat.uniforms.uGain.value = palette.moteGain * (useBloom ? 1.4 : 1);
+		moteMat.needsUpdate = true;
+		STACK_LAYERS.forEach((layer, i) => moteMat.uniforms.uColors.value[i].copy(layerColors[theme].get(layer) as Color));
+		poolMat.color.copy(layerColors[theme].get("interface") as Color).lerp(layerColors[theme].get("api") as Color, 0.4);
+		if (theme === "light") poolMat.color.set(0x334155);
+		poolMat.blending = palette.glowBlend;
+		poolMat.opacity = palette.pool;
+		poolMat.needsUpdate = true;
 		requestColor.set(palette.request);
 		responseColor.set(palette.response);
 		heroColor.set(palette.hero);
 		for (const s of slabs) {
 			const c = layerColors[theme].get(s.layer) as Color;
-			s.edgeMat.color.copy(c);
+			s.edgeMat.color.copy(c).multiplyScalar(hdr);
 			s.moduleMat.color.set(palette.module).lerp(c, palette.tint);
 			s.moduleMat.emissive.copy(c);
 			s.glowMat.color.copy(c);
 			s.glowMat.blending = palette.glowBlend;
 			s.glowMat.needsUpdate = true;
 		}
-		ringMat.color.copy(requestColor);
+		ringMat.color.copy(requestColor).multiplyScalar(hdr);
 		ringMat.blending = palette.glowBlend;
 		ringMat.needsUpdate = true;
 	};
@@ -411,10 +561,15 @@ export function createStack(options: StackOptions): StackHandle | null {
 	let height = 1;
 	let scroll = 0;
 	let scrollTarget = 0;
+	let lift = 0;
 	let activeTarget: StackLayer | null = null;
 	let hovered: StackLayer | null = null;
 	let time = 0;
 	const yaw = { drag: 0, target: 0 };
+	const lean = { x: 0, y: 0, tx: 0, ty: 0 };
+	const lampAt = new Vector3(2, 2.5, 3);
+	const lampTarget = new Vector3(2, 2.5, 3);
+	let pointerSeen = false;
 
 	const placeCamera = () => {
 		const aspect = width / height;
@@ -424,12 +579,12 @@ export function createStack(options: StackOptions): StackHandle | null {
 		const halfW = 3.55;
 		const shift = 0.8;
 		const dist = Math.max(halfH / tanV, halfW / (tanV * aspect));
-		const elev = 0.5;
-		const az = Math.PI / 4;
-		const tx = Math.cos(az) * shift;
-		const tz = -Math.sin(az) * shift;
+		const elev = 0.5 + scroll * 0.22 + lean.y * 0.05;
+		const az = Math.PI / 4 + lean.x * 0.1;
+		const tx = Math.cos(Math.PI / 4) * shift;
+		const tz = -Math.sin(Math.PI / 4) * shift;
 		camera.position.set(tx + Math.sin(az) * Math.cos(elev) * dist, Math.sin(elev) * dist + 0.2, tz + Math.cos(az) * Math.cos(elev) * dist);
-		camera.lookAt(tx, 0.2, tz);
+		camera.lookAt(tx, 0.2 - scroll * 0.25, tz);
 		camera.updateProjectionMatrix();
 	};
 
@@ -454,7 +609,9 @@ export function createStack(options: StackOptions): StackHandle | null {
 
 	const step = (dt: number) => {
 		time += dt;
-		scroll = damp(scroll, scrollTarget, 6, dt);
+		const prevScroll = scroll;
+		scroll = Math.max(0, Math.min(1, damp(scroll, scrollTarget, 6, dt)));
+		lift = damp(lift, 0, 2.5, dt) + Math.abs(scroll - prevScroll) * 3;
 		const active = hovered ?? activeTarget;
 		const top = layerY(0) + 0.75;
 		const bottom = layerY(3) - 0.35;
@@ -482,9 +639,9 @@ export function createStack(options: StackOptions): StackHandle | null {
 			if (p.hero && h === 0) {
 				const dir = p.down ? -1 : 1;
 				for (let k = 0; k < TRAIL; k++) {
-					const fade = 1 - k / TRAIL;
+					const fade = (1 - k / TRAIL) ** 1.6;
 					const c = k === 0 ? heroColor : requestColor;
-					heroPos.set([lx, y - dir * k * 0.16, lz], k * 3);
+					heroPos.set([lx, y - dir * k * 0.12, lz], k * 3);
 					heroCol.set([c.r * fade, c.g * fade, c.b * fade], k * 3);
 				}
 				h = TRAIL;
@@ -504,8 +661,25 @@ export function createStack(options: StackOptions): StackHandle | null {
 
 		yaw.drag = damp(yaw.drag, yaw.target, dragging ? 18 : 3, dt);
 		if (!dragging) yaw.target = damp(yaw.target, 0, 1.6, dt);
-		rig.rotation.y = Math.sin(time * 0.22) * 0.16 + yaw.drag - scroll * 0.5;
+		lean.x = damp(lean.x, lean.tx, 3, dt);
+		lean.y = damp(lean.y, lean.ty, 3, dt);
+		rig.rotation.y = Math.sin(time * 0.22) * 0.16 + yaw.drag - scroll * 0.5 + lean.x * 0.14;
+		rig.rotation.x = lean.y * 0.05;
 		grid.position.y = layerY(3) - 0.55;
+		pool.position.y = layerY(3) - 0.5;
+		placeCamera();
+
+		if (!pointerSeen) lampTarget.set(Math.cos(time * 0.35) * 2.6, 2.2 + Math.sin(time * 0.5) * 0.6, Math.sin(time * 0.35) * 2.6 + 1.2);
+		lampAt.x = damp(lampAt.x, lampTarget.x, 5, dt);
+		lampAt.y = damp(lampAt.y, lampTarget.y, 5, dt);
+		lampAt.z = damp(lampAt.z, lampTarget.z, 5, dt);
+		lamp.position.copy(lampAt);
+		lamp.intensity = palette.lamp;
+
+		moteMat.uniforms.uTime.value = time;
+		moteMat.uniforms.uLift.value += lift * dt * 2;
+		moteMat.uniforms.uSize.value = 30 * dpr * (height / 430);
+		motes.rotation.y = rig.rotation.y * 0.5;
 
 		slabs.forEach((s, i) => {
 			const isActive = active === s.layer;
@@ -516,8 +690,10 @@ export function createStack(options: StackOptions): StackHandle | null {
 			const glow = 0.12 + s.lift * 0.5 + s.flash * 0.6;
 			s.edgeMat.opacity = Math.min(1, (palette.edge + s.lift * 0.45 + s.flash * 0.4) * (1 - s.dim * 0.6));
 			s.glowMat.opacity = Math.min(1, glow * palette.underglow * (1 - s.dim * 0.7));
-			s.moduleMat.emissiveIntensity = (currentTheme === "dark" ? 0.18 : 0.04) + s.lift * 0.35 + s.flash * 0.8;
+			s.moduleMat.emissiveIntensity = (currentTheme === "dark" ? 0.3 : 0.04) + s.lift * 0.5 + s.flash * 1.1;
 		});
+
+		if (bloom) bloom.strength = 0.72 + Math.min(0.35, lift * 0.4) + slabs.reduce((m, s) => Math.max(m, s.flash), 0) * 0.25;
 
 		if (ringT < 1) {
 			ringT = Math.min(1, ringT + dt * 1.4);
@@ -542,15 +718,16 @@ export function createStack(options: StackOptions): StackHandle | null {
 			anchor.project(camera);
 			const x = (anchor.x * 0.5 + 0.5) * width;
 			const y = (-anchor.y * 0.5 + 0.5) * height;
-			el.style.transform = `translate3d(${Math.min(x + 10, width - lw - 10).toFixed(1)}px, ${(y - 8).toFixed(1)}px, 0)`;
-			el.style.opacity = String(1 - s.dim * 0.3);
+			el.style.transform = `translate3d(${Math.min(x + 16, width - lw - 10).toFixed(1)}px, ${(y - 8).toFixed(1)}px, 0)`;
+			el.style.opacity = String(1 - s.dim * 0.15);
 		});
 	};
 
 	let ready = false;
 	const render = () => {
 		if (!ready) return;
-		renderer.render(scene, camera);
+		if (useBloom && composer) composer.render();
+		else renderer.render(scene, camera);
 		updateLabels();
 	};
 
@@ -559,12 +736,19 @@ export function createStack(options: StackOptions): StackHandle | null {
 		width = Math.max(1, rect.width);
 		height = Math.max(1, rect.height);
 		renderer.setSize(width, height, false);
+		if (composer) {
+			composer.setPixelRatio(dpr);
+			composer.setSize(width, height);
+		}
 		placeCamera();
 		for (const layer of STACK_LAYERS) labelWidth[layer] = labels[layer]?.offsetWidth ?? 0;
 	};
 
 	const raycaster = new Raycaster();
 	const ndc = new Vector2();
+	const lampPlane = new Plane();
+	const planeNormal = new Vector3();
+	const lampOrigin = new Vector3();
 	let pointerDirty = false;
 	let dragging = false;
 	let downX = 0;
@@ -580,10 +764,24 @@ export function createStack(options: StackOptions): StackHandle | null {
 		return (hit?.object.userData.layer as StackLayer | undefined) ?? null;
 	};
 
+	const aimLamp = (clientX: number, clientY: number) => {
+		const rect = canvas.getBoundingClientRect();
+		const nx = ((clientX - rect.left) / rect.width) * 2 - 1;
+		const ny = -((clientY - rect.top) / rect.height) * 2 + 1;
+		lean.tx = Math.max(-1, Math.min(1, nx * 0.6));
+		lean.ty = Math.max(-1, Math.min(1, ny * 0.6));
+		ndc.set(Math.max(-1.3, Math.min(1.3, nx)), Math.max(-1.3, Math.min(1.3, ny)));
+		raycaster.setFromCamera(ndc, camera);
+		camera.getWorldDirection(planeNormal).negate();
+		lampPlane.setFromNormalAndCoplanarPoint(planeNormal, lampOrigin.set(0, 0.5, 0).addScaledVector(planeNormal, 2.4));
+		if (raycaster.ray.intersectPlane(lampPlane, lampTarget)) pointerSeen = true;
+	};
+
 	let lastPointer = { x: 0, y: 0 };
 	const updateHover = () => {
 		if (!pointerDirty) return;
 		pointerDirty = false;
+		aimLamp(lastPointer.x, lastPointer.y);
 		const next = dragging ? hovered : pick(lastPointer.x, lastPointer.y);
 		canvas.style.cursor = dragging ? "grabbing" : next ? "pointer" : "grab";
 		if (next !== hovered) {
@@ -645,7 +843,7 @@ export function createStack(options: StackOptions): StackHandle | null {
 		raf = requestAnimationFrame(tick);
 		const raw = (now - last) / 1000;
 		last = now;
-		const dt = Math.min(raw, 0.05);
+		const dt = Math.max(0, Math.min(raw, 0.05));
 		updateHover();
 		step(dt);
 		render();
@@ -742,6 +940,7 @@ export function createStack(options: StackOptions): StackHandle | null {
 	return {
 		setTheme(theme) {
 			applyTheme(theme);
+			resize();
 			if (!running) render();
 		},
 		setScroll(progress) {
@@ -774,6 +973,8 @@ export function createStack(options: StackOptions): StackHandle | null {
 			document.removeEventListener("visibilitychange", onVisibility);
 			canvas.removeEventListener("webglcontextlost", onContextLost);
 			for (const d of disposables) d.dispose();
+			composer?.dispose();
+			bloom?.dispose();
 			renderer.dispose();
 			renderer.forceContextLoss();
 		},
