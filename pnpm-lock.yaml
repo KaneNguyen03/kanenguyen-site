@@ -872,6 +872,9 @@ importers:
       '@cloudflare/puppeteer':
         specifier: 'catalog:'
         version: 0.0.12
+      '@emailjs/browser':
+        specifier: 4.4.1
+        version: 4.4.1
       '@fontsource/ibm-plex-sans':
         specifier: 5.3.1
         version: 5.3.1
@@ -4988,6 +4991,10 @@ packages:
 
   '@editorjs/warning@1.4.1':
     resolution: {integrity: sha512-7A+irJ6gIh6li4DC7qw/NiWCThlBgtoPUeeIVdldVjoATAu+a1GjS+w/5L24ReacgQJNPVQPPCoMaS1nB83agw==}
+
+  '@emailjs/browser@4.4.1':
+    resolution: {integrity: sha512-DGSlP9sPvyFba3to2A50kDtZ+pXVp/0rhmqs2LmbMS3I5J8FSOgLwzY2Xb4qfKlOVHh29EAutLYwe5yuEZmEFg==}
+    engines: {node: '>=14.0.0'}
 
   '@emnapi/runtime@1.11.3':
     resolution: {integrity: sha512-Xz4Tpyki7XyrpbUK1jR1AhdAdaXyhhY4lZ3neLodmhpuWfy2PAQN5B46sAiU4liOXGLkHypn/qU+jvfWSCYYLA==}
@@ -14701,6 +14708,8 @@ snapshots:
     dependencies:
       '@codexteam/icons': 0.3.3
       '@editorjs/editorjs': 2.31.0
+
+  '@emailjs/browser@4.4.1': {}
 
   '@emnapi/runtime@1.11.3':
     dependencies:
