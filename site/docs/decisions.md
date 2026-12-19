@@ -155,6 +155,43 @@ What the coordinator adds (coordinator):
 - How: plan entry 7a embeds it as the current site does, and 13 still covers the poster. The video is not in this
   repository: the card loads it from the site that hosts it, so neither 13 nor any check here reads it.
 
+His answers of 18 and 19 December 2026 on more three.js for the portfolio, which he had asked for on 18 December 2026:
+"gắn threejs vào portfolio thêm dc k? Tôi cần nó đẹp lung linh hơn ý" (can more three.js go into the portfolio? I need
+it to look more dazzling). The questions are the coordinator's wording, as they were put to him; the choices are Kane's.
+
+| #   | Date        | Question (the coordinator's)                           | Kane's choice                      | English gloss                             |
+| --- | ----------- | ------------------------------------------------------ | ---------------------------------- | ----------------------------------------- |
+| K20 | 18 Dec 2026 | "Bạn muốn thêm three.js cho portfolio theo hướng nào?" | "Làm ba mẫu cho tôi chọn"          | Make three samples for me to choose from. |
+| K21 | 19 Dec 2026 | "Bạn chọn hướng three.js nào cho portfolio?"           | "Gộp Lumen Stack và Depth Gallery" | Combine Lumen Stack and Depth Gallery.    |
+
+The questions in English: which way should three.js be added to the portfolio? Which three.js direction do you choose
+for the portfolio? Both were asked on the project's tracking item, K20 on 18 December 2026 and K21 on 19 December 2026,
+K21 once he had been shown the three samples' stills and clips, with these options. The coordinator recommended none
+for K20, and (a) for K21:
+
+| #   | Options shown                                                                                                                                     | Recommended |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
+| K20 | (a) "Làm ba mẫu cho tôi chọn": three samples to choose from; (b) a richer hero; (c) an animated background on every page; (d) 3D project cards | none        |
+| K21 | (a) "Gộp Lumen Stack và Depth Gallery": combine Lumen Stack and Depth Gallery; (b) Lumen Stack only; (c) Signal Field; (d) all three            | (a)         |
+
+What the coordinator adds (coordinator):
+
+- Only the options he picked are quoted in Vietnamese; the others are given in English, as the coordinator reported
+  them.
+- K20: an agent built the three samples on 18 December 2026, each as Kane's home page as `main` built it at `343f25e`
+  with one direction added, outside this repository: nothing was committed, pushed or deployed. Their report,
+  patches, measurements, stills and clips are in the coordinator's evidence folder on the build server, not in this
+  repository; the plan names them `samples:`. The three: Lumen Stack, the hero's stack scene lit; Signal Field, a
+  field of points behind the whole page; Depth Gallery, the project pictures in depth in Selected Work, on a desktop.
+- K21: how: plan entries 14 (Lumen Stack) and 15a and 15b (Depth Gallery). Signal Field is not built. He was shown
+  each direction alone. Nobody has built the two together, so 15b measures the pair.
+- What he saw: the samples ran in a headless browser that drew WebGL in software, under three frames a second, so each
+  clip is re-timed to the scene's own clock and has fewer frames than a graphics card draws; the clips were recorded
+  before the samples' last contrast fixes, which the stills show (`samples:report.md`). Nobody has seen either
+  direction on a real graphics card or a phone: Kane checks it on his own devices once the site is live (11).
+- Neither question had been written as a row of Open for Kane first, so rule 1 of
+  [questions for Kane](rules.md#questions-for-kane) was skipped for them, as for K17 and K18.
+
 ### The Free-plan test's records, 17 Dec 2026
 
 Entry 5 ran on 17 December 2026, from 02:34 to 05:13 UTC, with the checkout's Wrangler 4.145.0 and on the
