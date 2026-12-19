@@ -40,7 +40,7 @@ Entries that wait for Kane ([Open for Kane](decisions.md#open-for-kane)): 8c can
 start before O1; 10a cannot merge before O4; 10b cannot start before O8, nor merge before O4's thresholds; 10c cannot
 merge before O1, O2 and O9; 11 cannot merge before O5 and O7. O2 and O3 are asked when 8c is briefed, since 8c needs
 them and everything after it waits on 8c. 13 cannot merge before O11, which asks Kane about its pictures once they
-exist, as K18 says he sees them before the merge. 7a cannot merge before O12, asked when 7a is briefed.
+exist, as K18 says he sees them before the merge.
 
 Only the three in step 5, then 12 and 6b, and then 13 with each of 8d to 11, run at the same time: 5 changes no file,
 the "May touch" globs of 12 are disjoint from those of 6a and of 6b, and 13's seven files are outside every glob of 8d
@@ -476,8 +476,10 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
   the budget for every entry. Each entry takes Kane's fonts from the site (K16): its script imports 6a's
   `src/kane/fonts.ts`, and its HTML leaves out the Google lines the current `index.html` carries (`:53-55` at
   `6a54247`). The projects page shows whatever pictures `main` has when 7a is built: 13 changes seven of them later,
-  under the same file names, so the page needs no change for it. The card of `Claritas.webp` embeds a video demo
-  hosted on another site, which may show what 13 covers in that picture; whether it stays is O12.
+  under the same file names, so the page needs no change for it. The card of `Claritas.webp` keeps its video demo,
+  hosted on another site, embedded as on the current site (K19), and 13 still covers its poster, that picture. Nobody
+  has watched the video, and it may show what 13 covers in the poster. Nobody watches it for 7a either: Kane chose to
+  keep it as it is, not to keep it after a look.
 - **Depends on:** 6b.
 - **May touch:** `apps/portfolio/src/kane/**`, `apps/portfolio/about.html`, `apps/portfolio/projects.html`,
   `apps/portfolio/experience.html`, `apps/portfolio/education.html`, `apps/portfolio/public/**`,
@@ -594,7 +596,7 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
     on the projects page (7a's), in the card of the project whose `image` is at the line given, the same in
     `apps/portfolio/src/kane/data/portfolio.en.ts` and `portfolio.vi.ts`. At `6a54247`, `src/pages/ProjectsPage.tsx`
     draws six of them as the card's image (`:115-122`), and `Claritas.webp` as the poster of the card's embedded video
-    demo (`:113-114`), which O12 asks about.
+    demo (`:113-114`), which stays (K19).
     None is on the home page, whose teaser (6b's `HomeProjectTeaser.tsx`) shows `beinvoice.webp` and two others; its
     fourth project has no picture. A box is `left, top, width, height` in pixels from the picture's top-left corner,
     with a margin of at least 5 pixels around what it covers, measured on the decoded pixels: by this page for
@@ -920,8 +922,8 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
   repository; 11 retires the current site's hosting (O7), and no entry changes that repository. It covers people's and
   organisations' details, not third-party art: the series' key art around the covered face and the posters in
   `tropical-phim.webp` stay. Pictures a later entry copies are not in it: 7a's About page brings `src/assets/ava.jpg`,
-  a portrait of one person, the page's own. Nor is the video demo embedded in `Claritas.webp`'s card, which nobody has
-  watched: O12.
+  a portrait of one person, the page's own. Nor is the video demo embedded in `Claritas.webp`'s card, which stays
+  (K19) and which nobody has watched.
 - **Size:** 0 hand-written lines by the count: seven binary files. The comment gives each one's bytes before and after.
 
 ### 9a. `feat(writer-api): key-authenticated drafts and publish, one post a day`
