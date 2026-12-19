@@ -1,10 +1,4 @@
-import { StrictMode } from 'react';
-import { createRoot } from 'react-dom/client';
-import './fonts';
-import { KaneHome } from './KaneHome';
+import { mount } from './mount';
+import HomePage from './pages/HomePage';
 
-createRoot(document.getElementById('root')!).render(
-    <StrictMode>
-        <KaneHome />
-    </StrictMode>,
-);
+mount(<HomePage />);

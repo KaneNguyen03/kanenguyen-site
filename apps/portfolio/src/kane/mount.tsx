@@ -1,12 +1,14 @@
 import { MotionConfig } from 'framer-motion';
+import { StrictMode, type ReactNode } from 'react';
+import { createRoot } from 'react-dom/client';
+import './fonts';
 import Footer from './components/Footer';
 import Header from './components/Header';
 import { LanguageProvider } from './contexts/LanguageContext';
 import { ThemeProvider } from './contexts/ThemeContext';
 import './index.css';
-import HomePage from './pages/HomePage';
 
-export function KaneHome() {
+function KanePage({ children }: { children: ReactNode }) {
     return (
         <MotionConfig reducedMotion="user">
             <ThemeProvider>
@@ -20,9 +22,7 @@ export function KaneHome() {
                         </a>
                         <Header />
                         <main id="main" tabIndex={-1} className="flex flex-1 flex-col outline-none">
-                            <div className="flex-1">
-                                <HomePage />
-                            </div>
+                            <div className="flex-1">{children}</div>
                         </main>
                         <Footer />
                         <div className="grain" aria-hidden="true" />
@@ -30,5 +30,13 @@ export function KaneHome() {
                 </LanguageProvider>
             </ThemeProvider>
         </MotionConfig>
+    );
+}
+
+export function mount(page: ReactNode) {
+    createRoot(document.getElementById('root')!).render(
+        <StrictMode>
+            <KanePage>{page}</KanePage>
+        </StrictMode>,
     );
 }
