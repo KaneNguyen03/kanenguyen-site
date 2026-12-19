@@ -10,7 +10,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 const BYPASS_PATHS = ['/api', '/s/', '/__bootstrap__'];
 
-const KANE_PAGES = ['about', 'projects', 'experience', 'education'];
+const KANE_PAGES = ['about', 'projects', 'experience', 'education', 'contact', '404'];
 
 const kaneIconsDir = fs.realpathSync(path.resolve(__dirname, 'node_modules/lucide-react-kane'));
 

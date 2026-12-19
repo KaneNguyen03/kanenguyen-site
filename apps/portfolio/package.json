@@ -58,6 +58,7 @@
     },
     "dependencies": {
         "@cloudflare/puppeteer": "catalog:",
+        "@emailjs/browser": "4.4.1",
         "@fontsource/ibm-plex-sans": "5.3.1",
         "@fontsource/indie-flower": "5.3.1",
         "@fontsource/inter": "5.3.2",
