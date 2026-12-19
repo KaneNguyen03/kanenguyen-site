@@ -166,12 +166,12 @@ it to look more dazzling). The questions are the coordinator's wording, as they 
 
 The questions in English: which way should three.js be added to the portfolio? Which three.js direction do you choose
 for the portfolio? Both were asked on the project's tracking item, K20 on 18 December 2026 and K21 on 19 December 2026,
-K21 once he had been shown the three samples' stills and clips, with these options. The coordinator recommended none
-for K20, and (a) for K21:
+K21 once he had been shown the three samples' stills and clips, with these options. The coordinator recommended (a)
+for both:
 
 | #   | Options shown                                                                                                                                     | Recommended |
 | --- | ------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
-| K20 | (a) "Làm ba mẫu cho tôi chọn": three samples to choose from; (b) a richer hero; (c) an animated background on every page; (d) 3D project cards | none        |
+| K20 | (a) "Làm ba mẫu cho tôi chọn": three samples to choose from; (b) a richer hero; (c) an animated background on every page; (d) 3D project cards | (a)         |
 | K21 | (a) "Gộp Lumen Stack và Depth Gallery": combine Lumen Stack and Depth Gallery; (b) Lumen Stack only; (c) Signal Field; (d) all three            | (a)         |
 
 What the coordinator adds (coordinator):
