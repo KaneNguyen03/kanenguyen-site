@@ -974,7 +974,7 @@ export function createStack(options: StackOptions): StackHandle | null {
 			canvas.removeEventListener("webglcontextlost", onContextLost);
 			for (const d of disposables) d.dispose();
 			composer?.dispose();
-			bloom?.dispose();
+			for (const pass of composer?.passes ?? []) pass.dispose();
 			renderer.dispose();
 			renderer.forceContextLoss();
 		},
