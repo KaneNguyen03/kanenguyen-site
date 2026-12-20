@@ -166,6 +166,8 @@ function paintPlaceholder(canvas: HTMLCanvasElement, title: string, period: stri
 	ctx.fillText(period.toUpperCase(), 80, 120);
 	ctx.fillStyle = v("--ink");
 	ctx.font = '600 170px "Space Grotesk", ui-sans-serif, sans-serif';
+	const size = Math.min(170, Math.floor((170 * (w - 144)) / ctx.measureText(title).width));
+	ctx.font = `600 ${size}px "Space Grotesk", ui-sans-serif, sans-serif`;
 	ctx.fillText(title, 72, h - 96);
 }
 
