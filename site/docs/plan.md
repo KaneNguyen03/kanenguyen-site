@@ -676,13 +676,15 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
          stage itself. At Selected Work's heading (12 % of a screen below the top), where the stage sits at its natural
          place, and with each project's text at mid-screen (the stage stuck at its sticky `top` at the second and third,
          at its column's floor at the fourth), the harness reads the stage's box (`getBoundingClientRect()` of
-         `[data-scene="gallery"]`) two frames after the scroll and 3 seconds later; on the head, only once its
-         `data-state` is `live` (a wait that runs out, at 90 seconds, fails it). Asserted, within 0.6 px: its height is
-         68 % of the screen's; its top is where its own CSS puts it, the top of its column's content box while that is
-         at or below its sticky `top`, otherwise the smaller, nearer the top of the screen, of that `top` and the
-         column's content bottom less its height; and its box is the parent's at the same place. 15a's review measured
-         the stage's own place and height this way, in the light scheme: they pass on 15a's head, and fail 15a's red run
-         3 as this plan wrote it, 40 px off at the heading and at the first project, where the entries showed nothing.
+         `[data-scene="gallery"]`) two frames after the scroll and 3 seconds later. On the head it first scrolls to the
+         heading and waits there for the stage's `data-state` to be `live` (a wait that runs out, at 90 seconds, fails
+         it), and only then scrolls to each place, the heading again included, and reads. Asserted, within 0.6 px: its
+         height is 68 % of the screen's; its top is where its own CSS puts it, the top of its column's content box while
+         that is at or below its sticky `top`, otherwise the smaller, nearer the top of the screen, of that `top` and
+         the column's content bottom less its height; and its box is the parent's at the same place. 15a's review
+         measured the stage's own place and height this way, in the light scheme: they pass on 15a's head, and fail
+         15a's red run 3 as this plan wrote it, 40 px off at the heading and at the first project, where the entries
+         showed nothing.
     7. **Captures** against the parent, the current home page: 1440×900 and 390×844, light and dark, English and
        Vietnamese, at the top and at Selected Work. 14 differs only inside the stack's card and its halo; 15a and 15b
        only inside Selected Work at 1440, and not at all at 390, apart from the live stack's own motion in its card.
@@ -758,7 +760,8 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
   check 1 lists no new chunk; the accessibility tree above. Its red runs: the stage's pictures kept at opacity 0, so
   check 3 sees no picture; the stage's counter in the stage's own colour (`--gallery-lo`), so check 5 lists it; a
   40 px block added above the stage once the stage is in view, so check 6 finds the stage off its own place, which
-  its layout-shift entries cannot see (check 6, "The stage's own place"); a project's heading taken out
+  its layout-shift entries cannot see: on 15a's still stage, the own place and height of check 6's "The stage's own
+  place" only, read at once, with no `live` to wait for and no parent's stage to compare; a project's heading taken out
   of the text column, so the accessibility tree differs from the one predicted.
 - **Leaves:** the three.js scene on the stage (15b).
 - **Size:** about 255: the teaser's 145 (89 added and 56 removed, most of it the text moved into `WorkText`),
@@ -791,10 +794,11 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
     chunk is never requested, and a phone gets 14's compact stack. 15a's `GALLERY_QUERY` (`HomeProjectTeaser.tsx`) has
     no pointer term, so a touch tablet 1024 px or wider gets its stage, at 1280×800, 1366×1024 and 1024×1366 alike. 15b
     adds `and (not (pointer: coarse))` to it, its one change in that file: a coarse pointer gets the rows, as 14's stack
-    takes its compact path for one (`StackScene.tsx:126`). Not `(hover: hover) and (pointer: fine)`: a headless shell
-    answers `hover: none` and `pointer: none` (build 1255, probed for this plan), so the harness's desktop would get the
-    rows and none of the gallery's checks could run. A browser too old to parse `not` there reads the whole query as
-    false, and shows the rows. **No WebGL**, a gate that says no, or a renderer that cannot start: the 2D stage. **Off
+    takes its compact path for one (`StackScene.tsx:126`), so both scenes take the same pointers for touch. Under
+    Playwright, the harness's desktop answers `pointer: fine` and its emulated tablets `pointer: coarse`, so the first
+    gets the stage and the others the rows. The query works in every browser at or above the site's floor (Tailwind
+    4's Chrome 111, Safari 16.4 and Firefox 128); one too old to parse `not` there reads the whole query as false, and
+    shows the rows. **No WebGL**, a gate that says no, or a renderer that cannot start: the 2D stage. **Off
     screen, in a hidden tab, and whenever nothing moves:** nothing is drawn; it wakes on scroll, a mouse move or a
     change of scheme. Its motion follows only the visitor's own scroll and pointer and settles within about a second, so
     it starts nothing by itself that would need a pause control.
@@ -807,7 +811,8 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
     in the dark scheme and 7.6:1 in the light, and its title `--ink` on it, 17.9:1. Measured instead of by check 5,
     in each scheme, with the card in focus: a capture of the stage with the pointer at its centre, and one with the
     pointer 12 px in from its top-left corner (inside the rounded corner), each taken once the gallery's draws have
-    stopped (check 4's 2-second windows, at most 60 seconds) and with the scene asserted live then, read the median
+    stopped (a draw counted after the last scroll or pointer move, then two empty 2-second windows in a row, as
+    check 4 counts them, at most 60 seconds) and with the scene asserted live then, read the median
     of a patch of the card's bare paper as `--paper-2` and the core of the title's strokes as `--ink`, each within 3
     of 255 per channel. Out of focus the
     card recedes and greys with the other planes, as in the sample, and is not measured. The canvas fills the stage's
@@ -834,11 +839,11 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
       "Moon Rabbit Tea Garden" would overflow the card when the fix above sends a failed picture there. Fit the title
       to the card;
     - the pointer-led sheen is added to every plane in focus, the card's too (`tex += sheen * uSheenAmt * uFocus`, in
-      linear light, 0.2 in the dark scheme and 0.14 in the light). Computed from those values (R4 of pull request #12's
-      re-review), the card's period in `--muted` falls below 3:1 in the dark scheme with the pointer at the stage's
-      top-left (about 2.6:1 at its first characters) and to 2.4:1 at the sheen's peak, to about 4.2:1 and 3.8:1 in the
-      light, and its title in `--ink` to 4.1:1 at the peak in the dark. The card gets no sheen; the three pictures keep
-      theirs.
+      linear light, 0.2 in the dark scheme and 0.14 in the light). From those values, R4 of pull request #12's
+      re-review computed the card's period in `--muted` at 2.8:1 in the dark scheme and 4.4:1 in the light with the
+      pointer at the stage's top-left, a few characters in, and at 2.4:1 and 3.8:1 at the sheen's peak, its title in
+      `--ink` at 4.1:1 at the peak in the dark. At the period's first characters this plan computes about 2.6:1 and
+      4.2:1. The card gets no sheen; the three pictures keep theirs.
 
     Kept on purpose: `data-scene` and `data-state` on the stage, which the checks read.
   - **What the samples could not test:** as for 14, the scene on a graphics card, measured instead by check 8; and
@@ -854,7 +859,8 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
   anything but `GALLERY_QUERY`.
 - **Verification:** CI and the size count; 14's three.js checks, all of them, with both scenes on the page; 15a's
   accessibility tree, again. In check 7, Poke Life v2's place is also captured after a switch from English to
-  Vietnamese, once the gallery's draws have stopped (check 4's 2-second windows, at most 60 seconds), with the scene
+  Vietnamese, once the gallery's draws have stopped (a draw counted after the switch, then two empty 2-second
+  windows in a row, as check 4 counts them, at most 60 seconds), with the scene
   asserted live then (the stage's `data-state` is `live` and its canvas at computed opacity 1): its card shows the
   Vietnamese period. The query, logged on each build with `matchMedia`, in each scheme: at 1440×900 with no
   emulation, the head's `GALLERY_QUERY` matches, or the builder stops and tells the coordinator, since no gallery
