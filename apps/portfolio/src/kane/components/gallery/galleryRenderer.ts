@@ -43,12 +43,16 @@ export interface GalleryOptions {
 	onContextLost: () => void;
 }
 
-const SPOTS: Array<[number, number, number, number]> = [
-	[0, 0, 0, -0.16],
-	[2.5, -0.1, -4.8, 0.24],
-	[-2.3, 0.15, -9.6, -0.22],
-	[2.1, -0.05, -14.4, 0.2],
+const SPOTS: Array<[number, number, number]> = [
+	[0, 0, -0.16],
+	[2.5, -0.1, 0.24],
+	[-2.3, 0.15, -0.22],
+	[2.1, -0.05, 0.2],
 ];
+const spot = (i: number): [number, number, number, number] => {
+	const [x, y, rot] = SPOTS[i % SPOTS.length];
+	return [x, y, -4.8 * i, rot];
+};
 const WIDTH = 2.9;
 
 const THEMES: Record<StackTheme, { bg: number; edge: number; edgeAmt: number; glow: number; glowBlend: Blending; reflect: number; sheen: number }> = {
@@ -197,7 +201,8 @@ export function createGallery(options: GalleryOptions): GalleryHandle | null {
 	let dirty = 30;
 	let disposed = false;
 
-	const pictures: Picture[] = SPOTS.map(([x, y, z, rot], i) => {
+	const spots = options.items.map((_, i) => spot(i));
+	const pictures: Picture[] = spots.map(([x, y, z, rot], i) => {
 		const group = new Group();
 		group.position.set(x, y, z);
 		group.rotation.y = rot;
@@ -243,8 +248,8 @@ export function createGallery(options: GalleryOptions): GalleryHandle | null {
 		};
 		fit(1.9);
 		const item = options.items[i];
-		const src = item?.image;
-		if (item && !src) {
+		const src = item.image;
+		if (!src) {
 			const paper = document.createElement("canvas");
 			const texture = new CanvasTexture(paper);
 			texture.colorSpace = SRGBColorSpace;
@@ -318,7 +323,7 @@ export function createGallery(options: GalleryOptions): GalleryHandle | null {
 		const dist = Math.max(WIDTH / 0.8 / (2 * tan * aspect), WIDTH / 1.9 / 0.62 / (2 * tan));
 		camPoints.length = 0;
 		lookPoints.length = 0;
-		for (const [x, y, z, rot] of SPOTS) {
+		for (const [x, y, z, rot] of spots) {
 			camPoints.push(new Vector3(x + Math.sin(rot) * dist, y + 0.18, z + Math.cos(rot) * dist));
 			lookPoints.push(new Vector3(x, y - 0.06, z));
 		}
@@ -338,7 +343,7 @@ export function createGallery(options: GalleryOptions): GalleryHandle | null {
 	};
 
 	const damp = (c: number, t: number, rate: number, dt: number) => c + (t - c) * (1 - Math.exp(-rate * dt));
-	const last = SPOTS.length - 1;
+	const last = spots.length - 1;
 	const dwell = (p: number) => {
 		const k = Math.min(last - 1, Math.floor(p));
 		const f = Math.min(1, Math.max(0, p - k));
