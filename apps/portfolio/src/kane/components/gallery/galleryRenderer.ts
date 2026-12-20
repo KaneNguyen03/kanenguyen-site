@@ -249,7 +249,7 @@ export function createGallery(options: GalleryOptions): GalleryHandle | null {
 		fit(1.9);
 		const item = options.items[i];
 		const src = item.image;
-		if (!src) {
+		const toCard = () => {
 			const paper = document.createElement("canvas");
 			const texture = new CanvasTexture(paper);
 			texture.colorSpace = SRGBColorSpace;
@@ -260,7 +260,8 @@ export function createGallery(options: GalleryOptions): GalleryHandle | null {
 				m.uniforms.uMap.value = texture;
 				m.uniforms.uReady.value = 1;
 			}
-		}
+		};
+		if (!src) toCard();
 		if (src) {
 			loader.load(src, (tex) => {
 				if (disposed) return tex.dispose();
@@ -277,6 +278,9 @@ export function createGallery(options: GalleryOptions): GalleryHandle | null {
 				dirty = 30;
 				if (loaded === total) whenLoaded();
 			}, undefined, () => {
+				if (disposed) return;
+				toCard();
+				repaint();
 				loaded++;
 				if (loaded === total) whenLoaded();
 			});
