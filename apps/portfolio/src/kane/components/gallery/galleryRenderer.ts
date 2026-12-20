@@ -264,6 +264,7 @@ export function createGallery(options: GalleryOptions): GalleryHandle | null {
 				m.uniforms.uMap.value = texture;
 				m.uniforms.uReady.value = 1;
 			}
+			pic.uniforms.uSheenAmt.value = 0;
 		};
 		if (!src) toCard();
 		if (src) {
@@ -309,7 +310,7 @@ export function createGallery(options: GalleryOptions): GalleryHandle | null {
 				m.uniforms.uBg.value.set(t.bg);
 				m.uniforms.uReflectAmt.value = t.reflect;
 			}
-			p.pic.uniforms.uSheenAmt.value = t.sheen;
+			p.pic.uniforms.uSheenAmt.value = p.pic.uniforms.uMap.value instanceof CanvasTexture ? 0 : t.sheen;
 			p.glow.uniforms.uStrength.value = t.glow;
 			p.glow.uniforms.uDark.value = theme === "dark" ? 1 : 0;
 			p.glow.blending = t.glowBlend;
