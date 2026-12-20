@@ -24,6 +24,7 @@ import type { StackTheme } from "../stack/types";
 export interface GalleryHandle {
 	setProgress(progress: number): void;
 	setTheme(theme: StackTheme): void;
+	setItems(items: GalleryItem[]): void;
 	dispose(): void;
 }
 
@@ -196,7 +197,8 @@ export function createGallery(options: GalleryOptions): GalleryHandle | null {
 	const loader = new TextureLoader();
 	const disposables: Array<{ dispose: () => void }> = [];
 	const total = options.items.filter((it) => it.image).length;
-	const placeholders: Array<{ canvas: HTMLCanvasElement; texture: CanvasTexture; item: GalleryItem }> = [];
+	const placeholders: Array<{ canvas: HTMLCanvasElement; texture: CanvasTexture; index: number }> = [];
+	let items = options.items;
 	let loaded = 0;
 	let dirty = 30;
 	let disposed = false;
@@ -254,7 +256,7 @@ export function createGallery(options: GalleryOptions): GalleryHandle | null {
 			const texture = new CanvasTexture(paper);
 			texture.colorSpace = SRGBColorSpace;
 			disposables.push(texture);
-			placeholders.push({ canvas: paper, texture, item });
+			placeholders.push({ canvas: paper, texture, index: i });
 			fit(1.6);
 			for (const m of [pic, reflect, glow]) {
 				m.uniforms.uMap.value = texture;
@@ -289,7 +291,7 @@ export function createGallery(options: GalleryOptions): GalleryHandle | null {
 	});
 	const repaint = () => {
 		for (const p of placeholders) {
-			paintPlaceholder(p.canvas, p.item.title, p.item.period);
+			paintPlaceholder(p.canvas, items[p.index].title, items[p.index].period);
 			p.texture.needsUpdate = true;
 		}
 		dirty = 30;
@@ -475,6 +477,11 @@ export function createGallery(options: GalleryOptions): GalleryHandle | null {
 		},
 		setTheme(theme) {
 			applyTheme(theme);
+			wake();
+		},
+		setItems(next) {
+			items = next;
+			repaint();
 			wake();
 		},
 		dispose() {

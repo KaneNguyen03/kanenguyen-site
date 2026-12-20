@@ -23,14 +23,20 @@ const WorkGallery = ({ items, renderText }: WorkGalleryProps) => {
 	const themeRef = useRef(theme);
 	const [active, setActive] = useState(0);
 	const [state, setState] = useState<"poster" | "live" | "still">("poster");
+	const [canvasKey, setCanvasKey] = useState(0);
 	const itemsRef = useRef(items);
 	itemsRef.current = items;
 	const itemKey = items.map((it) => it.image ?? it.title).join("|");
+	const textKey = items.map((it) => `${it.title}\n${it.period}`).join("\n");
 
 	useEffect(() => {
 		themeRef.current = theme;
 		handleRef.current?.setTheme(theme);
 	}, [theme]);
+
+	useEffect(() => {
+		handleRef.current?.setItems(itemsRef.current);
+	}, [textKey]);
 
 	useEffect(() => {
 		let raf = 0;
@@ -75,6 +81,8 @@ const WorkGallery = ({ items, renderText }: WorkGalleryProps) => {
 		const teardown = () => {
 			handleRef.current?.dispose();
 			handleRef.current = null;
+			setState("poster");
+			setCanvasKey((k) => k + 1);
 		};
 		const near = new IntersectionObserver(
 			(entries) => {
@@ -147,7 +155,7 @@ const WorkGallery = ({ items, renderText }: WorkGalleryProps) => {
 							<ProjectPlaceholder key={it.title} title={it.title} period={it.period} className={cn(poster, "aspect-[16/10] border border-line bg-paper-2")} />
 						);
 					})}
-					<canvas ref={canvasRef} className={cn("absolute inset-0 h-full w-full transition-opacity duration-1000 ease-orbit", state === "live" ? "opacity-100" : "opacity-0")} />
+					<canvas key={canvasKey} ref={canvasRef} className={cn("absolute inset-0 h-full w-full transition-opacity duration-1000 ease-orbit", state === "live" ? "opacity-100" : "opacity-0")} />
 					<p className="pointer-events-none absolute bottom-4 left-5 font-mono text-[11px] tracking-[0.18em] text-muted">
 						{pad(active + 1)} / {pad(count)}
 					</p>
