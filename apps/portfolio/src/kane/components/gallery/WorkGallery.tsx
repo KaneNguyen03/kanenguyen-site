@@ -1,12 +1,9 @@
 import { type ReactNode, useEffect, useRef, useState } from "react";
+import { useTheme } from "../../contexts/ThemeContext";
 import { cn } from "../../lib/utils";
 import ProjectPlaceholder from "../ProjectPlaceholder";
-
-export interface GalleryItem {
-	image?: string;
-	title: string;
-	period: string;
-}
+import { canRunScene, whenIdleAfterLoad } from "../stack/StackScene";
+import type { GalleryHandle, GalleryItem } from "./galleryRenderer";
 
 interface WorkGalleryProps {
 	items: GalleryItem[];
@@ -17,8 +14,23 @@ const pad = (n: number) => String(n).padStart(2, "0");
 
 const WorkGallery = ({ items, renderText }: WorkGalleryProps) => {
 	const count = items.length;
+	const { theme } = useTheme();
 	const blocks = useRef<Array<HTMLElement | null>>([]);
+	const stageRef = useRef<HTMLDivElement>(null);
+	const canvasRef = useRef<HTMLCanvasElement>(null);
+	const handleRef = useRef<GalleryHandle | null>(null);
+	const progressRef = useRef(0);
+	const themeRef = useRef(theme);
 	const [active, setActive] = useState(0);
+	const [state, setState] = useState<"poster" | "live" | "still">("poster");
+	const itemsRef = useRef(items);
+	itemsRef.current = items;
+	const itemKey = items.map((it) => it.image ?? it.title).join("|");
+
+	useEffect(() => {
+		themeRef.current = theme;
+		handleRef.current?.setTheme(theme);
+	}, [theme]);
 
 	useEffect(() => {
 		let raf = 0;
@@ -35,6 +47,8 @@ const WorkGallery = ({ items, renderText }: WorkGalleryProps) => {
 				const k = centers.findIndex((c, i) => i < centers.length - 1 && mid >= c && mid < centers[i + 1]);
 				p = k + (mid - centers[k]) / Math.max(1, centers[k + 1] - centers[k]);
 			}
+			progressRef.current = p;
+			handleRef.current?.setProgress(p);
 			setActive(Math.round(p));
 		};
 		const onScroll = () => {
@@ -49,6 +63,55 @@ const WorkGallery = ({ items, renderText }: WorkGalleryProps) => {
 			window.removeEventListener("resize", onScroll);
 		};
 	}, []);
+
+	useEffect(() => {
+		const stage = stageRef.current;
+		if (!stage || !canRunScene()) {
+			setState("still");
+			return;
+		}
+		let cancelled = false;
+		let cancelSchedule = () => {};
+		const teardown = () => {
+			handleRef.current?.dispose();
+			handleRef.current = null;
+		};
+		const near = new IntersectionObserver(
+			(entries) => {
+				if (!entries[0]?.isIntersecting) return;
+				near.disconnect();
+				cancelSchedule = whenIdleAfterLoad(() => {
+					import("./galleryRenderer")
+						.then(({ createGallery }) => {
+							const canvas = canvasRef.current;
+							if (cancelled || !canvas) return;
+							handleRef.current = createGallery({
+								canvas,
+								container: stage,
+								items: itemsRef.current,
+								theme: themeRef.current,
+								progress: progressRef.current,
+								onReady: () => !cancelled && setState("live"),
+								onContextLost: () => {
+									teardown();
+									setState("still");
+								},
+							});
+							if (!handleRef.current) setState("still");
+						})
+						.catch(() => setState("still"));
+				});
+			},
+			{ rootMargin: "100% 0px" },
+		);
+		near.observe(stage);
+		return () => {
+			cancelled = true;
+			near.disconnect();
+			cancelSchedule();
+			teardown();
+		};
+	}, [itemKey]);
 
 	return (
 		<div className="grid grid-cols-12 gap-12">
@@ -67,15 +130,16 @@ const WorkGallery = ({ items, renderText }: WorkGalleryProps) => {
 			</div>
 			<div className="col-span-7 border-t border-line pt-12">
 				<div
+					ref={stageRef}
 					aria-hidden="true"
 					data-scene="gallery"
-					data-state="still"
+					data-state={state}
 					className="gallery-stage sticky top-[calc(16vh+2rem)] h-[68vh] overflow-hidden rounded-[18px] border border-line"
 				>
 					{items.map((it, i) => {
 						const poster = cn(
 							"absolute left-1/2 top-[45%] w-[78%] -translate-x-1/2 -translate-y-1/2 rounded-xl shadow-[0_30px_60px_-20px_rgb(2_6_23/0.45)] transition-opacity duration-700 ease-orbit",
-							i === active ? "opacity-100" : "opacity-0",
+							i === active && state !== "live" ? "opacity-100" : "opacity-0",
 						);
 						return it.image ? (
 							<img key={it.image} src={it.image} alt="" decoding="async" loading={i === 0 ? "eager" : "lazy"} className={poster} />
@@ -83,6 +147,7 @@ const WorkGallery = ({ items, renderText }: WorkGalleryProps) => {
 							<ProjectPlaceholder key={it.title} title={it.title} period={it.period} className={cn(poster, "aspect-[16/10] border border-line bg-paper-2")} />
 						);
 					})}
+					<canvas ref={canvasRef} className={cn("absolute inset-0 h-full w-full transition-opacity duration-1000 ease-orbit", state === "live" ? "opacity-100" : "opacity-0")} />
 					<p className="pointer-events-none absolute bottom-4 left-5 font-mono text-[11px] tracking-[0.18em] text-muted">
 						{pad(active + 1)} / {pad(count)}
 					</p>
