@@ -364,10 +364,8 @@ export function createGallery(options: GalleryOptions): GalleryHandle | null {
 	const camPos = new Vector3();
 	const lookAt = new Vector3();
 	const sway = new Vector3();
-	let time = 0;
 
 	const step = (dt: number) => {
-		time += dt;
 		const before = progress + pointer.x + pointer.y + pointer.on;
 		progress = damp(progress, target, 4.5, dt);
 		pointer.x = damp(pointer.x, pointer.tx, 6, dt);
