@@ -102,7 +102,7 @@ const PICTURE_FRAGMENT = `
 		float rim = 1.0 - smoothstep(0.0, aa * 2.5, abs(d));
 		tex = mix(tex, uEdge, rim * uEdgeAmt);
 		float alpha = inside;
-		if (uReflect > 0.5) alpha *= uReflectAmt * smoothstep(0.55, 0.0, vUv.y) * (0.4 + 0.6 * uFocus);
+		if (uReflect > 0.5) alpha *= uReflectAmt * (1.0 - smoothstep(0.0, 0.55, vUv.y)) * (0.4 + 0.6 * uFocus);
 		gl_FragColor = vec4(tex, alpha);
 		#include <colorspace_fragment>
 	}
