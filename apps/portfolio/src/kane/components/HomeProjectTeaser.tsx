@@ -129,7 +129,7 @@ const WorkRow = ({ project, index, total, agents, playable }: WorkRowProps) => {
 	);
 };
 
-const GALLERY_QUERY = "(min-width: 1024px) and (prefers-reduced-motion: no-preference)";
+const GALLERY_QUERY = "(min-width: 1024px) and (prefers-reduced-motion: no-preference) and (not (pointer: coarse))";
 
 function useGalleryLayout(): boolean {
 	const [on, setOn] = useState(() => window.matchMedia(GALLERY_QUERY).matches);
