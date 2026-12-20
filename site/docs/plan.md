@@ -624,7 +624,12 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
     - 14's parent has no `data-scene`, so checks 4, 5 and 8 use places both builds have: the stack is
       `section[aria-labelledby="hero-title"] canvas`, as `samples:tools/plans/main.mjs` finds it, its draws are
       counted under that section's key on both builds, and `contrast.mjs` waits until that canvas is shown (computed
-      opacity 1), not on `[data-scene]`. At 390×844 the only scene is the stack.
+      opacity 1), not on `[data-scene]`. That wait is the stack's. For 15b's gallery, whose parent has the stage,
+      `contrast.mjs` also waits on `[data-scene]`, and more strictly than the samples' wait, which holds only until
+      the stage leaves `poster` and goes on when it runs out: at each place where the stage is in view, it waits until
+      the stage's `data-state` is `live` on the head, and its canvas shown (computed opacity 1), or `still` on the
+      parent. A wait that runs out (90 seconds) fails that place, never measures it over the 2D stage. At 390×844 the
+      only scene is the stack.
     - The builds, both `wrangler dev` servers and the browser run in the one container the briefs name, as the
       samples ran, so the harness reaches the servers at `127.0.0.1`.
     - Every figure goes in the comment, the parent's beside the head's; the stills and captures go in the evidence
@@ -634,7 +639,8 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
     1. **After first paint.** At 1440×900, in each scheme, every script and stylesheet the page requests, with its
        start against the navigation's `loadEventEnd` (`performance.getEntriesByType`): each chunk that holds
        three.js, the stack's and the gallery's starts after `loadEventEnd`. The gallery's (15b) is not requested at
-       the top of the page, and is once Selected Work is within a screen; at 390×844, and with reduced motion, never.
+       the top of the page, and is once Selected Work is within a screen; at 390×844, with reduced motion, and on a
+       touch tablet (15b's verification), never.
        Each chunk loaded after first paint, with its gzipped size.
     2. **Reduced motion** (`reducedMotion: 'reduce'`): a still at 1440×900, at the top and at Selected Work, in each
        scheme; no chunk that holds three.js is requested, and nothing is drawn in 2 seconds at either place.
@@ -653,12 +659,32 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
        text, and takes the worst pixel behind it. On the head, every text the entry adds or restyles, and every text
        at 4.5:1 or more on the parent, is at 4.5:1 or more. Texts are paired as `contrast.mjs` keys them, by line box
        and its first 40 characters; a text found on the head only is one the entry adds, such as Poke Life v2's card
-       on 15a's stage. In 15b that card's text is drawn into the scene's texture, which check 5 cannot read; it is
-       drawn in `--ink` and `--muted` on `--paper-2`. The number of texts, and every text under 4.5:1 on either, go in
-       the comment.
-    6. **Layout shift.** The `layout-shift` entries without recent input, at 1440×900 and at 390×844: the head's CLS
-       is within 0.001 of the parent's, and no entry of 0.001 or more starts after the first scene chunk is
-       requested. `main`'s early shifts, the second of about 0.0003, move from run to run, and stay under that.
+       on 15a's stage. In 15b that card's text is drawn into the scene's texture, which check 5 cannot read: 15b
+       measures it another way (its "Contrast and layout"). The number of texts, and every text under 4.5:1 on either,
+       go in the comment.
+    6. **Layout shift.** The `layout-shift` entries without recent input, at 1440×900 and at 390×844, in each scheme,
+       the page scrolled to each scene's place right after `load` and recorded until 5 seconds past the scene's first
+       frame after `live`; at the gallery's places (1440×900, below), 3 seconds at each, on the head once its gallery is
+       `live`, on the parent at once, its stage staying `still`. On the head, no entry of 0.001 or more starts after the
+       first scene chunk is requested, and none from the scroll to Selected Work on. Each build's CLS goes in the
+       comment, the parent's beside the head's, but does not decide: `main` has a shift of about 0.0158 between about
+       165 and 664 ms, inside the static boot markup and before any chunk, which some runs record and others miss, on
+       either build. It is a known flake, not a finding; a second early shift, about 0.0003, moves from run to run and
+       stays under 0.001.
+       - **The stage's own place** (15b, at 1440×900 in each scheme). Chromium reports no entry when a `position:
+         sticky` box moves at its own place, though it reports a box moved inside one, so the entries cannot see the
+         stage itself. At Selected Work's heading (12 % of a screen below the top), where the stage sits at its natural
+         place, and with each project's text at mid-screen (the stage stuck at its sticky `top` at the second and third,
+         at its column's floor at the fourth), the harness reads the stage's box (`getBoundingClientRect()` of
+         `[data-scene="gallery"]`) two frames after the scroll and 3 seconds later. On the head it first scrolls to the
+         heading and waits there for the stage's `data-state` to be `live` (a wait that runs out, at 90 seconds, fails
+         it), and only then scrolls to each place, the heading again included, and reads. Asserted, within 0.6 px: its
+         height is 68 % of the screen's; its top is where its own CSS puts it, the top of its column's content box while
+         that is at or below its sticky `top`, otherwise the smaller, nearer the top of the screen, of that `top` and
+         the column's content bottom less its height; and its box is the parent's at the same place. 15a's review
+         measured the stage's own place and height this way, in the light scheme: they pass on 15a's head, and fail
+         15a's red run 3 as this plan wrote it, 40 px off at the heading and at the first project, where the entries
+         showed nothing.
     7. **Captures** against the parent, the current home page: 1440×900 and 390×844, light and dark, English and
        Vietnamese, at the top and at Selected Work. 14 differs only inside the stack's card and its halo; 15a and 15b
        only inside Selected Work at 1440, and not at all at 390, apart from the live stack's own motion in its card.
@@ -733,7 +759,9 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
   check 4's results for the stack match the parent's (0 where the parent's are 0, above 0 where they are above 0);
   check 1 lists no new chunk; the accessibility tree above. Its red runs: the stage's pictures kept at opacity 0, so
   check 3 sees no picture; the stage's counter in the stage's own colour (`--gallery-lo`), so check 5 lists it; a
-  40 px block added above the stage once the stage is in view, so check 6 sees a shift; a project's heading taken out
+  40 px block added above the stage once the stage is in view, so check 6 finds the stage off its own place, which
+  its layout-shift entries cannot see: on 15a's still stage, the own place and height of check 6's "The stage's own
+  place" only, read at once, with no `live` to wait for and no parent's stage to compare; a project's heading taken out
   of the text column, so the accessibility tree differs from the one predicted.
 - **Leaves:** the three.js scene on the stage (15b).
 - **Size:** about 255: the teaser's 145 (89 added and 56 removed, most of it the text moved into `WorkText`),
@@ -742,35 +770,53 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
 ### 15b. `feat(home): the project gallery in three.js on that stage`
 
 - **Delivers:** the rest of Depth Gallery (K21), from the same patch: `components/gallery/galleryRenderer.ts`, and
-  `WorkGallery`'s scene.
+  `WorkGallery`'s scene; and, outside the patch, a coarse pointer kept out of 15a's gallery query.
   - **What changes:** when the stage comes within a screen (an `IntersectionObserver` with a 100 % margin) and the
     stack's gate lets a scene run, after the `load` event and an idle moment (`whenIdleAfterLoad`), `WorkGallery`
     imports `./galleryRenderer`. The four pictures hang as planes at different depths, in a dark room, or a pale
     gallery in the light scheme, each with a glow from its own colours and a faint reflection on the floor. The
     camera glides along a curve to the project whose text is at mid-screen, so the next picture is always half in
-    view; the picture in focus turns toward a mouse pointer and catches a sheen; the others recede. 15a's 2D stage
-    stays under the canvas until the scene is ready, and comes back if the scene fails or loses its context.
-    `StackScene.tsx` exports `canRunScene` and `whenIdleAfterLoad`, as the patch does, so both scenes share one gate
-    and one loading time.
+    view; the picture in focus turns toward a mouse pointer and catches a sheen (not the card, below); the others
+    recede. 15a's 2D stage stays under the canvas until the scene is ready, and comes back if the scene fails or loses
+    its context. `StackScene.tsx` exports `canRunScene` and `whenIdleAfterLoad`, as the patch does, so both scenes
+    share one gate and one loading time. A touch tablet 1024 px or wider, which 15a gives the 2D stage, gets today's
+    rows again (below).
   - **What stays as it is:** everything 15a keeps. The texts stay in normal flow, so keyboard focus, screen readers
     and links work as in 15a.
   - **Bytes.** After first paint, the samples measured three.js moved into a chunk of its own that both scenes share,
     134,191 bytes gzipped; the stack's chunk, 6,015; the gallery's, 3,826, requested only when Selected Work is near,
-    and never below 1024 px or with reduced motion: 144,032 against 137,435, 6,597 more. With 14's 7,755, about
-    151,800 after first paint is expected; nobody has built the two together, so the comment gives the pair's own
-    figures. First load: the rest of the sample's 1,433, the scene's loading code in `WorkGallery`, about 186,100
-    with 14. Three.js and the renderer stay out of the entry, requested after first paint; the budget step holds the
-    entry, unchanged, and the builder stops as 14 says if it does not.
-  - **Reduced motion, phones and tablets:** today's rows (15a); the gallery's chunk is never requested, and a phone
-    gets 14's compact stack. **No WebGL**, a gate that says no, or a renderer that cannot start: the 2D stage. **Off
+    and never below 1024 px, on a touch tablet or with reduced motion: 144,032 against 137,435, 6,597 more. With 14's
+    7,755, about 151,800 after first paint is expected; nobody has built the two together, so the comment gives the
+    pair's own figures. First load: the rest of the sample's 1,433, the scene's loading code in `WorkGallery`, about
+    186,100 with 14. Three.js and the renderer stay out of the entry, requested after first paint; the budget step
+    holds the entry, unchanged, and the builder stops as 14 says if it does not.
+  - **Reduced motion, phones and tablets,** touch tablets 1024 px and wider among them: today's rows; the gallery's
+    chunk is never requested, and a phone gets 14's compact stack. 15a's `GALLERY_QUERY` (`HomeProjectTeaser.tsx`) has
+    no pointer term, so a touch tablet 1024 px or wider gets its stage, at 1280×800, 1366×1024 and 1024×1366 alike. 15b
+    adds `and (not (pointer: coarse))` to it, its one change in that file: a coarse pointer gets the rows, as 14's stack
+    takes its compact path for one (`StackScene.tsx:126`), so both scenes take the same pointers for touch. Under
+    Playwright, the harness's desktop answers `pointer: fine` and its emulated tablets `pointer: coarse`, so the first
+    gets the stage and the others the rows. The query works in every browser at or above the site's floor (Tailwind
+    4's Chrome 111, Safari 16.4 and Firefox 128); one too old to parse `not` there reads the whole query as false, and
+    shows the rows. **No WebGL**, a gate that says no, or a renderer that cannot start: the 2D stage. **Off
     screen, in a hidden tab, and whenever nothing moves:** nothing is drawn; it wakes on scroll, a mouse move or a
-    change of scheme. Its motion follows only the visitor's own scroll and pointer and settles within about a second,
-    so it starts nothing by itself that would need a pause control.
+    change of scheme. Its motion follows only the visitor's own scroll and pointer and settles within about a second, so
+    it starts nothing by itself that would need a pause control.
   - **Memory:** three pictures as full-size textures and the card's 1600 × 1000 canvas, with mipmaps: about 26 MB of
     GPU memory (`samples:report.md`).
   - **Contrast and layout:** as in 15a, the project texts sit beside the stage. The one text over the scene is the
-    stage's counter, in `--muted`, which check 5 measures over the live canvas. The canvas fills the stage's fixed box,
-    so nothing shifts when the scene starts.
+    stage's counter, in `--muted`, which check 5 measures over the live canvas. The one text in it is Poke Life v2's
+    card, painted into its texture in `--ink` and `--muted` on `--paper-2`, which check 5 cannot read. With no sheen
+    on the card (below), the scene draws the card in focus as painted: its period is `--muted` on `--paper-2`, 7.3:1
+    in the dark scheme and 7.6:1 in the light, and its title `--ink` on it, 17.9:1. Measured instead of by check 5,
+    in each scheme, with the card in focus: a capture of the stage with the pointer at its centre, and one with the
+    pointer 12 px in from its top-left corner (inside the rounded corner), each taken once the gallery's draws have
+    stopped (a draw counted after the last scroll or pointer move, then two empty 2-second windows in a row, as
+    check 4 counts them, at most 60 seconds) and with the scene asserted live then, read the median
+    of a patch of the card's bare paper as `--paper-2` and the core of the title's strokes as `--ink`, each within 3
+    of 255 per channel. Out of focus the
+    card recedes and greys with the other planes, as in the sample, and is not measured. The canvas fills the stage's
+    fixed box, so nothing shifts when the scene starts; check 6 asserts the stage's own place.
   - **Prototype shortcuts to replace**, found in the patch:
     - four fixed places: `SPOTS` holds four, and the planes, the camera's curve and its last stop
       (`SPOTS.length - 1`) come from it, not from the items. A fifth featured project would get no plane, and the
@@ -783,36 +829,62 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
     - the card's text is drawn once, from the items the scene was built with, and `WorkGallery` rebuilds the scene
       only when `itemKey` (each item's `image ?? title`) changes, which a switch of language does not. So after a
       switch, Poke Life v2's card keeps the old language's period ("2026 (in progress)" against
-      "2026 (đang phát triển)") until the page reloads: repaint the card when an item's text changes, or key the
-      scene on the period too;
+      "2026 (đang phát triển)") until the page reloads: repaint the card when an item's text changes. Keying the
+      scene on the period instead would rebuild it on the same `<canvas>`, whose context the old renderer's
+      `dispose()` has lost on purpose (`forceContextLoss()`): three.js r187 then throws on it
+      (`WebGLCapabilities.js:59`), `createGallery` returns `null`, and the stage falls back to 2D after every
+      switch. A scene rebuilt for any reason gets a fresh `<canvas>` element, as `StackScene` gives its own with
+      `canvasKey`. Check 7's capture after a switch, asserted live, fails either fault;
     - `paintPlaceholder` draws the card's title on one line at 170 px with no fitting: "Poke Life v2" fits, but
       "Moon Rabbit Tea Garden" would overflow the card when the fix above sends a failed picture there. Fit the title
-      to the card.
+      to the card;
+    - the pointer-led sheen is added to every plane in focus, the card's too (`tex += sheen * uSheenAmt * uFocus`, in
+      linear light, 0.2 in the dark scheme and 0.14 in the light). From those values, R4 of pull request #12's
+      re-review computed the card's period in `--muted` at 2.8:1 in the dark scheme and 4.4:1 in the light with the
+      pointer at the stage's top-left, a few characters in, and at 2.4:1 and 3.8:1 at the sheen's peak, its title in
+      `--ink` at 4.1:1 at the peak in the dark. At the period's first characters this plan computes about 2.6:1 and
+      4.2:1. The card gets no sheen; the three pictures keep theirs.
 
     Kept on purpose: `data-scene` and `data-state` on the stage, which the checks read.
   - **What the samples could not test:** as for 14, the scene on a graphics card, measured instead by check 8; and
     the two scenes on one page, first built here. Kane, on his own devices once the site is live (11): the camera's
     glide and the pointer at his display's rate, with both scenes on the page; Safari and Firefox; a high-DPI screen;
+    a touch tablet, which gets today's rows;
     a screen reader, which stays unverified until then.
 - **Depends on:** 15a. **Runs beside:** none.
 - **May touch:** `apps/portfolio/src/kane/components/gallery/**`,
-  `apps/portfolio/src/kane/components/stack/StackScene.tsx`.
-- **Must not change:** every other path, as 14 lists them, `HomeProjectTeaser.tsx` and `index.css` among them.
+  `apps/portfolio/src/kane/components/stack/StackScene.tsx`,
+  `apps/portfolio/src/kane/components/HomeProjectTeaser.tsx`.
+- **Must not change:** every other path, as 14 lists them, `index.css` among them; in `HomeProjectTeaser.tsx`,
+  anything but `GALLERY_QUERY`.
 - **Verification:** CI and the size count; 14's three.js checks, all of them, with both scenes on the page; 15a's
   accessibility tree, again. In check 7, Poke Life v2's place is also captured after a switch from English to
-  Vietnamese, with the scene live: its card shows the Vietnamese period. The shortcuts' fixes, each shown in the
-  comment: with the harness aborting one picture's request (`page.route`), the scene goes live and that picture's
-  plane shows the card, its title within the card; on a scratch change, never committed, `FEATURED` with three and
-  with five items: the scene goes live, each item has its plane, and the camera stops at the last. Its red runs, on
-  the gallery's scene: `galleryRenderer` imported statically (check 1 and
-  the budget step); `GALLERY_QUERY` without its reduced-motion part, so check 2 sees the gallery's chunk requested;
-  the stage's pictures kept at opacity 0 when the scene is not live, so check 3 sees no picture; its stop when nothing
-  moves and its `IntersectionObserver`'s stop both taken out, since either alone stops it, so check 4 still counts
-  draws after 60 seconds idle, and off screen; the stage's counter in the stage's own colour, so check 5 lists it
-  over the live canvas; a 40 px block added above the stage once the scene is live (check 6).
+  Vietnamese, once the gallery's draws have stopped (a draw counted after the switch, then two empty 2-second
+  windows in a row, as check 4 counts them, at most 60 seconds), with the scene
+  asserted live then (the stage's `data-state` is `live` and its canvas at computed opacity 1): its card shows the
+  Vietnamese period. The query, logged on each build with `matchMedia`, in each scheme: at 1440×900 with no
+  emulation, the head's `GALLERY_QUERY` matches, or the builder stops and tells the coordinator, since no gallery
+  check could run; on an emulated touch tablet at 1280×800 (Playwright's `isMobile` and `hasTouch`), scrolled
+  through Selected Work, the head shows today's rows, with no `[data-scene="gallery"]`, and requests no gallery
+  chunk, where the parent shows the stage. The card's contrast, measured as "Contrast and layout" says, in each
+  scheme. The shortcuts' fixes, each shown in the comment: with the harness aborting one picture's request
+  (`page.route`), the scene goes live and that picture's plane shows the card, its title within the card; on a
+  scratch change, never committed, `FEATURED` with three and with five items: the scene goes live, each item has
+  its plane, and the camera stops at the last. Its red runs, on the gallery's scene: `galleryRenderer` imported
+  statically (check 1 and the budget step); `GALLERY_QUERY` without its reduced-motion part, so check 2 sees the
+  gallery's chunk requested; the stage's pictures kept at opacity 0 when the scene is not live, so check 3 sees no
+  picture; its stop when nothing moves and its `IntersectionObserver`'s stop both taken out, since either alone stops
+  it, so check 4 still counts draws after 60 seconds idle, and off screen; the stage's counter in the stage's own
+  colour, so check 5 lists it over the live canvas; a 40 px block added above the stage, in its column, once the
+  scene is live, so check 6 finds the stage 40 px below its own place and the parent's at the heading and at the
+  first project, where the entries see nothing; the scene keyed on the period and rebuilt on the same `<canvas>`,
+  so check 7's capture after the switch finds the stage `still`; the card's sheen kept, so its capture reads the
+  paper off `--paper-2` in the dark scheme and the title's strokes off `--ink` in the light; `GALLERY_QUERY` without
+  its pointer part, so the touch tablet gets the stage and requests the gallery's chunk.
 - **Leaves:** Kane's look on his own devices (11).
-- **Size:** about 590: the renderer's 485, `WorkGallery`'s scene about 60, the two exports' 4 (2 added and 2
-  removed), and about 40 for the shortcuts. Near the guide's limit; above 600, the body gives the reason.
+- **Size:** about 595: the renderer's 485, `WorkGallery`'s scene about 60, the two exports' 4 (2 added and 2
+  removed), about 45 for the shortcuts, and the query's 2 (1 added and 1 removed). Near the guide's limit; above
+  600, the body gives the reason.
 
 ### 8a. `feat(blog): list and post pages in Kane's look, reading the blog API`
 
