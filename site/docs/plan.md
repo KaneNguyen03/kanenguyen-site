@@ -41,10 +41,9 @@ evidence behind each is in [what the trial settled](trial-findings.md) (F and R 
 | 21   | 10c | `feat(writer): the AI line, publishing, and the scheduled start`                          | 10b        | 13          |
 | 22   | 11  | `docs(ops): deploy and cutover runbook`                                                   | 10c, 5     | 13          |
 
-Entries that wait for Kane ([Open for Kane](decisions.md#open-for-kane)): 8c cannot merge before O16; 9a cannot start
-before O1; 10a cannot merge before O4; 10b cannot start before O8, nor merge before O4's thresholds; 10c cannot merge
-before O1 and O9; 11 cannot merge before O5, O7 and O15. O2, O3, O13 and O14 are answered (K22 to K25), so 8d waits for
-none; O16 asks which AI line the five existing posts carry, since K22's draft would not be true on them. 13 cannot
+Entries that wait for Kane ([Open for Kane](decisions.md#open-for-kane)): 9a cannot start before O1; 10a cannot merge
+before O4; 10b cannot start before O8, nor merge before O4's thresholds; 10c cannot merge before O1 and O9; 11 cannot
+merge before O5, O7 and O15. O2, O3, O13, O14 and O16 are answered (K22 to K26), so 8c and 8d wait for none. 13 cannot
 merge before O11, which asks Kane about its pictures once they exist, as K18 says he sees them before the merge.
 
 Only the three in step 5, then 12 and 6b, then 16 and 17, and then 13 with each of 8d to 11, run at the same time: 5
@@ -1033,10 +1032,10 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
   - A converter from the current site's `src/data/blog.en.ts` and `blog.vi.ts` to the blog's blocks, and its output as
     a generated import file: text unchanged, angle brackets escaped so `Partial<T>` survives, diagrams as `mermaid`
     code. Each post keeps its current slug, so its `/blog/<slug>` link keeps working (K12), shows Kane as its author
-    (K23), and carries the AI line (K13) in the words O16 settles, in its language. Importing it into production is a
-    runbook step (11).
-- **Waits for Kane (K13, O16):** cannot merge before O16 is answered and recorded as a dated K row
-  ([rules](rules.md#questions-for-kane)). O2, O3 and O13 are answered (K22, K23, K24).
+    (K23), and carries the AI line (K13) in K26's words, in its language, with nothing after them: "Written by AI." in
+    English, "Bài này do AI viết." in Vietnamese. Importing it into production is a runbook step (11).
+- **Waits for Kane:** nothing: O2, O3 and O13 are answered (K22, K23, K24), and so is the AI line on the five posts
+  (K26).
 - **Depends on:** 16.
 - **May touch:** `apps/portfolio/src/kane/**`, `apps/portfolio/db/**`, `apps/portfolio/public/**`,
   `apps/portfolio/package.json`, `pnpm-lock.yaml`, `apps/portfolio/vite.config.ts`.
@@ -1046,8 +1045,8 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
   not requested on a post without one.
   A post with an image shows it with no error; at 390 px a checklist item holding an unbroken URL ends inside the
   column (the document's `scrollWidth` is its `clientWidth`); every link in a post's body carries
-  `rel="ugc nofollow noopener"` (K24); each of the five posts names Kane as its author (K23) and ends with the AI line
-  O16 settles, in its language.
+  `rel="ugc nofollow noopener"` (K24); each of the five posts names Kane as its author (K23) and ends with exactly
+  K26's line, in its language, with nothing after it.
 - **Size:** about 450 (estimate).
 
 ### 8d. `feat(blog): sitemap, feeds and robots at the root`

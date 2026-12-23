@@ -193,32 +193,35 @@ What the coordinator adds (coordinator):
 - Neither question had been written as a row of Open for Kane first, so rule 1 of
   [questions for Kane](rules.md#questions-for-kane) was skipped for them, as for K17 and K18.
 
-His answers of 24 December 2026 to O2, O3, O13 and O14, the questions entries 8c and 8d waited on. The questions are
-the coordinator's wording, as they were put to him; the choices are Kane's.
+His answers of 24 December 2026 to O2, O3, O13, O14 and O16, the questions entries 8c and 8d waited on. The questions
+are the coordinator's wording, as they were put to him; the choices are Kane's.
 
-| #   | Date        | Question (the coordinator's)                                                                            | Kane's choice    | English gloss    |
-| --- | ----------- | ------------------------------------------------------------------------------------------------------- | ---------------- | ---------------- |
-| K22 | 24 Dec 2026 | "Dòng ghi chú AI trên mỗi bài blog: dùng câu nháp của tôi, hay bạn tự viết câu khác?"                   | "Dùng câu nháp"  | Use the draft.   |
-| K23 | 24 Dec 2026 | "Năm bài blog cũ sẽ ghi tác giả là ai?"                                                                 | "Kane"           | Kane.            |
-| K24 | 24 Dec 2026 | "Liên kết trong bài do AI viết có gắn nhãn báo máy tìm kiếm rằng site không bảo chứng cho chúng không?" | "Có, gắn nhãn"   | Yes, label them. |
-| K25 | 24 Dec 2026 | "Các trang tag, tác giả, lưu trữ của framework dưới địa chỉ blog có cho khách xem không?"               | "Không, trả 404" | No, answer 404.  |
+| #   | Date        | Question (the coordinator's)                                                                            | Kane's choice                | English gloss                                   |
+| --- | ----------- | ------------------------------------------------------------------------------------------------------- | ---------------------------- | ----------------------------------------------- |
+| K22 | 24 Dec 2026 | "Dòng ghi chú AI trên mỗi bài blog: dùng câu nháp của tôi, hay bạn tự viết câu khác?"                   | "Dùng câu nháp"              | Use the draft.                                  |
+| K23 | 24 Dec 2026 | "Năm bài blog cũ sẽ ghi tác giả là ai?"                                                                 | "Kane"                       | Kane.                                           |
+| K24 | 24 Dec 2026 | "Liên kết trong bài do AI viết có gắn nhãn báo máy tìm kiếm rằng site không bảo chứng cho chúng không?" | "Có, gắn nhãn"               | Yes, label them.                                |
+| K25 | 24 Dec 2026 | "Các trang tag, tác giả, lưu trữ của framework dưới địa chỉ blog có cho khách xem không?"               | "Không, trả 404"             | No, answer 404.                                 |
+| K26 | 24 Dec 2026 | "Năm bài blog cũ ghi dòng AI nào?"                                                                      | "Câu ngắn, không nhắc nguồn" | The short line, which does not mention sources. |
 
 The questions in English: the AI note on each blog post: use my draft, or do you write another sentence yourself? Whom
 do the five old blog posts name as their author? Do links in posts AI wrote get a label telling search engines that the
 site does not vouch for them? Do visitors see the framework's tag, author and archive pages under the blog's address?
-He answered all four on the project's tracking item, which records his answers at 01:12 on 24 December 2026, UTC+7.
-Beside the questions, the item gave the Vietnamese draft of the AI line in full, said that an English sentence of the
-same meaning goes with it, and said "Câu phải đúng sự thật" (the sentence must be true). For K25 it named five kinds
-of page: "các trang tag, tác giả, lưu trữ, chuyên mục và loạt bài" (the tag, author, archive, category and series
-pages). It showed no `rel` value. The options, each label and its detail quoted as the item showed them, with an
-English gloss after each; the recommendation was the coordinator's:
+Which AI line do the five old blog posts carry? He answered on the project's tracking item, which records K22 to K25 at
+01:12 and K26 at 02:28 on 24 December 2026, UTC+7. Beside the first four questions, the item gave the Vietnamese draft
+of the AI line in full, said that an English sentence of the same meaning goes with it, and said "Câu phải đúng sự thật"
+(the sentence must be true). For K25 it named five kinds of page: "các trang tag, tác giả, lưu trữ, chuyên mục và loạt
+bài" (the tag, author, archive, category and series pages). It showed no `rel` value. What it said beside K26's question
+is in K26's note below. The options, each label and its detail quoted as the item showed them, with an English gloss
+after each; the recommendation was the coordinator's:
 
-| #   | Options shown                                                                                                                                                                                                                                                                                                                                                                       | Recommended |
-| --- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
-| K22 | (a) "Dùng câu nháp" ("Câu tiếng Việt và tiếng Anh như trong phần giải thích ở trên."): use the draft, the Vietnamese and English sentences as in the explanation above; (b) "Tôi tự viết" ("Bạn gõ câu của bạn vào ô trả lời, cả tiếng Việt và tiếng Anh."): I write it myself, typed into the answer box, in Vietnamese and English                                                | (a)         |
-| K23 | (a) "Kane" ("Ghi tên bạn, kèm dòng ghi chú AI."): his name, with the AI note line; (b) "Tên của agent" ("Cùng tên với các bài agent sẽ viết sau này; tên đó bạn chưa chọn."): the agent's name, the same as on the posts the agent will write, a name he has not chosen yet; (c) "Không ghi tác giả" ("Bài chỉ có dòng ghi chú AI."): no author, the post has the AI note line only | none        |
-| K24 | (a) "Có, gắn nhãn" ("Áp cho mọi liên kết trong thân bài."): yes, label them, on every link in the post's body; (b) "Không, để như hiện tại" ("Liên kết bình thường, như site đang hiển thị."): no, leave them as they are, ordinary links as the site shows them now                                                                                                                | (a)         |
-| K25 | (a) "Không, trả 404" ("Cho tới khi chúng có giao diện của bạn."): no, answer 404, until they have his look; (b) "Có, để như hiện tại" ("Khách thấy khung của framework và liên kết đăng nhập."): yes, leave them as they are, where visitors see the framework's shell and a link to sign in                                                                                        | (a)         |
+| #   | Options shown                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     | Recommended |
+| --- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
+| K22 | (a) "Dùng câu nháp" ("Câu tiếng Việt và tiếng Anh như trong phần giải thích ở trên."): use the draft, the Vietnamese and English sentences as in the explanation above; (b) "Tôi tự viết" ("Bạn gõ câu của bạn vào ô trả lời, cả tiếng Việt và tiếng Anh."): I write it myself, typed into the answer box, in Vietnamese and English                                                                                                                                                                                                                                                                                              | (a)         |
+| K23 | (a) "Kane" ("Ghi tên bạn, kèm dòng ghi chú AI."): his name, with the AI note line; (b) "Tên của agent" ("Cùng tên với các bài agent sẽ viết sau này; tên đó bạn chưa chọn."): the agent's name, the same as on the posts the agent will write, a name he has not chosen yet; (c) "Không ghi tác giả" ("Bài chỉ có dòng ghi chú AI."): no author, the post has the AI note line only                                                                                                                                                                                                                                               | none        |
+| K24 | (a) "Có, gắn nhãn" ("Áp cho mọi liên kết trong thân bài."): yes, label them, on every link in the post's body; (b) "Không, để như hiện tại" ("Liên kết bình thường, như site đang hiển thị."): no, leave them as they are, ordinary links as the site shows them now                                                                                                                                                                                                                                                                                                                                                              | (a)         |
+| K25 | (a) "Không, trả 404" ("Cho tới khi chúng có giao diện của bạn."): no, answer 404, until they have his look; (b) "Có, để như hiện tại" ("Khách thấy khung của framework và liên kết đăng nhập."): yes, leave them as they are, where visitors see the framework's shell and a link to sign in                                                                                                                                                                                                                                                                                                                                      | (a)         |
+| K26 | (a) "Câu ngắn, không nhắc nguồn" ("Bài này do AI viết." và "Written by AI." Không nói gì về nguồn hay kiểm tra.): a short line that does not mention sources, "Bài này do AI viết." and "Written by AI.", saying nothing of sources or checks; (b) "Tôi tự viết" ("Bạn gõ câu của bạn vào ô trả lời, cả tiếng Việt và tiếng Anh."): I write it myself, typed into the answer box, in Vietnamese and English; (c) "Giữ câu nháp" ("Năm bài sẽ ghi có nguồn và đã qua kiểm tra tự động, dù thực tế không có."): keep the draft, so the five posts would say they have sources and went through automatic checks, though they do not | (a)         |
 
 What the coordinator adds (coordinator):
 
@@ -227,11 +230,11 @@ What the coordinator adds (coordinator):
   (`packages/ottarenderer/src/components/Disclosure.tsx:26`). In English: "Written by AI from these sources and
   published after automatic checks, without a human review: …"; in Vietnamese: "Bài này do AI viết từ các nguồn sau
   và được đăng sau khi qua các bước kiểm tra tự động, chưa qua người duyệt: …". The sources the post cites follow the
-  colon. The draft's words are for the writer's posts: plan entry 10c, and 9a checks them again at publish. The line
-  on the five existing posts is open, as O16: they cite no source and went through no automatic check, so there the
+  colon. The draft's words are for the writer's posts: plan entry 10c, and 9a checks them again at publish. The five
+  existing posts carry K26's line instead: they cite no source and went through no automatic check, so there the
   draft would not be true ([the re-review of #23](https://github.com/KaneNguyen03/kanenguyen-site/pull/23#pullrequestreview-6485467088), S1).
-- K23 answers O3 with its option (a): the five existing posts show Kane as their author. They still carry an AI line
-  (K13); its words are O16's. The coordinator had recommended none. How: plan entry 8c.
+- K23 answers O3 with its option (a): the five existing posts show Kane as their author. Their AI line (K13) is
+  K26's. The coordinator had recommended none. How: plan entry 8c.
 - K24 answers O13 with its option (a), which the coordinator had recommended. His answer names no value, and the item
   showed none; the values are O13's option (a)'s, as the row held it: every link in a post's body carries
   `rel="ugc nofollow noopener"`, the renderer's own switch for content the site does not vouch for
@@ -239,6 +242,14 @@ What the coordinator adds (coordinator):
 - K25 answers O14 with its option (a), which the coordinator had recommended: the framework's own blog pages answer
   Kane's 404. The question as put to him names the tag, author and archive pages; the text beside it named all five
   kinds, the category and series pages too, as O14 did, at the six addresses entry 8d lists. How: plan entry 8d.
+- K26 answers O16 with its option (a), which the coordinator had recommended. The five existing posts end with
+  "Written by AI." in English and "Bài này do AI viết." in Vietnamese: his words to the letter, from the option he
+  picked. Nothing follows them: no colon, no sources. How the question arose: the draft K22 took was the
+  coordinator's, written for the writer's posts, and did not fit these five. It says a post was written from the
+  sources it names and published after automatic checks; these five cite no source and went through no automatic
+  check ([the re-review of #23](https://github.com/KaneNguyen03/kanenguyen-site/pull/23#pullrequestreview-6485467088), S1). The text beside the question told him so: the draft would be untrue on
+  them, under his name; it was the coordinator's mistake, found by the independent reviewer of #23; the writer's
+  posts keep the draft he picked; and only 8c waits for this answer. How: plan entry 8c.
 
 ### The Free-plan test's records, 17 Dec 2026
 
@@ -380,7 +391,6 @@ recommendation.
 | O9 | Where does the writer's message about each run go?                                               | (a) the scheduler's own notice of the run; (b) email; (c) a chat Kane already uses.                                                                                            | (a): no new account or key.                                                                                                                                                                                                  | When 10c is briefed         | 10c cannot merge                                                      |
 | O11 | The seven pictures as entry 13 covers them, at the head of its pull request, each shown beside its source: yes as they are, with what 13 leaves uncovered on purpose? That is: an event's public branding, date, venue and organisers; a product's trademark line; a project team's credit line; his employer's name and logo; the series' title, synopsis and posters around the covered face; his own signed-in name and his bookmarks bars. And `tropical-phim.webp`, where the option he picked (K18) named no face: an actor's face under a mosaic? | (a) yes, all seven as covered, the face under the mosaic; (b) a box added, moved or dropped, named by picture; (c) for `tropical-phim.webp`, a new screenshot of his app that he supplies instead; (d) for `tropical-phim.webp`, nothing covered there. | (a): every detail the review found is covered, the app's interface stays readable, and the face is covered whole. The mosaic hides the face, not who is pictured: the series' title beside it names whose key art it is, and the hair, neck and shoulders stay. Drafted for the coordinator to confirm. | When 13's pictures are pushed: the coordinator shows him each before and after | 13 cannot merge |
 | O15 | Does the site take upstream's `e3ffde69`, which sends the home page through the Worker so that forms reached from it get the bot-check tag? | (a) no: the first update did not take it ([#22](https://github.com/KaneNguyen03/kanenguyen-site/pull/22), `Tradeoffs`); the home page has no form, and sign-up is closed (K10); (b) yes, done in 11: it costs one Worker request for every visit of the home page. It also brings upstream's test `apps/portfolio/worker/__tests__/home-turnstile.test.ts`, which is outside 11's "May touch", so a plan change adds it there first ([rules](rules.md#scope)). | (a): leave it out. | When 11 is briefed | 11 cannot merge |
-| O16 | On the five existing posts, which AI line? K22's draft says a post was written from sources it names and published after automatic checks; these five cite no source and went through no automatic check, so the draft would be untrue on them ([the re-review of #23](https://github.com/KaneNguyen03/kanenguyen-site/pull/23#pullrequestreview-6485467088), S1). | (a) a short line that claims neither: "Written by AI." in English, "Bài này do AI viết." in Vietnamese; (b) a line Kane writes himself, in both languages; (c) the draft as K22 has it, with Kane knowing that on these five it names no source and claims checks that did not run. | (a). | On the project's tracking item, on 24 December 2026 | 8c cannot merge |
 
 ## The coordinator's choices (Kane may change any)
 
