@@ -14,6 +14,7 @@ export interface BlogSeoPost {
     excerpt?: string | null;
     publishedAt?: number | string | null;
     updatedAt?: number | string | null;
+    translationId?: string | null;
     tags?: { name?: unknown }[] | null;
     author?: { name?: string | null } | null;
     meta?: { byline?: unknown } | null;
@@ -71,7 +72,8 @@ function blogHead(html: string, language: BlogLanguage, post?: BlogSeoPost): str
     ];
     if (post) {
         const published = iso(post.publishedAt);
-        const modified = iso(post.updatedAt);
+        const updated = post.translationId ? undefined : iso(post.updatedAt);
+        const modified = updated && published && updated < published ? undefined : updated;
         if (published) head.push(meta('article:published_time', published));
         if (modified) head.push(meta('article:modified_time', modified));
         head.push(...tags.map((tag) => meta('article:tag', escapeHtml(tag))));

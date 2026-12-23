@@ -41,7 +41,7 @@ const en: BlogSeoPost = {
     meta: { byline: 'Writer Example' },
     availableLanguages: [{ code: 'en' }, { code: 'vi' }],
 };
-const vi: BlogSeoPost = { ...en, title: 'Ghi chú hàng đợi', excerpt: 'Vì sao hàng đợi đầy.' };
+const vi: BlogSeoPost = { ...en, title: 'Ghi chú hàng đợi', excerpt: 'Vì sao hàng đợi đầy.', translationId: 'vi-1' };
 
 async function render(name: string, language: 'en' | 'vi', post?: BlogSeoPost) {
     const response = await injectBlogSeo(page(name), language, post);
@@ -93,7 +93,9 @@ describe("a blog post's first HTML", () => {
         expect(one('meta[property="og:locale:alternate"]')).toBe(otherLocale);
         expect(one('meta[property="og:site_name"]')).toBe('Kane Nguyen Portfolio');
         expect(one('meta[property="article:published_time"]')).toBe('2026-12-01T00:00:00.000Z');
-        expect(one('meta[property="article:modified_time"]')).toBe('2026-12-02T00:00:00.000Z');
+        expect(values('meta[property="article:modified_time"]')).toEqual(
+            language === 'en' ? ['2026-12-02T00:00:00.000Z'] : [],
+        );
         expect(values('meta[property="article:tag"]')).toEqual(['queues', 'cloudflare']);
         expect(one('meta[name="twitter:card"]')).toBe('summary_large_image');
         expect(one('meta[name="twitter:title"]')).toBe(title);
@@ -110,7 +112,7 @@ describe("a blog post's first HTML", () => {
                 inLanguage: language,
                 image: [SHARE_IMAGE],
                 datePublished: '2026-12-01T00:00:00.000Z',
-                dateModified: '2026-12-02T00:00:00.000Z',
+                dateModified: language === 'en' ? '2026-12-02T00:00:00.000Z' : undefined,
                 author: { '@type': 'Person', name: 'Writer Example' },
                 keywords: ['queues', 'cloudflare'],
             },
@@ -148,6 +150,23 @@ describe("a blog post's first HTML", () => {
         expect(vietnamese.jsonLd[0].url).toBe(`${SITE}/vi/blog/queue-notes`);
         expect(english.alternates.vi).toBe(vietnamese.one('link[rel="canonical"]'));
         expect(vietnamese.alternates).toEqual(english.alternates);
+    });
+
+    it('gives a page dates of one thing, which never run backwards', async () => {
+        const translation = await render('blog-post.html', 'vi', {
+            ...vi,
+            publishedAt: Date.UTC(2026, 11, 12),
+            updatedAt: Date.UTC(2026, 11, 11),
+        });
+        expect(translation.one('meta[property="article:published_time"]')).toBe('2026-12-12T00:00:00.000Z');
+        expect(translation.values('meta[property="article:modified_time"]')).toEqual([]);
+        expect(translation.jsonLd[0].datePublished).toBe('2026-12-12T00:00:00.000Z');
+        expect(translation.jsonLd[0].dateModified).toBeUndefined();
+
+        const backwards = await render('blog-post.html', 'en', { ...en, updatedAt: Date.UTC(2026, 10, 30) });
+        expect(backwards.one('meta[property="article:published_time"]')).toBe('2026-12-01T00:00:00.000Z');
+        expect(backwards.values('meta[property="article:modified_time"]')).toEqual([]);
+        expect(backwards.jsonLd[0].dateModified).toBeUndefined();
     });
 
     it('has no Vietnamese alternate for a post in English only', async () => {
