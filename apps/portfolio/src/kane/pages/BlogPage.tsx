@@ -13,7 +13,7 @@ const tagsOf = (post: BlogPost) => (post.tags ?? []).map((tag) => tag.name);
 
 const BlogPage = () => {
 	const list = useBlogApi<{ data: BlogPost[] }>(`/api/blog/posts?lang=${blogLanguage}&perPage=50`);
-	const blogPosts = useMemo(() => (list && list !== "failed" ? list.data : []), [list]);
+	const blogPosts = useMemo(() => (list && list !== "failed" ? list.data.filter((post) => !post.isProtected) : []), [list]);
 	const { t, language } = useTranslation();
 	useLanguageAddress((language) => blogPath(language));
 	const allTags = useMemo(() => [...new Set(blogPosts.flatMap(tagsOf))].sort(), [blogPosts]);

@@ -68,6 +68,22 @@ describe("the blog's pages when something fails", () => {
         expect(await screen.findByRole('heading', { level: 1, name: 'Post not found' })).toBeInTheDocument();
     });
 
+    it('treats a password-protected post as not there, on its page and in the list', async () => {
+        answer(200, { ...post, isProtected: true });
+        await renderPost();
+        expect(await screen.findByRole('heading', { level: 1, name: 'Post not found' })).toBeInTheDocument();
+        vi.mocked(fetch).mockReset();
+        answer(200, {
+            data: [
+                { ...post, isProtected: true },
+                { ...post, slug: 'open', baseSlug: 'open', title: 'Open' },
+            ],
+        });
+        await renderList();
+        expect(await screen.findByRole('heading', { level: 2, name: 'Open' })).toBeInTheDocument();
+        expect(screen.queryByRole('heading', { level: 2, name: 'A post title' })).toBeNull();
+    });
+
     it('says the posts could not be loaded when the list API fails, rather than showing no posts', async () => {
         answer(500, { error: 'Internal server error' });
         await renderList();

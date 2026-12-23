@@ -16,6 +16,7 @@ export interface BlogPost {
     meta?: { byline?: unknown } | null;
     content?: RendererData | null;
     availableLanguages?: { code: string }[];
+    isProtected?: boolean | number | null;
 }
 
 export const blogAddress = readBlogAddress(window.location.pathname);

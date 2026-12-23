@@ -20,8 +20,8 @@ async function publishedIn(language: string, segment: string, request: Request, 
     const response = await handleBlogPostBySlug({ request: new Request(url), env, url }, slug);
     if (response.status === 404) return false;
     if (!response.ok) throw new Error(`the blog post lookup answered ${response.status}`);
-    const post = (await response.json()) as { language?: unknown };
-    return post.language === language;
+    const post = (await response.json()) as { language?: unknown; isProtected?: unknown };
+    return post.language === language && !post.isProtected;
 }
 
 export async function blogDocument(

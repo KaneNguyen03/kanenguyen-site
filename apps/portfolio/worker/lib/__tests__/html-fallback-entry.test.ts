@@ -76,8 +76,8 @@ describe('an HTML request the static assets do not answer', () => {
     });
 
     describe('on a blog address (K12)', () => {
-        const post = (status: number, language?: string) =>
-            vi.mocked(handleBlogPostBySlug).mockResolvedValue(Response.json({ language }, { status }));
+        const post = (status: number, language?: string, isProtected?: boolean) =>
+            vi.mocked(handleBlogPostBySlug).mockResolvedValue(Response.json({ language, isProtected }, { status }));
 
         it('gets the list with the Vietnamese description and canonical at /vi/blog', async () => {
             const response = await fetch('/vi/blog');
@@ -105,6 +105,13 @@ describe('an HTML request the static assets do not answer', () => {
         it("gets Kane's 404 for a Vietnamese address of a post with no translation", async () => {
             post(200, 'en');
             const response = await fetch('/vi/blog/a-post');
+            expect(response.status).toBe(404);
+            expect(await response.text()).toBe("Kane's 404");
+        });
+
+        it("gets Kane's 404 for a password-protected post, which the site does not offer visitors", async () => {
+            post(200, 'en', true);
+            const response = await fetch('/blog/a-post');
             expect(response.status).toBe(404);
             expect(await response.text()).toBe("Kane's 404");
         });

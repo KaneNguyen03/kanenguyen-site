@@ -71,7 +71,7 @@ const BlogPostPage = () => {
 
 	if (answer === undefined) return null;
 	if (answer === "failed") return <NotFoundState failed />;
-	if (!post || post.language !== blogLanguage) return <NotFoundState />;
+	if (!post || post.language !== blogLanguage || post.isProtected) return <NotFoundState />;
 	const author = authorName(post);
 
 	return (
