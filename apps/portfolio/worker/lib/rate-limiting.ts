@@ -150,42 +150,10 @@ export async function enforceUploadRateLimit(
     );
 }
 
-/** Requests per API key per minute, matching the OBCF_RATE_LIMITER_API_KEYS binding in wrangler.jsonc. */
-export const API_KEY_RATE_LIMIT_PER_MINUTE = 120;
-
-/**
- * The limiter for API key requests (`/api/mcp`, a key on `/api/ottaorm/*`), per key: its own
- * binding, OBCF_RATE_LIMITER_API_KEYS, at 120 per minute. An agent sends one request per tool
- * call, so the shared limiter's 10 would end a session after a handful. Fails closed the same
- * way as uploads.
- */
-export async function enforceApiKeyRateLimit(env: CloudflareEnv, keyId: string): Promise<Response | null> {
-    return enforceOwnRateLimit(env, 'OBCF_RATE_LIMITER_API_KEYS', `apikey:${keyId}`, API_KEY_RATE_LIMIT_PER_MINUTE);
-}
-
-/** Questions per user per minute on the assistant, matching OBCF_RATE_LIMITER_ASSISTANT in wrangler.jsonc. */
-export const ASSISTANT_RATE_LIMIT_PER_MINUTE = 3;
-
-/**
- * The limiter for assistant questions (`POST /api/ai/assistant`, the mcp package), per person:
- * its own binding, OBCF_RATE_LIMITER_ASSISTANT, at 3 per minute. Each question is up to 6 model
- * calls on what may be the platform's key, so this one is NOT the KV read-then-write throttle
- * (which a parallel burst walks past and which fails open without KV): the binding counts per
- * Cloudflare location, close enough, and production fails closed without it.
- */
-export async function enforceAssistantRateLimit(env: CloudflareEnv, userId: string): Promise<Response | null> {
-    return enforceOwnRateLimit(
-        env,
-        'OBCF_RATE_LIMITER_ASSISTANT',
-        `assistant:${userId}`,
-        ASSISTANT_RATE_LIMIT_PER_MINUTE,
-    );
-}
-
 /** A limiter with a binding of its own: production refuses without it, elsewhere KV counts at the same rate. */
 async function enforceOwnRateLimit(
     env: CloudflareEnv,
-    binding: 'OBCF_RATE_LIMITER_UPLOADS' | 'OBCF_RATE_LIMITER_API_KEYS' | 'OBCF_RATE_LIMITER_ASSISTANT',
+    binding: 'OBCF_RATE_LIMITER_UPLOADS',
     key: string,
     perMinute: number,
 ): Promise<Response | null> {
