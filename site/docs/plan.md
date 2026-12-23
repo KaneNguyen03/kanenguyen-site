@@ -997,6 +997,12 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
     the rule set by any trailer, not only `Generated-by`; `origin/main`'s tip in place of the merge base; a carriage
     return stripped before the comparison; the filter applied to a binary lockfile's `strings`. The review's cases K1
     to K4 catch them.
+  - from CI on [#23](https://github.com/KaneNguyen03/kanenguyen-site/pull/23): case L9 is racy. Its shim `grep`
+    exits 2 without reading its input, so the `sed` in `lines()` can write into a closed pipe; where SIGPIPE is
+    ignored, as on the runner, `sed` then prints `sed: couldn't flush stdout: Broken pipe`, and the case captures it
+    with the scan's output. `portfolio` failed so on `2dd52ebe`
+    ([run](https://github.com/KaneNguyen03/kanenguyen-site/actions/runs/51381529210/job/158752264724)) and on
+    #20's `53ce9ac7`, after passing on every run before.
   - Where a fix changes what the scan does as the [rules](rules.md#evidence) describe it, their words change with it.
 - **Depends on:** 2. **Runs beside:** 16.
 - **May touch:** `site/checks/scan.sh`, `site/checks/test.sh`, `site/docs/rules.md`.
@@ -1004,6 +1010,8 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
 - **Verification:** `bash site/checks/test.sh` passes in CI. On a scratch branch, `main`'s `scan.sh` fails each new
   case of a gap, and each widening of N1, made in the head's `scan.sh`, fails its case. The cases `main` has print
   what they print on `main`. `bash site/checks/scan.sh` on the branch prints nothing.
+  L9, run with SIGPIPE ignored (`trap '' PIPE`) and a delay before the `sed` in `lines()`, fails on `main` and passes
+  on the head.
 - **Leaves:** what the [rules](rules.md#evidence) say the scan does not catch.
 - **Size:** about 150 (estimate: a few lines of the scan for each gap, and the cases).
 
