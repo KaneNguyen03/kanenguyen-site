@@ -63,7 +63,7 @@ async function runJob(
     attempts = 1,
     payload: Record<string, unknown> = { to: RECIPIENT, subject: 'Hi', body: '<p>Hello</p>' },
 ) {
-    const result = await dispatch(env.OBCF_QUEUE, 'send-email', payload);
+    const result = await dispatch(env.OBCF_QUEUE!, 'send-email', payload);
     expect(result.success).toBe(true);
     const body = sent.shift()!;
     const message = { id: String(body.meta?.id), timestamp: new Date(), body, attempts, ack: vi.fn(), retry: vi.fn() };

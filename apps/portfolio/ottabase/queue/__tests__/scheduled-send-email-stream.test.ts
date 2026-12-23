@@ -177,7 +177,7 @@ afterEach(() => {
 
 describe('a bulk send-email job, with Cloudflare Email Service and Resend both configured', () => {
     it('from code: goes out through Resend, from EMAIL_BULK_FROM', async () => {
-        expect((await dispatch(env.OBCF_QUEUE, 'send-email', NEWSLETTER)).success).toBe(true);
+        expect((await dispatch(env.OBCF_QUEUE!, 'send-email', NEWSLETTER)).success).toBe(true);
 
         const message = await deliverNext();
 
@@ -246,7 +246,7 @@ describe('a bulk send-email job, with only Cloudflare Email Service configured',
     });
 
     it('from code: is not sent, and the queue retries it', async () => {
-        expect((await dispatch(env.OBCF_QUEUE, 'send-email', NEWSLETTER)).success).toBe(true);
+        expect((await dispatch(env.OBCF_QUEUE!, 'send-email', NEWSLETTER)).success).toBe(true);
 
         const message = await deliverNext();
 
