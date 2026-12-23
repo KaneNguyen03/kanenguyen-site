@@ -14,6 +14,7 @@
 
 .kane-post {
     @apply max-w-3xl text-[17px] leading-relaxed text-ink/90;
+    counter-reset: post-section;
 }
 
 .kane-post .otta-block + .otta-block {
@@ -30,6 +31,12 @@
 
 .kane-post .otta-heading--2 {
     @apply border-t border-line pt-6 text-2xl md:text-3xl;
+    counter-increment: post-section;
+}
+
+.kane-post .otta-heading--2::before {
+    @apply mb-2 block font-mono text-[11px] font-normal tracking-[0.16em] text-accent;
+    content: counter(post-section, decimal-leading-zero);
 }
 
 .kane-post .otta-heading--3 {
@@ -100,7 +107,7 @@
 }
 
 .kane-post .code-block-header {
-    @apply flex items-center justify-between border-b border-line px-4 py-2 font-mono text-[11px] tracking-[0.14em] text-muted uppercase;
+    @apply flex items-center justify-between border-b border-line bg-transparent px-4 py-2 font-mono text-[11px] tracking-[0.14em] text-muted uppercase;
 }
 
 .kane-post .code-block-copy-btn {
