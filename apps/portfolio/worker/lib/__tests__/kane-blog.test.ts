@@ -119,4 +119,25 @@ describe('a blog address in the Worker', () => {
             expect(response.headers.get('X-Robots-Tag')).toBeNull();
         }
     });
+
+    it.each([
+        ['a protected post', () => answer(200, { ...post, isProtected: true }), '/blog/queue-notes'],
+        [
+            'a protected post in Vietnamese',
+            () => answer(200, { ...post, language: 'vi', isProtected: true }),
+            '/vi/blog/queue-notes',
+        ],
+        ['a draft', () => answer(404, { error: 'Post not found' }), '/blog/queue-notes'],
+        ['a Vietnamese address with no translation', () => answer(200, post), '/vi/blog/queue-notes'],
+    ])("answers Kane's 404 for %s, with nothing of the post in it", async (_, given, path) => {
+        given();
+        const response = await open(`https://kanenguyen.com${path}`);
+        const html = await response.text();
+
+        expect(response.status).toBe(404);
+        expect(html).toBe(file('/404'));
+        for (const text of [post.title, post.excerpt, 'queue-tag', 'Writer Example', 'queue-notes']) {
+            expect(html).not.toContain(text);
+        }
+    });
 });
