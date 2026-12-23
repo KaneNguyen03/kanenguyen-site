@@ -1,20 +1,24 @@
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowRight } from "lucide-react";
 import { memo, useMemo, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "../router-shim";
 import PageHeader from "../components/PageHeader";
 import SEO from "../components/SEO";
-import { useBlogPosts } from "../data/blog";
 import { useTranslation } from "../i18n/useTranslation";
+import { blogLanguage, blogPath, postDate, useBlogApi, useLanguageAddress, type BlogPost } from "../lib/blog";
 import { EASING } from "../lib/motion";
 import { cn } from "../lib/utils";
 
+const tagsOf = (post: BlogPost) => (post.tags ?? []).map((tag) => tag.name);
+
 const BlogPage = () => {
-	const blogPosts = useBlogPosts();
+	const list = useBlogApi<{ data: BlogPost[] }>(`/api/blog/posts?lang=${blogLanguage}&perPage=50`);
+	const blogPosts = useMemo(() => list?.data ?? [], [list]);
 	const { t } = useTranslation();
-	const allTags = useMemo(() => [...new Set(blogPosts.flatMap((p) => p.tags))].sort(), [blogPosts]);
+	useLanguageAddress((language) => blogPath(language));
+	const allTags = useMemo(() => [...new Set(blogPosts.flatMap(tagsOf))].sort(), [blogPosts]);
 	const [activeTag, setActiveTag] = useState<string | null>(null);
-	const filtered = activeTag ? blogPosts.filter((p) => p.tags.includes(activeTag)) : blogPosts;
+	const filtered = activeTag ? blogPosts.filter((p) => tagsOf(p).includes(activeTag)) : blogPosts;
 
 	const tagButton = (active: boolean) =>
 		cn(
@@ -58,15 +62,15 @@ const BlogPage = () => {
 								transition={{ duration: 0.6, ease: EASING, delay: i * 0.04 }}
 								className="border-b border-line"
 							>
-								<Link to={`/blog/${post.slug}`} className="group grid gap-3 py-8 md:grid-cols-12 md:items-baseline md:gap-6">
-									<span className="font-mono text-[11px] tracking-wide text-muted md:col-span-2">{post.date}</span>
+								<Link to={blogPath(post.language === "vi" ? "vi" : "en", post.baseSlug ?? post.slug)} className="group grid gap-3 py-8 md:grid-cols-12 md:items-baseline md:gap-6">
+									<span className="font-mono text-[11px] tracking-wide text-muted md:col-span-2">{postDate(post)}</span>
 									<div className="md:col-span-7">
 										<h2 className="display text-2xl leading-snug text-ink transition-colors duration-300 group-hover:text-accent md:text-3xl">{post.title}</h2>
 										<p className="mt-2 text-[15px] leading-relaxed text-muted">{post.excerpt}</p>
 									</div>
 									<span className="flex items-center justify-between gap-3 md:col-span-3 md:justify-end">
 										<span className="flex flex-wrap gap-1.5">
-											{post.tags.map((tag) => (
+											{tagsOf(post).map((tag) => (
 												<span key={tag} className="chip">
 													#{tag}
 												</span>

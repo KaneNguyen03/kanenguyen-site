@@ -10,7 +10,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 const BYPASS_PATHS = ['/api', '/s/', '/__bootstrap__'];
 
-const KANE_PAGES = ['about', 'projects', 'experience', 'education', 'contact', '404'];
+const KANE_PAGES = ['about', 'projects', 'experience', 'education', 'contact', '404', 'blog', 'blog-post'];
 
 const kaneIconsDir = fs.realpathSync(path.resolve(__dirname, 'node_modules/lucide-react-kane'));
 
@@ -37,7 +37,8 @@ function spaFallback(): Plugin {
                 const pathname = url.split(/[?#]/)[0];
                 const isFile = pathname.includes('.');
                 if (!isFile && req.headers.accept?.includes('text/html')) {
-                    const page = pathname.slice(1);
+                    const blog = /^(\/vi)?\/blog(\/[^/]+)?$/.exec(pathname);
+                    const page = blog ? (blog[2] ? 'blog-post' : 'blog') : pathname.slice(1);
                     req.url =
                         pathname === '/' ? '/index.html' : KANE_PAGES.includes(page) ? `/${page}.html` : '/app.html';
                 }
