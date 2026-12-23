@@ -130,7 +130,7 @@ export default withD1Counter({
                 const blog = readBlogAddress(url.pathname);
                 if (blog) {
                     if (url.pathname !== blog.canonical) return blogRedirect(blog, url);
-                    if (response.status === 404) return await blogDocument(blog, request, env);
+                    if (response.status === 404) return await blogDocument(blog, request, env, ctx);
                 } else if (isAppRoute(normalizedPathname)) {
                     const indexUrl = new URL(request.url);
                     indexUrl.pathname = '/app';

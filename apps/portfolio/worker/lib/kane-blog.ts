@@ -1,6 +1,7 @@
 import { decodeSlug, type BlogAddress, type BlogLanguage } from '../../src/kane/lib/blog-address';
 import { handleBlogPostBySlug } from '../routes/blog';
 import { injectBlogSeo, type BlogSeoPost } from './blog-seo-inject';
+import { handleUnhandledRequestError } from './http-error-boundary';
 
 export { readBlogAddress } from '../../src/kane/lib/blog-address';
 
@@ -32,9 +33,19 @@ export async function blogDocument(
     { language, segment }: BlogAddress,
     request: Request,
     env: CloudflareEnv,
+    ctx: ExecutionContext,
 ): Promise<Response> {
     const asset = (path: string) => env.OBCF_ASSETS.fetch(new URL(path, request.url));
     if (!segment) return injectBlogSeo(await asset('/blog'), language);
-    const post = await publishedPost(language, segment, request, env);
+    let post: BlogSeoPost | null;
+    try {
+        post = await publishedPost(language, segment, request, env);
+    } catch (error) {
+        const { status } = handleUnhandledRequestError(error, request, { env, ctx });
+        const page = await asset('/blog-post');
+        const headers = new Headers(page.headers);
+        headers.set('Cache-Control', 'no-store');
+        return new Response(page.body, { status, headers });
+    }
     return post ? injectBlogSeo(await asset('/blog-post'), language, post) : notFoundPage(request, env);
 }

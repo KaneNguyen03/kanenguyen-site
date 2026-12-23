@@ -1,20 +1,24 @@
 import { readFileSync } from 'node:fs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-const { lookup } = vi.hoisted(() => ({ lookup: vi.fn() }));
+const { lookup, boundary } = vi.hoisted(() => ({
+    lookup: vi.fn(),
+    boundary: vi.fn(() => new Response('{}', { status: 500 })),
+}));
 vi.mock('../../routes/blog', () => ({ handleBlogPostBySlug: lookup }));
+vi.mock('../http-error-boundary', () => ({ handleUnhandledRequestError: boundary }));
 
 import { blogDocument, readBlogAddress } from '../kane-blog';
 
 const files: Record<string, string> = { '/blog': 'blog.html', '/blog-post': 'blog-post.html', '/404': '404.html' };
+const file = (path: string) => readFileSync(`${import.meta.dirname}/../../../${files[path]}`, 'utf8');
 const env = {
     OBCF_ASSETS: {
         fetch: async (url: URL) =>
-            new Response(readFileSync(`${import.meta.dirname}/../../../${files[url.pathname]}`, 'utf8'), {
-                headers: { 'Content-Type': 'text/html; charset=utf-8' },
-            }),
+            new Response(file(url.pathname), { headers: { 'Content-Type': 'text/html; charset=utf-8' } }),
     },
 } as unknown as CloudflareEnv;
+const ctx = { waitUntil: () => undefined } as unknown as ExecutionContext;
 
 const post = {
     slug: 'queue-notes',
@@ -34,10 +38,18 @@ const answer = (status: number, body: unknown) =>
     );
 
 const open = (url: string) =>
-    blogDocument(readBlogAddress(new URL(url).pathname)!, new Request(url, { headers: { Accept: 'text/html' } }), env);
+    blogDocument(
+        readBlogAddress(new URL(url).pathname)!,
+        new Request(url, { headers: { Accept: 'text/html' } }),
+        env,
+        ctx,
+    );
 
 describe('a blog address in the Worker', () => {
-    beforeEach(() => lookup.mockReset());
+    beforeEach(() => {
+        lookup.mockReset();
+        boundary.mockClear();
+    });
 
     it.each([
         ['en', 'https://kanenguyen.com/blog/queue-notes', post.title],
@@ -69,5 +81,24 @@ describe('a blog address in the Worker', () => {
         expect(lookup).not.toHaveBeenCalled();
         expect(html).toContain('<html lang="vi"');
         expect(html).toContain('<link rel="canonical" href="https://kanenguyen.com/vi/blog">');
+    });
+
+    it.each([
+        ['answers 500', () => answer(500, { error: 'D1_ERROR: no such table: posts: SQLITE_ERROR' })],
+        ['throws', () => lookup.mockRejectedValue(new Error('D1_ERROR: no such table: posts at select * from posts'))],
+    ])("keeps Kane's page, with an error status and no cache, when the lookup %s", async (_, fail) => {
+        fail();
+        for (const url of ['https://kanenguyen.com/blog/queue-notes', 'https://kanenguyen.com/vi/blog/queue-notes']) {
+            const response = await open(url);
+            const headers = [...response.headers].join(' ');
+
+            expect(response.status).toBe(500);
+            expect(response.headers.get('Content-Type')).toContain('text/html');
+            expect(response.headers.get('Cache-Control')).toBe('no-store');
+            expect(await response.text()).toBe(file('/blog-post'));
+            expect(headers).not.toMatch(/D1_ERROR|no such table|SQLITE|select/i);
+        }
+        expect(boundary).toHaveBeenCalledTimes(2);
+        expect(boundary).toHaveBeenCalledWith(expect.any(Error), expect.any(Request), { env, ctx });
     });
 });

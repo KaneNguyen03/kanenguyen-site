@@ -128,15 +128,14 @@ describe('an HTML request the static assets do not answer', () => {
             expect((await fetch('/blog/%E0%A4%A')).status).toBe(404);
         });
 
-        it('answers a failed lookup through the error boundary, without its query', async () => {
+        it("answers a failed lookup with the boundary's status and the post page, without its query", async () => {
             vi.mocked(handleBlogPostBySlug).mockRejectedValue(
                 new Error('Failed query: select "id", "title" from "posts"'),
             );
             const response = await fetch('/blog/a-post');
             expect(response.status).toBe(500);
-            const body = await response.text();
-            expect(body).toContain('INTERNAL_SERVER_ERROR');
-            expect(body).not.toMatch(/Failed query|select|posts|at /);
+            expect(response.headers.get('Cache-Control')).toBe('no-store');
+            expect(await response.text()).toBe('the post page');
         });
 
         it('does not call a lookup the API could not answer a missing post', async () => {
