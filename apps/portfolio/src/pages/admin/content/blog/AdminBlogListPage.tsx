@@ -43,6 +43,7 @@ import {
     Textarea,
     useDebouncedCallback,
 } from '@ottabase/ui';
+import { useQueryClient } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
 import {
     ChevronDown,
@@ -64,6 +65,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { BlogAdminNav } from './BlogAdminNav';
 import { BlogImportExport } from './BlogImportExport';
 import { getPublicContentPath, useBlogSurface } from './blogAdminPaths';
+import { useCanPublishBlogPosts, whoPublishesNote } from './blogVocabulary';
 
 /** Debounce delay for search input (ms) */
 const SEARCH_DEBOUNCE_MS = 300;
@@ -102,6 +104,7 @@ const CONTENT_TYPE_TABS: Array<{ value: ContentType | 'all'; label: string }> = 
 
 export function AdminBlogListPage() {
     const surface = useBlogSurface();
+    const canPublish = useCanPublishBlogPosts();
     const [searchInput, setSearchInput] = useState('');
     const [debouncedSearch, setDebouncedSearch] = useState('');
     const [statusFilter, setStatusFilter] = useState<PostStatus | 'all'>('all');
@@ -140,14 +143,16 @@ export function AdminBlogListPage() {
         return params.toString();
     }, [currentPage, debouncedSearch, statusFilter, contentTypeFilter]);
 
-    // Fetch posts with pagination and server-side filtering + search
+    // Fetch posts with pagination and server-side filtering + search. The key sits under
+    // ['posts', 'list'], the family the posts model hooks refresh, so a delete, a highlight or an
+    // editor's save brings this list back in step with the server.
     const {
         data: postsResponse,
         isLoading,
         error,
     } = useApiQuery<PaginatedResponse<BlogPost>>({
         entity: 'posts',
-        queryKey: ['admin-posts', queryParams],
+        queryKey: ['list', 'admin', queryParams],
         endpoint: `/api/ottaorm/posts?${queryParams}`,
         queryOptions: ADMIN_LIST_QUERY_CONFIG,
     });
@@ -166,7 +171,13 @@ export function AdminBlogListPage() {
         ? Math.min(pagination.page * pagination.perPage, pagination.total)
         : Math.min(currentPage * POSTS_PER_PAGE, posts.length);
 
-    const updatePost = blogPostHooks.useUpdate();
+    const queryClient = useQueryClient();
+    // The highlight button stays disabled until the list has been read again, so a second press
+    // acts on the stored value. The hook has already started that read; this only waits for it.
+    const updatePost = blogPostHooks.useUpdate({
+        onSuccess: () =>
+            queryClient.invalidateQueries({ queryKey: ['posts', 'list', 'admin'] }, { cancelRefetch: false }),
+    });
     const deletePost = blogPostHooks.useDelete();
     const createBlurb = useApiMutation<BlogPost, { text: string; status: 'draft' | 'published' }>({
         endpoint: '/api/blog/blurbs',
@@ -333,7 +344,9 @@ export function AdminBlogListPage() {
                         maxLength={BLURB_MAX_LENGTH + 1}
                         className="resize-y bg-background text-base leading-relaxed"
                     />
-                    <div className="mt-3 flex flex-wrap justify-end gap-2">
+                    <div className="mt-3 flex flex-wrap items-center justify-end gap-2">
+                        {/* Someone who may not publish is offered drafts only (the server refuses the rest). */}
+                        {!canPublish && <p className="mr-auto text-xs text-muted-foreground">{whoPublishesNote()}</p>}
                         <Button
                             variant="outline"
                             onClick={() => void handleCreateBlurb('draft')}
@@ -341,17 +354,21 @@ export function AdminBlogListPage() {
                         >
                             Save draft
                         </Button>
-                        <Button
-                            onClick={() => void handleCreateBlurb('published')}
-                            disabled={!blurbText.trim() || blurbText.length > BLURB_MAX_LENGTH || createBlurb.isPending}
-                        >
-                            {createBlurb.isPending ? (
-                                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                            ) : (
-                                <Send className="mr-2 h-4 w-4" />
-                            )}
-                            Publish
-                        </Button>
+                        {canPublish && (
+                            <Button
+                                onClick={() => void handleCreateBlurb('published')}
+                                disabled={
+                                    !blurbText.trim() || blurbText.length > BLURB_MAX_LENGTH || createBlurb.isPending
+                                }
+                            >
+                                {createBlurb.isPending ? (
+                                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                                ) : (
+                                    <Send className="mr-2 h-4 w-4" />
+                                )}
+                                Publish
+                            </Button>
+                        )}
                     </div>
                 </section>
             )}

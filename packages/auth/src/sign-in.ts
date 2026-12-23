@@ -28,6 +28,7 @@ import { ensureOrmConnection, jsonResponse, resolveFrontendUrl } from './http';
 import { signJwt, verifyJwt } from './jwt';
 import {
     authCookieBase,
+    createdBeforeRevocation,
     createSessionCookieForUser,
     isProductionCookieEnv,
     resolveAuthSecret,
@@ -102,8 +103,6 @@ export interface CompletedSignIn {
 export interface CompleteSignInDetails {
     /** Stored on the session (`register` for the app's sign-up route). */
     signInMethod?: SignInMethod;
-    /** The two-factor flag when the caller already read it, so session creation skips the query. */
-    twoFactorEnabled?: boolean;
 }
 
 /**
@@ -138,7 +137,6 @@ export async function completeSignIn(
             emailVerified: user.emailVerified,
             authAt: Date.now(),
             signInMethod: details.signInMethod ?? null,
-            twoFactorEnabled: details.twoFactorEnabled,
         },
         env,
         request,
@@ -172,7 +170,9 @@ export async function pendingSecondFactorCookie(
     request: Request,
 ): Promise<string> {
     const token = await signJwt(
-        { sub: userId, jti: crypto.randomUUID(), purpose: PENDING_PURPOSE, method: signInMethod },
+        // `cms`: when the password step passed, in milliseconds like a session's, so a revoke-all that
+        // follows (a password reset or change) ends this pending sign-in too. `iat` is whole seconds.
+        { sub: userId, jti: crypto.randomUUID(), purpose: PENDING_PURPOSE, method: signInMethod, cms: Date.now() },
         resolveAuthSecret(env),
         { expiresInSeconds: PENDING_MAX_AGE_SECONDS },
     );
@@ -196,6 +196,7 @@ export async function readPendingSecondFactor(request: Request, env: AuthEnv): P
             purpose?: string;
             method?: string;
             exp?: number;
+            cms?: number;
         }>(token, resolveAuthSecret(env));
         if (
             payload?.purpose !== PENDING_PURPOSE ||
@@ -204,6 +205,9 @@ export async function readPendingSecondFactor(request: Request, env: AuthEnv): P
         ) {
             return null;
         }
+        // A password reset or change revokes everything the old password had earned, and this is
+        // part of it. Checked here, before any code is tried, so a refused recovery code is not spent.
+        if (await createdBeforeRevocation(payload.sub, Number(payload.cms), env)) return null;
         return {
             userId: payload.sub,
             jti: payload.jti,
@@ -259,8 +263,8 @@ export function jsonForOutcome(outcome: SignInOutcome, extraCookies: string[] = 
 
 /**
  * The tail of every interactive sign-in. A passkey signs straight in; any other method signs in
- * when the account has no second factor, and otherwise gets the pending cookie. The two-factor
- * flag read here rides along to the session, so it is read once per sign-in.
+ * when the account has no second factor, and otherwise gets the pending cookie. The session reads
+ * the flag again when it is created, so a factor reset in between shows on it.
  */
 export async function signInOrChallenge(
     user: AuthorizedUser,
@@ -270,11 +274,10 @@ export async function signInOrChallenge(
     method: SignInMethod,
 ): Promise<SignInOutcome> {
     ensureOrmConnection(env);
-    // A passkey sign-in means the account has a passkey, so two-factor is on by definition.
-    const twoFactorEnabled = method === 'passkey' ? true : await Authenticator.hasTwoFactor(user.id);
-    if (method !== 'passkey' && twoFactorEnabled) {
+    // A passkey is a second factor itself, so a passkey sign-in is never challenged.
+    if (method !== 'passkey' && (await Authenticator.hasTwoFactor(user.id))) {
         return { kind: 'second-factor', cookie: await pendingSecondFactorCookie(user.id, method, env, request) };
     }
-    const completed = await completeSignIn(user, env, request, options, { signInMethod: method, twoFactorEnabled });
+    const completed = await completeSignIn(user, env, request, options, { signInMethod: method });
     return completed ? { kind: 'session', ...completed } : { kind: 'failed' };
 }

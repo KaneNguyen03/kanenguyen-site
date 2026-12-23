@@ -2,7 +2,7 @@
 // @ottabase/ottaorm - VerificationToken Model
 // ============================================================
 
-import { and, eq, gt, inArray, like, lt, or, sql } from 'drizzle-orm';
+import { and, eq, gt, inArray, like, lt, or, sql, type SQL } from 'drizzle-orm';
 import { BaseModel, ModelFields, type PackageType } from '../base/BaseModel';
 import { verificationTokensTable } from './VerificationToken.schema';
 
@@ -192,6 +192,94 @@ export class VerificationToken extends BaseModel {
         await db.delete(verificationTokensTable).where(eq(verificationTokensTable.identifier, identifier));
         if (tokens.length === 0) return;
         await db.insert(verificationTokensTable).values(tokens.map((token) => ({ identifier, token, expires })));
+    }
+
+    /**
+     * Replace every token of an identifier, and the one-row mark kept beside them, in one atomic
+     * batch: a fresh set of recovery codes and the id of that set. No reader sees the new codes
+     * under the old mark, or the old codes under the new one.
+     */
+    static async replaceMarkedSet(
+        identifier: string,
+        tokens: string[],
+        mark: { identifier: string; token: string },
+        expires: number,
+    ): Promise<void> {
+        await this.getDriver()
+            .getDb()
+            .batch(this.markedSetStatements(identifier, tokens, mark, expires));
+    }
+
+    /**
+     * The statements of {@link replaceMarkedSet}, not yet run, for a caller that must make its own
+     * write in the same atomic batch (two-factor turning on with its first recovery codes, see
+     * Authenticator.confirmTotp and Authenticator.addPasskeyWith). Opaque to the caller: hand them
+     * back to one of those methods.
+     *
+     * `onlyIf` is an SQL condition every statement carries: when it is false as the batch runs,
+     * nothing is deleted or inserted. The LAST statement inserts the mark and returns it, so its
+     * result says whether the set was written.
+     */
+    static markedSetStatements(
+        identifier: string,
+        tokens: string[],
+        mark: { identifier: string; token: string },
+        expires: number,
+        onlyIf?: SQL,
+    ): unknown[] {
+        const db = this.getDriver().getDb();
+        const t = verificationTokensTable;
+        const condition = onlyIf ?? sql`1`;
+        // INSERT ... SELECT ... WHERE, so an insert can carry the condition. The select yields
+        // every column of the table in its order (identifier, token, expires, app_id), as the
+        // query builder's insert-from-select requires. A builder statement, not a raw one: raw
+        // statements with parameters cannot run in a D1 batch.
+        const guardedInsert = (rows: Array<[string, string, number]>) =>
+            db.insert(t).select(
+                sql`select column1, column2, column3, null from (values ${sql.join(
+                    rows.map(([rowIdentifier, token, rowExpires]) => sql`(${rowIdentifier}, ${token}, ${rowExpires})`),
+                    sql`, `,
+                )}) where ${condition}`,
+            );
+        const statements: unknown[] = [
+            db.delete(t).where(and(inArray(t.identifier, [identifier, mark.identifier]), onlyIf)),
+        ];
+        if (tokens.length > 0) {
+            statements.push(guardedInsert(tokens.map((token) => [identifier, token, expires])));
+        }
+        statements.push(guardedInsert([[mark.identifier, mark.token, expires]]).returning({ token: t.token }));
+        return statements;
+    }
+
+    /**
+     * Insert one token only while the mark row still holds this value. One statement, so no other
+     * writer comes between the check and the insert. True when the token was inserted.
+     */
+    static async insertIfMarked(
+        identifier: string,
+        token: string,
+        expires: number,
+        mark: { identifier: string; token: string },
+    ): Promise<boolean> {
+        // Plain SQL: the query builder's insert-from-select wants every column of the table.
+        const result = await this.getDriver().executeRaw(
+            'INSERT INTO verification_tokens (identifier, token, expires) SELECT ?, ?, ? ' +
+                'WHERE EXISTS (SELECT 1 FROM verification_tokens WHERE identifier = ? AND token = ?) RETURNING token',
+            [identifier, token, expires, mark.identifier, mark.token],
+        );
+        const rows = Array.isArray(result) ? result : result?.results;
+        return Array.isArray(rows) && rows.length > 0;
+    }
+
+    /** Delete every token of these identifiers in one statement; returns the rows removed. */
+    static async deleteByIdentifiers(identifiers: string[]): Promise<number> {
+        if (identifiers.length === 0) return 0;
+        const db = this.getDriver().getDb();
+        const deleted = await db
+            .delete(verificationTokensTable)
+            .where(inArray(verificationTokensTable.identifier, identifiers))
+            .returning();
+        return Array.isArray(deleted) ? deleted.length : 0;
     }
 
     /**

@@ -6,7 +6,8 @@ import { paginatedJsonResponse, parsePaginationParams } from '@ottabase/utils/pa
 import { sanitizeBlockHtml, sanitizeInlineHtml, sanitizeUrl } from '@ottabase/utils/sanitize';
 import { isEmail, stripHtml } from '@ottabase/utils/string';
 import { requireAdminAccess, type AdminContext } from '../lib/admin-guard';
-import { bumpProfileVersion, invalidateMembershipCache, resolveMailer } from '../lib/auth-utils';
+import { bumpProfileVersion, invalidateMembershipCache, resolveMailer, secondFactorHeldBack } from '../lib/auth-utils';
+import { logMailRefused } from '../lib/email-provider';
 import { normalizeEmail } from '../lib/utils';
 import { registerAppEmailTemplates } from '../../src/email/templates';
 import type { ApiRouteContext } from './router';
@@ -66,6 +67,15 @@ export function buildOrganizationInviteEmailContent(params: {
 }
 
 /**
+ * Whether the caller is an owner of the organization. False when the caller has no id: the owner-only
+ * rules below refuse then. (They used to be skipped without an id, which no caller could reach only
+ * because the roster check refused everyone for the same missing id.)
+ */
+async function actsAsOwner(auth: AdminContext, organizationId: string): Promise<boolean> {
+    return !!auth.userId && (await OrganizationMember.hasRole(auth.userId, organizationId, 'owner'));
+}
+
+/**
  * Tenant-data boundary for roster access. The caller must hold an OWNER/ADMIN organization_members
  * row in the TARGET org — an active membership of ANY role is NOT enough. This is the authority for
  * both reading and mutating an org's roster.
@@ -84,11 +94,23 @@ export function buildOrganizationInviteEmailContent(params: {
  * would let a non-member inject the target org and pass. Mirrors the audit-log boundary, which
  * likewise derives the allowed orgs from membership rather than the request-supplied org.
  */
-async function assertRosterAccess(auth: AdminContext, organizationId: string): Promise<Response | null> {
-    if (auth.user?.id && (await OrganizationMember.isOwnerOrAdmin(auth.user.id, organizationId))) {
-        return null;
+async function assertRosterAccess(
+    auth: AdminContext,
+    organizationId: string,
+    context: ApiRouteContext,
+): Promise<Response | null> {
+    if (!auth.userId || !(await OrganizationMember.isOwnerOrAdmin(auth.userId, organizationId))) {
+        return errorResponse('Forbidden', 403, { code: 'FORBIDDEN' });
     }
-    return errorResponse('Forbidden', 403, { code: 'FORBIDDEN' });
+    // The session's two-factor check covered the organization it is active in. This one is named
+    // in the URL, so its policy is asked here: an admin it holds back does not run its roster from
+    // another workspace.
+    if (await secondFactorHeldBack(context.env, context.request, auth.userId, organizationId)) {
+        return errorResponse('This organization requires two-factor authentication', 403, {
+            code: 'SECOND_FACTOR_REQUIRED',
+        });
+    }
+    return null;
 }
 
 export async function handleAdminOrganizationMembersList(
@@ -98,7 +120,7 @@ export async function handleAdminOrganizationMembersList(
     const auth = await requireAdminAccess(context, { scope: 'either' });
     if (auth instanceof Response) return auth;
 
-    const denied = await assertRosterAccess(auth, organizationId);
+    const denied = await assertRosterAccess(auth, organizationId, context);
     if (denied) return denied;
 
     const url = new URL(context.request.url);
@@ -154,7 +176,7 @@ async function sendOrgInviteEmail(
             alreadyHasAccount: params.alreadyHasAccount,
         });
 
-        await sendTemplatedEmail(mailer, {
+        const sent = await sendTemplatedEmail(mailer, {
             from,
             to: params.toEmail,
             template: 'minimalist',
@@ -167,6 +189,8 @@ async function sendOrgInviteEmail(
                 footer: '',
             },
         });
+        // The providers report a refusal as { success: false }, not a throw.
+        if (!sent.success) logMailRefused('organization-invite', sent);
     } catch (error) {
         console.warn(
             JSON.stringify({
@@ -184,7 +208,7 @@ export async function handleAdminOrganizationInviteMember(
     const auth = await requireAdminAccess(context, { scope: 'either' });
     if (auth instanceof Response) return auth;
 
-    const denied = await assertRosterAccess(auth, organizationId);
+    const denied = await assertRosterAccess(auth, organizationId, context);
     if (denied) return denied;
 
     let body: InviteMemberRequestBody;
@@ -223,11 +247,7 @@ export async function handleAdminOrganizationInviteMember(
     }
 
     // Role-hierarchy guard: only an OWNER may invite another OWNER (creating owners is owner-only).
-    if (
-        role === 'owner' &&
-        auth.user?.id &&
-        !(await OrganizationMember.hasRole(auth.user.id, organizationId, 'owner'))
-    ) {
+    if (role === 'owner' && !(await actsAsOwner(auth, organizationId))) {
         return errorResponse('Only an owner can invite an owner', 403, { code: 'FORBIDDEN' });
     }
 
@@ -286,7 +306,7 @@ export async function handleAdminOrganizationInviteMember(
             organizationId,
             role,
             status,
-            invitedBy: auth.user?.id ?? null,
+            invitedBy: auth.userId,
             invitedAt: Date.now(),
         } as any);
 
@@ -328,7 +348,7 @@ export async function handleAdminOrganizationUpdateMember(
     const auth = await requireAdminAccess(context, { scope: 'either' });
     if (auth instanceof Response) return auth;
 
-    const denied = await assertRosterAccess(auth, organizationId);
+    const denied = await assertRosterAccess(auth, organizationId, context);
     if (denied) return denied;
 
     let body: UpdateMemberRequestBody;
@@ -361,6 +381,15 @@ export async function handleAdminOrganizationUpdateMember(
         });
     }
 
+    // `invited` is the state of an invitation nobody has taken up yet. A member with an account
+    // cannot go back to it: nothing would ever activate the row again.
+    if (body.status === 'invited') {
+        return errorResponse('Invalid update payload', 400, {
+            code: 'VALIDATION_ERROR',
+            fieldErrors: { status: ['A member cannot be set back to invited'] },
+        });
+    }
+
     const existingMember = await OrganizationMember.first({ userId, organizationId });
     if (!existingMember) {
         return errorResponse('Member not found', 404, { code: 'MEMBER_NOT_FOUND' });
@@ -371,7 +400,7 @@ export async function handleAdminOrganizationUpdateMember(
     // guards GRANTING owner) or demote/suspend an owner — either would let an admin take the org from its
     // owner, the same end state as the original roster-takeover bug one tier up.
     const touchesOwner = body.role === 'owner' || (existingMember.toJson() as { role?: string }).role === 'owner';
-    if (touchesOwner && auth.user?.id && !(await OrganizationMember.hasRole(auth.user.id, organizationId, 'owner'))) {
+    if (touchesOwner && !(await actsAsOwner(auth, organizationId))) {
         return errorResponse('Only an owner can grant or modify owner-level membership', 403, { code: 'FORBIDDEN' });
     }
 
@@ -456,7 +485,7 @@ export async function handleAdminOrganizationRemoveMember(
     const auth = await requireAdminAccess(context, { scope: 'either' });
     if (auth instanceof Response) return auth;
 
-    const denied = await assertRosterAccess(auth, organizationId);
+    const denied = await assertRosterAccess(auth, organizationId, context);
     if (denied) return denied;
 
     const existingMember = await OrganizationMember.first({ id: memberId, organizationId });
@@ -466,11 +495,7 @@ export async function handleAdminOrganizationRemoveMember(
 
     // Role-hierarchy guard: only an OWNER may remove an OWNER — an admin must not be able to evict an
     // owner (which, combined with the last-owner guard, is how the roster-takeover attack completes).
-    if (
-        (existingMember.toJson() as { role?: string }).role === 'owner' &&
-        auth.user?.id &&
-        !(await OrganizationMember.hasRole(auth.user.id, organizationId, 'owner'))
-    ) {
+    if ((existingMember.toJson() as { role?: string }).role === 'owner' && !(await actsAsOwner(auth, organizationId))) {
         return errorResponse('Only an owner can remove an owner', 403, { code: 'FORBIDDEN' });
     }
 

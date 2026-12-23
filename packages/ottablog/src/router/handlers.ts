@@ -13,8 +13,11 @@ import {
     DomainValidationError,
     globalRLS,
     MAX_SEARCH_TERM_BYTES,
+    normalizeValidationFailure,
     RLSError,
     User,
+    validateField,
+    ValidationError,
     type SecurityContext,
 } from '@ottabase/ottaorm';
 import {
@@ -38,6 +41,7 @@ import {
     type BlogExportPost,
     type BlogImportResult,
 } from '../import-export';
+import { mayPublishInMode } from '../publish-policy';
 import { signPreviewToken, signUnlockToken, verifyPreviewToken } from '../preview-token';
 import { StudioManager } from '../studio';
 import {
@@ -193,7 +197,28 @@ const IMPORT_FIELD_TYPES = {
     seriesOrder: 'number',
 } as const;
 
-const MAX_TERM_NAME_LENGTH = 100;
+/** A model's own rule for one field: its message when `value` breaks it, null when it passes. */
+function modelFieldProblem(Model: Pick<typeof Post, 'getFields'>, field: string, value: unknown): string | null {
+    const descriptor = Model.getFields()[field];
+    return descriptor ? validateField(descriptor, value) : null;
+}
+
+/** Where an import's term names are checked: each kind's model and the field its name is stored in. */
+const IMPORT_TERM_RULES = {
+    tag: { label: 'Tag', Model: PostTag, field: 'name' },
+    category: { label: 'Category', Model: PostCategory, field: 'name' },
+    series: { label: 'Series', Model: PostSeries, field: 'title' },
+} as const;
+
+/**
+ * A 422 with the field errors, the answer generic CRUD gives, for a model rule a route did not
+ * check first (a title too short, say). Null when `error` is not a validation failure.
+ */
+function modelValidationResponse(error: unknown): Response | null {
+    const failure = normalizeValidationFailure(error);
+    if (!failure) return null;
+    return errorResponse(failure.message, failure.status, { code: failure.code, fieldErrors: failure.fieldErrors });
+}
 
 interface ImportPostInput {
     data: Record<string, unknown>;
@@ -201,6 +226,8 @@ interface ImportPostInput {
     categories: string[];
     series: string;
     isProtected: boolean;
+    /** One line per term name the models would refuse: the name is dropped, the post still imports. */
+    droppedTerms: string[];
 }
 
 /** Shape-check one untrusted import item. Returns the reason as a string when it is unusable. */
@@ -215,22 +242,39 @@ function readImportPost(raw: unknown): ImportPostInput | string {
         data[field] = value;
     }
     if (typeof data.title !== 'string' || !data.title.trim()) return 'Each post needs a title';
+    // The Post model's title rule, checked here so a refused title skips this post, not the batch.
+    const titleProblem = modelFieldProblem(Post, 'title', data.title);
+    if (titleProblem) return titleProblem;
     if (data.status !== undefined && !Object.prototype.hasOwnProperty.call(POST_STATUSES, data.status as string)) {
         return `Unknown status "${String(data.status)}"`;
     }
-    const names = (value: unknown) =>
-        Array.isArray(value)
-            ? value
-                  .filter((name): name is string => typeof name === 'string')
-                  .map((name) => name.trim())
-                  .filter((name) => name && name.length <= MAX_TERM_NAME_LENGTH)
-            : [];
+    const droppedTerms: string[] = [];
+    // Each name against its own model's rule (a tag's length is not a category's): a name the
+    // model would refuse is dropped here with a line saying so, instead of failing mid-write.
+    const names = (value: unknown, kind: keyof typeof IMPORT_TERM_RULES) => {
+        if (!Array.isArray(value)) return [];
+        const { label, Model, field } = IMPORT_TERM_RULES[kind];
+        return value
+            .filter((name): name is string => typeof name === 'string')
+            .map((name) => name.trim())
+            .filter((name) => {
+                if (!name) return false;
+                const problem = modelFieldProblem(Model, field, name);
+                if (!problem) return true;
+                const shown = name.length > 60 ? `${name.slice(0, 59)}…` : name;
+                droppedTerms.push(
+                    `${label} "${shown}" was left out: ${problem.charAt(0).toLowerCase()}${problem.slice(1)}`,
+                );
+                return false;
+            });
+    };
     return {
         data,
-        tags: names(input.tags),
-        categories: names(input.categories),
-        series: names([input.series])[0] ?? '',
+        tags: names(input.tags, 'tag'),
+        categories: names(input.categories, 'category'),
+        series: names([input.series], 'series')[0] ?? '',
         isProtected: input.isProtected === true,
+        droppedTerms,
     };
 }
 
@@ -260,6 +304,7 @@ export function demoSeedProblems(seeds: readonly BlogDemoPostSeed[]): string[] {
         if (typeof item === 'string') problems.push(`"${seed.slug}": ${item}`);
         // The write rules too (image shapes, album, body), so a bad seed fails here, not mid-seed.
         else {
+            for (const dropped of item.droppedTerms) problems.push(`"${seed.slug}": ${dropped}`);
             try {
                 validatePostWrite(item.data);
             } catch (error) {
@@ -284,9 +329,15 @@ type WriteCheck = (entity: typeof Post.entity, data: Record<string, unknown>) =>
  * app-wide vocabulary) and the organization in org mode. `check` runs before every write; import
  * passes its RLS check, the platform-owner seed writes trusted fixtures and passes none.
  */
-function taxonomyByName(appId: string, tenantOrg: string | null | undefined, check: WriteCheck = () => {}) {
+function taxonomyByName(
+    appId: string,
+    tenantOrg: string | null | undefined,
+    check: WriteCheck = () => {},
+    mayCreate = true,
+) {
     const termIds = new Map<string, string>();
-    const ensureTerm = async (kind: 'tag' | 'category' | 'series', name: string): Promise<string> => {
+    /** The term's id, or null when it does not exist and this caller may not add to the vocabulary. */
+    const ensureTerm = async (kind: 'tag' | 'category' | 'series', name: string): Promise<string | null> => {
         const key = `${kind}:${name.toLowerCase()}`;
         const cached = termIds.get(key);
         if (cached) return cached;
@@ -298,6 +349,7 @@ function taxonomyByName(appId: string, tenantOrg: string | null | undefined, che
         const slug = generateSlug(name);
         let term = await Model.first(slug ? { ...where, slug } : { ...where, [nameField]: name });
         if (!term) {
+            if (!mayCreate) return null;
             const data = { ...where, organizationId: tenantOrg ?? null, [nameField]: name };
             check(Model.entity, data);
             term = await Model.create(data);
@@ -306,22 +358,33 @@ function taxonomyByName(appId: string, tenantOrg: string | null | undefined, che
         termIds.set(key, id);
         return id;
     };
-    const linkTerms = async (postId: string, tags: string[], categories: string[]) => {
+    /** Links the terms that exist or could be created; answers how many names were left out. */
+    const linkTerms = async (postId: string, tags: string[], categories: string[]): Promise<number> => {
+        let leftOut = 0;
         // A Set: "JS" and "js" resolve to one tag, and the link tables are unique per pair.
         const tagIds = new Set<string>();
-        for (const name of tags) tagIds.add(await ensureTerm('tag', name));
+        for (const name of tags) {
+            const id = await ensureTerm('tag', name);
+            if (id) tagIds.add(id);
+            else leftOut += 1;
+        }
         for (const tagId of tagIds) {
             const link = { postId, tagId };
             check(PostTagLink.entity, link);
             await PostTagLink.create(link);
         }
         const categoryIds = new Set<string>();
-        for (const name of categories) categoryIds.add(await ensureTerm('category', name));
+        for (const name of categories) {
+            const id = await ensureTerm('category', name);
+            if (id) categoryIds.add(id);
+            else leftOut += 1;
+        }
         for (const categoryId of categoryIds) {
             const link = { postId, categoryId };
             check(PostCategoryLink.entity, link);
             await PostCategoryLink.create(link);
         }
+        return leftOut;
     };
     return { ensureTerm, linkTerms };
 }
@@ -1123,8 +1186,7 @@ export function createBlogHandlers<Env = unknown>(config: BlogRouterConfig<Env>)
             });
         if (
             (body.status === 'published' || body.status === 'scheduled') &&
-            !result.securityContext.platformAdmin &&
-            !hasGrantedPermission(result.securityContext.permissions, 'posts:publish')
+            !mayPublishInMode(result.securityContext, resolveMode(context.env))
         )
             return errorResponse('Access denied', 403, { code: 'FORBIDDEN' });
         try {
@@ -1171,9 +1233,7 @@ export function createBlogHandlers<Env = unknown>(config: BlogRouterConfig<Env>)
         const body = await readJson<BlogTranslationBody>(context.request);
         const currentStatus = translation.get('status') as PostStatus;
         const effectiveStatus = body.status ?? currentStatus;
-        const mayPublish =
-            result.securityContext.platformAdmin ||
-            hasGrantedPermission(result.securityContext.permissions, 'posts:publish');
+        const mayPublish = mayPublishInMode(result.securityContext, resolveMode(context.env));
         if (
             (currentStatus === 'published' ||
                 currentStatus === 'scheduled' ||
@@ -1218,8 +1278,7 @@ export function createBlogHandlers<Env = unknown>(config: BlogRouterConfig<Env>)
         if (!translation) return errorResponse('Translation not found', 404, { code: 'NOT_FOUND' });
         if (
             (translation.get('status') === 'published' || translation.get('status') === 'scheduled') &&
-            !result.securityContext.platformAdmin &&
-            !hasGrantedPermission(result.securityContext.permissions, 'posts:publish')
+            !mayPublishInMode(result.securityContext, resolveMode(context.env))
         ) {
             return errorResponse('Access denied', 403, { code: 'FORBIDDEN' });
         }
@@ -1237,10 +1296,14 @@ export function createBlogHandlers<Env = unknown>(config: BlogRouterConfig<Env>)
         const admin = await requireStudioAdmin(context, organizationId);
         if (admin instanceof Response) return admin;
         const orgScope = organizationId !== undefined ? { organizationId } : {};
-        const body = await readJson<{ themeId: string }>(request);
+        const body = await readJson<{ themeId: unknown }>(request);
         const themeId = body?.themeId;
         if (!themeId) {
             return errorResponse('themeId is required', 400, { code: 'VALIDATION_ERROR' });
+        }
+        // The id becomes the row's name, a string field: a number would be refused mid-write.
+        if (typeof themeId !== 'string') {
+            return errorResponse('themeId must be a string', 400, { code: 'VALIDATION_ERROR' });
         }
 
         let themeRow = await OttablogTheme.findByThemeId(themeId, { appId: appId ?? undefined, organizationId });
@@ -1270,12 +1333,16 @@ export function createBlogHandlers<Env = unknown>(config: BlogRouterConfig<Env>)
         const admin = await requireStudioAdmin(context, organizationId);
         if (admin instanceof Response) return admin;
         const orgScope = organizationId !== undefined ? { organizationId } : {};
-        const body = await readJson<{ pluginId: string; enabled: boolean }>(request);
+        const body = await readJson<{ pluginId: unknown; enabled: boolean }>(request);
         const pluginId = body?.pluginId;
         const enabled = body?.enabled ?? true;
 
         if (!pluginId) {
             return errorResponse('pluginId is required', 400, { code: 'VALIDATION_ERROR' });
+        }
+        // The id becomes the row's name, a string field: a number would be refused mid-write.
+        if (typeof pluginId !== 'string') {
+            return errorResponse('pluginId must be a string', 400, { code: 'VALIDATION_ERROR' });
         }
 
         let pluginRow = await OttablogPlugin.findByPluginId(pluginId, { appId: appId ?? undefined, organizationId });
@@ -1452,8 +1519,7 @@ export function createBlogHandlers<Env = unknown>(config: BlogRouterConfig<Env>)
         const requestedStatus = options.status ?? 'draft';
         if (
             (requestedStatus === 'published' || requestedStatus === 'scheduled') &&
-            !securityContext.platformAdmin &&
-            !hasGrantedPermission(securityContext.permissions, 'posts:publish')
+            !mayPublishInMode(securityContext, resolveMode(context.env))
         ) {
             return errorResponse('Access denied', 403, { code: 'FORBIDDEN' });
         }
@@ -1482,6 +1548,8 @@ export function createBlogHandlers<Env = unknown>(config: BlogRouterConfig<Env>)
             if (error instanceof ContentValidationError) {
                 return errorResponse(error.message, 400, { code: 'VALIDATION_ERROR' });
             }
+            const invalid = modelValidationResponse(error);
+            if (invalid) return invalid;
             if (error instanceof RLSError) {
                 return errorResponse('Access denied', 403, { code: 'FORBIDDEN' });
             }
@@ -1517,8 +1585,7 @@ export function createBlogHandlers<Env = unknown>(config: BlogRouterConfig<Env>)
         const effectiveStatus = options.status ?? currentStatus;
         if (
             (requiresPublishPermission(currentStatus) || requiresPublishPermission(effectiveStatus)) &&
-            !securityContext.platformAdmin &&
-            !hasGrantedPermission(securityContext.permissions, 'posts:publish')
+            !mayPublishInMode(securityContext, resolveMode(context.env))
         ) {
             return errorResponse('Access denied', 403, { code: 'FORBIDDEN' });
         }
@@ -1537,6 +1604,8 @@ export function createBlogHandlers<Env = unknown>(config: BlogRouterConfig<Env>)
             if (error instanceof ContentValidationError) {
                 return errorResponse(error.message, 400, { code: 'VALIDATION_ERROR' });
             }
+            const invalid = modelValidationResponse(error);
+            if (invalid) return invalid;
             if (error instanceof RLSError) {
                 return errorResponse('Access denied', 403, { code: 'FORBIDDEN' });
             }
@@ -1575,8 +1644,7 @@ export function createBlogHandlers<Env = unknown>(config: BlogRouterConfig<Env>)
         const requestedStatus = options.status ?? 'draft';
         if (
             (requestedStatus === 'published' || requestedStatus === 'scheduled') &&
-            !securityContext.platformAdmin &&
-            !hasGrantedPermission(securityContext.permissions, 'posts:publish')
+            !mayPublishInMode(securityContext, resolveMode(context.env))
         ) {
             return errorResponse('Access denied', 403, { code: 'FORBIDDEN' });
         }
@@ -1608,6 +1676,8 @@ export function createBlogHandlers<Env = unknown>(config: BlogRouterConfig<Env>)
             if (error instanceof ContentValidationError) {
                 return errorResponse(error.message, 400, { code: 'VALIDATION_ERROR' });
             }
+            const invalid = modelValidationResponse(error);
+            if (invalid) return invalid;
             if (error instanceof RLSError) return errorResponse('Access denied', 403, { code: 'FORBIDDEN' });
             throw error;
         }
@@ -1643,8 +1713,7 @@ export function createBlogHandlers<Env = unknown>(config: BlogRouterConfig<Env>)
         const effectiveStatus = options.status ?? currentStatus;
         if (
             (requiresPublishPermission(currentStatus) || requiresPublishPermission(effectiveStatus)) &&
-            !securityContext.platformAdmin &&
-            !hasGrantedPermission(securityContext.permissions, 'posts:publish')
+            !mayPublishInMode(securityContext, resolveMode(context.env))
         ) {
             return errorResponse('Access denied', 403, { code: 'FORBIDDEN' });
         }
@@ -1667,6 +1736,8 @@ export function createBlogHandlers<Env = unknown>(config: BlogRouterConfig<Env>)
             if (error instanceof ContentValidationError) {
                 return errorResponse(error.message, 400, { code: 'VALIDATION_ERROR' });
             }
+            const invalid = modelValidationResponse(error);
+            if (invalid) return invalid;
             if (error instanceof RLSError) return errorResponse('Access denied', 403, { code: 'FORBIDDEN' });
             throw error;
         }
@@ -2733,6 +2804,19 @@ ${urls}
             if (!managed) {
                 return errorResponse('Post not found', 404, { code: 'NOT_FOUND' });
             }
+        } else {
+            // An author passes the fast-path above on grants, but an organization policy that bars
+            // them from acting in the post's org (two-factor, say) still bars minting its preview.
+            // `canManagePost` carries that check for other people's posts; ask it for one's own too.
+            const ownPostOrg = (post.get('organizationId') as string | null) ?? null;
+            if (
+                ownPostOrg &&
+                callerId &&
+                config.organizationHoldsCallerBack &&
+                (await config.organizationHoldsCallerBack(context, ownPostOrg))
+            ) {
+                return errorResponse('Post not found', 404, { code: 'NOT_FOUND' });
+            }
         }
 
         // Bind the token to the POST ROW's org scope (not the request's org
@@ -2852,8 +2936,9 @@ ${urls}
     /**
      * Create posts from an export file or converted Markdown, at most BLOG_IMPORT_BATCH_SIZE per
      * request. Every post is created as the caller, in the caller's scope, through the fat model.
-     * Same rules as the editor: published/scheduled rows need `posts:publish` (otherwise they land
-     * as drafts), and taxonomy is linked only for callers who may manage it. Existing slugs are
+     * Same rules as the editor: a caller who may not publish in this mode gets published/scheduled
+     * rows as drafts (in platform mode only a platform administrator may publish; in org mode
+     * `posts:publish` is enough), and taxonomy is linked only for callers who may manage it. Existing slugs are
      * skipped, never overwritten, so re-running an import is safe.
      */
     async function handleBlogImport(context: Ctx): Promise<Response> {
@@ -2892,24 +2977,42 @@ ${urls}
         }
 
         const permissions = securityContext.permissions;
-        const canPublish = Boolean(securityContext.platformAdmin) || hasGrantedPermission(permissions, 'posts:publish');
-        // Mirrors generic CRUD: blog taxonomy is shared vocabulary, so writes need a content administrator.
+        const canPublish = mayPublishInMode(securityContext, resolveMode(context.env));
+        // Mirrors generic CRUD: linking a post to its terms needs a content administrator.
         const canManageTaxonomy =
             Boolean(securityContext.platformAdmin) ||
             hasGrantedPermission(permissions, 'org:admin') ||
             hasGrantedPermission(permissions, 'taxonomy:manage');
         // Platform mode: one app-wide vocabulary and app-wide slugs. Org mode: per-organization.
-        const tenantOrg = resolveMode(context.env) === 'org' ? scope.organizationId : undefined;
-        const languageConfig = await languageConfigFor(context, scope.appId, tenantOrg);
-        const taxonomy = taxonomyByName(scope.appId, tenantOrg, (entity, data) =>
-            globalRLS.validateWrite(entity, securityContext, data, 'create'),
+        const orgMode = resolveMode(context.env) === 'org';
+        const tenantOrg = orgMode ? scope.organizationId : undefined;
+        // Also as generic CRUD: a vocabulary shared by the whole app grows only by a platform
+        // administrator's hand. Every sign-up owns a workspace, so `org:admin` there says nothing about
+        // the app's list. Others still get the terms that exist. Asked of the policy as well as the
+        // mode, so a vocabulary that is not tenant-scoped is never treated as a tenant's own.
+        // An organization adds to a vocabulary only where the row rules keep it to that organization:
+        // anything else (app-wide, or no policy at all) counts as the whole app's one list.
+        const ownVocabulary = [PostTag, PostCategory, PostSeries].every(
+            (model) => globalRLS.getPolicy(model.entity)?.policy.level === 'tenant',
         );
+        const mayCreateTerms = Boolean(securityContext.platformAdmin) || (orgMode && ownVocabulary);
+        const languageConfig = await languageConfigFor(context, scope.appId, tenantOrg);
+        const taxonomy = taxonomyByName(
+            scope.appId,
+            tenantOrg,
+            (entity, data) => globalRLS.validateWrite(entity, securityContext, data, 'create'),
+            mayCreateTerms,
+        );
+        const NOT_CREATED =
+            'Tags, categories, or series that do not exist yet were not created: this vocabulary is shared by the whole app, so a platform administrator adds to it.';
 
         const result: BlogImportResult = { created: [], skipped: [], warnings: [] };
         for (const raw of body.posts) {
             const item = readImportPost(raw);
             if (typeof item === 'string') {
-                result.skipped.push({ slug: '', reason: item });
+                // Name the item when it carries a slug or a title, so the author can find it.
+                const named = raw && typeof raw === 'object' ? (raw as Record<string, unknown>) : {};
+                result.skipped.push({ slug: importSlug(named.slug, named.title), reason: item });
                 continue;
             }
             const slug = importSlug(item.data.slug, item.data.title);
@@ -2936,7 +3039,7 @@ ${urls}
                 status = 'draft';
                 result.warnings.push({
                     slug,
-                    message: 'Imported as a draft: publishing needs the posts:publish permission.',
+                    message: 'Imported as a draft: you are not allowed to publish on this blog.',
                 });
             }
 
@@ -2950,9 +3053,11 @@ ${urls}
             const linkTaxonomy = hasTaxonomy && canManageTaxonomy;
 
             let post: Post;
+            let termsLeftOut = 0;
             try {
                 const seriesId =
                     linkTaxonomy && item.series ? await taxonomy.ensureTerm('series', item.series) : undefined;
+                if (seriesId === null) termsLeftOut += 1;
                 post = await Post.create({
                     ...item.data,
                     slug,
@@ -2962,7 +3067,11 @@ ${urls}
                     ...scope,
                 });
             } catch (error) {
-                if (error instanceof ContentValidationError || error instanceof DomainValidationError) {
+                if (
+                    error instanceof ContentValidationError ||
+                    error instanceof DomainValidationError ||
+                    error instanceof ValidationError
+                ) {
                     result.skipped.push({ slug, reason: error.message });
                     continue;
                 }
@@ -2974,14 +3083,24 @@ ${urls}
             }
             const postId = post.get('id') as string;
             result.created.push({ slug, id: postId });
+            if (canManageTaxonomy) {
+                for (const message of item.droppedTerms) result.warnings.push({ slug, message });
+            }
 
             if (!linkTaxonomy) continue;
             try {
-                await taxonomy.linkTerms(postId, item.tags, item.categories);
+                termsLeftOut += await taxonomy.linkTerms(postId, item.tags, item.categories);
             } catch (error) {
-                if (!(error instanceof RLSError)) throw error;
-                result.warnings.push({ slug, message: 'Tags or categories could not be linked: access denied.' });
+                // The post exists by now: a term the rules refuse costs its links, not the post.
+                if (error instanceof ValidationError) {
+                    result.warnings.push({ slug, message: `Tags or categories could not be linked: ${error.message}` });
+                } else if (error instanceof RLSError) {
+                    result.warnings.push({ slug, message: 'Tags or categories could not be linked: access denied.' });
+                } else {
+                    throw error;
+                }
             }
+            if (termsLeftOut > 0) result.warnings.push({ slug, message: NOT_CREATED });
         }
 
         return jsonResponse(result);

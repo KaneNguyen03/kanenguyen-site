@@ -169,6 +169,12 @@ function orgVersionKey(organizationId: string): string {
 
 interface UserContext {
     organizationId: string | null;
+    /**
+     * That organization's version counter, read as soon as the organization was chosen and before
+     * its roles and policy were. A change that lands while they are read leaves the stamp behind,
+     * so the next request refreshes instead of keeping what this load missed.
+     */
+    orgVersion: number;
     roles: string[];
     permissions: string[];
     /** True when a SYSTEM-scoped grant carries platform:admin/'*:*' — the platform-admin flag. */
@@ -193,8 +199,6 @@ interface UserContext {
 interface SessionAuth {
     /** How the session signed in, from the JWT; handed to the policy hook. */
     signInMethod: string | null;
-    /** The two-factor flag when the caller already read it (a sign-in), saving the query. */
-    twoFactor?: boolean;
 }
 
 /**
@@ -230,9 +234,9 @@ interface RegistrySnapshot {
 
 /**
  * Two-factor state for the snapshot, for the session's active organization. Every failure (the
- * factor lookup, the policy hook) propagates: a sign-in then fails closed, and a stale snapshot
- * keeps its previous value (refreshSnapshotIfStale) rather than dropping a requirement because a
- * lookup failed once.
+ * factor lookup, the policy hook) propagates: a sign-in then fails closed, and a session whose
+ * refresh was due is refused as `unavailable` (refreshSnapshotIfStale) rather than served from a
+ * snapshot that may miss a new requirement.
  */
 async function loadTwoFactorState(
     userId: string,
@@ -241,8 +245,10 @@ async function loadTwoFactorState(
     env: AuthEnv,
     options?: CreateAuthConfigOptions,
 ): Promise<{ twoFactor: boolean; twoFactorRequiredFrom: number | null }> {
+    // Always read fresh, never carried in from an earlier step of a sign-in: a reset that lands in
+    // between must show.
     const [twoFactor, requiredFrom] = await Promise.all([
-        auth.twoFactor ?? Authenticator.hasTwoFactor(userId),
+        Authenticator.hasTwoFactor(userId),
         options?.secondFactorRequiredFrom
             ? options.secondFactorRequiredFrom(env, { userId, organizationId, signInMethod: auth.signInMethod })
             : null,
@@ -261,12 +267,13 @@ async function loadUserContext(
 ): Promise<UserContext> {
     ensureOrmConnection(env);
 
+    // Every read below propagates its failure. What a failed read would give (no organization, no
+    // roles) is not the person's real state, and the snapshot built from it would be stamped as
+    // current: a session refresh refuses the request instead ('unavailable'), a sign-in fails.
+    //
     // Load the user once up front; reused below for roles/createdAt and for the persisted
     // active organization.
-    const user = await User.find(userId).catch((error) => {
-        console.warn(JSON.stringify({ event: 'auth_session_user_load_failed', error: redactErrorForLog(error) }));
-        return null;
-    });
+    const user = await User.find(userId);
 
     // The org switcher persists the user's choice via PATCH /api/users/me. Honor it here, but
     // only if they are still an active member of it -- a stale pointer (e.g. to an org they were
@@ -274,34 +281,27 @@ async function loadUserContext(
     const preferredOrgId = user ? String(user.get('activeOrganizationId') || '') || null : null;
 
     let organizationId: string | null = null;
-    try {
-        const memberships = await OrganizationMember.where(
-            { userId, status: 'active' },
-            { orderBy: 'joinedAt', orderDirection: 'asc' },
-        );
-        const activeOrgIds = memberships.map((m) => String(m.get('organizationId') || '')).filter(Boolean);
-        if (preferredOrgId && activeOrgIds.includes(preferredOrgId)) {
-            organizationId = preferredOrgId;
-        } else if (activeOrgIds[0]) {
-            organizationId = activeOrgIds[0];
-        }
-    } catch {
-        // Membership table may not exist yet (pre-migration) -- treat as no organization.
+    const memberships = await OrganizationMember.where(
+        { userId, status: 'active' },
+        { orderBy: 'joinedAt', orderDirection: 'asc' },
+    );
+    const activeOrgIds = memberships.map((m) => String(m.get('organizationId') || '')).filter(Boolean);
+    if (preferredOrgId && activeOrgIds.includes(preferredOrgId)) {
+        organizationId = preferredOrgId;
+    } else if (activeOrgIds[0]) {
+        organizationId = activeOrgIds[0];
     }
 
     const allowNullTenant = parseBooleanFlag(env.ALLOW_NULL_TENANT);
     if (!organizationId && allowNullTenant && env.OBCF_D1) {
-        try {
-            const systemRole = await env.OBCF_D1.prepare(
-                `SELECT 1 FROM user_roles WHERE user_id = ? AND organization_id = ? LIMIT 1`,
-            )
-                .bind(userId, SYSTEM_ORGANIZATION_ID)
-                .first<any>();
-            if (systemRole) organizationId = SYSTEM_ORGANIZATION_ID;
-        } catch {
-            // Ignore -- fall through with no organization.
-        }
+        const systemRole = await env.OBCF_D1.prepare(
+            `SELECT 1 FROM user_roles WHERE user_id = ? AND organization_id = ? LIMIT 1`,
+        )
+            .bind(userId, SYSTEM_ORGANIZATION_ID)
+            .first<any>();
+        if (systemRole) organizationId = SYSTEM_ORGANIZATION_ID;
     }
+    const orgVersion = await readOrgVersion(organizationId, env);
 
     let roles: string[] = [];
     let permissions: string[] = [];
@@ -313,67 +313,64 @@ async function loadUserContext(
     let timezone: string | null = null;
     let locale: string | null = null;
 
-    try {
-        if (user) {
-            name = (user.get('name') as string | null) ?? null;
-            // The uploaded avatar's public URL, else the OAuth provider's picture.
-            image = user.imageUrl();
-            timezone = (user.get('timezone') as string | null) || null;
-            locale = (user.get('locale') as string | null) || null;
-            const emailVerifiedRaw = user.get('emailVerified');
-            emailVerified =
-                emailVerifiedRaw == null
-                    ? null
-                    : Number.isFinite(Number(emailVerifiedRaw))
-                      ? Number(emailVerifiedRaw)
-                      : null;
+    if (user) {
+        name = (user.get('name') as string | null) ?? null;
+        // The uploaded avatar's public URL, else the OAuth provider's picture.
+        image = user.imageUrl();
+        timezone = (user.get('timezone') as string | null) || null;
+        locale = (user.get('locale') as string | null) || null;
+        const emailVerifiedRaw = user.get('emailVerified');
+        emailVerified =
+            emailVerifiedRaw == null
+                ? null
+                : Number.isFinite(Number(emailVerifiedRaw))
+                  ? Number(emailVerifiedRaw)
+                  : null;
 
-            const roleNameSet = new Set<string>();
-            const permissionSet = new Set<string>();
-            // Permissions from SYSTEM-scoped grants only — the platform-admin flag derives from
-            // these, so an org-scoped grant (or a role merely NAMED 'owner'/'admin') can never
-            // confer platform authority.
-            const systemPermissionSet = new Set<string>();
-            const collectRoles = (records: any[], isSystemScope: boolean) => {
-                for (const role of records) {
-                    roleNameSet.add(String(role.get('name')));
-                    const rolePerms = (role as { getPermissions?: () => string[] }).getPermissions?.() ?? [];
-                    for (const perm of rolePerms) {
-                        permissionSet.add(perm);
-                        if (isSystemScope) systemPermissionSet.add(perm);
-                    }
+        const roleNameSet = new Set<string>();
+        const permissionSet = new Set<string>();
+        // Permissions from SYSTEM-scoped grants only: the platform-admin flag derives from
+        // these, so an org-scoped grant (or a role merely NAMED 'owner'/'admin') can never
+        // confer platform authority.
+        const systemPermissionSet = new Set<string>();
+        const collectRoles = (records: any[], isSystemScope: boolean) => {
+            for (const role of records) {
+                roleNameSet.add(String(role.get('name')));
+                const rolePerms = (role as { getPermissions?: () => string[] }).getPermissions?.() ?? [];
+                for (const perm of rolePerms) {
+                    permissionSet.add(perm);
+                    if (isSystemScope) systemPermissionSet.add(perm);
                 }
-            };
-
-            if (organizationId) {
-                const orgRoleRecords = await user.roles({ organizationId });
-                collectRoles(orgRoleRecords, organizationId === SYSTEM_ORGANIZATION_ID);
             }
+        };
 
-            // Also load system-scope roles (e.g. platform_owner) so that users
-            // who hold a system-level grant see the correct permissions in their
-            // session — mirrors what getRequestContext does on the backend.
-            if (organizationId !== SYSTEM_ORGANIZATION_ID) {
-                const systemRoleRecords = await user.roles({ organizationId: SYSTEM_ORGANIZATION_ID });
-                collectRoles(systemRoleRecords, true);
-            }
-
-            roles = [...roleNameSet];
-            permissions = [...permissionSet];
-            platformAdmin = hasGrantedPermission(systemPermissionSet, PLATFORM_ADMIN_PERMISSION);
-            const createdAtRaw = user.get('createdAt');
-            if (createdAtRaw) {
-                const parsed =
-                    createdAtRaw instanceof Date ? createdAtRaw.getTime() : new Date(String(createdAtRaw)).getTime();
-                createdAt = Number.isFinite(parsed) ? parsed : null;
-            }
+        if (organizationId) {
+            const orgRoleRecords = await user.roles({ organizationId });
+            collectRoles(orgRoleRecords, organizationId === SYSTEM_ORGANIZATION_ID);
         }
-    } catch (error) {
-        console.warn(JSON.stringify({ event: 'auth_session_roles_load_failed', error: redactErrorForLog(error) }));
+
+        // Also load system-scope roles (e.g. platform_owner) so that users
+        // who hold a system-level grant see the correct permissions in their
+        // session, as getRequestContext does on the backend.
+        if (organizationId !== SYSTEM_ORGANIZATION_ID) {
+            const systemRoleRecords = await user.roles({ organizationId: SYSTEM_ORGANIZATION_ID });
+            collectRoles(systemRoleRecords, true);
+        }
+
+        roles = [...roleNameSet];
+        permissions = [...permissionSet];
+        platformAdmin = hasGrantedPermission(systemPermissionSet, PLATFORM_ADMIN_PERMISSION);
+        const createdAtRaw = user.get('createdAt');
+        if (createdAtRaw) {
+            const parsed =
+                createdAtRaw instanceof Date ? createdAtRaw.getTime() : new Date(String(createdAtRaw)).getTime();
+            createdAt = Number.isFinite(parsed) ? parsed : null;
+        }
     }
 
     return {
         organizationId,
+        orgVersion,
         roles,
         permissions,
         platformAdmin,
@@ -430,11 +427,6 @@ export interface CreateSessionInput {
     authAt?: number | null;
     /** How the session signed in (`password`, `sso:<connectionId>`...). Stored on the session, immutable. */
     signInMethod?: string | null;
-    /**
-     * The two-factor flag when the caller already read it (a sign-in did), so session creation
-     * does not query it again. Internal to the sign-in tail; leave it unset elsewhere.
-     */
-    twoFactorEnabled?: boolean;
 }
 
 export interface CreatedSession {
@@ -517,15 +509,15 @@ export async function createSessionForUser(
     }
 
     const signInMethod = input.signInMethod ?? null;
-    const context = await loadUserContext(input.id, { signInMethod, twoFactor: input.twoFactorEnabled }, env, options);
+    // The versions are read BEFORE what they stamp: a role, factor or policy change that lands while
+    // the context loads leaves the stamp behind it, and the session's next request refreshes.
+    const profileVersion = await readProfileVersion(input.id, env);
+    const context = await loadUserContext(input.id, { signInMethod }, env, options);
+    const orgVersion = context.orgVersion;
 
     const maxAgeSeconds = resolveSessionMaxAge(env, options);
     const jti = crypto.randomUUID();
     const secret = resolveAuthSecret(env);
-    const [profileVersion, orgVersion] = await Promise.all([
-        readProfileVersion(input.id, env),
-        readOrgVersion(context.organizationId, env),
-    ]);
     const createdMs = Date.now();
 
     // The cookie JWT carries only identity + small display fields. Roles/permissions
@@ -662,7 +654,10 @@ function parseSnapshot(raw: string | null): RegistrySnapshot | null {
 /**
  * Refresh a stale snapshot from D1 exactly once, rewriting the registry record. Stale means the
  * person's profile version moved (a profile, role or factor change) or their organization's did
- * (a policy change for everyone in it). A failed refresh keeps the old snapshot.
+ * (a policy change for everyone in it). A refresh that fails answers null: the old snapshot may
+ * still carry a revoked role or miss a new two-factor requirement, so the caller refuses the
+ * request as `unavailable` instead of serving it. The session itself is kept, and the next request
+ * tries again.
  */
 async function refreshSnapshotIfStale(
     userId: string,
@@ -673,17 +668,15 @@ async function refreshSnapshotIfStale(
     env: AuthEnv,
     options?: CreateAuthConfigOptions,
     metadata?: SessionMetadata | null,
-): Promise<RegistrySnapshot> {
+): Promise<RegistrySnapshot | null> {
     if (!env.OBCF_KV || !env.OBCF_D1) return snapshot;
     if (versions.profile <= snapshot.v && versions.org <= snapshot.ov) return snapshot;
 
     try {
         const context = await loadUserContext(userId, auth, env, options);
-        // A refresh that changed the active organization reflects that organization's version.
-        const orgVersion =
-            context.organizationId === snapshot.organizationId
-                ? versions.org
-                : await readOrgVersion(context.organizationId, env);
+        // A refresh that changed the active organization reflects that organization's version, as
+        // read when the organization was chosen.
+        const orgVersion = context.organizationId === snapshot.organizationId ? versions.org : context.orgVersion;
         const refreshed: RegistrySnapshot = {
             ...snapshotFrom(context, snapshot.c, versions.profile, orgVersion),
             createdAt: context.createdAt ?? snapshot.createdAt,
@@ -698,7 +691,7 @@ async function refreshSnapshotIfStale(
         console.warn(
             JSON.stringify({ event: 'auth_session_snapshot_refresh_failed', error: redactErrorForLog(error) }),
         );
-        return snapshot;
+        return null;
     }
 }
 
@@ -763,9 +756,11 @@ function allowedBeforeTwoFactorSetup(request: Request): boolean {
 
 /**
  * Why `getSession` refused a signed, unexpired cookie: `revoked` (signed out from another device,
- * or a password change) or `two-factor-setup` (confined until a policy's two-factor is on).
+ * or a password change), `two-factor-setup` (confined until a policy's two-factor is on), or
+ * `unavailable` (its snapshot had to be read, after a role, factor or policy change or because a
+ * fresh session had none yet, and the read failed). An `unavailable` session is not signed out: answer 503 and let the next request retry.
  */
-export type SessionRefusal = 'revoked' | 'two-factor-setup';
+export type SessionRefusal = 'revoked' | 'two-factor-setup' | 'unavailable';
 
 /** What `getSession` concluded about each request it saw: a refusal reason, or null. */
 const refusals = new WeakMap<Request, SessionRefusal | null>();
@@ -895,7 +890,7 @@ async function resolveSession(
                 return none;
             }
         }
-        snapshot = await refreshSnapshotIfStale(
+        const refreshed = await refreshSnapshotIfStale(
             payload.sub,
             payload.jti,
             snapshot,
@@ -905,6 +900,8 @@ async function resolveSession(
             options,
             registryMetadata,
         );
+        if (!refreshed) return { session: null, refusal: 'unavailable' };
+        snapshot = refreshed;
     } else {
         // No registry record. Either (a) freshly issued and not yet propagated across
         // colos / registry write is catching up, or (b) signed out / expired.
@@ -917,14 +914,12 @@ async function resolveSession(
         if (!env.OBCF_D1) return none;
         try {
             const context = await loadUserContext(payload.sub, auth, env, options);
-            const orgVersion =
-                context.organizationId === issuedOrgId
-                    ? Number(orgVersionRaw) || 0
-                    : await readOrgVersion(context.organizationId, env);
+            const orgVersion = context.organizationId === issuedOrgId ? Number(orgVersionRaw) || 0 : context.orgVersion;
             snapshot = snapshotFrom(context, createdMsClaim || Date.now(), currentVersion, orgVersion);
         } catch (error) {
             console.warn(JSON.stringify({ event: 'auth_session_context_failed', error: redactErrorForLog(error) }));
-            return none;
+            // A fresh session whose context could not be read is not ended: refuse this request only.
+            return { session: null, refusal: 'unavailable' };
         }
         await writeRegistrySnapshot(payload.sub, payload.jti, snapshot, resolveSessionMaxAge(env, options), env, {
             c: snapshot.c,
@@ -1000,6 +995,24 @@ export async function revokeSession(
     await env.OBCF_KV.delete(sessionRegistryKey(userId, jti)).catch((error) => {
         console.warn(JSON.stringify({ event: 'auth_session_registry_delete_failed', error: redactErrorForLog(error) }));
     });
+}
+
+/**
+ * Whether something created at `createdMs` is older than the user's last revoke-all, so a pending
+ * sign-in can be held to the same marker as a session. A tie is not older, as for sessions. Without
+ * a creation time, without KV, or when the marker cannot be read, the answer is yes: a sign-in that
+ * cannot be checked is refused, which is what a session gets.
+ */
+export async function createdBeforeRevocation(userId: string, createdMs: number, env: AuthEnv): Promise<boolean> {
+    if (!Number.isFinite(createdMs) || createdMs <= 0 || !env.OBCF_KV) return true;
+    try {
+        const revokedSinceRaw = await env.OBCF_KV.get(revokedSinceKey(userId));
+        if (!revokedSinceRaw) return false;
+        const revokedAtMs = Number(revokedSinceRaw);
+        return !Number.isFinite(revokedAtMs) || createdMs < revokedAtMs;
+    } catch {
+        return true;
+    }
 }
 
 /** Revoke every session for a user (used by password change/reset). Fails loudly. */

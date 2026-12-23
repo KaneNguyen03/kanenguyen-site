@@ -103,6 +103,9 @@ When the renderer's image blocks are inside the provider, they automatically reg
 - fullscreen preview
 - previous / next navigation
 - keyboard controls (Escape, Arrow keys)
+- a modal dialog for keyboard and screen reader users: it is named after the item, focus moves to its Close button when
+  it opens, Tab stays inside it, and focus goes back to whatever opened it when it closes. Opened from inside a dialog
+  built on the UI kit's `Dialog`, it stacks above that dialog, and Escape closes only the viewer
 - bottom thumbnail rail
 - auto-hiding controls after inactivity (immersive only)
 - caption/title overlay (immersive only)
@@ -207,6 +210,10 @@ import { ZoomableImage } from '@ottabase/medialibrary/react';
 
 Both lightbox variants include a fullscreen toggle button. Clicking it calls the browser Fullscreen API
 (`requestFullscreen` / `exitFullscreen`). The button icon updates to reflect the current state.
+
+The button makes the whole page fullscreen. Closing the viewer (Close, the backdrop, Escape, Back, or the parent
+unmounting it) ends a fullscreen the viewer started. A page that was already fullscreen when the viewer opened stays
+fullscreen.
 
 ## Download
 

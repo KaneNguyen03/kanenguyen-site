@@ -2,7 +2,7 @@ import { getSession } from '@ottabase/auth/backend';
 import { errorResponse } from '@ottabase/utils/http-errors';
 import { paginatedJsonResponse, parsePaginationParams } from '@ottabase/utils/pagination';
 import { requireAdminAccess, SYSTEM_ORGANIZATION_ID } from '../lib/admin-guard';
-import { getAuthOptions } from '../lib/auth-utils';
+import { getAuthOptions, organizationsHoldingBack } from '../lib/auth-utils';
 import { requireSignedIn } from '../lib/utils';
 import type { ApiRouteContext } from './router';
 
@@ -39,19 +39,38 @@ export async function handleAuditLogs(context: AuditRouteContext): Promise<Respo
     const adminContext = adminAuth && !(adminAuth instanceof Response) ? adminAuth : null;
     const isAdmin = adminContext !== null;
 
-    // Audit rows are tenant data: admins — the platform owner included — only see rows for
-    // organizations they are an active member of. A system-scope admin additionally sees
-    // platform-level rows (organization_id 'system' or NULL, e.g. migrations), but never
-    // another tenant's rows.
-    const isSystemAdmin = adminContext?.organizationId === SYSTEM_ORGANIZATION_ID;
+    // Audit rows are tenant data: admins, the platform owner included, see every row only for
+    // organizations they are an active owner or admin of. Passing the admin guard is not enough for
+    // that: everyone is an admin of their own workspace, and being a plain member of another
+    // organization must show them their own rows there and nobody else's. A platform admin additionally sees
+    // platform-level rows (organization_id 'system' or NULL), but never another tenant's rows.
+    // "Platform admin" is the SYSTEM-scoped grant, not the organization the caller is acting in:
+    // a signed-in owner is always acting in a real organization, their workspace.
+    const isSystemAdmin = adminContext?.platformAdmin === true;
     let allowedOrgIds: string[] = [];
+    // Organizations the caller is only a member of: their own rows, as a non-admin sees them.
+    const ownRowOrgIds: string[] = [];
     if (adminContext && userId) {
         const memberships = await env.OBCF_D1.prepare(
-            `SELECT organization_id FROM organization_members WHERE user_id = ? AND status = 'active'`,
+            `SELECT organization_id, role FROM organization_members WHERE user_id = ? AND status = 'active'`,
         )
             .bind(userId)
             .all<any>();
-        allowedOrgIds = (memberships.results || []).map((row: any) => String(row.organization_id));
+        // An organization whose two-factor policy holds the caller back counts as one they are not in:
+        // the session is only confined for the organization it is active in, and these are the others.
+        const rows = memberships.results || [];
+        const heldBack = await organizationsHoldingBack(
+            env,
+            request,
+            userId,
+            rows.map((row) => String(row.organization_id)),
+        );
+        for (const row of rows) {
+            const organizationId = String(row.organization_id);
+            if (heldBack.has(organizationId)) continue;
+            const runsIt = row.role === 'owner' || row.role === 'admin';
+            (runsIt ? allowedOrgIds : ownRowOrgIds).push(organizationId);
+        }
         if (isSystemAdmin && !allowedOrgIds.includes(SYSTEM_ORGANIZATION_ID)) {
             allowedOrgIds.push(SYSTEM_ORGANIZATION_ID);
         }
@@ -80,16 +99,24 @@ export async function handleAuditLogs(context: AuditRouteContext): Promise<Respo
             values.push(userOrgId);
         }
     } else if (requestedOrgId) {
-        if (!allowedOrgIds.includes(requestedOrgId)) {
+        if (allowedOrgIds.includes(requestedOrgId)) {
+            conditions.push('organization_id = ?');
+            values.push(requestedOrgId);
+        } else if (ownRowOrgIds.includes(requestedOrgId)) {
+            conditions.push('organization_id = ? AND user_id = ?');
+            values.push(requestedOrgId, userId);
+        } else {
             return errorResponse('Forbidden', 403, { code: 'FORBIDDEN' });
         }
-        conditions.push('organization_id = ?');
-        values.push(requestedOrgId);
     } else {
         const orgClauses: string[] = [];
         if (allowedOrgIds.length > 0) {
             orgClauses.push(`organization_id IN (${allowedOrgIds.map(() => '?').join(', ')})`);
             values.push(...allowedOrgIds);
+        }
+        if (ownRowOrgIds.length > 0) {
+            orgClauses.push(`(organization_id IN (${ownRowOrgIds.map(() => '?').join(', ')}) AND user_id = ?)`);
+            values.push(...ownRowOrgIds, userId);
         }
         if (isSystemAdmin) {
             orgClauses.push('organization_id IS NULL');

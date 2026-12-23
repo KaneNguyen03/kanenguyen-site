@@ -13,6 +13,7 @@ import {
     describeCrudHubModel,
     executeSecureCrudRequest,
     getCrudHubModel,
+    globalRLS,
     listCrudHubModels,
     loadRelations,
     parseCrudRequest,
@@ -24,6 +25,7 @@ import {
     type CrudHubModelDescriptor,
     type CrudHubRelation,
     type ModelRegistryEntry,
+    type SecurityContext,
 } from '@ottabase/ottaorm';
 import { AuditLog } from '@ottabase/ottaorm/models';
 import { errorResponse, redactErrorForLog } from '@ottabase/utils/http-errors';
@@ -41,9 +43,31 @@ type HubModel = ModelRegistryEntry['model'] & {
     adminActions?: Record<string, AdminAction<any, CloudflareEnv>>;
 };
 
-function isPlatformAdmin(auth: AdminContext): boolean {
-    return auth.session?.user?.platformAdmin === true;
+/**
+ * Whether a model's rows are one set for the whole app, whichever organization the caller is in.
+ * An `org` hub model is an organization's admin running their own organization's rows, and that
+ * holds only while the row rules keep each organization to its own. Under an app-wide or public
+ * policy (the blog's tags, categories and series in platform mode) a write reaches everyone's
+ * data, and `org:admin` in the caller's own workspace, which every sign-up holds, says nothing
+ * about it: such a write needs a platform admin.
+ *
+ * Decided by an allowlist, so anything unknown counts as shared: rows are kept apart only under a
+ * `tenant` or `user` policy, or a `custom` one that filters rows (or demands a platform admin).
+ * A model with no policy, or a `custom` one with no filter, counts as shared.
+ */
+function sharedByWholeApp(model: ModelRegistryEntry['model']): boolean {
+    const entity = (model as { entity?: string }).entity;
+    const policy = entity ? globalRLS.getPolicy(entity)?.policy : undefined;
+    if (!policy) return true;
+    if (policy.level === 'tenant' || policy.level === 'user') return false;
+    if (policy.level === 'custom') return !(policy.filter || policy.requirePlatformAdmin);
+    return true;
 }
+
+const sharedDataRefusal = () =>
+    errorResponse('This data is shared by the whole app: a platform administrator manages it', 403, {
+        code: 'FORBIDDEN',
+    });
 
 /**
  * Gate one model for the caller: scope first, then the model's own permission key.
@@ -61,7 +85,7 @@ async function authorize(
     context: ApiRouteContext,
     entry: ModelRegistryEntry,
     mode: 'read' | 'write' | 'action',
-): Promise<AdminContext | Response> {
+): Promise<(AdminContext & { userId: string }) | Response> {
     const admin = (entry.model as HubModel).admin ?? { enabled: true };
     const permission = admin.permissions?.[mode === 'read' ? 'read' : 'write'];
     const auth = await requireAdminAccess(context, {
@@ -69,10 +93,18 @@ async function authorize(
         requiredPermissions: permission ? [permission] : undefined,
     });
     if (auth instanceof Response) return auth;
+    // Every hub request acts as someone, and a write or action is audited under them: without an
+    // acting user, refuse. The guard has already found the user, so this is a backstop.
+    const { userId } = auth;
+    if (!userId) return errorResponse('Unauthorized', 401, { code: 'UNAUTHORIZED' });
     if (mode === 'write' && admin.readOnly) {
         return errorResponse('This model is read-only in CrudHub', 403, { code: 'CRUDHUB_READ_ONLY' });
     }
-    return auth;
+    // Reads stay open to the organization's admin; see `sharedByWholeApp` for writes and actions.
+    if (mode !== 'read' && admin.scope === 'org' && !auth.platformAdmin && sharedByWholeApp(entry.model)) {
+        return sharedDataRefusal();
+    }
+    return { ...auth, userId };
 }
 
 function notFound(): Response {
@@ -89,10 +121,24 @@ function crudFailure(result: CrudResponse): Response {
     });
 }
 
+/**
+ * Who runs a hub write or a row action: the admin who opened the hub, or a token caller (an
+ * agent, the assistant) acting as an organization member. `source` and `metadata` go to the audit row.
+ */
+export interface HubActor {
+    user: { id: string; email?: string | null };
+    organizationId: string | null;
+    appId: string;
+    permissions: string[] | undefined;
+    securityContext: SecurityContext;
+    source: string;
+    metadata?: Record<string, unknown>;
+}
+
 /** One audit row per hub write. Field names only: values may carry secrets. */
 async function audit(
     context: ApiRouteContext,
-    auth: AdminContext,
+    actor: Pick<HubActor, 'user' | 'organizationId' | 'appId' | 'source' | 'metadata'>,
     action: string,
     entity: string,
     resourceId: string | undefined,
@@ -100,14 +146,20 @@ async function audit(
 ): Promise<void> {
     try {
         await AuditLog.log({
-            userId: auth.user?.id,
-            userEmail: auth.user?.email ?? undefined,
-            organizationId: auth.organizationId ?? undefined,
-            appId: auth.appId,
+            userId: actor.user.id,
+            userEmail: actor.user.email ?? undefined,
+            organizationId: actor.organizationId ?? undefined,
+            appId: actor.appId,
             action,
             resourceType: entity,
             resourceId,
-            metadata: { source: 'crudhub', fields, method: context.request.method, url: context.url.pathname },
+            metadata: {
+                source: actor.source,
+                ...actor.metadata,
+                fields,
+                method: context.request.method,
+                url: context.url.pathname,
+            },
             ipAddress: context.request.headers.get('cf-connecting-ip') ?? undefined,
             userAgent: context.request.headers.get('user-agent')?.slice(0, 200) ?? undefined,
             status: 'success',
@@ -121,7 +173,8 @@ async function audit(
 export async function handleCrudHubModels(context: ApiRouteContext): Promise<Response> {
     const auth = await requireAdminAccess(context, { scope: 'either' });
     if (auth instanceof Response) return auth;
-    const platformAdmin = isPlatformAdmin(auth);
+    // The live grant the guard read, the same one authorize() gates on: not the session's snapshot.
+    const platformAdmin = auth.platformAdmin;
     const permissions = auth.rbac.permissions as string[] | undefined;
     const models = listCrudHubModels().filter((model) => visibleTo(model, platformAdmin, permissions));
     return jsonResponse({ models, total: models.length }, 200, NO_STORE);
@@ -161,7 +214,19 @@ export async function handleCrudHubCrud(context: ApiRouteContext, model: string)
         const action = request.method === 'POST' ? 'create' : request.method === 'DELETE' ? 'delete' : 'update';
         const created = result.data as Record<string, unknown> | undefined;
         const id = crudRequest.id ?? (created ? String(created[entry.model.primaryKey || 'id']) : undefined);
-        await audit(context, auth, action, model, id, crudRequest.body ? Object.keys(crudRequest.body) : undefined);
+        await audit(
+            context,
+            {
+                user: { id: auth.userId, email: auth.userEmail },
+                organizationId: auth.organizationId,
+                appId: auth.appId,
+                source: 'crudhub',
+            },
+            action,
+            model,
+            id,
+            crudRequest.body ? Object.keys(crudRequest.body) : undefined,
+        );
         return jsonResponse(result.data, result.status, NO_STORE);
     }
 
@@ -262,12 +327,61 @@ export async function handleCrudHubAction(
 
     const auth = await authorize(context, entry, 'action');
     if (auth instanceof Response) return auth;
-    if (action.permission && !hasGrantedPermission(auth.rbac.permissions as string[] | undefined, action.permission)) {
+
+    return runCrudHubAction(
+        context,
+        { model, id, key },
+        {
+            user: { id: auth.userId, email: auth.userEmail },
+            organizationId: auth.organizationId,
+            appId: auth.appId,
+            permissions: auth.rbac.permissions as string[] | undefined,
+            securityContext: await getSecurityContext(request, auth.session, env),
+            source: 'crudhub',
+        },
+    );
+}
+
+/**
+ * The `authorize` gate for a caller without platform scope (a token acting as an organization
+ * member): only an `org`-scoped hub model, only for an org admin, and the model's write permission.
+ */
+export function authorizeOrgHubAction(model: string, permissions: string[] | undefined): Response | null {
+    const entry = getCrudHubModel(model);
+    if (!entry) return notFound();
+    const admin = (entry.model as HubModel).admin ?? { enabled: true };
+    const permission = admin.permissions?.write;
+    if (
+        admin.scope !== 'org' ||
+        !hasGrantedPermission(permissions, 'org:admin') ||
+        (permission && !hasGrantedPermission(permissions, permission))
+    ) {
+        return errorResponse('Forbidden', 403, { code: 'FORBIDDEN' });
+    }
+    // A token acts as an organization member, never as a platform admin.
+    if (sharedByWholeApp(entry.model)) return sharedDataRefusal();
+    return null;
+}
+
+/**
+ * Run one declared action for an actor already past the model's gate: the action's own
+ * permission, the row read under the actor's RLS, its `when` predicate, the run, the audit row.
+ */
+export async function runCrudHubAction(
+    context: ApiRouteContext,
+    target: { model: string; id: string; key: string },
+    actor: HubActor,
+): Promise<Response> {
+    const { model, id, key } = target;
+    const entry = getCrudHubModel(model);
+    if (!entry) return notFound();
+    const action = (entry.model as HubModel).adminActions?.[key];
+    if (!action) return errorResponse('Action not found', 404, { code: 'ACTION_NOT_FOUND' });
+    if (action.permission && !hasGrantedPermission(actor.permissions, action.permission)) {
         return errorResponse('Forbidden', 403, { code: 'FORBIDDEN' });
     }
 
-    const securityContext = await getSecurityContext(request, auth.session, env);
-    const read = await executeSecureCrudRequest({ method: 'GET', model, id }, securityContext);
+    const read = await executeSecureCrudRequest({ method: 'GET', model, id }, actor.securityContext);
     if (!read.success) return crudFailure(read);
     const row = read.data as Record<string, unknown>;
     if (!safeWhen(action, row)) {
@@ -276,12 +390,12 @@ export async function handleCrudHubAction(
 
     try {
         const result = await action.run(row, {
-            env,
-            request,
-            user: { id: auth.user?.id, email: auth.user?.email ?? null },
-            organizationId: auth.organizationId,
+            env: context.env,
+            request: context.request,
+            user: { id: actor.user.id, email: actor.user.email ?? null },
+            organizationId: actor.organizationId,
         });
-        await audit(context, auth, `action:${key}`, model, id);
+        await audit(context, actor, `action:${key}`, model, id);
         return jsonResponse({ ok: true, result: result ?? null }, 200, NO_STORE);
     } catch (error) {
         console.error(JSON.stringify({ event: 'crudhub_action_failed', model, key, error: redactErrorForLog(error) }));

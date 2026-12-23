@@ -1,6 +1,6 @@
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import type { AnchorHTMLAttributes } from 'react';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const h = vi.hoisted(() => ({
     navigate: vi.fn(),
@@ -54,7 +54,14 @@ vi.mock('@tanstack/react-router', () => ({
 
 import { SecurityPage } from '../SecurityPage';
 
+// The code field (input-otp) probes for password-manager badges; jsdom has no layout.
 document.elementFromPoint ??= () => null;
+
+// It also re-reads its selection on timers at 0, 10 and 50 ms and never cancels them. One that fires after
+// this file's DOM is gone throws "window is not defined" and fails the run, so the file outlasts them.
+afterAll(async () => {
+    await new Promise((resolve) => setTimeout(resolve, 60));
+});
 
 function factors(overrides: { twoFactor?: Record<string, unknown>; [key: string]: unknown } = {}) {
     const { twoFactor, ...rest } = overrides;
@@ -211,5 +218,43 @@ describe('SecurityPage', () => {
         expect(screen.getByRole('link', { name: 'Open in authenticator app' }).getAttribute('href')).toBe(
             'otpauth://totp/x',
         );
+    });
+
+    it('reads the factors again after a confirm that failed, so the page matches the server', async () => {
+        h.factors.current = factors({ twoFactor: { enabled: false, totp: false } });
+        h.api.startTotpSetup.mockResolvedValue({ success: true, secret: 'JBSWY3DPEHPK3PXP', uri: 'otpauth://totp/x' });
+        h.api.confirmTotpSetup.mockResolvedValue({
+            success: false,
+            error: 'Internal server error',
+            code: 'AUTH_ERROR',
+        });
+        render(<SecurityPage />);
+        await act(async () => {
+            fireEvent.click(screen.getByRole('button', { name: 'Set up' }));
+        });
+        h.reload.mockClear();
+        const input = (await screen.findByLabelText('Six-digit code')) as HTMLInputElement;
+        await act(async () => {
+            fireEvent.change(input, { target: { value: '123456' } });
+        });
+
+        await waitFor(() => expect(screen.getByText('Internal server error')).toBeTruthy());
+        expect(h.reload).toHaveBeenCalledOnce();
+    });
+
+    it('reads the factors again after a setup start or a passkey that failed', async () => {
+        h.factors.current = factors({ twoFactor: { enabled: false, totp: false, recoveryCodesLeft: 0 } });
+        h.api.startTotpSetup.mockResolvedValue({ success: false, error: 'Already set up', code: 'ALREADY_ENABLED' });
+        h.api.addPasskey.mockResolvedValue({ success: false, error: 'Internal server error', code: 'AUTH_ERROR' });
+        render(<SecurityPage />);
+        await act(async () => {
+            fireEvent.click(screen.getByRole('button', { name: 'Set up' }));
+        });
+        expect(h.reload).toHaveBeenCalledOnce();
+        await act(async () => {
+            fireEvent.click(screen.getByRole('button', { name: 'Add a passkey' }));
+        });
+        expect(h.reload).toHaveBeenCalledTimes(2);
+        expect(h.toast.error).toHaveBeenCalledTimes(2);
     });
 });
