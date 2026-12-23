@@ -41,11 +41,10 @@ evidence behind each is in [what the trial settled](trial-findings.md) (F and R 
 | 21   | 10c | `feat(writer): the AI line, publishing, and the scheduled start`                          | 10b        | 13          |
 | 22   | 11  | `docs(ops): deploy and cutover runbook`                                                   | 10c, 5     | 13          |
 
-Entries that wait for Kane ([Open for Kane](decisions.md#open-for-kane)): 8c cannot merge before O2, O3 and O13; 8d
-cannot merge before O14; 9a cannot start before O1; 10a cannot merge before O4; 10b cannot start before O8, nor merge
-before O4's thresholds; 10c cannot merge before O1, O2 and O9; 11 cannot merge before O5, O7 and O15. O2, O3 and O13
-are asked when 8c is briefed, since 8c needs them and everything after it waits on 8c. 13 cannot merge before O11,
-which asks Kane about its pictures once they exist, as K18 says he sees them before the merge.
+Entries that wait for Kane ([Open for Kane](decisions.md#open-for-kane)): 9a cannot start before O1; 10a cannot merge
+before O4; 10b cannot start before O8, nor merge before O4's thresholds; 10c cannot merge before O1 and O9; 11 cannot
+merge before O5, O7 and O15. O2, O3, O13 and O14 are answered (K22 to K25), so 8c and 8d wait for none. 13 cannot
+merge before O11, which asks Kane about its pictures once they exist, as K18 says he sees them before the merge.
 
 Only the three in step 5, then 12 and 6b, then 16 and 17, and then 13 with each of 8d to 11, run at the same time: 5
 changes no file, the "May touch" globs of 12 are disjoint from those of 6a and of 6b, those of 17 from those of 16,
@@ -1026,15 +1025,18 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
     ([#19's second review](https://github.com/KaneNguyen03/kanenguyen-site/pull/19#pullrequestreview-6478512275), N1).
     Its one-line remedy, in `apps/portfolio/src/kane/post-body.css`:
     `.kane-post .otta-list--checklist .otta-list__text { flex: 1 1 0; min-width: 0 }`.
-  - Links in a post's body carry the `rel` values O13's answer gives. Today `PostBody` does not turn on the
-    renderer's switch for content the site did not write (`ugc`, `packages/ottarenderer/src/OttaRenderer.tsx:21-25`),
-    so a link carries `noopener noreferrer` only with `target=_blank`
+  - Every link in a post's body carries `rel="ugc nofollow noopener"` (K24): `PostBody` turns on the renderer's
+    switch for content the site did not write (`ugc`, `packages/ottarenderer/src/OttaRenderer.tsx:21-25`). Today it
+    does not, so a link carries `noopener noreferrer` only with `target=_blank`
     ([#19's first review](https://github.com/KaneNguyen03/kanenguyen-site/pull/19#pullrequestreview-6476821773), N8).
   - A converter from the current site's `src/data/blog.en.ts` and `blog.vi.ts` to the blog's blocks, and its output as
     a generated import file: text unchanged, angle brackets escaped so `Partial<T>` survives, diagrams as `mermaid`
-    code. Each post keeps its current slug, so its `/blog/<slug>` link keeps working (K12), and carries the AI line
-    (K13) in O2's wording, under the author O3 names. Importing it into production is a runbook step (11).
-- **Waits for Kane:** cannot merge before O2, O3 and O13 are answered.
+    code. Each post keeps its current slug, so its `/blog/<slug>` link keeps working (K12), shows Kane as its author
+    (K23), and carries the AI line (K13) in K22's words, in its language, with the sources it cites after the colon:
+    "Written by AI from these sources and published after automatic checks, without a human review: …" in English,
+    "Bài này do AI viết từ các nguồn sau và được đăng sau khi qua các bước kiểm tra tự động, chưa qua người duyệt: …"
+    in Vietnamese. Importing it into production is a runbook step (11).
+- **Waits for Kane:** nothing: O2, O3 and O13 are answered (K22, K23, K24).
 - **Depends on:** 16.
 - **May touch:** `apps/portfolio/src/kane/**`, `apps/portfolio/db/**`, `apps/portfolio/public/**`,
   `apps/portfolio/package.json`, `pnpm-lock.yaml`, `apps/portfolio/vite.config.ts`.
@@ -1043,7 +1045,9 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
   posts, imported into a local database, render in both languages with their diagrams in light and dark; Mermaid is
   not requested on a post without one.
   A post with an image shows it with no error; at 390 px a checklist item holding an unbroken URL ends inside the
-  column (the document's `scrollWidth` is its `clientWidth`); a link in a post's body carries what O13's answer gives.
+  column (the document's `scrollWidth` is its `clientWidth`); every link in a post's body carries
+  `rel="ugc nofollow noopener"` (K24); each of the five posts names Kane as its author (K23) and ends with the AI line
+  in K22's words, in its language.
 - **Size:** about 450 (estimate).
 
 ### 8d. `feat(blog): sitemap, feeds and robots at the root`
@@ -1054,12 +1058,12 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
   already in `pnpm-lock.yaml`, as a dev dependency for the test.
   - The sitemap and the feeds list no post that is not there for a visitor: not a protected post (C27), not a draft,
     and not a language the post has no published translation in.
-  - **As O14 is answered:** (a) the framework's own blog pages, its tag, author, archive, category and series pages
-    under `/blog/…`, answer Kane's 404: the Worker gives them the framework's shell because
+  - **The framework's own blog pages** (K25): its tag, author, archive, category and series pages under `/blog/…`
+    answer Kane's 404, at each of their six addresses. Today the Worker gives them the framework's shell because
     `apps/portfolio/worker/lib/app-routes.json:48-53` lists them
     ([#19's first review](https://github.com/KaneNguyen03/kanenguyen-site/pull/19#pullrequestreview-6476821773),
-    departure 6 and N3); (b) nothing: they stay as the framework serves them.
-- **Waits for Kane:** cannot merge before O14 is answered.
+    departure 6 and N3).
+- **Waits for Kane:** nothing: O14 is answered (K25).
 - **Depends on:** 8c.
 - **May touch:** `apps/portfolio/worker/**`, `apps/portfolio/cloudflare-worker.ts`, `apps/portfolio/public/**`,
   `apps/portfolio/package.json`, `pnpm-lock.yaml`.
@@ -1067,8 +1071,8 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
 - **Verification:** CI, with a test that parses the sitemap and both feeds and checks every alternate is returned by
   its partner. Live: the three files answer 200 with the right content type and list the five posts.
   A protected post, a draft and an English-only post's Vietnamese address are in neither feed nor the sitemap.
-  Under O14's (a), `/blog/tag/<slug>`, `/blog/author/<id>`, `/blog/archive/<year>`, `/blog/archive/<year>/<month>`,
-  `/blog/category/<slug>` and `/blog/series/<slug>` each answer 404 with Kane's page.
+  `/blog/tag/<slug>`, `/blog/author/<id>`, `/blog/archive/<year>`, `/blog/archive/<year>/<month>`,
+  `/blog/category/<slug>` and `/blog/series/<slug>` each answer 404 with Kane's page (K25).
 - **Size:** about 400 (estimate).
 
 ### 13. `fix(pictures): cover other people's details in seven project pictures`
@@ -1424,7 +1428,7 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
     writer posts have no author (`authorId` may be empty, `packages/ottablog/src/ottaorm-models/Post.ts:68`) and carry
     the byline, a setting in `apps/portfolio/ottabase/`, in their `meta`. Either way the name is a setting.
   - **The AI line, checked here too:** publish refuses a writer post unless, in each language it has, its last block
-    is a paragraph that starts with the AI line's wording for that language (O2, kept as a setting) and links at least
+    is a paragraph that starts with the AI line's wording for that language (K22, kept as a setting) and links at least
     one source. The checking script's own check (10c) is the first; this one holds if that script is wrong or the key
     leaks.
   - **The day's limit counts publishes only:** a draft that failed its checks, or was refused at publish, uses
@@ -1532,7 +1536,10 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
 ### 10c. `feat(writer): the AI line, publishing, and the scheduled start`
 
 - **Delivers:**
-  - The AI line (K6, wording O2), in the post's language, listing the sources it cites, added by the checking script
+  - The AI line (K6) in K22's words: "Written by AI from these sources and published after automatic checks, without
+    a human review: …" in English, "Bài này do AI viết từ các nguồn sau và được đăng sau khi qua các bước kiểm tra tự
+    động, chưa qua người duyệt: …" in Vietnamese; in the post's language, listing the sources it cites, added by
+    the checking script
     at the end of the post; the model never writes it. The script adds it before it takes the content's hash, so the
     report covers the line, and 9a and 9b check both again at publish.
   - Publishing through 9a and 9b only when every check passed (K1); a post that fails stays a draft with its report.
@@ -1557,7 +1564,8 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
     ([the writer study](writer-study.md)'s two-user split). Creating those users is a root action on the build server: Kane's, asked
     first. The scheduler entry is created switched off; 11 switches it on after the cutover.
 - **Depends on:** 10b.
-- **Waits for Kane:** cannot merge before O1 (the agent's name), O2 (the AI line) and O9 (the message's channel).
+- **Waits for Kane:** cannot merge before O1 (the agent's name) and O9 (the message's channel). O2 is answered: the
+  draft (K22).
 - **May touch:** `site/writer/**`, `site/docs/writer.md`.
 - **Must not change:** `apps/**`, `packages/**`.
 - **Verification:** CI, with the unit tests run by the step 10a adds. Live, against a local Worker: a passing run publishes one post with the AI line
