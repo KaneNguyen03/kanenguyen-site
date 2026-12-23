@@ -1,6 +1,17 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import workerHandler from '../../../cloudflare-worker';
 import { invalidatePlatformStateCache, KV_PLATFORM_STATE_KEY } from '../../bootstrap';
+import { handleBlogPostBySlug } from '../../routes/blog';
+
+vi.mock('../../routes/blog', async (original) => ({
+    ...(await original<typeof import('../../routes/blog')>()),
+    handleBlogPostBySlug: vi.fn(),
+}));
+
+const blogList = [
+    '<meta name="description" content="Notes from Kane.">',
+    '<link rel="canonical" href="https://kanenguyen.com/blog">',
+].join('\n');
 
 describe('an HTML request the static assets do not answer', () => {
     let env: any;
@@ -9,6 +20,10 @@ describe('an HTML request the static assets do not answer', () => {
         if (pathname === '/app') return new Response('the shell', { headers: { 'Content-Type': 'text/html' } });
         if (pathname === '/404') return new Response("Kane's 404", { headers: { 'Content-Type': 'text/html' } });
         if (pathname === '/about/') return new Response(null, { status: 307, headers: { Location: '/about' } });
+        if (pathname === '/blog/') return new Response(null, { status: 307, headers: { Location: '/blog' } });
+        if (pathname === '/blog') return new Response(blogList, { headers: { 'Content-Type': 'text/html' } });
+        if (pathname === '/blog-post')
+            return new Response('the post page', { headers: { 'Content-Type': 'text/html' } });
         return new Response(null, { status: 404 });
     });
     const fetch = (path: string, accept = 'text/html') =>
@@ -58,5 +73,95 @@ describe('an HTML request the static assets do not answer', () => {
         const response = await fetch('/no-such-page', '*/*');
         expect(response.status).toBe(404);
         expect(await response.text()).toBe('');
+    });
+
+    describe('on a blog address (K12)', () => {
+        const post = (status: number, language?: string, isProtected?: boolean) =>
+            vi.mocked(handleBlogPostBySlug).mockResolvedValue(Response.json({ language, isProtected }, { status }));
+
+        it('gets the list with the Vietnamese description and canonical at /vi/blog', async () => {
+            const response = await fetch('/vi/blog');
+            expect(response.status).toBe(200);
+            const html = await response.text();
+            expect(html).toContain(
+                'content="Ghi chú, phân tích chuyên sâu và các quyết định kiến trúc của Kha (Kane) Nguyen."',
+            );
+            expect(html).toContain('href="https://kanenguyen.com/vi/blog"');
+            expect(html).not.toContain('Notes from Kane.');
+        });
+
+        it("gets the post page when the post is published in the address's language", async () => {
+            post(200, 'en');
+            const response = await fetch('/blog/a%20post');
+            expect(response.status).toBe(200);
+            expect(await response.text()).toBe('the post page');
+            const [context, slug] = vi.mocked(handleBlogPostBySlug).mock.calls[0];
+            expect(slug).toBe('a post');
+            expect(context.url.searchParams.get('lang')).toBe('en');
+            post(200, 'vi');
+            expect((await fetch('/vi/blog/a-post')).status).toBe(200);
+        });
+
+        it("gets Kane's 404 for a Vietnamese address of a post with no translation", async () => {
+            post(200, 'en');
+            const response = await fetch('/vi/blog/a-post');
+            expect(response.status).toBe(404);
+            expect(await response.text()).toBe("Kane's 404");
+        });
+
+        it("gets Kane's 404 for a password-protected post, which the site does not offer visitors", async () => {
+            post(200, 'en', true);
+            const response = await fetch('/blog/a-post');
+            expect(response.status).toBe(404);
+            expect(await response.text()).toBe("Kane's 404");
+        });
+
+        it("gets Kane's 404 for a slug the blog API does not publish", async () => {
+            post(404);
+            const response = await fetch('/blog/a-draft');
+            expect(response.status).toBe(404);
+            expect(await response.text()).toBe("Kane's 404");
+            expect((await fetch('/blog/%E0%A4%A')).status).toBe(404);
+        });
+
+        it('answers a failed lookup through the error boundary, without its query', async () => {
+            vi.mocked(handleBlogPostBySlug).mockRejectedValue(
+                new Error('Failed query: select "id", "title" from "posts"'),
+            );
+            const response = await fetch('/blog/a-post');
+            expect(response.status).toBe(500);
+            const body = await response.text();
+            expect(body).toContain('INTERNAL_SERVER_ERROR');
+            expect(body).not.toMatch(/Failed query|select|posts|at /);
+        });
+
+        it('does not call a lookup the API could not answer a missing post', async () => {
+            post(503);
+            const response = await fetch('/blog/a-post');
+            expect(response.status).toBe(500);
+            expect(await response.text()).not.toBe("Kane's 404");
+        });
+
+        it('sends other spellings of a blog address to its own, as the assets do for /blog/', async () => {
+            const spellings = [
+                ['/blog/a-post/', '/blog/a-post'],
+                ['/vi/blog/a-post/', '/vi/blog/a-post'],
+                ['/BLOG/a-post', '/blog/a-post'],
+                ['/Vi/Blog/a-post?x=1', '/vi/blog/a-post?x=1'],
+                ['/vi/blog/', '/vi/blog'],
+                ['/VI/BLOG', '/vi/blog'],
+            ];
+            for (const [from, to] of spellings) {
+                const response = await fetch(from);
+                expect(response.status, from).toBe(307);
+                expect(response.headers.get('Location'), from).toBe(to);
+            }
+            expect(handleBlogPostBySlug).not.toHaveBeenCalled();
+        });
+
+        it("keeps the asset redirect of /blog/ and the framework's other blog routes", async () => {
+            expect((await fetch('/blog/')).status).toBe(307);
+            expect(await (await fetch('/blog/tag/x')).text()).toContain('the shell');
+        });
     });
 });
