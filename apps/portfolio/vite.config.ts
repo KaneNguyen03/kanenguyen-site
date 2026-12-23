@@ -25,6 +25,28 @@ function kaneIcons(): Plugin {
     };
 }
 
+const SHARED_WITH_KANE = /^(react|react-dom|scheduler|clsx|tailwind-merge|highlight\.js|dompurify)(\/|$)/;
+
+function kaneRenderer(): Plugin {
+    return {
+        name: 'kane-renderer',
+        apply: 'build',
+        enforce: 'pre',
+        async resolveId(source, importer, options) {
+            const own = importer?.endsWith('?kane');
+            if (!own && !(source === '@ottabase/ottarenderer' && importer?.includes('/src/kane/'))) return null;
+            if (source === '@ottabase/medialibrary/react') return '\0kane-media';
+            if (SHARED_WITH_KANE.test(source)) return null;
+            const resolved = await this.resolve(source, importer?.replace(/\?kane$/, ''), { ...options, skipSelf: true });
+            return resolved && !resolved.id.startsWith('\0') ? { ...resolved, id: `${resolved.id}?kane` } : resolved;
+        },
+        load: (id) =>
+            id === '\0kane-media'
+                ? 'export const MediaPreview = () => null;\nexport const useMediaLightboxRegistration = () => {};'
+                : null,
+    };
+}
+
 function spaFallback(): Plugin {
     return {
         name: 'spa-fallback',
@@ -53,6 +75,7 @@ export default defineConfig(({ command }) => ({
     base: '/',
     define: { 'import.meta.env.VITE_SITE_URL': JSON.stringify('https://kanenguyen.com') },
     plugins: [
+        kaneRenderer(),
         tsconfigPaths({
             projects: [path.resolve(__dirname, './tsconfig.json')],
             ignoreConfigErrors: true,
@@ -129,6 +152,7 @@ export default defineConfig(({ command }) => ({
             output: {
                 manualChunks(id: string) {
                     if (/node_modules\/@tanstack\/(react-query|react-query-devtools|react-router)\//.test(id)) return 'tanstack';
+                    if (/\/node_modules\/(highlight\.js|dompurify)\//.test(id)) return 'highlight';
                     if (id.includes('/packages/ottaeditor/')) return 'ottaeditor';
                     if (/node_modules\/(react|react-dom|scheduler|clsx|tailwind-merge)\//.test(id)) return 'vendor';
                     if (id.includes('vite/preload-helper')) return 'vendor';
