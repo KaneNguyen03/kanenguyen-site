@@ -161,9 +161,14 @@ function paintPlaceholder(canvas: HTMLCanvasElement, title: string, period: stri
 		ctx.stroke();
 		ctx.globalAlpha = 1;
 	});
-	ctx.fillStyle = v("--muted");
-	ctx.font = '500 44px "JetBrains Mono", ui-monospace, monospace';
-	ctx.fillText(period.toUpperCase(), 80, 120);
+	const label = period.toUpperCase();
+	ctx.fillStyle = ctx.strokeStyle = v("--muted");
+	ctx.lineWidth = 4;
+	ctx.font = '500 66px "JetBrains Mono", ui-monospace, monospace';
+	const mono = Math.min(66, Math.floor((66 * 740) / ctx.measureText(label).width));
+	ctx.font = `500 ${mono}px "JetBrains Mono", ui-monospace, monospace`;
+	ctx.fillText(label, 80, 120);
+	ctx.strokeText(label, 80, 120);
 	ctx.fillStyle = v("--ink");
 	ctx.font = '600 170px "Space Grotesk", ui-sans-serif, sans-serif';
 	const size = Math.min(170, Math.floor((170 * (w - 144)) / ctx.measureText(title).width));
