@@ -12,6 +12,7 @@ import { autoInit } from '@ottabase/ottaorm';
 import { User } from '@ottabase/ottaorm/models';
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import workerHandler from '../../../cloudflare-worker';
+import { handleAuthRegister } from '../auth';
 import { getOttabaseConfig } from '../../../ottabase/config.loader';
 import { getAllSchemas } from '../../../ottabase/db/schemas-helper';
 import { buildAppMigrations } from '../../../ottabase/migrations';
@@ -60,11 +61,12 @@ async function call(path: string, init: RequestInit & { cookie?: string } = {}, 
     if (init.method && init.method !== 'GET') headers.set('origin', ORIGIN);
     // A fresh client address per request: the per-IP KV rate limit (10/min) is not under test.
     headers.set('CF-Connecting-IP', `10.0.${Math.floor(ipCounter / 250)}.${(ipCounter++ % 250) + 1}`);
-    const response = await workerHandler.fetch!(
-        new Request(`${ORIGIN}${path}`, { ...init, headers }),
-        { ...env, ...extraEnv } as CloudflareEnv,
-        ctx,
-    );
+    const request = new Request(`${ORIGIN}${path}`, { ...init, headers });
+    const merged = { ...env, ...extraEnv } as CloudflareEnv;
+    const response =
+        path === '/api/auth/register'
+            ? await handleAuthRegister({ request, env: merged, url: new URL(request.url), withAuthCors: (r) => r })
+            : await workerHandler.fetch!(request, merged, ctx);
     const text = await response.text();
     let body: any = null;
     try {

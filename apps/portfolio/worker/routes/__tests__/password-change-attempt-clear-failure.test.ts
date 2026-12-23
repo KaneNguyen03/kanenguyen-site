@@ -13,6 +13,7 @@ import { createD1Driver } from '@ottabase/db/drizzle-d1';
 import { autoInit } from '@ottabase/ottaorm';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import workerHandler from '../../../cloudflare-worker';
+import { handleAuthRegister } from '../auth';
 import { getAllSchemas } from '../../../ottabase/db/schemas-helper';
 import { buildAppMigrations } from '../../../ottabase/migrations';
 import { packages } from '../../../ottabase/packages';
@@ -104,7 +105,11 @@ async function call(path: string, init: RequestInit & { cookie?: string } = {}) 
     if (init.method && init.method !== 'GET') headers.set('origin', ORIGIN);
     // A fresh client address per request: the per-IP KV rate limit is not under test.
     headers.set('CF-Connecting-IP', `10.2.${Math.floor(ipCounter / 250)}.${(ipCounter++ % 250) + 1}`);
-    const response = await workerHandler.fetch!(new Request(`${ORIGIN}${path}`, { ...init, headers }), env, ctx);
+    const request = new Request(`${ORIGIN}${path}`, { ...init, headers });
+    const response =
+        path === '/api/auth/register'
+            ? await handleAuthRegister({ request, env, url: new URL(request.url), withAuthCors: (r) => r })
+            : await workerHandler.fetch!(request, env, ctx);
     const text = await response.text();
     let body: any = null;
     try {

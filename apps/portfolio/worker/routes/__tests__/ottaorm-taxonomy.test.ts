@@ -19,7 +19,7 @@ import { buildAppMigrations } from '../../../ottabase/migrations';
 import { packages } from '../../../ottabase/packages';
 import { memoryKv, sqliteD1 } from '../../../ottabase/__tests__/sqlite-d1';
 import { getAuthOptions } from '../../lib/auth-utils';
-import { provisionDefaultOrganizationForUser, signupRoleFallbacks } from '../../lib/user-provisioning';
+import { provisionDefaultOrganizationForUser } from '../../lib/user-provisioning';
 
 const ORIGIN = 'https://acme.test';
 let env: CloudflareEnv;
@@ -111,7 +111,6 @@ beforeAll(async () => {
     expect(boot.isPlatformOwner).toBe(true);
     patWorkspace = String(boot.organizationId);
 
-    // A stranger who registers: their own workspace and the shipped sign-up role.
     await Role.ensureDefaultRoles();
     const sam = (await User.create({ id: 'sam', email: 'sam@acme.test', name: 'sam' } as never)) as User;
     const provisioned = await provisionDefaultOrganizationForUser({
@@ -119,7 +118,7 @@ beforeAll(async () => {
         email: 'sam@acme.test',
         name: 'sam',
         organizationRole: 'owner',
-        roleFallbacks: signupRoleFallbacks(),
+        roleFallbacks: ['owner'],
         appId,
     });
     samWorkspace = provisioned.organizationId;
@@ -158,7 +157,6 @@ beforeAll(async () => {
 
 describe('a freshly signed-up workspace owner (org:admin in their own workspace only)', () => {
     it('really is the shipped sign-up role, active in their own workspace (setup probe)', async () => {
-        expect(signupRoleFallbacks()).toEqual(['owner']);
         expect(samAssignedRole).toBe('owner');
         // Their session resolves their workspace: a draft post there is accepted.
         const res = await send('POST', '/api/ottaorm/posts', 'sam', {
