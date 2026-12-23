@@ -40,8 +40,7 @@ function blogHead(html: string, language: BlogLanguage, post?: BlogSeoPost): str
     const languages = (['en', 'vi'] as const).filter(
         (code) => code === language || !post || post.availableLanguages?.some((item) => item.code === code),
     );
-    const address = (code: BlogLanguage) =>
-        SITE_ORIGIN + blogPath(code, post && (code === language ? post.slug : post.baseSlug || post.slug));
+    const address = (code: BlogLanguage) => SITE_ORIGIN + blogPath(code, post && (post.baseSlug || post.slug));
     const canonical = escapeHtml(address(language));
     const tags = (post?.tags ?? []).flatMap(({ name }) => (typeof name === 'string' && name ? [name] : []));
 

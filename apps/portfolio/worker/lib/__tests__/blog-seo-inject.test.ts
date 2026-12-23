@@ -140,6 +140,16 @@ describe("a blog post's first HTML", () => {
         expect(vietnamese.alternates.en).toBe(english.one('link[rel="canonical"]'));
     });
 
+    it('points the two languages at each other when the translation has a slug of its own', async () => {
+        const english = await render('blog-post.html', 'en', en);
+        const vietnamese = await render('blog-post.html', 'vi', { ...vi, slug: 'ghi-chu-hang-doi-vi' });
+        expect(vietnamese.one('link[rel="canonical"]')).toBe(`${SITE}/vi/blog/queue-notes`);
+        expect(vietnamese.one('meta[property="og:url"]')).toBe(`${SITE}/vi/blog/queue-notes`);
+        expect(vietnamese.jsonLd[0].url).toBe(`${SITE}/vi/blog/queue-notes`);
+        expect(english.alternates.vi).toBe(vietnamese.one('link[rel="canonical"]'));
+        expect(vietnamese.alternates).toEqual(english.alternates);
+    });
+
     it('has no Vietnamese alternate for a post in English only', async () => {
         const { alternates, values } = await render('blog-post.html', 'en', {
             ...en,
