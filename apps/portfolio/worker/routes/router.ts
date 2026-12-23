@@ -117,12 +117,6 @@ export const apiRouter = new Router<CloudflareEnv>();
 // Routes that answer their own preflight: CORS-open, they never read a cookie, and browser-based
 // MCP clients call them from other origins.
 const OWN_PREFLIGHT = new Set<string>([
-    '/api/mcp', // otta:only mcp
-    // otta:begin oauth-server
-    '/api/oauth/register',
-    '/api/oauth/token',
-    '/api/oauth/revoke',
-    // otta:end oauth-server
 ]);
 apiRouter.use('/api', (c, next) => {
     if (c.method === 'OPTIONS' && c.path.startsWith('/api/') && !OWN_PREFLIGHT.has(c.path.replace(/\/$/, ''))) {

@@ -37,11 +37,6 @@ vi.mock('@/components/LanguageSwitcher', () => ({
 vi.mock('@/components/OrganizationSwitcher', () => ({
     OrganizationSwitcher: () => <div data-testid="org-switcher" />,
 }));
-// otta:begin referrals
-vi.mock('@/components/ReferralTracker', () => ({
-    ReferralTracker: () => null,
-}));
-// otta:end referrals
 vi.mock('@/ottabase/config', () => ({
     APP_META: { appName: 'Test App', tagline: 'Test Tagline' },
     APP_ID: 'test-app',
