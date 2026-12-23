@@ -993,16 +993,11 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
   - from [#21's second review](https://github.com/KaneNguyen03/kanenguyen-site/pull/21#pullrequestreview-6480773156):
     the guard before the lockfile filter, `grep -q ^`, counts a blank line, so a base lockfile of blank lines only
     runs the filter (N2); the base lockfile is read twice, and a second read that fails after the first succeeded
-    leaves the filter's `grep` with no patterns (N2); and four ways of widening the rule that no case catches (N1):
+    leaves the filter's `grep` with no patterns (N2). Neither of these two is reachable on GNU `grep`, which the
+    scan runs on, on the build server and in CI. And four ways of widening the rule that no case catches (N1):
     the rule set by any trailer, not only `Generated-by`; `origin/main`'s tip in place of the merge base; a carriage
     return stripped before the comparison; the filter applied to a binary lockfile's `strings`. The review's cases K1
     to K4 catch them.
-  - from CI on [#23](https://github.com/KaneNguyen03/kanenguyen-site/pull/23): case L9 is racy. Its shim `grep`
-    exits 2 without reading its input, so the `sed` in `lines()` can write into a closed pipe; where SIGPIPE is
-    ignored, as on the runner, `sed` then prints `sed: couldn't flush stdout: Broken pipe`, and the case captures it
-    with the scan's output. `portfolio` failed so on `2dd52ebe`
-    ([run](https://github.com/KaneNguyen03/kanenguyen-site/actions/runs/51381529210/job/158752264724)) and on
-    #20's `53ce9ac7`, after passing on every run before.
   - Where a fix changes what the scan does as the [rules](rules.md#evidence) describe it, their words change with it.
 - **Depends on:** 2. **Runs beside:** 16.
 - **May touch:** `site/checks/scan.sh`, `site/checks/test.sh`, `site/docs/rules.md`.
@@ -1010,8 +1005,6 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
 - **Verification:** `bash site/checks/test.sh` passes in CI. On a scratch branch, `main`'s `scan.sh` fails each new
   case of a gap, and each widening of N1, made in the head's `scan.sh`, fails its case. The cases `main` has print
   what they print on `main`. `bash site/checks/scan.sh` on the branch prints nothing.
-  L9, run with SIGPIPE ignored (`trap '' PIPE`) and a delay before the `sed` in `lines()`, fails on `main` and passes
-  on the head.
 - **Leaves:** what the [rules](rules.md#evidence) say the scan does not catch.
 - **Size:** about 150 (estimate: a few lines of the scan for each gap, and the cases).
 
@@ -1074,8 +1067,8 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
 - **Verification:** CI, with a test that parses the sitemap and both feeds and checks every alternate is returned by
   its partner. Live: the three files answer 200 with the right content type and list the five posts.
   A protected post, a draft and an English-only post's Vietnamese address are in neither feed nor the sitemap.
-  Under O14's (a), `/blog/tag/<slug>`, `/blog/author/<id>`, `/blog/archive/<year>`, `/blog/category/<slug>` and
-  `/blog/series/<slug>` each answer 404 with Kane's page.
+  Under O14's (a), `/blog/tag/<slug>`, `/blog/author/<id>`, `/blog/archive/<year>`, `/blog/archive/<year>/<month>`,
+  `/blog/category/<slug>` and `/blog/series/<slug>` each answer 404 with Kane's page.
 - **Size:** about 400 (estimate).
 
 ### 13. `fix(pictures): cover other people's details in seven project pictures`
@@ -1288,7 +1281,7 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
   pull request; then the review is requested. A box he wants added, moved or dropped, or another choice for the face,
   is a `docs(plan)` change to this entry first, then a new commit on the same branch, never a rewrite of pushed history,
   then O11 again for the new head.
-- **Depends on:** 8c: every entry from 6b to 8c may touch `apps/portfolio/src/kane/`, where its files are; the pictures
+- **Depends on:** 8c: every entry from 6b to 8c but 17 may touch `apps/portfolio/src/kane/`, where its files are; the pictures
   came with 6a. **Runs beside:** 8d, 9a, 9b, 10a, 10b, 10c and 11.
 - **May touch:** `apps/portfolio/src/kane/assets/ipa.webp`, `apps/portfolio/src/kane/assets/fams.jpg`,
   `apps/portfolio/src/kane/assets/azuno.webp`, `apps/portfolio/src/kane/assets/everytalk.png`,
@@ -1501,7 +1494,9 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
     tag characters reads the extracted text before normalization removes them: as copied in
     [the writer study](writer-study.md), check C11 reads `T`, which `N` has already cleaned, so it could never fire;
   - a check that refuses a title, an excerpt, a tag or an author's name longer than a limit this entry sets, or
-    holding a NUL (U+0000), a line separator (U+2028) or a direction override (U+202D, U+202E). 8b's injector writes
+    holding any of these: a C0 control (U+0000 to U+001F) or U+007F; a line or paragraph separator (U+2028,
+    U+2029); a direction control (U+202A to U+202E, U+2066 to U+2069). A title, an excerpt, a tag and an author's
+    name are each one line, so a tab and a line break are refused too. 8b's injector writes
     each into the first HTML as it is: 10,000-character values gave a 448,691-byte page and took the injector 15.4 ms,
     against 0.6 ms for a plain post, and an override reorders how a title shows
     ([#20's first review](https://github.com/KaneNguyen03/kanenguyen-site/pull/20#pullrequestreview-6480677390), N5
@@ -1524,8 +1519,8 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
   sources, and code verifies every quotation it gives; no topic repeated within a window. The English post is written
   from the sources and the Vietnamese one from the English: the claim and hard-token checks run on both, the overlap
   check on the English. Thresholds start from [the writer study](writer-study.md)'s values and are set from dry runs.
-  10a's refusal of a title, an excerpt, a tag or an author's name, over its limit or holding a NUL, a line separator
-  or a direction override, runs on the Vietnamese post too.
+  10a's refusal of a title, an excerpt, a tag or an author's name, over its limit or holding a character 10a
+  refuses (a C0 control or U+007F, U+2028 or U+2029, a direction control), runs on the Vietnamese post too.
 - **Depends on:** 10a.
 - **Waits for Kane:** cannot start before O8 (the second model and its budget), nor merge before O4's thresholds.
 - **May touch:** `site/writer/**`, `site/docs/writer.md`.
@@ -1584,7 +1579,9 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
   (12) lands first.
   The runbook also says:
   - Leave `AUTH_DISABLE_CREDENTIALS` and `AUTH_REQUIRE_EMAIL_VERIFIED` unset. Since the first update, a value in the
-    environment overrides the file, `false` included; `true`, `yes` and `on`, in any case, lock the one account out of
+    environment overrides the file, `false` included
+    ([#22's files comment](https://github.com/KaneNguyen03/kanenguyen-site/pull/22#issuecomment-7996034583), "What
+    later entries will meet"); `true`, `yes` and `on`, in any case, lock the one account out of
     password sign-in; and requiring a verified email locks out an owner whose email is not verified
     ([#22's review](https://github.com/KaneNguyen03/kanenguyen-site/pull/22#pullrequestreview-6482628068), item 5,
     the table of the two settings).
@@ -1594,9 +1591,10 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
   - The dependency audit (`pnpm audit --prod`): 143 advisories in the workspace, 13 low, 72 moderate, 52 high and 6
     critical, the same before and after the first update. The six critical are not in what the site ships: four, in
     `next`, are in an upstream app the site does not build (`apps/otta-landing`); two, in `seroval`, are tree-shaken
-    out of the Worker and the pages. The 52 high are not yet sorted. Sorting them, each into what the site ships or
-    not, is a precondition of the first production deploy, beside 13's merge
+    out of the Worker and the pages
     ([#22's review](https://github.com/KaneNguyen03/kanenguyen-site/pull/22#pullrequestreview-6482628068), item 8).
+    The 52 high are not yet sorted, and sorting them, each into what the site ships or not, is a precondition of the
+    first production deploy, beside 13's merge: both are the coordinator's, of 23 December 2026.
   - `apps/portfolio/ottabase/packages/core.ts:138-142` describes a rate-limiter binding for API keys,
     `OBCF_RATE_LIMITER_API_KEYS`, as "Required in production". It is for a package this site does not install, and is
     not needed ([#22's review](https://github.com/KaneNguyen03/kanenguyen-site/pull/22#pullrequestreview-6482628068),
