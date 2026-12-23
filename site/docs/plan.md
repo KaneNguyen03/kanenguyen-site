@@ -29,25 +29,28 @@ evidence behind each is in [what the trial settled](trial-findings.md) (F and R 
 | 11   | 15b | `feat(home): the project gallery in three.js on that stage`                               | 15a        | none        |
 | 12   | 8a  | `feat(blog): list and post pages in Kane's look, reading the blog API`                    | 15b        | none        |
 | 13   | 8b  | `feat(blog): tags in the first HTML for both languages, hreflang, share image`            | 8a         | none        |
-| 14   | 8c  | `feat(blog): diagrams, images, and the five existing posts`                               | 8b         | none        |
-| 15   | 8d  | `feat(blog): sitemap, feeds and robots at the root`                                       | 8c         | 13          |
-| 15   | 13  | `fix(pictures): cover other people's details in seven project pictures`                   | 8c         | 8d to 11    |
-| 16   | 9a  | `feat(writer-api): key-authenticated drafts and publish, one post a day`                  | 8d         | 13          |
-| 17   | 9b  | `feat(writer-api): translations, tags and the kept check report`                          | 9a         | 13          |
-| 18   | 10a | `feat(writer): sources, candidate format, structural checks and a dry run`                | 9b         | 13          |
-| 19   | 10b | `feat(writer): content checks against the sources, in both languages`                     | 10a        | 13          |
-| 20   | 10c | `feat(writer): the AI line, publishing, and the scheduled start`                          | 10b        | 13          |
-| 21   | 11  | `docs(ops): deploy and cutover runbook`                                                   | 10c, 5     | 13          |
+| 14   | 16  | `feat(blog): paging on the blog lists`                                                    | 8b         | 17          |
+| 14   | 17  | `docs(plan): the scan's own weak points`                                                  | 2          | 16          |
+| 15   | 8c  | `feat(blog): diagrams, images, and the five existing posts`                               | 16         | none        |
+| 16   | 8d  | `feat(blog): sitemap, feeds and robots at the root`                                       | 8c         | 13          |
+| 16   | 13  | `fix(pictures): cover other people's details in seven project pictures`                   | 8c         | 8d to 11    |
+| 17   | 9a  | `feat(writer-api): key-authenticated drafts and publish, one post a day`                  | 8d         | 13          |
+| 18   | 9b  | `feat(writer-api): translations, tags and the kept check report`                          | 9a         | 13          |
+| 19   | 10a | `feat(writer): sources, candidate format, structural checks and a dry run`                | 9b         | 13          |
+| 20   | 10b | `feat(writer): content checks against the sources, in both languages`                     | 10a        | 13          |
+| 21   | 10c | `feat(writer): the AI line, publishing, and the scheduled start`                          | 10b        | 13          |
+| 22   | 11  | `docs(ops): deploy and cutover runbook`                                                   | 10c, 5     | 13          |
 
-Entries that wait for Kane ([Open for Kane](decisions.md#open-for-kane)): 8c cannot merge before O2 and O3; 9a cannot
-start before O1; 10a cannot merge before O4; 10b cannot start before O8, nor merge before O4's thresholds; 10c cannot
-merge before O1, O2 and O9; 11 cannot merge before O5 and O7. O2 and O3 are asked when 8c is briefed, since 8c needs
-them and everything after it waits on 8c. 13 cannot merge before O11, which asks Kane about its pictures once they
-exist, as K18 says he sees them before the merge.
+Entries that wait for Kane ([Open for Kane](decisions.md#open-for-kane)): 8c cannot merge before O2, O3 and O13; 8d
+cannot merge before O14; 9a cannot start before O1; 10a cannot merge before O4; 10b cannot start before O8, nor merge
+before O4's thresholds; 10c cannot merge before O1, O2 and O9; 11 cannot merge before O5, O7 and O15. O2, O3 and O13
+are asked when 8c is briefed, since 8c needs them and everything after it waits on 8c. 13 cannot merge before O11,
+which asks Kane about its pictures once they exist, as K18 says he sees them before the merge.
 
-Only the three in step 5, then 12 and 6b, and then 13 with each of 8d to 11, run at the same time: 5 changes no file,
-the "May touch" globs of 12 are disjoint from those of 6a and of 6b, and 13's seven files are outside every glob of 8d
-to 11 ([the check](#checking-the-may-touch-globs)). 13 starts after 8c because every entry from 6b to 8c may touch
+Only the three in step 5, then 12 and 6b, then 16 and 17, and then 13 with each of 8d to 11, run at the same time: 5
+changes no file, the "May touch" globs of 12 are disjoint from those of 6a and of 6b, those of 17 from those of 16,
+and 13's seven files are outside every glob of 8d to 11 ([the check](#checking-the-may-touch-globs)). 13 starts after
+8c because every entry from 6b to 8c but 17 may touch
 `apps/portfolio/src/kane/`, where its files are. It has until 11's first production deploy to finish, so its wait
 for Kane holds up no other entry. That deploy is public at once, at the Worker's `workers.dev` address
 (`apps/portfolio/wrangler.jsonc` does not turn it off), so no build that holds the project pictures is deployed to
@@ -74,11 +77,21 @@ production before 13 is merged. The site goes live in 11; the writer's scheduled
   against `main` at `343f25e`, its `checks/`, `stills/` and `clips/`, and the harness in `tools/`. Not in this
   repository. The coordinator keeps it unchanged until 15b merges.
   - They come once the pages are ported (7b) and before 8a: each may touch `apps/portfolio/src/kane/`, as every
-    entry from 6b to 8c does, so none of them can run beside those. Placed there, 13 still starts after 8c, no entry
+    entry from 6b to 8c but 17 does, so none of them can run beside those. Placed there, 13 still starts after 8c, no entry
     after 13 touches that folder, and the part of the order that runs side by side is as it was.
   - Two samples, at least two entries: each lives in its own section, each can be reviewed alone, and the two patches
     are about 1,170 hand-written lines. Depth Gallery is two entries, its layout in 2D (15a) and its three.js scene
     (15b), because its patch alone is about 800 lines, and the 2D stage is also what the scene falls back to.
+- **16 and 17 are new**, from the reviews of 8a and of the scan's lockfile rule. They take the next free numbers, as
+  13 to 15 did.
+  - 16, paging on the blog lists: the list shows the newest 50 posts and no more
+    ([#19's first review](https://github.com/KaneNguyen03/kanenguyen-site/pull/19#pullrequestreview-6476821773), S5),
+    and a daily writer (C14) passes 50 in under two months. It must land before 10c, which starts the schedule. It
+    comes after 8b, which may touch the same folder, and before 8c: it touches only `apps/portfolio/src/kane/`, so 13
+    still starts after 8c, and no entry after 13 touches that folder.
+  - 17, the scan's own weak points, found by the two reviews of
+    [#21](https://github.com/KaneNguyen03/kanenguyen-site/pull/21): a `docs(plan)` pull request that changes
+    `site/checks/scan.sh`, as #21 was. Its paths are no other entry's, so it runs beside 16.
 
 ## The entries
 
@@ -254,6 +267,24 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
 - **Leaves:** landing an update, as its own `chore(upstream)` pull request after the rehearsal; security fixes found
   in the rehearsal go first.
 - **Size:** about 250 (estimate: the runbook is a document; the JSON, the ledger and the workflow are short).
+- **The first update:** [#22](https://github.com/KaneNguyen03/kanenguyen-site/pull/22) took upstream from `ff3bd080`
+  to `ac45abba` on 23 December 2026, by [the update runbook](update.md). What the next update inherits from it, from
+  #22's [files](https://github.com/KaneNguyen03/kanenguyen-site/pull/22#issuecomment-7996034583) and
+  [security](https://github.com/KaneNguyen03/kanenguyen-site/pull/22#issuecomment-7996035320) comments, and from
+  [#21](https://github.com/KaneNguyen03/kanenguyen-site/pull/21):
+  - the clean list in three parts: copied, applied, and not committed for packages the app does not install;
+  - upstream's tests that sign people up, fitted to the closed sign-up (K10), every security assertion kept;
+  - the security list, made from upstream's log, not only its CHANGELOG;
+  - the scan's rule for a regenerated lockfile, a line the base's lockfile holds whole passes
+    ([rules](rules.md#evidence)).
+- **The injector:** `apps/portfolio/worker/lib/blog-seo-inject.ts` is the site's own since 8b. Each later upstream
+  change to the template's injector will conflict there, and is resolved by keeping the site's side
+  ([#20's first review](https://github.com/KaneNguyen03/kanenguyen-site/pull/20#pullrequestreview-6480677390), N8).
+  [The update runbook](update.md#the-model) says an `owned` row is for a path an update lists and never writes, as
+  `cloudflare-env.d.ts`'s row is, so the ledger should carry one: id `blog-seo-inject`, kind `owned`, paths
+  `apps/portfolio/worker/lib/blog-seo-inject.ts` and `apps/portfolio/worker/lib/__tests__/blog-seo-inject.test.ts`,
+  with a line in the runbook's `owned` list that upstream's change to them is read and carried over by hand. A later
+  pull request writes it, once 8b has merged; no plan change writes the ledger.
 
 ### 6a. `feat(home): Kane's home page as its own HTML entry, its fonts from the site`
 
@@ -914,14 +945,67 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
   canonical, `og:*` with the share image (C11), `twitter:*`, JSON-LD `Article` (its author named as on the post page, 8a), and `hreflang` alternates for each
   language that exists plus `x-default` (English), in the first HTML (F26). The `og:image` test skipped in 2 is
   brought back or replaced.
+  `blog.html` and `blog-post.html` are in its "May touch" because the static assets answer `/blog` and `/blog-post`
+  before the Worker runs, and `apps/portfolio/wrangler.jsonc` has no `run_worker_first`
+  ([#19's second review](https://github.com/KaneNguyen03/kanenguyen-site/pull/19#pullrequestreview-6478512275), N4;
+  [#20](https://github.com/KaneNguyen03/kanenguyen-site/pull/20), `Scope`); the coordinator allowed both while 8b was
+  built.
 - **Depends on:** 8a.
 - **May touch:** `apps/portfolio/worker/**`, `apps/portfolio/cloudflare-worker.ts`, `apps/portfolio/public/**`,
-  `apps/portfolio/src/kane/**`.
+  `apps/portfolio/src/kane/**`, `apps/portfolio/blog.html`, `apps/portfolio/blog-post.html`.
 - **Must not change:** `packages/**`, `apps/portfolio/ottabase/**`, `apps/portfolio/wrangler.jsonc`.
 - **Verification:** CI, with a test per tag and language. Live: `curl` the first HTML of `/blog/<slug>` and
   `/vi/blog/<slug>`; each has its language's tags and `<html lang>`, and the two point at each other.
 - **Leaves:** diagrams, images and the old posts (8c); sitemap and feeds (8d).
 - **Size:** about 350 (estimate).
+
+### 16. `feat(blog): paging on the blog lists`
+
+- **Delivers:** the lists at `/blog` and `/vi/blog` reach every published post. Today the page asks the API for the
+  newest 50, its page size, and reads nothing of the answer's `pagination` (`total`, `totalPages`)
+  (`apps/portfolio/src/kane/pages/BlogPage.tsx:15`): from the 51st post on, the oldest drop off the list without a
+  word, though each still answers at its address
+  ([#19's first review](https://github.com/KaneNguyen03/kanenguyen-site/pull/19#pullrequestreview-6476821773), S5).
+  The page reads `pagination`, and while a page is left, a button under the list, in the page's language, loads the
+  next page and adds its posts to the list. The list keeps its one address in each language, so its first HTML (8b)
+  and the sitemap (8d) do not change. The tag row and its filter cover the posts loaded so far, as they cover the 50
+  today; a protected post stays out of the list (C27).
+- **Depends on:** 8b. **Runs beside:** 17.
+- **May touch:** `apps/portfolio/src/kane/**`.
+- **Must not change:** `apps/portfolio/*.html`, `apps/portfolio/worker/**`, `apps/portfolio/cloudflare-worker.ts`,
+  `apps/portfolio/ottabase/**`, `packages/**`.
+- **Verification:** CI, with a test that the page asks for a next page only while `pagination` says one is left, and
+  that it adds that page's posts. Live, with 51 posts published locally in both languages: `/blog` and `/vi/blog` each
+  show 50 and the button; one press shows 51 and no button; with 50 posts there is no button. A red run: the button's
+  condition made always false, so the test fails.
+- **Leaves:** a list filtered by tag through the API; diagrams, images and the five posts (8c).
+- **Size:** about 100 (estimate: the page's change, the button's words in both languages, the test).
+
+### 17. `docs(plan): the scan's own weak points`
+
+- **Delivers:** `site/checks/scan.sh` closes the gaps the two reviews of
+  [#21](https://github.com/KaneNguyen03/kanenguyen-site/pull/21) found, each with a case in `site/checks/test.sh` that
+  goes red without its fix:
+  - from [#21's first review](https://github.com/KaneNguyen03/kanenguyen-site/pull/21#pullrequestreview-6480292525),
+    its fourth Note (N4), each as it was before #21: a failing `git` step ends in no output; a run from a subfolder
+    reads no added line, since `lines()` reads `-- "$f"` from the working folder; a type change, such as a symlink
+    replaced by a file, is not read, since the diff is filtered to `--diff-filter=AM`;
+  - from [#21's second review](https://github.com/KaneNguyen03/kanenguyen-site/pull/21#pullrequestreview-6480773156):
+    the guard before the lockfile filter, `grep -q ^`, counts a blank line, so a base lockfile of blank lines only
+    runs the filter (N2); the base lockfile is read twice, and a second read that fails after the first succeeded
+    leaves the filter's `grep` with no patterns (N2); and four ways of widening the rule that no case catches (N1):
+    the rule set by any trailer, not only `Generated-by`; `origin/main`'s tip in place of the merge base; a carriage
+    return stripped before the comparison; the filter applied to a binary lockfile's `strings`. The review's cases K1
+    to K4 catch them.
+  - Where a fix changes what the scan does as the [rules](rules.md#evidence) describe it, their words change with it.
+- **Depends on:** 2. **Runs beside:** 16.
+- **May touch:** `site/checks/scan.sh`, `site/checks/test.sh`, `site/docs/rules.md`.
+- **Must not change:** `site/checks/count.sh`, `site/checks/copy-check.sh`, `.github/workflows/**`, every other path.
+- **Verification:** `bash site/checks/test.sh` passes in CI. On a scratch branch, `main`'s `scan.sh` fails each new
+  case of a gap, and each widening of N1, made in the head's `scan.sh`, fails its case. The cases `main` has print
+  what they print on `main`. `bash site/checks/scan.sh` on the branch prints nothing.
+- **Leaves:** what the [rules](rules.md#evidence) say the scan does not catch.
+- **Size:** about 150 (estimate: a few lines of the scan for each gap, and the cases).
 
 ### 8c. `feat(blog): diagrams, images, and the five existing posts`
 
@@ -929,18 +1013,36 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
   - The site's override of the code block: `mermaid` code is drawn as a diagram in Kane's two themes, with Mermaid
     11.16.0 (the version the current site's `package-lock.json` resolves) loaded only on a post that has one (C9).
   - Images: `data.image` only, from the site's static assets (C10, R2).
+    8a builds the renderer with its media library stubbed (`apps/portfolio/vite.config.ts:40`, `:46-48`;
+    [#19's first review](https://github.com/KaneNguyen03/kanenguyen-site/pull/19#pullrequestreview-6476821773),
+    departure 1 and N7): `useMediaLightboxRegistration` returns nothing, and the framework's image, media-embed and
+    gallery renderers destructure what it returns
+    (`packages/ottarenderer/src/components/AdvancedImage/AdvancedImage.tsx:43`,
+    `packages/ottarenderer/src/components/MediaEmbed.tsx:38`,
+    `packages/ottarenderer/src/components/MediaGallery.tsx:98`), so one of them given an image under the stub throws.
+    8c looks at the stub again before a post shows an image.
+  - A checklist item that holds an unbroken URL still runs past the column at 390 px, to x = 462
+    ([#19's second review](https://github.com/KaneNguyen03/kanenguyen-site/pull/19#pullrequestreview-6478512275), N1).
+    Its one-line remedy, in `apps/portfolio/src/kane/post-body.css`:
+    `.kane-post .otta-list--checklist .otta-list__text { flex: 1 1 0; min-width: 0 }`.
+  - Links in a post's body carry the `rel` values O13's answer gives. Today `PostBody` does not turn on the
+    renderer's switch for content the site did not write (`ugc`, `packages/ottarenderer/src/OttaRenderer.tsx:21-25`),
+    so a link carries `noopener noreferrer` only with `target=_blank`
+    ([#19's first review](https://github.com/KaneNguyen03/kanenguyen-site/pull/19#pullrequestreview-6476821773), N8).
   - A converter from the current site's `src/data/blog.en.ts` and `blog.vi.ts` to the blog's blocks, and its output as
     a generated import file: text unchanged, angle brackets escaped so `Partial<T>` survives, diagrams as `mermaid`
     code. Each post keeps its current slug, so its `/blog/<slug>` link keeps working (K12), and carries the AI line
     (K13) in O2's wording, under the author O3 names. Importing it into production is a runbook step (11).
-- **Waits for Kane:** cannot merge before O2 and O3 are answered.
-- **Depends on:** 8b.
+- **Waits for Kane:** cannot merge before O2, O3 and O13 are answered.
+- **Depends on:** 16.
 - **May touch:** `apps/portfolio/src/kane/**`, `apps/portfolio/db/**`, `apps/portfolio/public/**`,
   `apps/portfolio/package.json`, `pnpm-lock.yaml`, `apps/portfolio/vite.config.ts`.
 - **Must not change:** `packages/**`, `apps/portfolio/worker/**`, `apps/portfolio/ottabase/**`.
 - **Verification:** CI; the reviewer re-runs the converter on the parent commit: identical output. Live: the five
   posts, imported into a local database, render in both languages with their diagrams in light and dark; Mermaid is
   not requested on a post without one.
+  A post with an image shows it with no error; at 390 px a checklist item holding an unbroken URL ends inside the
+  column (the document's `scrollWidth` is its `clientWidth`); a link in a post's body carries what O13's answer gives.
 - **Size:** about 450 (estimate).
 
 ### 8d. `feat(blog): sitemap, feeds and robots at the root`
@@ -949,12 +1051,23 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
   languages, with reciprocal alternates and `x-default`, well formed (F27, R3). `/rss.xml` in English and `/vi/rss.xml`
   in Vietnamese. `/robots.txt` from the current site, pointing at the new sitemap (C12). `fast-xml-parser` 5.2.5,
   already in `pnpm-lock.yaml`, as a dev dependency for the test.
+  - The sitemap and the feeds list no post that is not there for a visitor: not a protected post (C27), not a draft,
+    and not a language the post has no published translation in.
+  - **As O14 is answered:** (a) the framework's own blog pages, its tag, author, archive, category and series pages
+    under `/blog/…`, answer Kane's 404: the Worker gives them the framework's shell because
+    `apps/portfolio/worker/lib/app-routes.json:48-53` lists them
+    ([#19's first review](https://github.com/KaneNguyen03/kanenguyen-site/pull/19#pullrequestreview-6476821773),
+    departure 6 and N3); (b) nothing: they stay as the framework serves them.
+- **Waits for Kane:** cannot merge before O14 is answered.
 - **Depends on:** 8c.
 - **May touch:** `apps/portfolio/worker/**`, `apps/portfolio/cloudflare-worker.ts`, `apps/portfolio/public/**`,
   `apps/portfolio/package.json`, `pnpm-lock.yaml`.
 - **Must not change:** `packages/**`, `apps/portfolio/src/**`.
 - **Verification:** CI, with a test that parses the sitemap and both feeds and checks every alternate is returned by
   its partner. Live: the three files answer 200 with the right content type and list the five posts.
+  A protected post, a draft and an English-only post's Vietnamese address are in neither feed nor the sitemap.
+  Under O14's (a), `/blog/tag/<slug>`, `/blog/author/<id>`, `/blog/archive/<year>`, `/blog/category/<slug>` and
+  `/blog/series/<slug>` each answer 404 with Kane's page.
 - **Size:** about 400 (estimate).
 
 ### 13. `fix(pictures): cover other people's details in seven project pictures`
@@ -1318,6 +1431,15 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
   - **A switch on the site:** a setting the writer routes read on every draft and publish, refusing both when it is
     off. Kane turns it on and off in the admin; one key-authenticated call turns it off, which 10c makes after two
     failed runs in a row ([the writer study](writer-study.md), "OPERATIONS, kill switch without a deploy").
+  - **Publishing in platform mode:** the blog here is in platform mode: `apps/portfolio/ottabase/ottabase.config.ts`
+    sets no `features.ottablog.mode`, and the default is `platform` (`packages/config/src/defineOttabaseConfig.ts:56`).
+    Since the first update, in that mode only a platform administrator puts a post live or scheduled, through the
+    CRUD gate and every editorial, translation and import path (`mayPublishInMode`,
+    `packages/ottablog/src/publish-policy.ts:16-20`). A writer route that publishes through them as the agent's author
+    gets a 403 or a draft, unless that author holds a system-scoped grant
+    ([#22's files comment](https://github.com/KaneNguyen03/kanenguyen-site/pull/22#issuecomment-7996034583), "What
+    later entries will meet"). So the key's publish, or the caller it publishes as, must be able to put a post live in
+    platform mode.
 - **Depends on:** 8d.
 - **Waits for Kane:** cannot start before O1 (what the agent's author is, and its name): the two answers need different
   code.
@@ -1327,6 +1449,7 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
 - **Verification:** CI, with a test per case. Live: the trial's scenario again (`trial:logs/62-blog-writer-demo.txt`:
   401, 400, 201, 404 while a draft, 200 on publish) plus a second publish on the same day refused; each call's query
   count from 4's counter.
+  After the 200, the post is `published`, not a draft.
 - **Size:** about 450 (estimate: that patch adds 178 lines; the day rule, the block checks and the tests the
   rest).
 
@@ -1339,6 +1462,14 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
   will be published, the AI line included: the checking script adds the line, then hashes, then sends (10c), and
   publish recomputes it. A translation added to or changed on a post that is already published is refused: after
   publishing, corrections are Kane's, in the admin. The new table ships as a migration through 4's route.
+  - **Tags and translations in platform mode** (9a's): only a platform administrator creates, renames or deletes the
+    blog's shared vocabulary of tags, categories and series, through `/api/ottaorm`, `/api/admin/crudhub` and the
+    import (`refuseTaxonomyWrite`, `apps/portfolio/worker/routes/ottaorm-crud.ts:116-167`); a tag link is added or
+    removed only on a post the caller may manage, with a term that exists
+    ([#22's files comment](https://github.com/KaneNguyen03/kanenguyen-site/pull/22#issuecomment-7996034583), "What
+    later entries will meet"). So the key, or its caller, must be able to link a tag to a writer post, and a new tag
+    needs a caller who may create one, which only a platform administrator is: 9b says whether the key creates tags or
+    uses only those that exist. A translation goes live only through a caller that may publish, as 9a's post does.
 - **Depends on:** 9a.
 - **May touch:** `apps/portfolio/worker/**`, `apps/portfolio/ottabase/**`, `apps/portfolio/db/**`.
 - **Must not change:** `packages/**`, `apps/portfolio/src/**`.
@@ -1361,6 +1492,12 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
     length, and a screen of source text for instructions aimed at the agent. The screen's look for bidi-control and
     tag characters reads the extracted text before normalization removes them: as copied in
     [the writer study](writer-study.md), check C11 reads `T`, which `N` has already cleaned, so it could never fire;
+  - a check that refuses a title, an excerpt, a tag or an author's name longer than a limit this entry sets, or
+    holding a NUL (U+0000), a line separator (U+2028) or a direction override (U+202D, U+202E). 8b's injector writes
+    each into the first HTML as it is: 10,000-character values gave a 448,691-byte page and took the injector 15.4 ms,
+    against 0.6 ms for a plain post, and an override reorders how a title shows
+    ([#20's first review](https://github.com/KaneNguyen03/kanenguyen-site/pull/20#pullrequestreview-6480677390), N5
+    and N6);
   - a dry run that runs everything against a local Worker and publishes nothing; this entry has no publish code;
   - `site/docs/writer.md`, and its line in the [index](README.md).
 - **Depends on:** 9b.
@@ -1379,6 +1516,8 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
   sources, and code verifies every quotation it gives; no topic repeated within a window. The English post is written
   from the sources and the Vietnamese one from the English: the claim and hard-token checks run on both, the overlap
   check on the English. Thresholds start from [the writer study](writer-study.md)'s values and are set from dry runs.
+  10a's refusal of a title, an excerpt, a tag or an author's name, over its limit or holding a NUL, a line separator
+  or a direction override, runs on the Vietnamese post too.
 - **Depends on:** 10a.
 - **Waits for Kane:** cannot start before O8 (the second model and its budget), nor merge before O4's thresholds.
 - **May touch:** `site/writer/**`, `site/docs/writer.md`.
@@ -1394,6 +1533,10 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
     at the end of the post; the model never writes it. The script adds it before it takes the content's hash, so the
     report covers the line, and 9a and 9b check both again at publish.
   - Publishing through 9a and 9b only when every check passed (K1); a post that fails stays a draft with its report.
+    In platform mode, which this site has, only a platform administrator puts a post live or scheduled
+    ([#22's files comment](https://github.com/KaneNguyen03/kanenguyen-site/pull/22#issuecomment-7996034583), "What
+    later entries will meet"), so the key 10c sends must put a post and its translation live as 9a and 9b say; a
+    passing run leaves the post `published`, not a draft or a 403.
   - One message to Kane per run, quiet days included, where O9 says.
   - Stopping: the file `STOP` in the state folder of the writer's installed copy. It belongs to the checking script's
     OS user; that user, the coordinator and Kane can create it, the writing agent's user cannot. The script reads it
@@ -1431,21 +1574,43 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
   `workers.dev` address, which `apps/portfolio/wrangler.jsonc` does not turn off. It follows 5's outcome. If the
   upstream base is more than a month old, an update
   (12) lands first.
+  The runbook also says:
+  - Leave `AUTH_DISABLE_CREDENTIALS` and `AUTH_REQUIRE_EMAIL_VERIFIED` unset. Since the first update, a value in the
+    environment overrides the file, `false` included; `true`, `yes` and `on`, in any case, lock the one account out of
+    password sign-in; and requiring a verified email locks out an owner whose email is not verified
+    ([#22's review](https://github.com/KaneNguyen03/kanenguyen-site/pull/22#pullrequestreview-6482628068), item 5,
+    the table of the two settings).
+  - A deploy on a preview host, such as the `workers.dev` address, names `https://kanenguyen.com` as the canonical of
+    every blog page, as every static page already does. That is intended
+    ([#20's first review](https://github.com/KaneNguyen03/kanenguyen-site/pull/20#pullrequestreview-6480677390), N7).
+  - The dependency audit (`pnpm audit --prod`): 143 advisories in the workspace, 13 low, 72 moderate, 52 high and 6
+    critical, the same before and after the first update. The six critical are not in what the site ships: four, in
+    `next`, are in an upstream app the site does not build (`apps/otta-landing`); two, in `seroval`, are tree-shaken
+    out of the Worker and the pages. The 52 high are not yet sorted. Sorting them, each into what the site ships or
+    not, is a precondition of the first production deploy, beside 13's merge
+    ([#22's review](https://github.com/KaneNguyen03/kanenguyen-site/pull/22#pullrequestreview-6482628068), item 8).
+  - `apps/portfolio/ottabase/packages/core.ts:138-142` describes a rate-limiter binding for API keys,
+    `OBCF_RATE_LIMITER_API_KEYS`, as "Required in production". It is for a package this site does not install, and is
+    not needed ([#22's review](https://github.com/KaneNguyen03/kanenguyen-site/pull/22#pullrequestreview-6482628068),
+    N4).
+  - Create no password-protected post (C27).
 - **Depends on:** 10c, and 5's result. **Runs beside:** 13, which must be merged before the first production deploy.
-- **Waits for Kane:** cannot merge before O5 (who deploys) and O7 (when the old hosting goes). O6 is answered: the
-  Free plan (K15).
+- **Waits for Kane:** cannot merge before O5 (who deploys), O7 (when the old hosting goes) and O15 (upstream's
+  `e3ffde69`). O6 is answered: the Free plan (K15).
 - **May touch:** `site/docs/runbook.md`, `site/docs/README.md`, `apps/portfolio/wrangler.jsonc`.
 - **Must not change:** every other path.
 - **Verification:** the reviewer follows the runbook on a fresh local database with local flags in place of
   `--remote`, through first setup, the posts' import and the first sign-in; every secret it names is read by the code
-  (`grep`); every forward step has its rollback; the first production deploy names 13's merge as its precondition.
+  (`grep`); every forward step has its rollback; the first production deploy names 13's merge and the sorted audit as
+  its preconditions.
   The real run is done by whoever O5 names, after merge.
 - **Size:** a document, plus a few lines of configuration.
 
 ## Checking the "May touch" globs
 
 Two things must hold: every glob matches a path that exists now or that its own entry or an earlier one creates, and no
-path can match two entries that run at the same time (12 beside 6a, 12 beside 6b, and 13 beside each of 8d to 11).
+path can match two entries that run at the same time (12 beside 6a, 12 beside 6b, 16 beside 17, and 13 beside each of
+8d to 11).
 This reads the globs from this page, takes today's paths from Git, maps the template's paths to `apps/portfolio` for
 what 2 creates, and adds the paths each later entry names as new. For the overlap it compares the globs themselves: a
 path matched by two globs starts with both their literal prefixes (the text before the first `*`, `?` or `[`), so if
@@ -1455,9 +1620,10 @@ neither prefix starts with the other, no path, listed or not, can match both. Ru
 python3 -I - site/docs/plan.md <<'EOF'
 import fnmatch, re, subprocess, sys
 text = open(sys.argv[1], encoding="utf-8").read()
-order = ["1", "2", "3", "4", "12", "6a", "6b", "7a", "7b", "14", "15a", "15b", "8a", "8b", "8c", "8d", "13", "9a", "9b",
-         "10a", "10b", "10c", "11"]
-together = [("12", "6a"), ("12", "6b")] + [("13", e) for e in ("8d", "9a", "9b", "10a", "10b", "10c", "11")]
+order = ["1", "2", "3", "4", "12", "6a", "6b", "7a", "7b", "14", "15a", "15b", "8a", "8b", "16", "17", "8c", "8d", "13",
+         "9a", "9b", "10a", "10b", "10c", "11"]
+together = [("12", "6a"), ("12", "6b"), ("16", "17")]
+together += [("13", e) for e in ("8d", "9a", "9b", "10a", "10b", "10c", "11")]
 git = subprocess.run(["git", "ls-files"], capture_output=True, text=True, check=True).stdout.split()
 template = [p.replace("apps/otta-web/", "apps/portfolio/", 1) for p in git if p.startswith("apps/otta-web/")]
 created = {
