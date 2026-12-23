@@ -212,6 +212,20 @@ describe('every blog address', () => {
     });
 });
 
+describe('robots', () => {
+    it('says noindex on the post page as the static assets serve it, at /blog-post', () => {
+        expect(parse(file('blog-post.html')).querySelector('meta[name="robots"]')?.getAttribute('content')).toBe(
+            'noindex',
+        );
+    });
+
+    it.each(['en', 'vi'] as const)('never leaves a real post noindex, in %s', async (language) => {
+        const { html, one } = await render('blog-post.html', language, language === 'en' ? en : vi);
+        expect(one('meta[name="robots"]')).toBe('index, follow');
+        expect(html).not.toContain('noindex');
+    });
+});
+
 describe('text from a post', () => {
     const hostile = `"'<>& </script></title> $' $& line\nbreak <!-- x`;
     const post: BlogSeoPost = {

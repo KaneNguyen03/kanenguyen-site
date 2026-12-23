@@ -101,4 +101,22 @@ describe('a blog address in the Worker', () => {
         expect(boundary).toHaveBeenCalledTimes(2);
         expect(boundary).toHaveBeenCalledWith(expect.any(Error), expect.any(Request), { env, ctx });
     });
+
+    it("says noindex on the could-not-be-loaded page and on Kane's 404, never on a real post", async () => {
+        const robots = /<meta name="robots" content="([^"]*)">/;
+        answer(500, {});
+        expect(robots.exec(await (await open('https://kanenguyen.com/blog/queue-notes')).text())?.[1]).toBe('noindex');
+        answer(404, {});
+        expect(robots.exec(await (await open('https://kanenguyen.com/blog/queue-notes')).text())?.[1]).toMatch(
+            /^noindex/,
+        );
+        for (const language of ['en', 'vi']) {
+            answer(200, { ...post, language });
+            const response = await open(`https://kanenguyen.com${language === 'vi' ? '/vi' : ''}/blog/queue-notes`);
+            const html = await response.text();
+            expect(robots.exec(html)?.[1]).toBe('index, follow');
+            expect(html).not.toContain('noindex');
+            expect(response.headers.get('X-Robots-Tag')).toBeNull();
+        }
+    });
 });
