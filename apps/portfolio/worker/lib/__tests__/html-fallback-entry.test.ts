@@ -26,11 +26,15 @@ describe('an HTML request the static assets do not answer', () => {
             return new Response('the post page', { headers: { 'Content-Type': 'text/html' } });
         return new Response(null, { status: 404 });
     });
-    const fetch = (path: string, accept = 'text/html') =>
-        workerHandler.fetch!(new Request(`https://app.test${path}`, { headers: { Accept: accept } }) as any, env, {
-            waitUntil: vi.fn(),
-            passThroughOnException: vi.fn(),
-        } as unknown as ExecutionContext);
+    const fetch = (path: string, accept: string | null = 'text/html', method = 'GET') =>
+        workerHandler.fetch!(
+            new Request(`https://app.test${path}`, {
+                method,
+                headers: accept === null ? {} : { Accept: accept },
+            }) as any,
+            env,
+            { waitUntil: vi.fn(), passThroughOnException: vi.fn() } as unknown as ExecutionContext,
+        );
 
     beforeEach(() => {
         vi.clearAllMocks();
@@ -165,6 +169,28 @@ describe('an HTML request the static assets do not answer', () => {
         it("keeps the asset redirect of /blog/ and the framework's other blog routes", async () => {
             expect((await fetch('/blog/')).status).toBe(307);
             expect(await (await fetch('/blog/tag/x')).text()).toContain('the shell');
+        });
+
+        it.each(['*/*', null])('gets the blog document for a GET or a HEAD with Accept %s', async (accept) => {
+            for (const method of ['GET', 'HEAD']) {
+                post(200, 'en');
+                const response = await fetch('/blog/a-post', accept, method);
+                expect(response.status, method).toBe(200);
+                expect(response.headers.get('Content-Type'), method).toContain('text/html');
+            }
+            expect(await (await fetch('/vi/blog', accept)).text()).toContain('href="https://kanenguyen.com/vi/blog"');
+            expect((await fetch('/vi/blog/', accept)).headers.get('Location')).toBe('/vi/blog');
+        });
+
+        it.each(['*/*', null])('leaves every other request with Accept %s as it was', async (accept) => {
+            post(200, 'en');
+            for (const path of ['/no-such-page', '/admin/access/users', '/blog/tag/x', '/blog/a-post.png']) {
+                const response = await fetch(path, accept);
+                expect(response.status, path).toBe(404);
+                expect(await response.text(), path).toBe('');
+            }
+            expect((await fetch('/blog/a-post', accept, 'POST')).status).toBe(404);
+            expect(handleBlogPostBySlug).not.toHaveBeenCalled();
         });
     });
 });
