@@ -27,6 +27,11 @@ const page = (data: unknown[], page: number, totalPages: number) =>
 
 const titles = () => Array.from(document.querySelectorAll('li h2'), (h) => h.textContent);
 
+const animationsEnded = () =>
+    waitFor(() => expect(Array.from(document.querySelectorAll('li'), (li) => li.style.opacity).filter((o) => o !== '1')).toEqual([]), {
+        timeout: 5000,
+    });
+
 const renderList = () =>
     render(
         <LanguageProvider>
@@ -48,6 +53,7 @@ describe("the blog list's pages", () => {
         fireEvent.click(screen.getByRole('button', { name: 'More posts' }));
         expect(await screen.findByText('Post 51', { selector: 'h2' })).toBeInTheDocument();
         expect(vi.mocked(fetch).mock.calls.map(([path]) => path)).toEqual([first, `${first}&page=2`]);
+        await animationsEnded();
         expect(titles()).toEqual(posts(1, 51).map((p) => p.title));
         expect(screen.queryByRole('button', { name: 'More posts' })).toBeNull();
         await waitFor(() => expect(document.activeElement).toBe(screen.getByText('Post 51').closest('a')));
@@ -95,6 +101,7 @@ describe("the blog list's pages", () => {
         renderList();
         fireEvent.click(await screen.findByRole('button', { name: 'More posts' }));
         expect(await screen.findByText('Post 51', { selector: 'h2' })).toBeInTheDocument();
+        await animationsEnded();
         expect(titles()).toEqual(posts(1, 51).map((p) => p.title));
         expect(screen.getByRole('button', { name: '#second' })).toBeInTheDocument();
     });
