@@ -1,9 +1,9 @@
 {
     "public": {
         "url": "https://github.com/ottabase/ottabase.git",
-        "commit": "ff3bd080c8ba2ccb8c4fd39d6a279472c186a14e",
-        "committedAt": "2026-12-08T02:08:34+05:30",
-        "syncedAt": "2026-12-10"
+        "commit": "ac45abba88bd93721a29a5ab52a8959e62a31234",
+        "committedAt": "2026-12-22T03:17:44+05:30",
+        "syncedAt": "2026-12-23"
     },
     "apps": { "otta-web": "portfolio" }
 }
