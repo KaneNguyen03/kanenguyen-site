@@ -2,6 +2,7 @@
 p='(^|[^0-9.])10\.[0-9]+\.[0-9]+\.[0-9]+|192\.168\.[0-9]+\.[0-9]+|172\.(1[6-9]|2[0-9]|3[01])\.[0-9]+\.[0-9]+|169\.254\.[0-9]+\.[0-9]+|100\.(6[4-9]|[7-9][0-9]|1[01][0-9]|12[0-7])\.[0-9]+\.[0-9]+|\bf[cd][0-9a-f]{2}:|\bfe80:|/(home|Users|root|tmp|var|private)/|[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}|\b[0-9a-f]{32}\b|gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|AKIA[0-9A-Z]{16}|sk-[A-Za-z0-9_-]{20,}|BEGIN [A-Z ]*PRIVATE KEY'
 ok='^[0-9]+\+[A-Za-z0-9-]+@users\.noreply\.github\.com$|^noreply@anthropic\.com$|@([a-z0-9-]+\.)*(example(\.(com|org|net))?|invalid|test|localhost)$'
 hits() { grep -oE "$p" | sed -E 's/^[^0-9]?(10\.)/\1/' | grep -viE "$ok"; }
+lines() { git show --format= -U0 --output-indicator-new='>' "$c" -- "$f" | sed -n 's/^>//p'; }
 base=$(git merge-base origin/main HEAD) || exit 2
 pub=
 [ -n "${SITE_SRC:-}" ] && pub=$(git -C "$SITE_SRC" show 6a54247:index.html | grep -oE 'mailto:[^"?]+' | head -n 1 | sed 's/^mailto://')
@@ -19,9 +20,10 @@ out=$(
       [ -n "$tp" ] && git cat-file -e "$base:$tp" 2>/dev/null || printf '%s\n' "$f" | hits | sed "s|^|$id path: |"
       if [ "$added" = - ]; then
         { git cat-file blob "$c:$f" | strings -n 6; git cat-file blob "$c:$f" | strings -n 6 -el; } | hits
+      elif [ -n "$lk" ] && git show "$base:$f" 2>/dev/null | grep -q ^; then
+        { lines | grep -avxFf <(git show "$base:$f") || [ $? = 1 ] || lines; } | hits
       else
-        git show --format= -U0 --output-indicator-new='>' "$c" -- "$f" | sed -n 's/^>//p' |
-        if [ -n "$lk" ]; then grep -avxFf <(git show "$base:$f" 2>/dev/null); else cat; fi | hits
+        lines | hits
       fi |
       while IFS= read -r m; do
         [ -n "$tp" ] && git show "$base:$tp" 2>/dev/null | grep -qF -- "$m" && continue
