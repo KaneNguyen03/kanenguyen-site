@@ -8,6 +8,7 @@ export HOME=$t GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1 LC_ALL=C.UTF-8 
 at=@ ten=10 b=172 c=192
 a10=$ten.20.30.40 a172=$b.16.5.6 a192=$c.168.7.8
 person=someone${at}corp-mail.dev owner=kane${at}owner-site.dev t1=dev${at}otta-tmpl.dev t2=$ten.0.0.9
+dep="    deprecated: moved in v1.2, write to $person"
 hd=src/pages/home
 tok=$(printf 'gh%s_%s' p "$(printf 'A%.0s' $(seq 36))")
 runs=0 fails=0
@@ -31,6 +32,13 @@ count() { bash "$checks/count.sh"; }
 copy() { bash "$checks/copy-check.sh" HEAD "$t/src"; }
 scan() { bash "$checks/scan.sh" "$@"; }
 with_site() { SITE_SRC=$t/site-src bash "$checks/scan.sh" "$@"; }
+failing() { PATH=$t/fail:$PATH bash "$checks/scan.sh"; }
+no_pattern() { PATH=$t/bb:$PATH bash "$checks/scan.sh"; }
+g=$(command -v grep)
+mkdir "$t/fail" "$t/bb"
+printf '#!/bin/sh\n[ "$1" = -avxFf ] && exit 2\nexec %s "$@"\n' "$g" > "$t/fail/grep"
+printf '#!/bin/sh\n[ "$1" = -avxFf ] || exec %s "$@"\np=$(cat "$2")\n[ -n "$p" ] || exit 1\nexec %s -avxF -e "$p"\n' "$g" "$g" > "$t/bb/grep"
+chmod +x "$t/fail/grep" "$t/bb/grep"
 
 git init -q -b main "$t/src" && cd "$t/src" || exit 2
 mkdir -p "lib/sub dir"
@@ -50,6 +58,8 @@ echo 'export const HomePage = () => null;' > apps/otta-web/$hd/HomePage.tsx
 cp "$t/src/lib/b.txt" vendor/lib/b.txt
 echo base > README.md
 seq 5 > five.txt
+printf '%s\n\n' "$dep" > pnpm-lock.yaml
+mkdir sub && echo "$dep" > sub/pnpm-lock.yaml
 commit -m base
 git update-ref refs/remotes/origin/main HEAD
 
@@ -183,6 +193,30 @@ fresh; echo "host $a10" >> README.md; commit -m p22
 check "P22 private address added to an existing file" 1 "$id README.md: $a10" scan
 fresh; mkdir -p apps/portfolio; echo "$person" > apps/portfolio/about.html; commit -m n7
 check "N7 another person's address in his page, SITE_SRC set" 1 "$id apps/portfolio/about.html: $person" with_site
+fresh; echo "$dep" >> pnpm-lock.yaml; commit -m l1 -m "Generated-by: HUSKY=0 pnpm install"
+check "L1 generated lockfile adds a whole line main's lockfile holds" 0 "" scan
+fresh; echo "${dep/v1.2/v1x2}" >> pnpm-lock.yaml; commit -m l2 -m "Generated-by: HUSKY=0 pnpm install"
+check "L2 the same line with one character changed" 1 "$id pnpm-lock.yaml: $person" scan
+fresh; echo "${dep/someone/anyone}" >> pnpm-lock.yaml; commit -m l3 -m "Generated-by: HUSKY=0 pnpm install"
+check "L3 a notice with another address" 1 "$id pnpm-lock.yaml: ${person/someone/anyone}" scan
+fresh; echo "$dep" >> pnpm-lock.yaml; commit -m l4
+check "L4 the same line in a lockfile commit without Generated-by" 1 "$id pnpm-lock.yaml: $person" scan
+fresh; echo "$dep" >> sub/pnpm-lock.yaml; commit -m l5 -m "Generated-by: HUSKY=0 pnpm install"
+check "L5 the same line in a subfolder's pnpm-lock.yaml that holds it at the base" 1 "$id sub/pnpm-lock.yaml: $person" scan
+fresh; echo "$dep " >> pnpm-lock.yaml; commit -m l6 -m "Generated-by: HUSKY=0 pnpm install"
+check "L6 the same line with a trailing space" 1 "$id pnpm-lock.yaml: $person" scan
+fresh; echo "${dep/someone/anyone}" >> pnpm-lock.yaml; commit -m l7a; h=$id
+echo "${dep/someone/anyone}" >> pnpm-lock.yaml; commit -m l7b -m "Generated-by: HUSKY=0 pnpm install"
+check "L7 a hand commit adds a line, a Generated-by commit adds it again" 1 "$id pnpm-lock.yaml: ${person/someone/anyone}
+$h pnpm-lock.yaml: ${person/someone/anyone}" scan
+fresh; printf '\376%s\n' "$dep" >> pnpm-lock.yaml; commit -m l8 -m "Generated-by: HUSKY=0 pnpm install"
+check "L8 the same line after a byte that is not UTF-8" 1 "$id pnpm-lock.yaml: $person" scan
+fresh; echo "$dep" >> pnpm-lock.yaml; commit -m l9 -m "Generated-by: HUSKY=0 pnpm install"
+check "L9 the filter's grep fails: the line is a finding" 1 "$id pnpm-lock.yaml: $person" failing
+fresh; git rm -q pnpm-lock.yaml; commit -m l10a; git update-ref refs/remotes/origin/main HEAD
+echo "$dep" > pnpm-lock.yaml; commit -m l10 -m "Generated-by: HUSKY=0 pnpm install"
+check "L10 base without a lockfile, a grep that drops every line on no pattern" 1 "$id pnpm-lock.yaml: $person" no_pattern
+git update-ref refs/remotes/origin/main HEAD~2
 
 git init -q -b main "$t/bare" && cd "$t/bare" && commit -m only
 check "X1 scan without origin/main" 2 '*' bash "$checks/scan.sh"
