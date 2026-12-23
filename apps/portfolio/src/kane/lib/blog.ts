@@ -4,6 +4,8 @@ import { useLanguage, type Language } from '../contexts/LanguageContext';
 import { mount } from '../mount';
 import { pageRedirect, readBlogAddress } from './blog-address';
 
+export { authorName, blogPath } from './blog-address';
+
 export interface BlogPost {
     slug: string;
     baseSlug?: string;
@@ -23,14 +25,8 @@ export const blogAddress = readBlogAddress(window.location.pathname);
 
 export const blogLanguage: Language = blogAddress?.language ?? 'en';
 
-export const blogPath = (language: Language, slug?: string): string =>
-    `${language === 'vi' ? '/vi' : ''}/blog${slug ? `/${encodeURIComponent(slug)}` : ''}`;
-
 export const postDate = (post: BlogPost): string =>
     post.publishedAt ? new Date(post.publishedAt).toISOString().slice(0, 10) : '';
-
-export const authorName = (post: BlogPost): string | null =>
-    post.author?.name || (typeof post.meta?.byline === 'string' ? post.meta.byline : null);
 
 export const blogFailures = {
     en: {
@@ -56,6 +52,25 @@ export function useBlogApi<T>(path: string): T | null | undefined | 'failed' {
             .then(setData, () => setData('failed'));
     }, [path]);
     return data;
+}
+
+const HEAD_TAGS = 'title, meta, link[rel="canonical"], link[rel="alternate"], script[type="application/ld+json"]';
+
+export function KeepHead() {
+    const [first] = useState(() =>
+        Array.from(document.head.querySelectorAll(HEAD_TAGS), (tag) => [tag, tag.cloneNode(true) as Element] as const),
+    );
+    useEffect(() => {
+        for (const tag of document.head.querySelectorAll(HEAD_TAGS)) {
+            if (!first.some(([kept]) => kept === tag)) tag.remove();
+        }
+        for (const [tag, copy] of first) {
+            if (!tag.isConnected) document.head.append(tag);
+            for (const { name, value } of Array.from(copy.attributes)) tag.setAttribute(name, value);
+            tag.textContent = copy.textContent;
+        }
+    });
+    return null;
 }
 
 export function useLanguageAddress(address: (language: Language) => string) {

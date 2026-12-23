@@ -1,9 +1,9 @@
-import { decodeSlug, type BlogAddress } from '../../src/kane/lib/blog-address';
+import { decodeSlug, type BlogAddress, type BlogLanguage } from '../../src/kane/lib/blog-address';
 import { handleBlogPostBySlug } from '../routes/blog';
+import { injectBlogSeo, type BlogSeoPost } from './blog-seo-inject';
+import { handleUnhandledRequestError } from './http-error-boundary';
 
 export { readBlogAddress } from '../../src/kane/lib/blog-address';
-
-const VI_LIST_DESCRIPTION = 'Ghi chú, phân tích chuyên sâu và các quyết định kiến trúc của Kha (Kane) Nguyen.';
 
 export const blogRedirect = (address: BlogAddress, url: URL): Response =>
     new Response(null, { status: 307, headers: { Location: `${address.canonical}${url.search}` } });
@@ -13,33 +13,39 @@ export async function notFoundPage(request: Request, env: CloudflareEnv): Promis
     return new Response(notFound.body, { status: 404, headers: notFound.headers });
 }
 
-async function publishedIn(language: string, segment: string, request: Request, env: CloudflareEnv): Promise<boolean> {
+async function publishedPost(
+    language: BlogLanguage,
+    segment: string,
+    request: Request,
+    env: CloudflareEnv,
+): Promise<BlogSeoPost | null> {
     const slug = decodeSlug(segment);
-    if (slug === null) return false;
+    if (slug === null) return null;
     const url = new URL(`/api/blog/posts/by-slug/${encodeURIComponent(slug)}?lang=${language}`, request.url);
     const response = await handleBlogPostBySlug({ request: new Request(url), env, url }, slug);
-    if (response.status === 404) return false;
+    if (response.status === 404) return null;
     if (!response.ok) throw new Error(`the blog post lookup answered ${response.status}`);
-    const post = (await response.json()) as { language?: unknown; isProtected?: unknown };
-    return post.language === language && !post.isProtected;
+    const post = (await response.json()) as BlogSeoPost & { language?: unknown; isProtected?: unknown };
+    return post.language === language && !post.isProtected ? post : null;
 }
 
 export async function blogDocument(
     { language, segment }: BlogAddress,
     request: Request,
     env: CloudflareEnv,
+    ctx: ExecutionContext,
 ): Promise<Response> {
-    if (segment) {
-        if (!(await publishedIn(language, segment, request, env))) return notFoundPage(request, env);
-        return env.OBCF_ASSETS.fetch(new URL('/blog-post', request.url));
+    const asset = (path: string) => env.OBCF_ASSETS.fetch(new URL(path, request.url));
+    if (!segment) return injectBlogSeo(await asset('/blog'), language);
+    let post: BlogSeoPost | null;
+    try {
+        post = await publishedPost(language, segment, request, env);
+    } catch (error) {
+        const { status } = handleUnhandledRequestError(error, request, { env, ctx });
+        const page = await asset('/blog-post');
+        const headers = new Headers(page.headers);
+        headers.set('Cache-Control', 'no-store');
+        return new Response(page.body, { status, headers });
     }
-    const list = await env.OBCF_ASSETS.fetch(new URL('/blog', request.url));
-    if (language !== 'vi' || !list.ok) return list;
-    const html = (await list.text())
-        .replace(/(<meta (?:name|property)="(?:og:|twitter:)?description" content=")[^"]*/g, `$1${VI_LIST_DESCRIPTION}`)
-        .replaceAll('https://kanenguyen.com/blog"', 'https://kanenguyen.com/vi/blog"');
-    const headers = new Headers(list.headers);
-    headers.delete('Content-Length');
-    headers.delete('ETag');
-    return new Response(html, { status: list.status, headers });
+    return post ? injectBlogSeo(await asset('/blog-post'), language, post) : notFoundPage(request, env);
 }

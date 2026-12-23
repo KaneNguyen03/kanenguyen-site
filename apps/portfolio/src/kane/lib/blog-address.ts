@@ -19,6 +19,12 @@ export function readBlogAddress(pathname: string): BlogAddress | null {
     };
 }
 
+export const blogPath = (language: BlogLanguage, slug?: string): string =>
+    `${language === 'vi' ? '/vi' : ''}/blog${slug ? `/${encodeURIComponent(slug)}` : ''}`;
+
+export const authorName = (post: { author?: { name?: string | null } | null; meta?: { byline?: unknown } | null }) =>
+    post.author?.name || (typeof post.meta?.byline === 'string' ? post.meta.byline : null);
+
 export function decodeSlug(segment: string): string | null {
     try {
         return decodeURIComponent(segment);
