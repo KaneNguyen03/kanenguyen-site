@@ -135,6 +135,12 @@ describe("a blog post's first HTML", () => {
         expect(jsonLd[0].author).toEqual({ '@type': 'Person', name: 'Record Name' });
     });
 
+    it('names no author for a post with neither an author record nor a byline', async () => {
+        const { values, jsonLd } = await render('blog-post.html', 'en', { ...en, author: null, meta: null });
+        expect(values('meta[name="author"]')).toEqual([]);
+        expect(jsonLd[0].author).toBeUndefined();
+    });
+
     it('points the two languages at each other', async () => {
         const english = await render('blog-post.html', 'en', en);
         const vietnamese = await render('blog-post.html', 'vi', vi);
@@ -196,6 +202,16 @@ describe("the blog lists' first HTML", () => {
         expect(one('meta[property="og:image"]')).toBe(SHARE_IMAGE);
         expect(alternates).toEqual({ en: `${SITE}/blog`, vi: `${SITE}/vi/blog`, 'x-default': `${SITE}/blog` });
         expect(jsonLd).toEqual([]);
+        expect(one('meta[name="robots"]')).toBe('index, follow');
+        expect(one('meta[name="author"]')).toBe('Kha (Kane) Nguyen');
+        for (const selector of ['meta[name="title"]', 'meta[property="og:title"]', 'meta[name="twitter:title"]']) {
+            expect(one(selector), selector).toBe(`Blog${SUFFIX}`);
+        }
+        for (const selector of ['meta[property="og:description"]', 'meta[name="twitter:description"]']) {
+            expect(one(selector), selector).toBe(
+                'Ghi chú, phân tích chuyên sâu và các quyết định kiến trúc của Kha (Kane) Nguyen.',
+            );
+        }
     });
 
     it('agrees, for the English list, with the tags blog.html already has', async () => {
