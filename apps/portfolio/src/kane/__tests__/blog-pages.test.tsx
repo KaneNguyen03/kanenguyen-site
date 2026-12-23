@@ -1,5 +1,5 @@
 import { render, screen } from '@testing-library/react';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { LanguageProvider } from '../contexts/LanguageContext';
 
 vi.mock('../components/PostBody', () => {
@@ -88,5 +88,35 @@ describe("the blog's pages when something fails", () => {
         answer(500, { error: 'Internal server error' });
         await renderList();
         expect(await screen.findByText(/posts could not be loaded/i)).toBeInTheDocument();
+    });
+});
+
+describe("the post page's head, once its scripts have run", () => {
+    const head = [
+        '<title>A post title | Kha (Kane) Nguyen (KaneNguyen03)</title>',
+        '<meta name="description" content="An excerpt">',
+        '<meta name="author" content="Writer Example">',
+        '<meta name="robots" content="index, follow">',
+        '<link rel="canonical" href="https://kanenguyen.com/blog/a-post">',
+        '<link rel="alternate" hreflang="en" href="https://kanenguyen.com/blog/a-post">',
+        '<meta property="og:type" content="article">',
+        '<meta property="og:url" content="https://kanenguyen.com/blog/a-post">',
+    ].join('');
+
+    beforeEach(() => {
+        vi.mocked(fetch).mockReset();
+        vi.stubEnv('VITE_SITE_URL', 'https://kanenguyen.com');
+        document.head.innerHTML = head;
+    });
+    afterEach(() => vi.unstubAllEnvs());
+
+    it.each([
+        [200, post, 'A post title'],
+        [500, { error: 'Internal server error' }, /could not be loaded/i],
+    ] as const)('still says what the Worker wrote after the API answers %s', async (status, body, heading) => {
+        answer(status, body);
+        await renderPost();
+        expect(await screen.findByRole('heading', { level: 1, name: heading })).toBeInTheDocument();
+        expect(document.head.innerHTML).toBe(head);
     });
 });

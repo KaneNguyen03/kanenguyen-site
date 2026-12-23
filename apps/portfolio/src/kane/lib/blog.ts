@@ -54,6 +54,25 @@ export function useBlogApi<T>(path: string): T | null | undefined | 'failed' {
     return data;
 }
 
+const HEAD_TAGS = 'title, meta, link[rel="canonical"], link[rel="alternate"], script[type="application/ld+json"]';
+
+export function KeepHead() {
+    const [first] = useState(() =>
+        Array.from(document.head.querySelectorAll(HEAD_TAGS), (tag) => [tag, tag.cloneNode(true) as Element] as const),
+    );
+    useEffect(() => {
+        for (const tag of document.head.querySelectorAll(HEAD_TAGS)) {
+            if (!first.some(([kept]) => kept === tag)) tag.remove();
+        }
+        for (const [tag, copy] of first) {
+            if (!tag.isConnected) document.head.append(tag);
+            for (const { name, value } of Array.from(copy.attributes)) tag.setAttribute(name, value);
+            tag.textContent = copy.textContent;
+        }
+    });
+    return null;
+}
+
 export function useLanguageAddress(address: (language: Language) => string) {
     const { language } = useLanguage();
     const first = useRef(language);

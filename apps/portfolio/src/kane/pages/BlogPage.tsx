@@ -5,7 +5,7 @@ import { Link } from "../router-shim";
 import PageHeader from "../components/PageHeader";
 import SEO from "../components/SEO";
 import { useTranslation } from "../i18n/useTranslation";
-import { blogFailures, blogLanguage, blogPath, postDate, useBlogApi, useLanguageAddress, type BlogPost } from "../lib/blog";
+import { blogFailures, blogLanguage, blogPath, KeepHead, postDate, useBlogApi, useLanguageAddress, type BlogPost } from "../lib/blog";
 import { EASING } from "../lib/motion";
 import { cn } from "../lib/utils";
 
@@ -29,6 +29,7 @@ const BlogPage = () => {
 	return (
 		<div className="pb-24 pt-14 sm:pt-20">
 			<SEO title={t.seo.pages.blog.title} description={t.seo.pages.blog.description} />
+			<KeepHead />
 
 			<div className="container-width">
 				<PageHeader eyebrow={t.nav.blog} title={t.home.technicalLabTitle} subtitle={t.home.technicalLabSubtitle} className="mb-10 md:mb-12" />
