@@ -135,6 +135,23 @@ describe('an HTML request the static assets do not answer', () => {
             expect(await response.text()).not.toBe("Kane's 404");
         });
 
+        it('sends other spellings of a blog address to its own, as the assets do for /blog/', async () => {
+            const spellings = [
+                ['/blog/a-post/', '/blog/a-post'],
+                ['/vi/blog/a-post/', '/vi/blog/a-post'],
+                ['/BLOG/a-post', '/blog/a-post'],
+                ['/Vi/Blog/a-post?x=1', '/vi/blog/a-post?x=1'],
+                ['/vi/blog/', '/vi/blog'],
+                ['/VI/BLOG', '/vi/blog'],
+            ];
+            for (const [from, to] of spellings) {
+                const response = await fetch(from);
+                expect(response.status, from).toBe(307);
+                expect(response.headers.get('Location'), from).toBe(to);
+            }
+            expect(handleBlogPostBySlug).not.toHaveBeenCalled();
+        });
+
         it("keeps the asset redirect of /blog/ and the framework's other blog routes", async () => {
             expect((await fetch('/blog/')).status).toBe(307);
             expect(await (await fetch('/blog/tag/x')).text()).toContain('the shell');

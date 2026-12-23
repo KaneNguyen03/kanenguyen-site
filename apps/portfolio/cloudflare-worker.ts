@@ -14,7 +14,7 @@ import {
 import { injectBlogPostSeo } from './worker/lib/blog-seo-inject'; // otta:only ottablog
 import { injectBlogThemeCss } from './worker/lib/blog-theme-inject'; // otta:only ottablog
 import { isAppRoute } from './worker/lib/app-routes';
-import { blogDocument, isBlogPath, notFoundPage } from './worker/lib/kane-blog';
+import { blogDocument, blogRedirect, notFoundPage, readBlogAddress } from './worker/lib/kane-blog';
 import { injectBrandCriticalCSS } from './worker/lib/brand-html-inject';
 import { injectTurnstileSiteKey } from './worker/lib/turnstile';
 import { withD1Counter } from './worker/lib/d1-counter';
@@ -128,8 +128,10 @@ export default withD1Counter({
             let response = await env.OBCF_ASSETS.fetch(createAssetRequest(request));
 
             if (isHtmlRequest(request) && (response.status === 404 || SPA_REDIRECT_STATUSES.has(response.status))) {
-                if (isBlogPath(normalizedPathname)) {
-                    if (response.status === 404) return await blogDocument(normalizedPathname, request, env);
+                const blog = readBlogAddress(url.pathname);
+                if (blog) {
+                    if (url.pathname !== blog.canonical) return blogRedirect(blog, url);
+                    if (response.status === 404) return await blogDocument(blog, request, env);
                 } else if (isAppRoute(normalizedPathname)) {
                     const indexUrl = new URL(request.url);
                     indexUrl.pathname = '/app';

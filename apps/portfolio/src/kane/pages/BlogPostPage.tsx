@@ -4,13 +4,14 @@ import { lazy, memo, Suspense } from "react";
 import { Link } from "../router-shim";
 import SEO from "../components/SEO";
 import { useTranslation } from "../i18n/useTranslation";
-import { authorName, blogLanguage, blogPath, postDate, useBlogApi, useLanguageAddress, type BlogPost } from "../lib/blog";
+import { authorName, blogAddress, blogLanguage, blogPath, postDate, useBlogApi, useLanguageAddress, type BlogPost } from "../lib/blog";
+import { decodeSlug } from "../lib/blog-address";
 import { EASING } from "../lib/motion";
 import "../post-body.css";
 
 const PostBody = lazy(() => import("../components/PostBody"));
 
-const slug = decodeURIComponent(window.location.pathname.replace(/^(\/vi)?\/blog\//, ""));
+const slug = decodeSlug(blogAddress?.segment ?? "") ?? "";
 
 const NotFoundState = () => {
 	const { t } = useTranslation();

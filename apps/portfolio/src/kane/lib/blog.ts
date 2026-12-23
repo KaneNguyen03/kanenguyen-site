@@ -2,6 +2,7 @@ import type { RendererData } from '@ottabase/ottarenderer';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useLanguage, type Language } from '../contexts/LanguageContext';
 import { mount } from '../mount';
+import { pageRedirect, readBlogAddress } from './blog-address';
 
 export interface BlogPost {
     slug: string;
@@ -17,7 +18,9 @@ export interface BlogPost {
     availableLanguages?: { code: string }[];
 }
 
-export const blogLanguage: Language = window.location.pathname.startsWith('/vi/') ? 'vi' : 'en';
+export const blogAddress = readBlogAddress(window.location.pathname);
+
+export const blogLanguage: Language = blogAddress?.language ?? 'en';
 
 export const blogPath = (language: Language, slug?: string): string =>
     `${language === 'vi' ? '/vi' : ''}/blog${slug ? `/${encodeURIComponent(slug)}` : ''}`;
@@ -47,11 +50,14 @@ export function useLanguageAddress(address: (language: Language) => string) {
     }, [language, address]);
 }
 
-export function mountBlog(page: ReactNode, list = false) {
+export function mountBlog(page: ReactNode, kind: 'list' | 'post') {
+    let stored: string | null = null;
     try {
-        if (list && blogLanguage === 'en' && window.localStorage.getItem('language') === 'vi') {
-            return window.location.replace(blogPath('vi'));
-        }
+        stored = window.localStorage.getItem('language');
+    } catch {}
+    const target = pageRedirect(kind, window.location.pathname, stored);
+    if (target) return window.location.replace(target);
+    try {
         window.localStorage.setItem('language', blogLanguage);
     } catch {}
     mount(page);
