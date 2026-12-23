@@ -1,10 +1,20 @@
 import { motion } from "framer-motion";
 import { ArrowLeft } from "lucide-react";
-import { lazy, memo, Suspense } from "react";
+import { Component, lazy, memo, Suspense, type ReactNode } from "react";
 import { Link } from "../router-shim";
 import SEO from "../components/SEO";
 import { useTranslation } from "../i18n/useTranslation";
-import { authorName, blogAddress, blogLanguage, blogPath, postDate, useBlogApi, useLanguageAddress, type BlogPost } from "../lib/blog";
+import {
+	authorName,
+	blogAddress,
+	blogFailures,
+	blogLanguage,
+	blogPath,
+	postDate,
+	useBlogApi,
+	useLanguageAddress,
+	type BlogPost,
+} from "../lib/blog";
 import { decodeSlug } from "../lib/blog-address";
 import { EASING } from "../lib/motion";
 import "../post-body.css";
@@ -13,14 +23,33 @@ const PostBody = lazy(() => import("../components/PostBody"));
 
 const slug = decodeSlug(blogAddress?.segment ?? "") ?? "";
 
-const NotFoundState = () => {
-	const { t } = useTranslation();
+class BodyBoundary extends Component<{ message: string; children: ReactNode }, { failed: boolean }> {
+	state = { failed: false };
+
+	static getDerivedStateFromError() {
+		return { failed: true };
+	}
+
+	render() {
+		if (!this.state.failed) return this.props.children;
+		return (
+			<p role="alert" className="kane-post text-muted">
+				{this.props.message}
+			</p>
+		);
+	}
+}
+
+const NotFoundState = ({ failed = false }: { failed?: boolean }) => {
+	const { t, language } = useTranslation();
+	const title = failed ? blogFailures[language].post : t.blog.postNotFound;
+	const body = failed ? blogFailures[language].postBody : t.blog.postNotFoundBody;
 	return (
 		<div className="flex min-h-[70vh] items-center py-24">
-			<SEO title={t.blog.postNotFound} description={t.blog.postNotFoundBody} noIndex />
+			<SEO title={title} description={body} noIndex />
 			<div className="container-width">
-				<h1 className="display kane-post-missing">{t.blog.postNotFound}</h1>
-				<p className="mt-4 text-muted">{t.blog.postNotFoundBody}</p>
+				<h1 className="display kane-post-missing">{title}</h1>
+				<p className="mt-4 text-muted">{body}</p>
 				<Link to={blogPath(blogLanguage)} className="group mt-8 inline-flex items-center gap-2 text-ink">
 					<ArrowLeft size={16} className="transition-transform group-hover:-translate-x-1" />
 					<span className="link-underline">{t.blog.backToLab}</span>
@@ -31,15 +60,17 @@ const NotFoundState = () => {
 };
 
 const BlogPostPage = () => {
-	const post = useBlogApi<BlogPost>(`/api/blog/posts/by-slug/${encodeURIComponent(slug)}?lang=${blogLanguage}`);
-	const { t } = useTranslation();
+	const answer = useBlogApi<BlogPost>(`/api/blog/posts/by-slug/${encodeURIComponent(slug)}?lang=${blogLanguage}`);
+	const post = answer && answer !== "failed" ? answer : null;
+	const { t, language } = useTranslation();
 	useLanguageAddress((language) =>
 		post?.availableLanguages?.some((item) => item.code === language)
 			? blogPath(language, post.baseSlug ?? post.slug)
 			: blogPath(language),
 	);
 
-	if (post === undefined) return null;
+	if (answer === undefined) return null;
+	if (answer === "failed") return <NotFoundState failed />;
 	if (!post || post.language !== blogLanguage) return <NotFoundState />;
 	const author = authorName(post);
 
@@ -87,9 +118,11 @@ const BlogPostPage = () => {
 					</motion.p>
 				</header>
 
-				<Suspense fallback={null}>
-					<PostBody data={post.content} />
-				</Suspense>
+				<BodyBoundary message={blogFailures[language].body}>
+					<Suspense fallback={null}>
+						<PostBody data={post.content} />
+					</Suspense>
+				</BodyBoundary>
 			</div>
 		</article>
 	);

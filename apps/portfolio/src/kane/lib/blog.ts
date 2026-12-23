@@ -31,13 +31,28 @@ export const postDate = (post: BlogPost): string =>
 export const authorName = (post: BlogPost): string | null =>
     post.author?.name || (typeof post.meta?.byline === 'string' ? post.meta.byline : null);
 
-export function useBlogApi<T>(path: string): T | null | undefined {
-    const [data, setData] = useState<T | null | undefined>(undefined);
+export const blogFailures = {
+    en: {
+        body: 'The body of this post could not load. Reload the page to try again.',
+        post: 'This post could not be loaded',
+        postBody: 'Something went wrong on our side. Please try again later.',
+        list: 'The posts could not be loaded. Please try again later.',
+    },
+    vi: {
+        body: 'Không tải được nội dung bài viết. Hãy tải lại trang để thử lại.',
+        post: 'Không tải được bài viết này',
+        postBody: 'Đã có lỗi từ phía máy chủ. Vui lòng thử lại sau.',
+        list: 'Không tải được danh sách bài viết. Vui lòng thử lại sau.',
+    },
+};
+
+export function useBlogApi<T>(path: string): T | null | undefined | 'failed' {
+    const [data, setData] = useState<T | null | undefined | 'failed'>(undefined);
     useEffect(() => {
         // eslint-disable-next-line no-restricted-globals -- Kane's pages run without the framework's client (F19)
         fetch(path, { headers: { Accept: 'application/json' } })
-            .then((res) => (res.ok ? res.json() : null))
-            .then(setData, () => setData(null));
+            .then((res) => (res.ok ? res.json() : res.status === 404 ? null : 'failed'))
+            .then(setData, () => setData('failed'));
     }, [path]);
     return data;
 }

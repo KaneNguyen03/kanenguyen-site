@@ -5,7 +5,7 @@ import { Link } from "../router-shim";
 import PageHeader from "../components/PageHeader";
 import SEO from "../components/SEO";
 import { useTranslation } from "../i18n/useTranslation";
-import { blogLanguage, blogPath, postDate, useBlogApi, useLanguageAddress, type BlogPost } from "../lib/blog";
+import { blogFailures, blogLanguage, blogPath, postDate, useBlogApi, useLanguageAddress, type BlogPost } from "../lib/blog";
 import { EASING } from "../lib/motion";
 import { cn } from "../lib/utils";
 
@@ -13,8 +13,8 @@ const tagsOf = (post: BlogPost) => (post.tags ?? []).map((tag) => tag.name);
 
 const BlogPage = () => {
 	const list = useBlogApi<{ data: BlogPost[] }>(`/api/blog/posts?lang=${blogLanguage}&perPage=50`);
-	const blogPosts = useMemo(() => list?.data ?? [], [list]);
-	const { t } = useTranslation();
+	const blogPosts = useMemo(() => (list && list !== "failed" ? list.data : []), [list]);
+	const { t, language } = useTranslation();
 	useLanguageAddress((language) => blogPath(language));
 	const allTags = useMemo(() => [...new Set(blogPosts.flatMap(tagsOf))].sort(), [blogPosts]);
 	const [activeTag, setActiveTag] = useState<string | null>(null);
@@ -85,6 +85,7 @@ const BlogPage = () => {
 				</ul>
 
 				{filtered.length === 0 && activeTag && <p className="py-12 text-center text-muted">{t.home.noPostsWithTag(activeTag)}</p>}
+				{list === "failed" && <p className="py-12 text-center text-muted">{blogFailures[language].list}</p>}
 			</div>
 		</div>
 	);
