@@ -11,6 +11,7 @@
             "src/hooks/blogHooks.ts",
             "src/types/blog.ts",
             "src/components/editor/CrosspostsField.tsx",
+            "src/components/__tests__/SEOHead.worker-injected-head.test.tsx",
             "worker/routes/blog.ts",
             "worker/lib/blog-seo-inject.ts",
             "worker/lib/blog-theme-inject.ts",
@@ -18,7 +19,11 @@
             "worker/lib/__tests__/blog-seo-inject.test.ts",
             "worker/lib/__tests__/blog-theme-inject.test.ts",
             "worker/lib/__tests__/content-guard.test.ts",
-            "worker/routes/__tests__/blog-unlock.test.ts"
+            "worker/routes/__tests__/blog-editorial-field-rules.test.ts",
+            "worker/routes/__tests__/blog-unlock.test.ts",
+            "worker/routes/__tests__/ottaorm-taxonomy.test.ts",
+            "worker/routes/__tests__/platform-blog-publish.test.ts",
+            "worker/routes/__tests__/platform-blog-signup-owner-refusals.test.ts"
         ]
     },
     "legal": {
