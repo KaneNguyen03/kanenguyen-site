@@ -1,6 +1,6 @@
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowRight } from "lucide-react";
-import { memo, useMemo, useState } from "react";
+import { memo, useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "../router-shim";
 import PageHeader from "../components/PageHeader";
 import SEO from "../components/SEO";
@@ -11,14 +11,64 @@ import { cn } from "../lib/utils";
 
 const tagsOf = (post: BlogPost) => (post.tags ?? []).map((tag) => tag.name);
 
+type ListPage = { data: BlogPost[]; pagination?: { page: number; totalPages: number } };
+
+const PER_PAGE = 50;
+const listPath = `/api/blog/posts?lang=${blogLanguage}&perPage=${PER_PAGE}`;
+
+const moreWords = {
+	en: { more: "More posts", loading: "Loading posts…", failed: "The next posts could not be loaded. Press the button to try again." },
+	vi: { more: "Xem thêm bài viết", loading: "Đang tải bài viết…", failed: "Không tải được các bài viết tiếp theo. Vui lòng bấm nút để thử lại." },
+};
+
 const BlogPage = () => {
-	const list = useBlogApi<{ data: BlogPost[] }>(`/api/blog/posts?lang=${blogLanguage}&perPage=50`);
-	const blogPosts = useMemo(() => (list && list !== "failed" ? list.data.filter((post) => !post.isProtected) : []), [list]);
+	const list = useBlogApi<ListPage>(listPath);
+	const [more, setMore] = useState<ListPage[]>([]);
+	const [load, setLoad] = useState<"idle" | "loading" | "failed">("idle");
+	const pending = useRef(false);
+	const focusAt = useRef<number | null>(null);
+	const listRef = useRef<HTMLUListElement>(null);
+	const moreRef = useRef<HTMLButtonElement>(null);
+	const pages = useMemo(() => (list && list !== "failed" ? [list, ...more] : []), [list, more]);
+	const blogPosts = useMemo(() => {
+		const bySlug = new Map<string, BlogPost>();
+		for (const post of pages.flatMap((page) => page.data)) if (!post.isProtected && !bySlug.has(post.slug)) bySlug.set(post.slug, post);
+		return [...bySlug.values()];
+	}, [pages]);
+	const last = pages.at(-1)?.pagination;
+	const next = last && last.page < last.totalPages ? last.page + 1 : null;
 	const { t, language } = useTranslation();
 	useLanguageAddress((language) => blogPath(language));
 	const allTags = useMemo(() => [...new Set(blogPosts.flatMap(tagsOf))].sort(), [blogPosts]);
 	const [activeTag, setActiveTag] = useState<string | null>(null);
 	const filtered = activeTag ? blogPosts.filter((p) => tagsOf(p).includes(activeTag)) : blogPosts;
+
+	useEffect(() => {
+		if (focusAt.current === null) return;
+		(listRef.current?.querySelectorAll("a")[focusAt.current] ?? moreRef.current ?? listRef.current)?.focus();
+		focusAt.current = null;
+	});
+
+	const loadMore = () => {
+		if (!next || pending.current) return;
+		pending.current = true;
+		setLoad("loading");
+		const shown = filtered.length;
+		// eslint-disable-next-line no-restricted-globals -- Kane's pages run without the framework's client (F19)
+		fetch(`${listPath}&page=${next}`, { headers: { Accept: "application/json" } })
+			.then((res) => (res.ok ? (res.json() as Promise<ListPage>) : Promise.reject(new Error(`status ${res.status}`))))
+			.then(
+				(page) => {
+					focusAt.current = shown;
+					setMore((loaded) => [...loaded, page]);
+					setLoad("idle");
+				},
+				() => setLoad("failed"),
+			)
+			.finally(() => {
+				pending.current = false;
+			});
+	};
 
 	const tagButton = (active: boolean) =>
 		cn(
@@ -51,7 +101,7 @@ const BlogPage = () => {
 					))}
 				</div>
 
-				<ul className="border-t border-line" style={{ overflowWrap: "anywhere" }}>
+				<ul ref={listRef} tabIndex={-1} className="border-t border-line" style={{ overflowWrap: "anywhere" }}>
 					<AnimatePresence mode="popLayout" initial={false}>
 						{filtered.map((post, i) => (
 							<motion.li
@@ -60,7 +110,7 @@ const BlogPage = () => {
 								initial={{ opacity: 0, y: 16 }}
 								animate={{ opacity: 1, y: 0 }}
 								exit={{ opacity: 0, transition: { duration: 0.15 } }}
-								transition={{ duration: 0.6, ease: EASING, delay: i * 0.04 }}
+								transition={{ duration: 0.6, ease: EASING, delay: (i % PER_PAGE) * 0.04 }}
 								className="border-b border-line"
 							>
 								<Link to={blogPath(post.language === "vi" ? "vi" : "en", post.baseSlug ?? post.slug)} className="group grid gap-3 py-8 md:grid-cols-12 md:items-baseline md:gap-6">
@@ -87,6 +137,24 @@ const BlogPage = () => {
 
 				{filtered.length === 0 && activeTag && <p className="py-12 text-center text-muted">{t.home.noPostsWithTag(activeTag)}</p>}
 				{list === "failed" && <p className="py-12 text-center text-muted">{blogFailures[language].list}</p>}
+				{next !== null && (
+					<div className="mt-12 flex flex-col items-center gap-4">
+						<button
+							ref={moreRef}
+							type="button"
+							onClick={loadMore}
+							aria-disabled={load === "loading"}
+							className={cn("inline-flex h-12 items-center rounded-full border border-line-strong px-6 text-sm font-medium hover:border-ink", load === "loading" ? "text-muted" : "text-ink")}
+						>
+							{load === "loading" ? moreWords[language].loading : moreWords[language].more}
+						</button>
+						{load === "failed" && (
+							<p role="alert" className="text-center text-muted">
+								{moreWords[language].failed}
+							</p>
+						)}
+					</div>
+				)}
 			</div>
 		</div>
 	);
