@@ -12,6 +12,6 @@ The site's own documents, all of them, in one place. Everything else in this rep
 | [The Free-plan test](free-plan-test.md)   | Entry 5's runbook: names, token rights, secrets, steps, outcomes and teardown.                                |
 | [The database](database.md)               | The schema as SQL: first setup, a migration, which init each uses, and the D1 query counter.                  |
 | [The writer study](writer-study.md)       | The parts of the two writer studies that 10a and 10b are built from, copied word for word.                    |
+| [Taking an ottabase update](update.md)    | The update procedure: the base, the ledger, the scripts in `site/update/`, and how each list is worked.       |
 
-Pages to come, each added with its line by the pull request that writes it: `update.md` (12), `writer.md` (10a),
-`runbook.md` (11).
+Pages to come, each added with its line by the pull request that writes it: `writer.md` (10a), `runbook.md` (11).
