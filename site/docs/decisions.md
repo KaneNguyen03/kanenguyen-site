@@ -206,31 +206,39 @@ the coordinator's wording, as they were put to him; the choices are Kane's.
 The questions in English: the AI note on each blog post: use my draft, or do you write another sentence yourself? Whom
 do the five old blog posts name as their author? Do links in posts AI wrote get a label telling search engines that the
 site does not vouch for them? Do visitors see the framework's tag, author and archive pages under the blog's address?
-He answered all four on the project's tracking item on 24 December 2026. Each answers a row of Open for Kane; these were
-its options and the coordinator's recommendation, as the row held them:
+He answered all four on the project's tracking item, which records his answers at 01:12 on 24 December 2026, UTC+7.
+Beside the questions, the item gave the Vietnamese draft of the AI line in full, said that an English sentence of the
+same meaning goes with it, and said "Câu phải đúng sự thật" (the sentence must be true). For K25 it named five kinds
+of page: "các trang tag, tác giả, lưu trữ, chuyên mục và loạt bài" (the tag, author, archive, category and series
+pages). It showed no `rel` value. The options, each label and its detail quoted as the item showed them, with an
+English gloss after each; the recommendation was the coordinator's:
 
-| #   | Row | Its options                                                                                                                                                                                                                                                                                                                                                                                                                                      | Recommended |
-| --- | --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------- |
-| K22 | O2  | Kane's own words, or the draft.                                                                                                                                                                                                                                                                                                                                                                                                                  | the draft   |
-| K23 | O3  | (a) Kane; (b) the agent's name (O1); (c) none.                                                                                                                                                                                                                                                                                                                                                                                                   | none        |
-| K24 | O13 | (a) yes: every link in a post's body carries `rel="ugc nofollow noopener"`, the renderer's own switch for content the site does not vouch for (`packages/ottarenderer/src/OttaRenderer.tsx:21-25`), which tells search engines so; (b) no: links as 8a renders them, with `noopener noreferrer` on a `target=_blank` link only ([#19's first review](https://github.com/KaneNguyen03/kanenguyen-site/pull/19#pullrequestreview-6476821773), N8). | (a)         |
-| K25 | O14 | (a) no: each answers Kane's 404 until it has his look; (b) yes, as they are.                                                                                                                                                                                                                                                                                                                                                                     | (a)         |
+| #   | Options shown                                                                                                                                                                                                                                                                                                                                                                       | Recommended |
+| --- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
+| K22 | (a) "Dùng câu nháp" ("Câu tiếng Việt và tiếng Anh như trong phần giải thích ở trên."): use the draft, the Vietnamese and English sentences as in the explanation above; (b) "Tôi tự viết" ("Bạn gõ câu của bạn vào ô trả lời, cả tiếng Việt và tiếng Anh."): I write it myself, typed into the answer box, in Vietnamese and English                                                | (a)         |
+| K23 | (a) "Kane" ("Ghi tên bạn, kèm dòng ghi chú AI."): his name, with the AI note line; (b) "Tên của agent" ("Cùng tên với các bài agent sẽ viết sau này; tên đó bạn chưa chọn."): the agent's name, the same as on the posts the agent will write, a name he has not chosen yet; (c) "Không ghi tác giả" ("Bài chỉ có dòng ghi chú AI."): no author, the post has the AI note line only | none        |
+| K24 | (a) "Có, gắn nhãn" ("Áp cho mọi liên kết trong thân bài."): yes, label them, on every link in the post's body; (b) "Không, để như hiện tại" ("Liên kết bình thường, như site đang hiển thị."): no, leave them as they are, ordinary links as the site shows them now                                                                                                                | (a)         |
+| K25 | (a) "Không, trả 404" ("Cho tới khi chúng có giao diện của bạn."): no, answer 404, until they have his look; (b) "Có, để như hiện tại" ("Khách thấy khung của framework và liên kết đăng nhập."): yes, leave them as they are, where visitors see the framework's shell and a link to sign in                                                                                        | (a)         |
 
 What the coordinator adds (coordinator):
 
-- K22 answers O2: the draft, which the coordinator had recommended, stands as O2 held it. In English: "Written by AI
-  from these sources and published after automatic checks, without a human review: …"; in Vietnamese: "Bài này do AI
-  viết từ các nguồn sau và được đăng sau khi qua các bước kiểm tra tự động, chưa qua người duyệt: …". The sources the
-  post cites follow the colon. How: plan entries 8c (the five existing posts) and 10c (the writer's posts); 9a checks
-  it again at publish.
-- K23 answers O3 with its option (a): the five existing posts show Kane as their author, and still carry the AI line
-  (K13). The coordinator had recommended none. How: plan entry 8c.
-- K24 answers O13 with its option (a), which the coordinator had recommended. His answer names no value; the values
-  are option (a)'s: every link in a post's body carries `rel="ugc nofollow noopener"`, the renderer's own switch for
-  content the site does not vouch for (`packages/ottarenderer/src/OttaRenderer.tsx:21-25`). How: plan entry 8c.
+- K22 answers O2: the draft, which the coordinator had recommended, with the condition O2 held: "It must be true".
+  The framework's strongest preset would not be: it says "reviewed by a human editor"
+  (`packages/ottarenderer/src/components/Disclosure.tsx:26`). In English: "Written by AI from these sources and
+  published after automatic checks, without a human review: …"; in Vietnamese: "Bài này do AI viết từ các nguồn sau
+  và được đăng sau khi qua các bước kiểm tra tự động, chưa qua người duyệt: …". The sources the post cites follow the
+  colon. The draft's words are for the writer's posts: plan entry 10c, and 9a checks them again at publish. The line
+  on the five existing posts is open, as O16: they cite no source and went through no automatic check, so there the
+  draft would not be true ([the re-review of #23](https://github.com/KaneNguyen03/kanenguyen-site/pull/23#pullrequestreview-6485467088), S1).
+- K23 answers O3 with its option (a): the five existing posts show Kane as their author. They still carry an AI line
+  (K13); its words are O16's. The coordinator had recommended none. How: plan entry 8c.
+- K24 answers O13 with its option (a), which the coordinator had recommended. His answer names no value, and the item
+  showed none; the values are O13's option (a)'s, as the row held it: every link in a post's body carries
+  `rel="ugc nofollow noopener"`, the renderer's own switch for content the site does not vouch for
+  (`packages/ottarenderer/src/OttaRenderer.tsx:21-25`). How: plan entry 8c.
 - K25 answers O14 with its option (a), which the coordinator had recommended: the framework's own blog pages answer
-  Kane's 404. The question as put to him names the tag, author and archive pages; O14 also names the category and
-  series pages, and its option (a) covers all five kinds, at the six addresses entry 8d lists. How: plan entry 8d.
+  Kane's 404. The question as put to him names the tag, author and archive pages; the text beside it named all five
+  kinds, the category and series pages too, as O14 did, at the six addresses entry 8d lists. How: plan entry 8d.
 
 ### The Free-plan test's records, 17 Dec 2026
 
@@ -372,6 +380,7 @@ recommendation.
 | O9 | Where does the writer's message about each run go?                                               | (a) the scheduler's own notice of the run; (b) email; (c) a chat Kane already uses.                                                                                            | (a): no new account or key.                                                                                                                                                                                                  | When 10c is briefed         | 10c cannot merge                                                      |
 | O11 | The seven pictures as entry 13 covers them, at the head of its pull request, each shown beside its source: yes as they are, with what 13 leaves uncovered on purpose? That is: an event's public branding, date, venue and organisers; a product's trademark line; a project team's credit line; his employer's name and logo; the series' title, synopsis and posters around the covered face; his own signed-in name and his bookmarks bars. And `tropical-phim.webp`, where the option he picked (K18) named no face: an actor's face under a mosaic? | (a) yes, all seven as covered, the face under the mosaic; (b) a box added, moved or dropped, named by picture; (c) for `tropical-phim.webp`, a new screenshot of his app that he supplies instead; (d) for `tropical-phim.webp`, nothing covered there. | (a): every detail the review found is covered, the app's interface stays readable, and the face is covered whole. The mosaic hides the face, not who is pictured: the series' title beside it names whose key art it is, and the hair, neck and shoulders stay. Drafted for the coordinator to confirm. | When 13's pictures are pushed: the coordinator shows him each before and after | 13 cannot merge |
 | O15 | Does the site take upstream's `e3ffde69`, which sends the home page through the Worker so that forms reached from it get the bot-check tag? | (a) no: the first update did not take it ([#22](https://github.com/KaneNguyen03/kanenguyen-site/pull/22), `Tradeoffs`); the home page has no form, and sign-up is closed (K10); (b) yes, done in 11: it costs one Worker request for every visit of the home page. It also brings upstream's test `apps/portfolio/worker/__tests__/home-turnstile.test.ts`, which is outside 11's "May touch", so a plan change adds it there first ([rules](rules.md#scope)). | (a): leave it out. | When 11 is briefed | 11 cannot merge |
+| O16 | On the five existing posts, which AI line? K22's draft says a post was written from sources it names and published after automatic checks; these five cite no source and went through no automatic check, so the draft would be untrue on them ([the re-review of #23](https://github.com/KaneNguyen03/kanenguyen-site/pull/23#pullrequestreview-6485467088), S1). | (a) a short line that claims neither: "Written by AI." in English, "Bài này do AI viết." in Vietnamese; (b) a line Kane writes himself, in both languages; (c) the draft as K22 has it, with Kane knowing that on these five it names no source and claims checks that did not run. | (a). | On the project's tracking item, on 24 December 2026 | 8c cannot merge |
 
 ## The coordinator's choices (Kane may change any)
 
