@@ -11,7 +11,6 @@ import {
     isDevEnvironment,
     resolvePlatformState,
 } from './worker/bootstrap';
-import { injectBlogPostSeo } from './worker/lib/blog-seo-inject'; // otta:only ottablog
 import { injectBlogThemeCss } from './worker/lib/blog-theme-inject'; // otta:only ottablog
 import { isAppRoute } from './worker/lib/app-routes';
 import { blogDocument, blogRedirect, notFoundPage, readBlogAddress } from './worker/lib/kane-blog';
@@ -127,11 +126,12 @@ export default withD1Counter({
 
             let response = await env.OBCF_ASSETS.fetch(createAssetRequest(request));
 
-            if (isHtmlRequest(request) && (response.status === 404 || SPA_REDIRECT_STATUSES.has(response.status))) {
-                const blog = readBlogAddress(url.pathname);
+            const blog = /\.[a-zA-Z0-9]+$/.test(url.pathname) ? null : readBlogAddress(url.pathname);
+            const page = isHtmlRequest(request) || (blog && (request.method === 'GET' || request.method === 'HEAD'));
+            if (page && (response.status === 404 || SPA_REDIRECT_STATUSES.has(response.status))) {
                 if (blog) {
                     if (url.pathname !== blog.canonical) return blogRedirect(blog, url);
-                    if (response.status === 404) return await blogDocument(blog, request, env);
+                    if (response.status === 404) return await blogDocument(blog, request, env, ctx);
                 } else if (isAppRoute(normalizedPathname)) {
                     const indexUrl = new URL(request.url);
                     indexUrl.pathname = '/app';
@@ -147,10 +147,6 @@ export default withD1Counter({
                 response = await injectTurnstileSiteKey(response, env);
                 // otta:begin ottablog
                 if (packages.has('ottablog')) {
-                    // Blog detail navigations additionally get per-post SEO meta
-                    // (title, description, canonical, OG/Twitter, JSON-LD) so
-                    // crawlers and unfurlers see the article, not the SPA shell.
-                    response = await injectBlogPostSeo(response, request, env);
                     // Blog documents also get the active blog theme's scoped token
                     // CSS ([data-brand-scope="blog"]) so the blog room first-paints
                     // themed, matching what the client applies after hydration.

@@ -10,6 +10,7 @@ import {
 	blogFailures,
 	blogLanguage,
 	blogPath,
+	KeepHead,
 	postDate,
 	useBlogApi,
 	useLanguageAddress,
@@ -47,6 +48,7 @@ const NotFoundState = ({ failed = false }: { failed?: boolean }) => {
 	return (
 		<div className="flex min-h-[70vh] items-center py-24">
 			<SEO title={title} description={body} noIndex />
+			<KeepHead />
 			<div className="container-width">
 				<h1 className="display kane-post-missing">{title}</h1>
 				<p className="mt-4 text-muted">{body}</p>
@@ -77,6 +79,7 @@ const BlogPostPage = () => {
 	return (
 		<article className="pb-24 pt-14 sm:pt-20">
 			<SEO title={post.title} description={post.excerpt ?? undefined} />
+			<KeepHead />
 
 			<div className="container-width">
 				<Link to={blogPath(blogLanguage)} className="group inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.14em] text-muted hover:text-ink">
