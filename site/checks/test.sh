@@ -8,6 +8,7 @@ export HOME=$t GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1 LC_ALL=C.UTF-8 
 at=@ ten=10 b=172 c=192
 a10=$ten.20.30.40 a172=$b.16.5.6 a192=$c.168.7.8
 person=someone${at}corp-mail.dev owner=kane${at}owner-site.dev t1=dev${at}otta-tmpl.dev t2=$ten.0.0.9
+dep="    deprecated: moved, write to $person"
 hd=src/pages/home
 tok=$(printf 'gh%s_%s' p "$(printf 'A%.0s' $(seq 36))")
 runs=0 fails=0
@@ -50,6 +51,7 @@ echo 'export const HomePage = () => null;' > apps/otta-web/$hd/HomePage.tsx
 cp "$t/src/lib/b.txt" vendor/lib/b.txt
 echo base > README.md
 seq 5 > five.txt
+echo "$dep" > pnpm-lock.yaml
 commit -m base
 git update-ref refs/remotes/origin/main HEAD
 
@@ -183,6 +185,16 @@ fresh; echo "host $a10" >> README.md; commit -m p22
 check "P22 private address added to an existing file" 1 "$id README.md: $a10" scan
 fresh; mkdir -p apps/portfolio; echo "$person" > apps/portfolio/about.html; commit -m n7
 check "N7 another person's address in his page, SITE_SRC set" 1 "$id apps/portfolio/about.html: $person" with_site
+fresh; echo "$dep" >> pnpm-lock.yaml; commit -m l1 -m "Generated-by: HUSKY=0 pnpm install"
+check "L1 generated lockfile adds a whole line main's lockfile holds" 0 "" scan
+fresh; echo "${dep/moved/moves}" >> pnpm-lock.yaml; commit -m l2 -m "Generated-by: HUSKY=0 pnpm install"
+check "L2 the same line with one character changed" 1 "$id pnpm-lock.yaml: $person" scan
+fresh; echo "${dep/someone/anyone}" >> pnpm-lock.yaml; commit -m l3 -m "Generated-by: HUSKY=0 pnpm install"
+check "L3 a notice with another address" 1 "$id pnpm-lock.yaml: ${person/someone/anyone}" scan
+fresh; echo "$dep" >> pnpm-lock.yaml; commit -m l4
+check "L4 the same line in a lockfile commit without Generated-by" 1 "$id pnpm-lock.yaml: $person" scan
+fresh; mkdir -p sub; echo "$dep" > sub/pnpm-lock.yaml; commit -m l5 -m "Generated-by: HUSKY=0 pnpm install"
+check "L5 the same line in a subfolder's pnpm-lock.yaml, Generated-by" 1 "$id sub/pnpm-lock.yaml: $person" scan
 
 git init -q -b main "$t/bare" && cd "$t/bare" && commit -m only
 check "X1 scan without origin/main" 2 '*' bash "$checks/scan.sh"

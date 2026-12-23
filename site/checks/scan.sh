@@ -14,13 +14,14 @@ out=$(
     gen=$(git log -1 --format='%(trailers:key=Generated-by)' "$c")
     git diff-tree -r -z --no-commit-id --numstat --diff-filter=AM "$c" |
     while IFS=$'\t' read -r -d '' added _ f; do
-      tp=
-      [ -n "$gen" ] && case $f in apps/portfolio/*) tp=apps/otta-web/${f#apps/portfolio/} ;; esac
+      tp= lk=
+      [ -n "$gen" ] && case $f in apps/portfolio/*) tp=apps/otta-web/${f#apps/portfolio/} ;; pnpm-lock.yaml) lk=1 ;; esac
       [ -n "$tp" ] && git cat-file -e "$base:$tp" 2>/dev/null || printf '%s\n' "$f" | hits | sed "s|^|$id path: |"
       if [ "$added" = - ]; then
         { git cat-file blob "$c:$f" | strings -n 6; git cat-file blob "$c:$f" | strings -n 6 -el; } | hits
       else
-        git show --format= -U0 --output-indicator-new='>' "$c" -- "$f" | sed -n 's/^>//p' | hits
+        git show --format= -U0 --output-indicator-new='>' "$c" -- "$f" | sed -n 's/^>//p' |
+        if [ -n "$lk" ]; then grep -avxFf <(git show "$base:$f" 2>/dev/null); else cat; fi | hits
       fi |
       while IFS= read -r m; do
         [ -n "$tp" ] && git show "$base:$tp" 2>/dev/null | grep -qF -- "$m" && continue
