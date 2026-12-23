@@ -4,6 +4,8 @@ import { useLanguage, type Language } from '../contexts/LanguageContext';
 import { mount } from '../mount';
 import { pageRedirect, readBlogAddress } from './blog-address';
 
+export { authorName, blogPath } from './blog-address';
+
 export interface BlogPost {
     slug: string;
     baseSlug?: string;
@@ -23,14 +25,8 @@ export const blogAddress = readBlogAddress(window.location.pathname);
 
 export const blogLanguage: Language = blogAddress?.language ?? 'en';
 
-export const blogPath = (language: Language, slug?: string): string =>
-    `${language === 'vi' ? '/vi' : ''}/blog${slug ? `/${encodeURIComponent(slug)}` : ''}`;
-
 export const postDate = (post: BlogPost): string =>
     post.publishedAt ? new Date(post.publishedAt).toISOString().slice(0, 10) : '';
-
-export const authorName = (post: BlogPost): string | null =>
-    post.author?.name || (typeof post.meta?.byline === 'string' ? post.meta.byline : null);
 
 export const blogFailures = {
     en: {

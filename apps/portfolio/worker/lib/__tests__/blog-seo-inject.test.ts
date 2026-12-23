@@ -1,264 +1,282 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { readFileSync } from 'node:fs';
+import { describe, expect, it } from 'vitest';
+import { injectBlogSeo, type BlogSeoPost } from '../blog-seo-inject';
 
-const { mockPostFirst, mockGetOttabaseConfig, mockEnsureDbConnection, mockResolveBlogOrganizationId } = vi.hoisted(
-    () => ({
-        mockPostFirst: vi.fn(),
-        mockGetOttabaseConfig: vi.fn(),
-        mockEnsureDbConnection: vi.fn(),
-        mockResolveBlogOrganizationId: vi.fn(),
-    }),
-);
+const SITE = 'https://kanenguyen.com';
+const SUFFIX = ' | Kha (Kane) Nguyen (KaneNguyen03)';
+const SHARE_IMAGE = `${SITE}/og-image.jpg`;
 
-vi.mock('@ottabase/ottablog', () => ({
-    Post: { first: mockPostFirst },
-}));
-
-vi.mock('../../../ottabase/config.loader', () => ({
-    getOttabaseConfig: mockGetOttabaseConfig,
-}));
-
-vi.mock('../db-utils', () => ({
-    ensureDbConnection: mockEnsureDbConnection,
-}));
-
-vi.mock('../../routes/blog', () => ({
-    resolveBlogOrganizationIdCached: mockResolveBlogOrganizationId,
-}));
-
-import { injectBlogPostSeo } from '../blog-seo-inject';
-
-const HTML = '<html><head><title>App Shell</title></head><body>SPA</body></html>';
-
-function htmlResponse(body = HTML, headers: Record<string, string> = {}) {
-    return new Response(body, {
-        headers: { 'Content-Type': 'text/html; charset=utf-8', ETag: '"asset-v1"', ...headers },
+const file = (name: string) => readFileSync(`${import.meta.dirname}/../../../${name}`, 'utf8');
+const page = (name: string) =>
+    new Response(file(name), {
+        headers: { 'Content-Type': 'text/html; charset=utf-8', ETag: '"asset"', 'Content-Length': '1' },
     });
+interface Tag {
+    tagName: string;
+    textContent: string | null;
+    outerHTML: string;
+    getAttribute(name: string): string | null;
 }
-
-function requestFor(url: string) {
-    return new Request(url, { headers: { Accept: 'text/html' } });
+interface Parsed {
+    documentElement: { lang: string };
+    head: { children: ArrayLike<Tag> };
+    body: { innerHTML: string };
+    querySelector(selector: string): Tag | null;
+    querySelectorAll(selector: string): ArrayLike<Tag>;
 }
-
-function fakePost(fields: Record<string, unknown>) {
-    return {
-        get: (key: string) => fields[key] ?? null,
-        author: vi.fn(async () => ({ get: (k: string) => (k === 'name' ? 'Ada' : 'u1') })),
-    };
-}
-
-const env = { OBCF_D1: {}, AUTH_SECRET: 'test-secret' } as any;
-
-const PLATFORM_CONFIG = {
-    appId: 'otta-web',
-    appName: 'Ottabase Demo',
-    packages: { ottablog: true },
-    features: { ottablog: { mode: 'platform' } },
+const { DOMParser } = globalThis as unknown as {
+    DOMParser: new () => { parseFromString(html: string, type: 'text/html'): Parsed };
 };
+const parse = (html: string) => new DOMParser().parseFromString(html, 'text/html');
 
-describe('injectBlogPostSeo', () => {
-    beforeEach(() => {
-        vi.clearAllMocks();
-        mockGetOttabaseConfig.mockReturnValue(PLATFORM_CONFIG);
-        mockResolveBlogOrganizationId.mockResolvedValue(null);
-        mockPostFirst.mockResolvedValue(
-            fakePost({
-                title: 'Hello World',
-                slug: 'hello-world',
-                excerpt: 'A first post',
-                contentType: 'blog',
-                publishedAt: 1700000000000,
-                updatedAt: 1700000100000,
-                heroImage: { image: 'https://img.test/hero.jpg' },
-            }),
+const en: BlogSeoPost = {
+    slug: 'queue-notes',
+    baseSlug: 'queue-notes',
+    title: 'Queue notes',
+    excerpt: 'Why a queue fills.',
+    publishedAt: Date.UTC(2026, 11, 1),
+    updatedAt: Date.UTC(2026, 11, 2),
+    tags: [{ name: 'queues' }, { name: 'cloudflare' }],
+    author: null,
+    meta: { byline: 'Writer Example' },
+    availableLanguages: [{ code: 'en' }, { code: 'vi' }],
+};
+const vi: BlogSeoPost = { ...en, title: 'Ghi chú hàng đợi', excerpt: 'Vì sao hàng đợi đầy.' };
+
+async function render(name: string, language: 'en' | 'vi', post?: BlogSeoPost) {
+    const response = await injectBlogSeo(page(name), language, post);
+    const html = await response.text();
+    const doc = parse(html);
+    const values = (selector: string) =>
+        Array.from(doc.querySelectorAll(selector)).map(
+            (el) => el.getAttribute('content') ?? el.getAttribute('href') ?? el.textContent,
         );
-    });
+    const one = (selector: string) => {
+        expect(values(selector), selector).toHaveLength(1);
+        return values(selector)[0];
+    };
+    const alternates = Object.fromEntries(
+        Array.from(doc.querySelectorAll('link[rel="alternate"]')).map((el) => [
+            el.getAttribute('hreflang'),
+            el.getAttribute('href'),
+        ]),
+    );
+    const jsonLd = values('script[type="application/ld+json"]').map((text) => JSON.parse(text ?? ''));
+    return { response, html, doc, values, one, alternates, jsonLd };
+}
 
-    it('injects title, meta, and JSON-LD for a published post document', async () => {
-        const response = await injectBlogPostSeo(htmlResponse(), requestFor('https://demo.test/blog/hello-world'), env);
+describe("a blog post's first HTML", () => {
+    it.each([
+        ['en', en, '/blog/queue-notes', 'en_US', 'vi_VN'],
+        ['vi', vi, '/vi/blog/queue-notes', 'vi_VN', 'en_US'],
+    ] as const)('holds every tag in %s', async (language, post, path, locale, otherLocale) => {
+        const { doc, one, values, alternates, jsonLd } = await render('blog-post.html', language, post);
+        const title = `${post.title}${SUFFIX}`;
 
-        const html = await response.text();
-        expect(html).toContain('<title>Hello World</title>');
-        expect(html).not.toContain('<title>App Shell</title>');
-        expect(html).toContain('meta name="description" content="A first post"');
-        expect(html).toContain('rel="canonical" href="https://demo.test/blog/hello-world"');
-        expect(html).toContain('og:image');
-        expect(html).toContain('application/ld+json');
-        expect(mockPostFirst).toHaveBeenCalledWith(
-            expect.objectContaining({ slug: 'hello-world', status: 'published', appId: 'otta-web' }),
-        );
-        // Platform mode: no org dimension in the lookup, resolver never called.
-        const where = mockPostFirst.mock.calls[0][0];
-        expect('organizationId' in where).toBe(false);
-        expect(mockResolveBlogOrganizationId).not.toHaveBeenCalled();
-    });
-
-    it('prefers the Open Graph image, as a stored file original at an absolute URL', async () => {
-        const key = `otta-web/media/${'f'.repeat(32)}.png`;
-        mockPostFirst.mockResolvedValue(
-            fakePost({
-                title: 'Stored',
-                slug: 'stored',
-                contentType: 'blog',
-                heroImage: { image: 'https://img.test/hero.jpg' },
-                seoMeta: { ogImage: { key, variants: ['thumb', 'card', 'full'] } },
-            }),
-        );
-        const html = await (
-            await injectBlogPostSeo(htmlResponse(), requestFor('https://demo.test/blog/stored'), env)
-        ).text();
-
-        expect(html).toContain(`property="og:image" content="https://demo.test/api/files/public/${key}"`);
-        expect(html).not.toContain('hero.jpg');
-        expect(html).not.toContain('.webp');
-    });
-
-    it.skip('points og:image at a signed @ottabase/og card when the post has no hero image (the blog preset strips @ottabase/og; plan entry 8b brings it back)', async () => {
-        mockPostFirst.mockResolvedValue(
-            fakePost({
-                title: 'No hero',
-                slug: 'no-hero',
-                excerpt: 'Still unfurls',
-                contentType: 'blog',
-                publishedAt: Date.UTC(2026, 9, 28),
-            }),
-        );
-        const response = await injectBlogPostSeo(htmlResponse(), requestFor('https://demo.test/blog/no-hero'), env);
-        const html = await response.text();
-        const image = /property="og:image" content="([^"]+)"/.exec(html)?.[1]?.replace(/&amp;/g, '&');
-        expect(image).toBeDefined();
-        const url = new URL(image!);
-        expect(`${url.origin}${url.pathname}`).toBe('https://demo.test/api/og/image');
-        expect(Object.fromEntries(url.searchParams)).toMatchObject({
-            title: 'No hero',
-            subtitle: 'Still unfurls',
-            eyebrow: 'Blog',
-            author: 'Ada',
-            date: 'Oct 28, 2026',
+        expect(doc.documentElement.lang).toBe(language);
+        expect(one('title')).toBe(title);
+        expect(one('meta[name="title"]')).toBe(title);
+        expect(one('meta[name="description"]')).toBe(post.excerpt);
+        expect(one('meta[name="author"]')).toBe('Writer Example');
+        expect(one('meta[name="robots"]')).toBe('index, follow');
+        expect(one('link[rel="canonical"]')).toBe(`${SITE}${path}`);
+        expect(alternates).toEqual({
+            en: `${SITE}/blog/queue-notes`,
+            vi: `${SITE}/vi/blog/queue-notes`,
+            'x-default': `${SITE}/blog/queue-notes`,
         });
-        expect(url.searchParams.get('sig')).toMatch(/^[0-9a-f]{64}$/);
-        expect(html).toContain('twitter:card" content="summary_large_image"');
+        expect(one('meta[property="og:type"]')).toBe('article');
+        expect(one('meta[property="og:title"]')).toBe(title);
+        expect(one('meta[property="og:description"]')).toBe(post.excerpt);
+        expect(one('meta[property="og:url"]')).toBe(`${SITE}${path}`);
+        expect(one('meta[property="og:locale"]')).toBe(locale);
+        expect(one('meta[property="og:locale:alternate"]')).toBe(otherLocale);
+        expect(one('meta[property="og:site_name"]')).toBe('Kane Nguyen Portfolio');
+        expect(one('meta[property="article:published_time"]')).toBe('2026-12-01T00:00:00.000Z');
+        expect(one('meta[property="article:modified_time"]')).toBe('2026-12-02T00:00:00.000Z');
+        expect(values('meta[property="article:tag"]')).toEqual(['queues', 'cloudflare']);
+        expect(one('meta[name="twitter:card"]')).toBe('summary_large_image');
+        expect(one('meta[name="twitter:title"]')).toBe(title);
+        expect(one('meta[name="twitter:description"]')).toBe(post.excerpt);
+        expect(one('meta[name="twitter:url"]')).toBe(`${SITE}${path}`);
+        expect(jsonLd).toEqual([
+            {
+                '@context': 'https://schema.org',
+                '@type': 'Article',
+                headline: post.title,
+                description: post.excerpt,
+                url: `${SITE}${path}`,
+                mainEntityOfPage: `${SITE}${path}`,
+                inLanguage: language,
+                image: [SHARE_IMAGE],
+                datePublished: '2026-12-01T00:00:00.000Z',
+                dateModified: '2026-12-02T00:00:00.000Z',
+                author: { '@type': 'Person', name: 'Writer Example' },
+                keywords: ['queues', 'cloudflare'],
+            },
+        ]);
     });
 
-    it('uses the blurb text and SocialMediaPosting metadata for thoughts', async () => {
-        mockPostFirst.mockResolvedValue(
-            fakePost({
-                title: 'Internal generated title',
-                slug: 'blurb-1',
-                excerpt: 'Short fallback',
-                blurbText: 'Watched xyz today. It stayed with me.',
-                contentType: 'blurb',
-                publishedAt: 1700000000000,
-            }),
+    it.each(['en', 'vi'] as const)(
+        "gives the site's one share image (C11) in %s, in place of entry 2's skipped og:image test",
+        async (language) => {
+            const { one, jsonLd } = await render('blog-post.html', language, language === 'en' ? en : vi);
+            expect(one('meta[property="og:image"]')).toBe(SHARE_IMAGE);
+            expect(one('meta[name="twitter:image"]')).toBe(SHARE_IMAGE);
+            expect(jsonLd[0].image).toEqual([SHARE_IMAGE]);
+        },
+    );
+
+    it('names the author record before the byline, as the post page does', async () => {
+        const { one, jsonLd } = await render('blog-post.html', 'en', { ...en, author: { name: 'Record Name' } });
+        expect(one('meta[name="author"]')).toBe('Record Name');
+        expect(jsonLd[0].author).toEqual({ '@type': 'Person', name: 'Record Name' });
+    });
+
+    it('points the two languages at each other', async () => {
+        const english = await render('blog-post.html', 'en', en);
+        const vietnamese = await render('blog-post.html', 'vi', vi);
+        expect(english.alternates.vi).toBe(vietnamese.one('link[rel="canonical"]'));
+        expect(vietnamese.alternates.en).toBe(english.one('link[rel="canonical"]'));
+    });
+
+    it('has no Vietnamese alternate for a post in English only', async () => {
+        const { alternates, values } = await render('blog-post.html', 'en', {
+            ...en,
+            availableLanguages: [{ code: 'en' }],
+        });
+        expect(alternates).toEqual({ en: `${SITE}/blog/queue-notes`, 'x-default': `${SITE}/blog/queue-notes` });
+        expect(values('meta[property="og:locale:alternate"]')).toEqual([]);
+    });
+});
+
+describe("the blog lists' first HTML", () => {
+    it('gives the Vietnamese list its own tags, from the one blog.html', async () => {
+        const { doc, one, alternates, jsonLd } = await render('blog.html', 'vi');
+        expect(doc.documentElement.lang).toBe('vi');
+        expect(one('title')).toBe(`Blog${SUFFIX}`);
+        expect(one('meta[name="description"]')).toBe(
+            'Ghi chú, phân tích chuyên sâu và các quyết định kiến trúc của Kha (Kane) Nguyen.',
         );
-
-        const response = await injectBlogPostSeo(htmlResponse(), requestFor('https://demo.test/blog/blurb-1'), env);
-        const html = await response.text();
-
-        expect(html).toContain('<title>Thought by Ada</title>');
-        expect(html).toContain('content="Watched xyz today. It stayed with me."');
-        expect(html).toContain('"@type":"SocialMediaPosting"');
-        expect(html).not.toContain('<title>Internal generated title</title>');
+        expect(one('link[rel="canonical"]')).toBe(`${SITE}/vi/blog`);
+        expect(one('meta[property="og:url"]')).toBe(`${SITE}/vi/blog`);
+        expect(one('meta[name="twitter:url"]')).toBe(`${SITE}/vi/blog`);
+        expect(one('meta[property="og:type"]')).toBe('website');
+        expect(one('meta[property="og:locale"]')).toBe('vi_VN');
+        expect(one('meta[property="og:locale:alternate"]')).toBe('en_US');
+        expect(one('meta[property="og:image"]')).toBe(SHARE_IMAGE);
+        expect(alternates).toEqual({ en: `${SITE}/blog`, vi: `${SITE}/vi/blog`, 'x-default': `${SITE}/blog` });
+        expect(jsonLd).toEqual([]);
     });
 
-    it('uses the field note and ordered CollectionPage metadata for photo journals', async () => {
-        mockPostFirst.mockResolvedValue(
-            fakePost({
-                title: 'Kyoto, in the rain',
-                slug: 'kyoto-rain',
-                excerpt: 'Fallback excerpt',
-                photoNote: 'A quiet blue hour.',
-                photoAlbum: [
-                    {
-                        id: 'p1',
-                        image: '/media/kyoto.jpg',
-                        alt: 'Lanterns reflected in a wet lane',
-                        caption: 'After the last train',
-                        location: 'Kyoto, Japan',
-                    },
-                ],
-                contentType: 'photo',
-                publishedAt: 1700000000000,
-                heroImage: { image: 'https://img.test/kyoto.jpg' },
-            }),
+    it('agrees, for the English list, with the tags blog.html already has', async () => {
+        const injected = await render('blog.html', 'en');
+        const staticDoc = parse(file('blog.html'));
+        const selectors = [
+            'title',
+            'meta[name="description"]',
+            'meta[name="author"]',
+            'meta[name="robots"]',
+            'link[rel="canonical"]',
+        ];
+        for (const selector of [
+            ...selectors,
+            'meta[property^="og:"]',
+            'meta[name^="twitter:"]',
+            'link[rel="alternate"]',
+        ]) {
+            const read = (doc: Parsed) =>
+                Array.from(doc.querySelectorAll(selector))
+                    .map((el) => el.outerHTML.replace(/\s+/g, ' '))
+                    .sort();
+            expect(read(injected.doc), selector).toEqual(read(staticDoc));
+        }
+        expect(injected.doc.documentElement.lang).toBe('en');
+    });
+});
+
+describe('every blog address', () => {
+    it.each([
+        ['blog.html', 'en', undefined],
+        ['blog.html', 'vi', undefined],
+        ['blog-post.html', 'en', en],
+        ['blog-post.html', 'vi', vi],
+    ] as const)('%s in %s keeps one title, canonical, robots and set of alternates', async (name, language, post) => {
+        const { values, doc } = await render(name, language, post);
+        for (const selector of ['title', 'link[rel="canonical"]', 'meta[name="robots"]', 'meta[name="description"]']) {
+            expect(values(selector), selector).toHaveLength(1);
+        }
+        expect(values('link[rel="alternate"][hreflang="x-default"]')).toHaveLength(1);
+        expect(values('script[type="application/ld+json"]')).toHaveLength(post ? 1 : 0);
+        expect(doc.body.innerHTML).toBe(parse(file(name)).body.innerHTML);
+    });
+});
+
+describe('text from a post', () => {
+    const hostile = `"'<>& </script></title> $' $& line\nbreak <!-- x`;
+    const post: BlogSeoPost = {
+        ...en,
+        slug: `a"b</script>`,
+        baseSlug: `a"b</script>`,
+        title: `T ${hostile}`,
+        excerpt: `E ${hostile}`,
+        tags: [{ name: `G ${hostile}` }],
+        author: { name: `A ${hostile}` },
+    };
+
+    it('stays inside the element, the attribute and the JSON-LD it is written into', async () => {
+        const { html, doc, one, values, jsonLd } = await render('blog-post.html', 'en', post);
+        const original = parse(file('blog-post.html'));
+
+        expect(one('title')).toBe(`T ${hostile}${SUFFIX}`);
+        expect(one('meta[name="description"]')).toBe(`E ${hostile}`);
+        expect(one('meta[name="author"]')).toBe(`A ${hostile}`);
+        expect(values('meta[property="article:tag"]')).toEqual([`G ${hostile}`]);
+        expect(one('link[rel="canonical"]')).toBe(`${SITE}/blog/a%22b%3C%2Fscript%3E`);
+        expect(jsonLd).toHaveLength(1);
+        expect(jsonLd[0]).toMatchObject({
+            headline: `T ${hostile}`,
+            description: `E ${hostile}`,
+            author: { name: `A ${hostile}` },
+            keywords: [`G ${hostile}`],
+        });
+
+        expect(html).toContain(
+            'content="E &quot;&#39;&lt;&gt;&amp; &lt;/script&gt;&lt;/title&gt; $&#39; $&amp; line\nbreak &lt;!-- x"',
         );
-
-        const response = await injectBlogPostSeo(htmlResponse(), requestFor('https://demo.test/blog/kyoto-rain'), env);
-        const html = await response.text();
-
-        expect(html).toContain('<title>Kyoto, in the rain</title>');
-        expect(html).toContain('content="A quiet blue hour."');
-        expect(html).toContain('"@type":"CollectionPage"');
-        expect(html).toContain('"hasPart":[{"@type":"ImageObject"');
-        expect(html).toContain('"contentUrl":"https://demo.test/media/kyoto.jpg"');
+        expect(html).toContain('"headline":"T \\"\'\\u003c\\u003e\\u0026 \\u003c/script\\u003e\\u003c/title\\u003e');
+        expect(html).not.toContain('<!-- x');
+        expect(doc.querySelectorAll('script')).toHaveLength(original.querySelectorAll('script').length + 1);
+        const plain = await render('blog-post.html', 'en', {
+            ...post,
+            title: 'T',
+            excerpt: 'E',
+            tags: [{ name: 'G' }],
+            author: { name: 'A' },
+        });
+        const shape = (d: Parsed) =>
+            Array.from(d.head.children).map((el) =>
+                [el.tagName, el.getAttribute('name') ?? el.getAttribute('property') ?? el.getAttribute('rel')].join(
+                    ' ',
+                ),
+            );
+        expect(shape(doc)).toEqual(shape(plain.doc));
+        expect(doc.body.innerHTML).toBe(original.body.innerHTML);
     });
+});
 
-    it('strips asset validators and forbids caching on injected documents', async () => {
-        const response = await injectBlogPostSeo(htmlResponse(), requestFor('https://demo.test/blog/hello-world'), env);
-
+describe('the response', () => {
+    it('drops the asset validators and is never cached', async () => {
+        const { response } = await render('blog-post.html', 'en', en);
         expect(response.headers.get('ETag')).toBeNull();
+        expect(response.headers.get('Content-Length')).toBeNull();
         expect(response.headers.get('Cache-Control')).toBe('no-store');
     });
 
-    it('returns the original response for non-detail paths', async () => {
-        for (const path of ['/blog', '/blog/tag/x', '/about', '/']) {
-            const original = htmlResponse();
-            const result = await injectBlogPostSeo(original, requestFor(`https://demo.test${path}`), env);
-            expect(result).toBe(original);
-        }
-        expect(mockPostFirst).not.toHaveBeenCalled();
-    });
-
-    it('returns the original response when the post is missing or is a changelog', async () => {
-        mockPostFirst.mockResolvedValue(null);
-        const missing = htmlResponse();
-        expect(await injectBlogPostSeo(missing, requestFor('https://demo.test/blog/nope'), env)).toBe(missing);
-
-        mockPostFirst.mockResolvedValue(fakePost({ title: 'CL', slug: 'cl', contentType: 'changelog' }));
-        const changelog = htmlResponse();
-        expect(await injectBlogPostSeo(changelog, requestFor('https://demo.test/blog/cl'), env)).toBe(changelog);
-    });
-
-    it('returns the original response when the response is not HTML', async () => {
+    it('is left as it is when it is not an HTML page', async () => {
         const json = new Response('{}', { headers: { 'Content-Type': 'application/json' } });
-        expect(await injectBlogPostSeo(json, requestFor('https://demo.test/blog/hello-world'), env)).toBe(json);
-    });
-
-    it('scopes the lookup by organization in org mode', async () => {
-        mockGetOttabaseConfig.mockReturnValue({
-            ...PLATFORM_CONFIG,
-            features: { ottablog: { mode: 'org' } },
-        });
-        mockResolveBlogOrganizationId.mockResolvedValue('org-1');
-
-        await injectBlogPostSeo(htmlResponse(), requestFor('https://acme.demo.test/blog/hello-world'), env);
-
-        expect(mockPostFirst).toHaveBeenCalledWith(expect.objectContaining({ organizationId: 'org-1' }));
-    });
-
-    it('survives author-authored $-sequences and HTML in titles', async () => {
-        mockPostFirst.mockResolvedValue(
-            fakePost({
-                title: `$' </head> <script>alert(1)</script>`,
-                slug: 'evil',
-                excerpt: null,
-                contentType: 'blog',
-            }),
-        );
-
-        const response = await injectBlogPostSeo(htmlResponse(), requestFor('https://demo.test/blog/evil'), env);
-        const html = await response.text();
-
-        expect(html).not.toContain('<script>alert');
-        // Document structure intact: exactly one closing head, body untouched.
-        expect(html.match(/<\/head>/g)).toHaveLength(1);
-        expect(html).toContain('<body>SPA</body>');
-    });
-
-    it('returns the original response when the post lookup throws', async () => {
-        mockPostFirst.mockRejectedValue(new Error('d1 down'));
-        const original = htmlResponse();
-        const result = await injectBlogPostSeo(original, requestFor('https://demo.test/blog/hello-world'), env);
-        expect(result).toBe(original);
-        expect(await result.text()).toContain('App Shell');
+        const missing = new Response('gone', { status: 404, headers: { 'Content-Type': 'text/html' } });
+        expect(await injectBlogSeo(json, 'en', en)).toBe(json);
+        expect(await injectBlogSeo(missing, 'en', en)).toBe(missing);
     });
 });

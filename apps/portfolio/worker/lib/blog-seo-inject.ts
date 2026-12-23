@@ -1,125 +1,113 @@
-// ---------------------------------------------------------------------------
-// Blog SEO – per-post meta injection for HTML document navigations.
-// For /blog/:slug documents, loads the published post and splices real
-// <title>/description/canonical/OG/Twitter/JSON-LD into <head> so crawlers
-// and link unfurlers see the article instead of the SPA shell.
-// Piggybacks the brand-injection pipeline (runs right after it) and follows
-// the same rules: clone-before-read, replacer-function splices, no-store on
-// per-request-personalized HTML.
-// ---------------------------------------------------------------------------
+import { escapeHtml, jsonForScriptTag } from '@ottabase/ottablog/seo';
+import { authorName, blogPath, type BlogLanguage } from '../../src/kane/lib/blog-address';
 
-import { Post, type HeroImage, type SeoMeta } from '@ottabase/ottablog';
-import { buildPostSeoTags, extractBlogSlugFromPath, replaceDocumentTitle } from '@ottabase/ottablog/seo';
-import type { FileSource } from '@ottabase/utils/media';
-import { getOttabaseConfig } from '../../ottabase/config.loader';
-import { resolveBlogOrganizationIdCached } from '../routes/blog';
-import { ensureDbConnection } from './db-utils';
+const SITE_ORIGIN = 'https://kanenguyen.com';
+const LOCALES: Record<BlogLanguage, string> = { en: 'en_US', vi: 'vi_VN' };
+const VI_LIST_DESCRIPTION = 'Ghi chú, phân tích chuyên sâu và các quyết định kiến trúc của Kha (Kane) Nguyen.';
+const PAGE_TAGS =
+    /\s*(?:<title>[^<]*<\/title>|<meta (?:name|property)="(?:title|description|author|robots|og:(?:type|title|description|url|locale|locale:alternate)|twitter:(?:title|description|url))" content="[^"]*">|<link rel="(?:canonical|alternate)"[^>]*>)/g;
 
-/**
- * If the response is an HTML document for a blog detail path and the slug
- * resolves to a published post, inject per-post SEO meta. Returns the original
- * response untouched in every other case (non-HTML, no slug, post missing,
- * changelog content, any error).
- */
-export async function injectBlogPostSeo(response: Response, request: Request, env: CloudflareEnv): Promise<Response> {
-    const contentType = response.headers.get('Content-Type') ?? '';
-    if (!contentType.includes('text/html') || !response.ok) return response;
+export interface BlogSeoPost {
+    slug: string;
+    baseSlug?: string | null;
+    title: string;
+    excerpt?: string | null;
+    publishedAt?: number | string | null;
+    updatedAt?: number | string | null;
+    tags?: { name?: unknown }[] | null;
+    author?: { name?: string | null } | null;
+    meta?: { byline?: unknown } | null;
+    availableLanguages?: { code: string }[] | null;
+}
 
-    try {
-        const config = getOttabaseConfig(env);
+const iso = (value: number | string | null | undefined) => {
+    const date = new Date(value ?? Number.NaN);
+    return Number.isNaN(date.getTime()) ? undefined : date.toISOString();
+};
 
-        const url = new URL(request.url);
-        const slug = extractBlogSlugFromPath(url.pathname);
-        if (!slug) return response;
+const meta = (key: string, content: string) =>
+    `<meta ${/^(og|article):/.test(key) ? 'property' : 'name'}="${key}" content="${content}">`;
 
-        if (!env.OBCF_D1) return response;
-        ensureDbConnection(env);
+function blogHead(html: string, language: BlogLanguage, post?: BlogSeoPost): string {
+    const read = (pattern: RegExp) => pattern.exec(html)?.[1] ?? '';
+    const listTitle = read(/<title>([^<]*)<\/title>/);
+    const title = post ? listTitle.replace(/^[^|]*/, () => `${escapeHtml(post.title)} `) : listTitle;
+    const listDescription =
+        language === 'vi' ? VI_LIST_DESCRIPTION : read(/<meta name="description" content="([^"]*)">/);
+    const description = post?.excerpt ? escapeHtml(post.excerpt) : listDescription;
+    const author = post ? authorName(post) : null;
+    const image = read(/<meta property="og:image" content="([^"]*)">/);
+    const languages = (['en', 'vi'] as const).filter(
+        (code) => code === language || !post || post.availableLanguages?.some((item) => item.code === code),
+    );
+    const address = (code: BlogLanguage) =>
+        SITE_ORIGIN + blogPath(code, post && (code === language ? post.slug : post.baseSlug || post.slug));
+    const canonical = escapeHtml(address(language));
+    const tags = (post?.tags ?? []).flatMap(({ name }) => (typeof name === 'string' && name ? [name] : []));
 
-        // Same discrimination as the public by-slug API: appId always; the org
-        // dimension only in org mode (null = platform-owned content).
-        const where: Record<string, unknown> = { slug, status: 'published', appId: config.appId };
-        if (config.features.ottablog.mode === 'org') {
-            where.organizationId = await resolveBlogOrganizationIdCached({ request, env, url });
-        }
-        const post = await Post.first(where);
-        if (!post) return response;
-        // Changelog posts are hidden from /blog/* (they live at /changelog).
-        if (post.get('contentType') === 'changelog') return response;
-
-        // Author name for JSON-LD — best effort, never fails the injection.
-        let authorName: string | null = null;
-        try {
-            const author = await post.author(['id', 'name']);
-            authorName = (author?.get('name') as string) ?? null;
-        } catch {
-            authorName = null;
-        }
-
-        const contentType = post.get('contentType') as string;
-        const isBlurb = contentType === 'blurb';
-        const isPhotoJournal = contentType === 'photo';
-        const title = isBlurb ? `Thought${authorName ? ` by ${authorName}` : ''}` : (post.get('title') as string) || '';
-        if (!title) return response;
-
-        const excerpt =
-            (isBlurb
-                ? (post.get('blurbText') as string)
-                : isPhotoJournal
-                  ? (post.get('photoNote') as string) || (post.get('excerpt') as string)
-                  : (post.get('excerpt') as string)) || null;
-        const publishedAt = post.get('publishedAt') as number | string | null;
-        const heroImage = post.get('heroImage') as HeroImage | null;
-        const seoMeta = post.get('seoMeta') as SeoMeta | null;
-        const origin = `${url.protocol}//${url.host}`;
-        const canonicalUrl = `${origin}/blog/${encodeURIComponent((post.get('slug') as string) || slug)}`;
-        // The author's Open Graph image, else the hero: buildPostSeoTags gives either as its
-        // original's absolute URL (ensureDbConnection above configured the files base).
-        let image: FileSource | null = seoMeta?.ogImage || heroImage?.image || null;
-
-        const seoTags = buildPostSeoTags({
-            title,
-            excerpt,
-            canonicalUrl,
-            image,
-            publishedAt,
-            updatedAt: post.get('updatedAt') as number | string | null,
-            authorName,
-            siteName: config.appName || null,
-            contentType,
-            photoAlbum: isPhotoJournal
-                ? (post.get('photoAlbum') as NonNullable<Parameters<typeof buildPostSeoTags>[0]['photoAlbum']>)
-                : null,
-        });
-
-        // Clone before consuming: on any later throw the untouched original
-        // streams instead of a consumed body (same fix as the brand injector).
-        const [forRead, fallback] = [response.clone(), response];
-        let html = await forRead.text();
-
-        // Replace the SPA's static <title>; if the document somehow has none,
-        // include a title tag in the injected head block instead.
-        const titled = replaceDocumentTitle(html, title);
-        html = titled.html;
-        const escapedTitle = titled.replaced ? null : title.replace(/&/g, '&amp;').replace(/</g, '&lt;');
-        const headInjection = escapedTitle ? `<title>${escapedTitle}</title>\n    ${seoTags}` : seoTags;
-
-        // Replacer FUNCTION, not a replacement string: author-authored titles
-        // and excerpts may carry $-sequences.
-        const injectedHtml = html.replace('</head>', () => `${headInjection}\n    </head>`);
-
-        // Per-request-personalized HTML must never be cached against the
-        // original asset's validators (same policy as brand injection).
-        const headers = new Headers(fallback.headers);
-        headers.delete('ETag');
-        headers.delete('Last-Modified');
-        headers.set('Cache-Control', 'no-store');
-
-        return new Response(injectedHtml, {
-            status: fallback.status,
-            statusText: fallback.statusText,
-            headers,
-        });
-    } catch {
-        return response;
+    const head = [
+        `<title>${title}</title>`,
+        meta('title', title),
+        meta('description', description),
+        post
+            ? author
+                ? meta('author', escapeHtml(author))
+                : ''
+            : meta('author', read(/<meta name="author" content="([^"]*)">/)),
+        meta('robots', 'index, follow'),
+        `<link rel="canonical" href="${canonical}">`,
+        ...languages.map((code) => `<link rel="alternate" hreflang="${code}" href="${escapeHtml(address(code))}">`),
+        languages.includes('en')
+            ? `<link rel="alternate" hreflang="x-default" href="${escapeHtml(address('en'))}">`
+            : '',
+        meta('og:type', post ? 'article' : 'website'),
+        meta('og:title', title),
+        meta('og:description', description),
+        meta('og:url', canonical),
+        meta('og:locale', LOCALES[language]),
+        ...languages.filter((code) => code !== language).map((code) => meta('og:locale:alternate', LOCALES[code])),
+        meta('twitter:title', title),
+        meta('twitter:description', description),
+        meta('twitter:url', canonical),
+    ];
+    if (post) {
+        const published = iso(post.publishedAt);
+        const modified = iso(post.updatedAt);
+        if (published) head.push(meta('article:published_time', published));
+        if (modified) head.push(meta('article:modified_time', modified));
+        head.push(...tags.map((tag) => meta('article:tag', escapeHtml(tag))));
+        const article = {
+            '@context': 'https://schema.org',
+            '@type': 'Article',
+            headline: post.title,
+            description: post.excerpt || undefined,
+            url: address(language),
+            mainEntityOfPage: address(language),
+            inLanguage: language,
+            image: image ? [image] : undefined,
+            datePublished: published,
+            dateModified: modified,
+            author: author ? { '@type': 'Person', name: author } : undefined,
+            keywords: tags.length ? tags : undefined,
+        };
+        head.push(`<script type="application/ld+json">${jsonForScriptTag(article)}</script>`);
     }
+
+    let block = head
+        .filter(Boolean)
+        .map((tag) => `\n    ${tag}`)
+        .join('');
+    return html.replace(/<html lang="[^"]*"/, `<html lang="${language}"`).replace(PAGE_TAGS, () => {
+        const first = block;
+        block = '';
+        return first;
+    });
+}
+
+export async function injectBlogSeo(page: Response, language: BlogLanguage, post?: BlogSeoPost): Promise<Response> {
+    if (!page.ok || !(page.headers.get('Content-Type') ?? '').includes('text/html')) return page;
+    const headers = new Headers(page.headers);
+    for (const name of ['Content-Length', 'ETag', 'Last-Modified']) headers.delete(name);
+    headers.set('Cache-Control', 'no-store');
+    return new Response(blogHead(await page.text(), language, post), { status: page.status, headers });
 }

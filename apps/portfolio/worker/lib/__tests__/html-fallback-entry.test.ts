@@ -77,7 +77,11 @@ describe('an HTML request the static assets do not answer', () => {
 
     describe('on a blog address (K12)', () => {
         const post = (status: number, language?: string, isProtected?: boolean) =>
-            vi.mocked(handleBlogPostBySlug).mockResolvedValue(Response.json({ language, isProtected }, { status }));
+            vi
+                .mocked(handleBlogPostBySlug)
+                .mockResolvedValue(
+                    Response.json({ slug: 'a post', title: 'A post', language, isProtected }, { status }),
+                );
 
         it('gets the list with the Vietnamese description and canonical at /vi/blog', async () => {
             const response = await fetch('/vi/blog');
