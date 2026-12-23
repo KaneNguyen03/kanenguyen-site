@@ -17,6 +17,11 @@
     counter-reset: post-section;
 }
 
+.kane-post,
+.kane-post-head {
+    overflow-wrap: break-word;
+}
+
 .kane-post .otta-block + .otta-block {
     @apply mt-6;
 }
@@ -76,7 +81,6 @@
 
 .kane-post .otta-list {
     @apply border-t border-line;
-    counter-reset: post-item;
 }
 
 .kane-post .otta-list .otta-list {
@@ -85,7 +89,6 @@
 
 .kane-post .otta-list__item {
     @apply relative border-b border-line py-4 pl-10 text-[15px];
-    counter-increment: post-item;
 }
 
 .kane-post .otta-list .otta-list > .otta-list__item:last-child {
@@ -94,12 +97,36 @@
 
 .kane-post .otta-list--ordered > .otta-list__item::before {
     @apply absolute top-4 left-0 font-mono text-[11px] leading-6 text-faint;
-    content: counter(post-item, decimal-leading-zero);
+    content: counter(list-item, decimal-leading-zero);
 }
 
 .kane-post .otta-list--unordered > .otta-list__item::before {
     @apply absolute top-6 left-1 h-2 w-2 rounded-full bg-pass-fill;
     content: '';
+}
+
+.kane-post .otta-list--checklist > .otta-list__item {
+    @apply flex flex-wrap items-start gap-3 pl-0;
+}
+
+.kane-post .otta-list--checklist .otta-list {
+    @apply basis-full pl-8;
+}
+
+.kane-post .otta-check {
+    @apply mt-[0.15rem] inline-flex h-[1.125rem] w-[1.125rem] shrink-0 items-center justify-center rounded border border-line-strong bg-paper text-on-accent;
+}
+
+.kane-post .otta-check[data-checked='true'] {
+    @apply border-accent-fill bg-accent-fill;
+}
+
+.kane-post .otta-check svg {
+    @apply h-3 w-3;
+}
+
+.kane-post .otta-list__item[data-checked='true'] > .otta-list__text {
+    @apply text-muted;
 }
 
 .kane-post .code-block-wrapper {
@@ -120,6 +147,22 @@
 
 .kane-post .code-block-pre {
     @apply m-0 overflow-x-auto p-4 font-mono text-[13px] leading-relaxed text-ink;
+}
+
+.kane-post .code-block-with-lines .code-block-line {
+    @apply flex min-h-[1.5em];
+}
+
+.kane-post .code-block-line-num {
+    @apply w-10 shrink-0 pr-3 text-right text-faint tabular-nums select-none;
+}
+
+.kane-post .code-block-line > span:last-child {
+    @apply min-w-0 flex-1;
+}
+
+.kane-post .code-line-highlight {
+    @apply text-accent;
 }
 
 .kane-post :is(.hljs-comment, .hljs-quote) {

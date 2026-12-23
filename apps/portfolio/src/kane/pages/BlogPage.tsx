@@ -50,7 +50,7 @@ const BlogPage = () => {
 					))}
 				</div>
 
-				<ul className="border-t border-line">
+				<ul className="border-t border-line" style={{ overflowWrap: "anywhere" }}>
 					<AnimatePresence mode="popLayout" initial={false}>
 						{filtered.map((post, i) => (
 							<motion.li

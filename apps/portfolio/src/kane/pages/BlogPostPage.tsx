@@ -84,7 +84,7 @@ const BlogPostPage = () => {
 					{t.blog.backToLab}
 				</Link>
 
-				<header className="mb-16 mt-10 md:mb-20">
+				<header className="kane-post-head mb-16 mt-10 md:mb-20">
 					<p className="eyebrow border-t border-line pt-4">
 						{postDate(post)}
 						{author && (
