@@ -33,12 +33,14 @@ copy() { bash "$checks/copy-check.sh" HEAD "$t/src"; }
 scan() { bash "$checks/scan.sh" "$@"; }
 with_site() { SITE_SRC=$t/site-src bash "$checks/scan.sh" "$@"; }
 failing() { PATH=$t/fail:$PATH bash "$checks/scan.sh"; }
+dying() { PATH=$t/die:$PATH bash "$checks/scan.sh" 2>/dev/null; }
 no_pattern() { PATH=$t/bb:$PATH bash "$checks/scan.sh"; }
 g=$(command -v grep)
-mkdir "$t/fail" "$t/bb"
-printf '#!/bin/sh\n[ "$1" = -avxFf ] && exit 2\nexec %s "$@"\n' "$g" > "$t/fail/grep"
+mkdir "$t/fail" "$t/die" "$t/bb"
+printf '#!/bin/sh\n[ "$1" = -avxFf ] && { cat "$2" - > /dev/null; exit 2; }\nexec %s "$@"\n' "$g" > "$t/fail/grep"
+printf '#!/bin/sh\n[ "$1" = -avxFf ] && exit 2\nexec %s "$@"\n' "$g" > "$t/die/grep"
 printf '#!/bin/sh\n[ "$1" = -avxFf ] || exec %s "$@"\np=$(cat "$2")\n[ -n "$p" ] || exit 1\nexec %s -avxF -e "$p"\n' "$g" "$g" > "$t/bb/grep"
-chmod +x "$t/fail/grep" "$t/bb/grep"
+chmod +x "$t/fail/grep" "$t/die/grep" "$t/bb/grep"
 
 git init -q -b main "$t/src" && cd "$t/src" || exit 2
 mkdir -p "lib/sub dir"
@@ -212,7 +214,8 @@ $h pnpm-lock.yaml: ${person/someone/anyone}" scan
 fresh; printf '\376%s\n' "$dep" >> pnpm-lock.yaml; commit -m l8 -m "Generated-by: HUSKY=0 pnpm install"
 check "L8 the same line after a byte that is not UTF-8" 1 "$id pnpm-lock.yaml: $person" scan
 fresh; echo "$dep" >> pnpm-lock.yaml; commit -m l9 -m "Generated-by: HUSKY=0 pnpm install"
-check "L9 the filter's grep fails: the line is a finding" 1 "$id pnpm-lock.yaml: $person" failing
+check "L9 the filter's grep fails after it reads: the line is a finding" 1 "$id pnpm-lock.yaml: $person" failing
+check "L9b the filter's grep exits before it reads: the line is a finding, stderr not compared" 1 "$id pnpm-lock.yaml: $person" dying
 fresh; git rm -q pnpm-lock.yaml; commit -m l10a; git update-ref refs/remotes/origin/main HEAD
 echo "$dep" > pnpm-lock.yaml; commit -m l10 -m "Generated-by: HUSKY=0 pnpm install"
 check "L10 base without a lockfile, a grep that drops every line on no pattern" 1 "$id pnpm-lock.yaml: $person" no_pattern
