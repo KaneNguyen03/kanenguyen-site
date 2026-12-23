@@ -129,7 +129,7 @@ export default withD1Counter({
 
             if (isHtmlRequest(request) && (response.status === 404 || SPA_REDIRECT_STATUSES.has(response.status))) {
                 if (isBlogPath(normalizedPathname)) {
-                    if (response.status === 404) return blogDocument(normalizedPathname, request, env);
+                    if (response.status === 404) return await blogDocument(normalizedPathname, request, env);
                 } else if (isAppRoute(normalizedPathname)) {
                     const indexUrl = new URL(request.url);
                     indexUrl.pathname = '/app';

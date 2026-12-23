@@ -20,7 +20,8 @@ async function publishedIn(language: string, segment: string, request: Request, 
     }
     const url = new URL(`/api/blog/posts/by-slug/${encodeURIComponent(slug)}?lang=${language}`, request.url);
     const response = await handleBlogPostBySlug({ request: new Request(url), env, url }, slug);
-    if (!response.ok) return false;
+    if (response.status === 404) return false;
+    if (!response.ok) throw new Error(`the blog post lookup answered ${response.status}`);
     const post = (await response.json()) as { language?: unknown };
     return post.language === language;
 }
