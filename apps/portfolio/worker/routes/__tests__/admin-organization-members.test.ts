@@ -7,6 +7,13 @@ import {
     handleAdminOrganizationUpdateMember,
 } from '../admin-organization-members';
 
+// No two-factor policy in these cases (the app's package list is not loaded here); a real one is
+// exercised against these routes in second-factor-target-org.test.ts.
+vi.mock('../../lib/auth-utils', async (importOriginal) => ({
+    ...(await importOriginal<typeof import('../../lib/auth-utils')>()),
+    secondFactorHeldBack: vi.fn(async () => false),
+}));
+
 vi.mock('../../lib/admin-guard', () => ({
     requireAdminAccess: vi.fn(),
     SYSTEM_ORGANIZATION_ID: 'system',
@@ -42,7 +49,10 @@ describe('handleAdminOrganizationInviteMember', () => {
 
     it('creates the membership with server-controlled invite fields', async () => {
         vi.mocked(requireAdminAccess).mockResolvedValue({
-            user: { id: 'admin-1' },
+            user: {},
+            userId: 'admin-1',
+            userEmail: null,
+            platformAdmin: false,
             organizationId: 'org-1',
             appId: 'web',
             rbac: { organizationId: 'org-1' } as any,
@@ -81,7 +91,10 @@ describe('handleAdminOrganizationInviteMember', () => {
 
     it('rejects duplicate memberships', async () => {
         vi.mocked(requireAdminAccess).mockResolvedValue({
-            user: { id: 'admin-1' },
+            user: {},
+            userId: 'admin-1',
+            userEmail: null,
+            platformAdmin: false,
             organizationId: 'org-1',
             appId: 'web',
             rbac: { organizationId: 'org-1' } as any,
@@ -109,7 +122,10 @@ describe('handleAdminOrganizationInviteMember', () => {
         'rejects an email-only invite with %s status instead of creating a phantom membership',
         async (status) => {
             vi.mocked(requireAdminAccess).mockResolvedValue({
-                user: { id: 'admin-1' },
+                user: {},
+                userId: 'admin-1',
+                userEmail: null,
+                platformAdmin: false,
                 organizationId: 'org-1',
                 appId: 'web',
                 rbac: { organizationId: 'org-1' } as any,
@@ -138,7 +154,10 @@ describe('handleAdminOrganizationInviteMember', () => {
 
     it('updates role and status for an existing member', async () => {
         vi.mocked(requireAdminAccess).mockResolvedValue({
-            user: { id: 'admin-1' },
+            user: {},
+            userId: 'admin-1',
+            userEmail: null,
+            platformAdmin: false,
             organizationId: 'org-1',
             appId: 'web',
             rbac: { organizationId: 'org-1' } as any,
@@ -176,7 +195,10 @@ describe('handleAdminOrganizationInviteMember', () => {
 
     it('prevents changing role or status of the last active owner', async () => {
         vi.mocked(requireAdminAccess).mockResolvedValue({
-            user: { id: 'admin-1' },
+            user: {},
+            userId: 'admin-1',
+            userEmail: null,
+            platformAdmin: false,
             organizationId: 'org-1',
             appId: 'web',
             rbac: { organizationId: 'org-1' } as any,
@@ -211,7 +233,10 @@ describe('handleAdminOrganizationInviteMember', () => {
 
     it('returns MEMBERSHIP_CHANGED when the atomic update detects a stale snapshot', async () => {
         vi.mocked(requireAdminAccess).mockResolvedValue({
-            user: { id: 'admin-1' },
+            user: {},
+            userId: 'admin-1',
+            userEmail: null,
+            platformAdmin: false,
             organizationId: 'org-1',
             appId: 'web',
             rbac: { organizationId: 'org-1' } as any,
@@ -241,7 +266,10 @@ describe('handleAdminOrganizationInviteMember', () => {
 
     it('lists members with joined user details', async () => {
         vi.mocked(requireAdminAccess).mockResolvedValue({
-            user: { id: 'admin-1' },
+            user: {},
+            userId: 'admin-1',
+            userEmail: null,
+            platformAdmin: false,
             organizationId: 'org-1',
             appId: 'web',
             rbac: { organizationId: 'org-1' } as any,
@@ -299,7 +327,10 @@ describe('handleAdminOrganizationInviteMember', () => {
 
     it('removes an existing member', async () => {
         vi.mocked(requireAdminAccess).mockResolvedValue({
-            user: { id: 'admin-1' },
+            user: {},
+            userId: 'admin-1',
+            userEmail: null,
+            platformAdmin: false,
             organizationId: 'org-1',
             appId: 'web',
             rbac: { organizationId: 'org-1' } as any,
@@ -333,7 +364,10 @@ describe('handleAdminOrganizationInviteMember', () => {
 
     it('prevents removing the last active owner', async () => {
         vi.mocked(requireAdminAccess).mockResolvedValue({
-            user: { id: 'admin-1' },
+            user: {},
+            userId: 'admin-1',
+            userEmail: null,
+            platformAdmin: false,
             organizationId: 'org-1',
             appId: 'web',
             rbac: { organizationId: 'org-1' } as any,
@@ -367,7 +401,10 @@ describe('handleAdminOrganizationInviteMember', () => {
 
     it('returns MEMBERSHIP_CHANGED when the atomic removal detects a stale snapshot', async () => {
         vi.mocked(requireAdminAccess).mockResolvedValue({
-            user: { id: 'admin-1' },
+            user: {},
+            userId: 'admin-1',
+            userEmail: null,
+            platformAdmin: false,
             organizationId: 'org-1',
             appId: 'web',
             rbac: { organizationId: 'org-1' } as any,
@@ -400,7 +437,10 @@ describe('roster access boundary (owner/admin membership in the TARGET org)', ()
     });
 
     const systemAuth = {
-        user: { id: 'platform-owner-1' },
+        user: {},
+        userId: 'platform-owner-1',
+        userEmail: null,
+        platformAdmin: true,
         organizationId: 'system',
         appId: 'web',
         rbac: { organizationId: 'system' } as any,
@@ -430,7 +470,10 @@ describe('roster access boundary (owner/admin membership in the TARGET org)', ()
         // (isOwnerOrAdmin=false) is rejected, so they can never PATCH their own role to 'owner'.
         vi.mocked(requireAdminAccess).mockResolvedValue({
             ...systemAuth,
-            user: { id: 'attacker' },
+            user: {},
+            userId: 'attacker',
+            userEmail: null,
+            platformAdmin: false,
             organizationId: 'attacker-personal-org',
         });
         vi.spyOn(OrganizationMember, 'isOwnerOrAdmin').mockResolvedValue(false);
@@ -491,7 +534,13 @@ describe('roster access boundary (owner/admin membership in the TARGET org)', ()
 
     it('denies an ADMIN self-promoting to owner (only owners may grant owner)', async () => {
         // The admin passes assertRosterAccess (isOwnerOrAdmin) but is NOT an owner (hasRole → false).
-        vi.mocked(requireAdminAccess).mockResolvedValue({ ...systemAuth, user: { id: 'org-admin' } });
+        vi.mocked(requireAdminAccess).mockResolvedValue({
+            ...systemAuth,
+            user: {},
+            userId: 'org-admin',
+            userEmail: null,
+            platformAdmin: false,
+        });
         vi.spyOn(OrganizationMember, 'isOwnerOrAdmin').mockResolvedValue(true);
         vi.spyOn(OrganizationMember, 'hasRole').mockResolvedValue(false);
         vi.spyOn(OrganizationMember, 'first').mockResolvedValue({
@@ -517,7 +566,13 @@ describe('roster access boundary (owner/admin membership in the TARGET org)', ()
     });
 
     it('denies an ADMIN removing an owner', async () => {
-        vi.mocked(requireAdminAccess).mockResolvedValue({ ...systemAuth, user: { id: 'org-admin' } });
+        vi.mocked(requireAdminAccess).mockResolvedValue({
+            ...systemAuth,
+            user: {},
+            userId: 'org-admin',
+            userEmail: null,
+            platformAdmin: false,
+        });
         vi.spyOn(OrganizationMember, 'isOwnerOrAdmin').mockResolvedValue(true);
         vi.spyOn(OrganizationMember, 'hasRole').mockResolvedValue(false);
         vi.spyOn(OrganizationMember, 'first').mockResolvedValue({
@@ -559,7 +614,10 @@ describe('atomic roster and org-scoped grant mutations', () => {
         // Caller is an OWNER, so the owner-tier hierarchy guard admits demoting an owner.
         vi.spyOn(OrganizationMember, 'hasRole').mockResolvedValue(true);
         vi.mocked(requireAdminAccess).mockResolvedValue({
-            user: { id: 'admin-1' },
+            user: {},
+            userId: 'admin-1',
+            userEmail: null,
+            platformAdmin: false,
             organizationId: 'org-1',
             appId: 'web',
             rbac: { organizationId: 'org-1' } as any,

@@ -224,8 +224,17 @@ export async function openTotpSecret(env: AuthEnv, sealed: string): Promise<stri
 
 /** Does `code` match the app now, and is its step unused? Accepting it spends the step. */
 export async function acceptTotpCode(totp: AuthenticatorType, secret: string, code: unknown): Promise<boolean> {
+    return (await acceptTotpCodeStep(totp, secret, code)) !== null;
+}
+
+/**
+ * The step `code` was accepted for, or null. Accepted only while the row still holds the sealed
+ * secret the code was checked against, so a setup restarted meanwhile is not touched.
+ */
+async function acceptTotpCodeStep(totp: AuthenticatorType, secret: string, code: unknown): Promise<number | null> {
     const step = typeof code === 'string' ? await matchTotpStep(secret, code) : null;
-    return step !== null && (await Authenticator.acceptTotpStep(totp.id, step));
+    if (step === null) return null;
+    return (await Authenticator.acceptTotpStep(totp.id, step, totp.secret ?? undefined)) ? step : null;
 }
 
 // ---------- attempt limits ----------
@@ -268,12 +277,36 @@ export async function attemptRefused(userId: string, pending?: { jti: string; ex
     return counts.some((count, i) => count > scopes[i].limit);
 }
 
-/** A guess succeeded: the person starts from zero on both counters. */
+/**
+ * A guess succeeded: the person starts from zero on both counters. Never throws: the proof was
+ * right, so what it was sent for goes on. A failed clear is logged, and the stale count only
+ * refuses sooner until its window runs out.
+ */
 export async function clearAttempts(userId: string, pendingJti?: string): Promise<void> {
     await Promise.all([
         VerificationToken.deleteByIdentifier(attemptIdentifier.account(userId)),
         pendingJti ? VerificationToken.deleteByIdentifier(attemptIdentifier.signIn(pendingJti)) : null,
-    ]);
+    ]).catch((error) =>
+        // The query error repeats its parameters, which hold the user id (unhashed, unlike the password one).
+        logClearFailed('auth_factor_attempts_clear_failed', error, [userId, pendingJti]),
+    );
+}
+
+function logClearFailed(event: string, error: unknown, hide: Array<string | undefined> = []): void {
+    try {
+        const scrub = (text: string) =>
+            hide.reduce<string>((out, value) => (value ? out.split(value).join('[id]') : out), text);
+        const { name, message, stack } = redactErrorForLog(error);
+        console.warn(
+            JSON.stringify({
+                event,
+                error: { name, message: scrub(message), ...(stack ? { stack: scrub(stack) } : {}) },
+            }),
+        );
+    } catch {
+        // The clears promise never to throw, so an error that cannot be described is logged bare.
+        console.warn(JSON.stringify({ event }));
+    }
 }
 
 // ---------- password guesses ----------
@@ -306,9 +339,20 @@ export async function passwordAttemptRefused(who: string, scope = 'sign-in'): Pr
     return count > PASSWORD_ATTEMPT_LIMIT;
 }
 
-/** The password was right, or was just reset: `who` starts from zero. */
+/**
+ * The password was right, or was just reset: `who` starts from zero. Never throws: a failed clear
+ * is logged (`auth_password_attempts_clear_failed`), and the old guesses run out on their own.
+ */
 export async function clearPasswordAttempts(who: string, scope = 'sign-in'): Promise<void> {
-    await VerificationToken.deleteByIdentifier(await passwordAttemptIdentifier(who, scope));
+    let identifier: string | undefined;
+    try {
+        identifier = await passwordAttemptIdentifier(who, scope);
+        await VerificationToken.deleteByIdentifier(identifier);
+    } catch (error) {
+        // The query error repeats its parameters: the identifier holds an unkeyed hash of an email
+        // address or user id, which a list of addresses could be matched against, so it is left out.
+        logClearFailed('auth_password_attempts_clear_failed', error, [identifier]);
+    }
 }
 
 // ---------- recovery codes ----------
@@ -321,23 +365,79 @@ export function normalizeRecoveryCode(code: string): string | null {
     return normalized.length === RECOVERY_CODE_LENGTH ? normalized : null;
 }
 
-/** Replace the person's recovery codes; returns the new ones, shown once and stored only hashed. */
-async function issueRecoveryCodes(userId: string): Promise<string[]> {
+/**
+ * Which set the person's recovery codes belong to: one row whose token is the set's id, replaced
+ * with every new set and removed with the codes. A spent code goes back only into the set it came
+ * from (restoreRecoveryCode).
+ */
+const recoverySetIdentifier = (userId: string) => `recovery-set:${userId}`;
+
+/** The id of the person's current set of recovery codes, or null when none was marked. */
+export async function currentRecoverySet(userId: string): Promise<string | null> {
+    const row = await VerificationToken.first({ identifier: recoverySetIdentifier(userId) });
+    return row ? String(row.get('token')) : null;
+}
+
+/** Remove the person's recovery codes and the mark of their set, in one statement. */
+async function removeRecoveryCodes(userId: string): Promise<number> {
+    return VerificationToken.deleteByIdentifiers([recoveryIdentifier(userId), recoverySetIdentifier(userId)]);
+}
+
+/**
+ * A new set of recovery codes, not yet stored: the codes as the person sees them (shown once),
+ * their hashes (all that is stored) and the mark that names the set.
+ */
+async function newRecoveryCodes(userId: string) {
     const codes = Array.from({ length: RECOVERY_CODE_COUNT }, () =>
         // 10 random bytes are exactly 16 base32 characters.
         base32Encode(randomBytes(10)).toLowerCase(),
     );
-    const hashes = await Promise.all(codes.map((code) => hashToken(code)));
-    await VerificationToken.replaceForIdentifier(recoveryIdentifier(userId), hashes, RECOVERY_CODE_EXPIRES);
-    return codes.map((code) => code.match(/.{4}/g)!.join('-'));
+    return {
+        codes: codes.map((code) => code.match(/.{4}/g)!.join('-')),
+        hashes: await Promise.all(codes.map((code) => hashToken(code))),
+        mark: { identifier: recoverySetIdentifier(userId), token: crypto.randomUUID() },
+    };
 }
 
-/** Put a consumed recovery code back (its sign-in failed after the code was spent). */
-export async function restoreRecoveryCode(userId: string, hash: string): Promise<void> {
-    await VerificationToken.create({
-        identifier: recoveryIdentifier(userId),
-        token: hash,
-        expires: RECOVERY_CODE_EXPIRES,
+/** Replace the person's recovery codes; returns the new ones, shown once and stored only hashed. */
+async function issueRecoveryCodes(userId: string): Promise<string[]> {
+    const { codes, hashes, mark } = await newRecoveryCodes(userId);
+    // The codes and the mark of their set change together (one atomic batch).
+    await VerificationToken.replaceMarkedSet(recoveryIdentifier(userId), hashes, mark, RECOVERY_CODE_EXPIRES);
+    return codes;
+}
+
+type StatementCondition = NonNullable<Parameters<typeof VerificationToken.markedSetStatements>[4]>;
+
+/**
+ * The first recovery codes of someone turning two-factor on, and a builder of the statements that
+ * store them under a condition, for the factor's own write to run in the same atomic batch:
+ * two-factor is never on without its codes, and codes are written only when the factor's write
+ * says this is the factor turning it on. Null when two-factor is already on (codes come with
+ * turning it on, not with every factor).
+ */
+async function firstRecoveryCodes(
+    userId: string,
+    alreadyOn: boolean,
+): Promise<{ codes: string[]; statements: (onlyIf: StatementCondition) => unknown[] } | null> {
+    if (alreadyOn) return null;
+    const { codes, hashes, mark } = await newRecoveryCodes(userId);
+    const statements = (onlyIf: StatementCondition) =>
+        VerificationToken.markedSetStatements(recoveryIdentifier(userId), hashes, mark, RECOVERY_CODE_EXPIRES, onlyIf);
+    return { codes, statements };
+}
+
+/**
+ * Put a consumed recovery code back (its sign-in failed after the code was spent), but only into
+ * the set it came from: `set` is `currentRecoverySet` as read before the code was spent. The check
+ * and the insert are one statement, so a regeneration or a removal since, however the steps fall,
+ * leaves the code spent. A code from a set with no mark stays spent too.
+ */
+export async function restoreRecoveryCode(userId: string, hash: string, set: string | null): Promise<void> {
+    if (!set) return;
+    await VerificationToken.insertIfMarked(recoveryIdentifier(userId), hash, RECOVERY_CODE_EXPIRES, {
+        identifier: recoverySetIdentifier(userId),
+        token: set,
     });
 }
 
@@ -456,7 +556,7 @@ async function factorChanged(
 
 /** Two-factor just turned off: the recovery codes go with it. */
 async function lastFactorRemoved(userId: string): Promise<void> {
-    await VerificationToken.deleteByIdentifier(recoveryIdentifier(userId));
+    await removeRecoveryCodes(userId);
 }
 
 /**
@@ -474,7 +574,7 @@ export async function resetTwoFactor(
     ensureOrmConnection(env);
     const [removedFactors, removedCodes] = await Promise.all([
         Authenticator.removeAllForUser(userId),
-        VerificationToken.deleteByIdentifier(recoveryIdentifier(userId)),
+        removeRecoveryCodes(userId),
     ]);
     await bumpProfileVersion(userId, env, options);
     const removed = removedFactors + removedCodes > 0;
@@ -531,7 +631,8 @@ async function handleFactors(
         const secret = await openTotpSecret(env, state.totp.secret);
         if (secret === null) return fail('Start the setup again.', 409, 'AUTHENTICATOR_UNREADABLE');
         if (await attemptRefused(caller.userId)) return tooManyAttempts();
-        if (!(await acceptTotpCode(state.totp, secret, body.code))) {
+        const step = await acceptTotpCodeStep(state.totp, secret, body.code);
+        if (step === null) {
             return fail(
                 'That code did not match. Check the time on your phone and try the next one.',
                 401,
@@ -539,10 +640,18 @@ async function handleFactors(
             );
         }
         await clearAttempts(caller.userId);
-        // Recovery codes come with two-factor turning on, not with every factor added.
-        const recoveryCodes = state.enabled ? undefined : await issueRecoveryCodes(caller.userId);
+        // The app is confirmed in one batch with the first recovery codes, and only the app as it
+        // was checked: a setup restarted, removed or finished by another code meanwhile is refused
+        // and no code is written. If the batch fails the setup stays pending (the step is spent),
+        // so the next code finishes it.
+        const first = await firstRecoveryCodes(caller.userId, state.enabled);
+        const { confirmed, codesWritten } = await Authenticator.confirmTotp(
+            { id: state.totp.id, userId: caller.userId, secret: state.totp.secret, step },
+            first?.statements,
+        );
+        if (!confirmed) return fail('Start the setup again.', 409, 'NO_PENDING_SETUP');
         await factorChanged(caller.userId, env, options, 'totp', 'added');
-        return jsonResponse({ success: true, ...(recoveryCodes ? { recoveryCodes } : {}) });
+        return jsonResponse({ success: true, ...(first && codesWritten ? { recoveryCodes: first.codes } : {}) });
     }
 
     if (what === 'totp' && method === 'DELETE') {
@@ -604,21 +713,27 @@ async function handleFactors(
         }
         const name =
             typeof body.name === 'string' && body.name.trim() ? body.name.trim().slice(0, PASSKEY_NAME_MAX) : 'Passkey';
-        const row = await Authenticator.addPasskey({
-            userId: caller.userId,
-            name,
-            credentialId: verified.credentialId,
-            publicKey: JSON.stringify(verified.publicKey),
-            algorithm: verified.algorithm,
-            counter: verified.counter,
-            transports: verified.transports,
-        });
-        const recoveryCodes = state.enabled ? undefined : await issueRecoveryCodes(caller.userId);
+        // A first passkey turns two-factor on: it is stored in one batch with the first recovery
+        // codes, so a failure leaves neither. The codes are written only while no other factor is
+        // on, so a factor added meanwhile keeps the codes it came with.
+        const first = await firstRecoveryCodes(caller.userId, state.enabled);
+        const { passkey, codesWritten } = await Authenticator.addPasskeyWith(
+            {
+                userId: caller.userId,
+                name,
+                credentialId: verified.credentialId,
+                publicKey: JSON.stringify(verified.publicKey),
+                algorithm: verified.algorithm,
+                counter: verified.counter,
+                transports: verified.transports,
+            },
+            first?.statements,
+        );
         await factorChanged(caller.userId, env, options, 'passkey', 'added');
         return jsonResponse({
             success: true,
-            passkey: { id: row.id, name: row.name },
-            ...(recoveryCodes ? { recoveryCodes } : {}),
+            passkey: { id: passkey.id, name: passkey.name },
+            ...(first && codesWritten ? { recoveryCodes: first.codes } : {}),
         });
     }
 

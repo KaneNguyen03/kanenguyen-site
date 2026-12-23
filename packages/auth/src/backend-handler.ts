@@ -44,6 +44,7 @@ import {
     resolveSecureCookie,
     resolveSessionCookieName,
     revokeSession,
+    sessionRefusal,
 } from './session-store';
 import {
     announce,
@@ -241,6 +242,12 @@ async function handleCsrf(env: AuthEnv, request: Request): Promise<Response> {
 
 async function handleGetSession(request: Request, env: AuthEnv, options: CreateAuthConfigOptions): Promise<Response> {
     const session = await getSession(request, env, options);
+    // Its refresh failed for now: a null here would read as signed out. 503 is retried by the client.
+    if (!session && sessionRefusal(request) === 'unavailable') {
+        return errorResponse('Security context temporarily unavailable', 503, {
+            code: 'SECURITY_CONTEXT_UNAVAILABLE',
+        });
+    }
     if (session?.user?.id && options.onSession) {
         try {
             await options.onSession({ userId: session.user.id, email: session.user.email ?? null });
@@ -286,14 +293,8 @@ async function handleCredentialsCallback(
     if (!user) {
         return errorResponse('Invalid email or password', 401, { code: 'INVALID_CREDENTIALS' });
     }
-    // The password was right: a failed clear only means the old guesses run out on their own.
-    if (email) {
-        await clearPasswordAttempts(email).catch((error) =>
-            console.warn(
-                JSON.stringify({ event: 'auth_password_attempts_clear_failed', error: redactErrorForLog(error) }),
-            ),
-        );
-    }
+    // The password was right. The clear never throws: a failure is logged inside it.
+    if (email) await clearPasswordAttempts(email);
 
     if (options.requireVerifiedEmail && !user.emailVerified) {
         return errorResponse('Please verify your email before signing in', 401, { code: 'EMAIL_UNVERIFIED' });

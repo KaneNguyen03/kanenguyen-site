@@ -7,11 +7,12 @@ import {
     IconMinimize,
     IconX,
 } from '@tabler/icons-react';
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { createPortal } from 'react-dom';
+import { useEffect, useRef } from 'react';
+import { LightboxDialog, LightboxTitle } from './LightboxDialog';
 import type { MediaViewerItem } from '../types';
 import { formatMediaFileSize, getMediaDisplayTitle } from '../utils';
 import { MediaPreview } from './MediaPreview';
+import { useViewerFullscreen } from './useViewerFullscreen';
 import type { ZoomStartGesture } from './ZoomableImage';
 
 export interface MediaLightboxProps {
@@ -55,8 +56,8 @@ export function MediaLightbox({
     onSelectIndex,
 }: MediaLightboxProps) {
     const currentItem = items[activeIndex] ?? null;
-    const [isFullscreen, setIsFullscreen] = useState(false);
     const mediaContainerRef = useRef<HTMLDivElement>(null);
+    const closeButtonRef = useRef<HTMLButtonElement>(null);
 
     // Pause any <video> inside the media container when navigating or closing.
     useEffect(() => {
@@ -70,39 +71,15 @@ export function MediaLightbox({
         });
     }, [activeIndex, isOpen]);
 
-    // Fullscreen state sync
-    useEffect(() => {
-        const handleFullscreenChange = () => {
-            setIsFullscreen(Boolean(document.fullscreenElement));
-        };
-        document.addEventListener('fullscreenchange', handleFullscreenChange);
-        return () => {
-            document.removeEventListener('fullscreenchange', handleFullscreenChange);
-        };
-    }, []);
-
-    const toggleFullscreen = useCallback(() => {
-        if (document.fullscreenElement) {
-            document.exitFullscreen().catch(() => {});
-        } else {
-            document.documentElement.requestFullscreen().catch(() => {});
-        }
-    }, []);
+    const { isFullscreen, toggleFullscreen } = useViewerFullscreen(isOpen);
 
     useEffect(() => {
         if (!isOpen) {
             return undefined;
         }
 
-        const originalOverflow = document.body.style.overflow;
-        document.body.style.overflow = 'hidden';
-
+        // Escape, focus and the scroll lock belong to LightboxDialog.
         const handleKeyDown = (event: KeyboardEvent) => {
-            if (event.key === 'Escape') {
-                onClose();
-                return;
-            }
-
             if (event.key === 'ArrowLeft' && canGoPrevious) {
                 onPrevious();
                 return;
@@ -116,10 +93,9 @@ export function MediaLightbox({
         window.addEventListener('keydown', handleKeyDown);
 
         return () => {
-            document.body.style.overflow = originalOverflow;
             window.removeEventListener('keydown', handleKeyDown);
         };
-    }, [canGoNext, canGoPrevious, isOpen, onClose, onNext, onPrevious]);
+    }, [canGoNext, canGoPrevious, isOpen, onNext, onPrevious]);
 
     if (!isOpen || typeof document === 'undefined' || !currentItem) {
         return null;
@@ -132,19 +108,28 @@ export function MediaLightbox({
     });
     const dimensions = formatDimensions(currentItem);
 
-    return createPortal(
-        <div className="pointer-events-auto fixed inset-0" style={{ zIndex }} data-medialightbox>
+    return (
+        <LightboxDialog
+            className="pointer-events-auto fixed inset-0"
+            zIndex={zIndex}
+            initialFocusRef={closeButtonRef}
+            onClose={onClose}
+        >
+            {/* A click target for the mouse only: keyboard users close with Escape or the Close button. */}
             <button
                 type="button"
                 className="absolute inset-0 bg-background/90 backdrop-blur-md"
                 onClick={onClose}
-                aria-label="Close media viewer"
+                tabIndex={-1}
+                aria-hidden="true"
             />
 
             <div className="relative flex h-full flex-col text-foreground">
                 <div className="flex items-center justify-between gap-4 border-b border-border/60 px-4 py-3 md:px-6">
                     <div className="min-w-0">
-                        <p className="truncate text-sm font-semibold text-foreground">{title}</p>
+                        <LightboxTitle asChild>
+                            <p className="truncate text-sm font-semibold text-foreground">{title}</p>
+                        </LightboxTitle>
                         <p className="text-[0.6875rem] font-medium uppercase tracking-wide text-muted-foreground">
                             {activeIndex + 1} of {items.length}
                         </p>
@@ -179,6 +164,7 @@ export function MediaLightbox({
                             {isFullscreen ? <IconMinimize className="h-5 w-5" /> : <IconMaximize className="h-5 w-5" />}
                         </button>
                         <button
+                            ref={closeButtonRef}
                             type="button"
                             onClick={onClose}
                             className="inline-flex h-9 w-9 items-center justify-center rounded-full text-muted-foreground transition-colors duration-normal hover:bg-muted/70 hover:text-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
@@ -189,7 +175,12 @@ export function MediaLightbox({
                     </div>
                 </div>
 
-                <div className="relative grid min-h-0 flex-1 grid-cols-1 gap-4 px-4 py-4 md:grid-cols-[minmax(0,1fr)_22rem] md:px-6">
+                {/* The second column belongs to the details panel: without it the media takes the full width. */}
+                <div
+                    className={`relative grid min-h-0 flex-1 grid-cols-1 gap-4 px-4 py-4 md:px-6 ${
+                        showMetadata ? 'md:grid-cols-[minmax(0,1fr)_22rem]' : ''
+                    }`}
+                >
                     <div
                         ref={mediaContainerRef}
                         className="relative flex min-h-0 items-center justify-center overflow-hidden rounded-xl bg-muted/40 p-4 md:p-6"
@@ -319,7 +310,6 @@ export function MediaLightbox({
                     </div>
                 )}
             </div>
-        </div>,
-        document.body,
+        </LightboxDialog>
     );
 }

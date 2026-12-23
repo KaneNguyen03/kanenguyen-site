@@ -3,13 +3,24 @@ import {
     bumpProfileVersion as bumpSessionProfileVersion,
     CreateAuthConfigOptions,
     hashToken,
+    readSessionIdentity,
 } from '@ottabase/auth/backend';
+import { isCredentialsConfigured } from '@ottabase/auth/config';
 import { userKey } from '@ottabase/cf';
 import { PLATFORM_ORG_SENTINEL } from '@ottabase/config';
 import { invalidateCache, invalidateCacheByPrefix } from '@ottabase/cf/kv-cache';
 import { createD1Driver } from '@ottabase/db/drizzle-d1';
 import { registerConnection, SecurityContext } from '@ottabase/ottaorm';
-import { Account, OrganizationMember, UserGroup, UserGroupMember, VerificationToken } from '@ottabase/ottaorm/models';
+import { SYSTEM_ORGANIZATION_ID } from '@ottabase/rbac/admin-guard';
+import {
+    Account,
+    Authenticator,
+    OrganizationMember,
+    User,
+    UserGroup,
+    UserGroupMember,
+    VerificationToken,
+} from '@ottabase/ottaorm/models';
 import { sendTemplatedEmail } from '@ottabase/email';
 import { redactErrorForLog, ServiceError } from '@ottabase/utils/http-errors';
 import { sanitizeInlineHtml, sanitizeUrl } from '@ottabase/utils/sanitize';
@@ -18,7 +29,7 @@ import { events } from '../../ottabase/events';
 import { packages } from '../../ottabase/registry';
 import { SUPPORTED_LANGUAGES } from '../../ottabase/locale';
 import { registerAppEmailTemplates } from '../../src/email/templates';
-import { resolveAppMailer } from './email-provider';
+import { logMailRefused, resolveAppMailer } from './email-provider';
 import { ensurePersonalOrganization } from './user-provisioning';
 import { createSecureToken, isDemoMode } from './utils';
 
@@ -45,7 +56,7 @@ export async function sendDemoWelcomeEmail(env: CloudflareEnv, to: string): Prom
                 : '';
 
         registerAppEmailTemplates();
-        await sendTemplatedEmail(mailer, {
+        const sent = await sendTemplatedEmail(mailer, {
             from,
             to,
             template: 'minimalist',
@@ -58,6 +69,8 @@ ${demoLink}${cta}`,
                 footer: `<p>This is a public demo. Treat what you store here as temporary.</p>`,
             },
         });
+        // The providers report a refusal as { success: false }, not a throw.
+        if (!sent.success) logMailRefused('demo-welcome', sent);
     } catch (error) {
         console.warn(JSON.stringify({ event: 'demo_welcome_email_failed', error: redactErrorForLog(error) }));
     }
@@ -103,19 +116,23 @@ export function getAuthOptions(env: CloudflareEnv): CreateAuthConfigOptions {
         options.sessionMaxAge = maxAge;
     }
 
-    const requireVerified = env.AUTH_REQUIRE_EMAIL_VERIFIED === 'true' || env.AUTH_REQUIRE_EMAIL_VERIFIED === '1';
-    if (requireVerified) {
+    // The two sign-in rules come from the resolved config: the env var where one is set
+    // (AUTH_REQUIRE_EMAIL_VERIFIED, AUTH_DISABLE_CREDENTIALS), else `features.authBehavior` in
+    // ottabase.config.ts. Reading only the env vars left the file's values with no effect. Every
+    // route that asks one of these questions asks it here, so the answers cannot drift.
+    const behavior = getOttabaseConfig(env).features.authBehavior;
+    if (behavior.requireEmailVerified) {
         options.requireVerifiedEmail = true;
     }
-
-    const disableCredentials = env.AUTH_DISABLE_CREDENTIALS === 'true' || env.AUTH_DISABLE_CREDENTIALS === '1';
-    if (disableCredentials) {
+    // `isCredentialsConfigured` is what the login page hides the password form on. It reads the env
+    // var a little more widely ("yes"), so it is asked here too: a hidden form is a refused password.
+    if (behavior.disableCredentials || !isCredentialsConfigured(env as never)) {
         options.disableCredentials = true;
     }
 
     // An app that creates users ahead of an email invite lets Google/GitHub sign them in to that row
     // (`features.authBehavior.oauthClaimsUnclaimedUsers`; off by default).
-    options.oauthClaimsUnclaimedUsers = getOttabaseConfig(env).features.authBehavior.oauthClaimsUnclaimedUsers;
+    options.oauthClaimsUnclaimedUsers = behavior.oauthClaimsUnclaimedUsers;
 
     // Sign-in links through the app's own mailer, so DEMO_MODE holds them like any other mail to a stranger.
     options.mailer = () => resolveAppMailer(env);
@@ -498,6 +515,169 @@ export async function getSecurityContext(
         permissions,
         platformAdmin,
         memberOrganizationIds,
+        memberGroupIds,
+    };
+}
+
+/**
+ * The organizations, of those given, whose two-factor policy holds this person back: the policy's
+ * date has come and they have no second factor.
+ *
+ * A session is asked this about the organization it is ACTIVE in, and is confined there. A route
+ * that acts on another organization, one named in the URL, a query or a row, has to ask about
+ * that one: otherwise an admin of a strict organization keeps running it from their own workspace,
+ * where no policy applies.
+ *
+ * The policy is asked with the sign-in method of the session on this request, read from its
+ * cookie: the same value the session check used, so the two never disagree about the active
+ * organization, and a policy that exempts a way of signing in (single sign-on) exempts it here
+ * too. A request with no session of this user's (a token caller) asks with null, the strictest
+ * answer a policy gives. With no policy this is one in-memory call per organization. A failed
+ * lookup is a 503, never "no policy".
+ */
+export async function organizationsHoldingBack(
+    env: CloudflareEnv,
+    request: Request,
+    userId: string,
+    organizationIds: readonly string[],
+): Promise<Set<string>> {
+    const held = new Set<string>();
+    try {
+        const identity = await readSessionIdentity(request, env as never);
+        const signInMethod = identity?.userId === userId ? identity.signInMethod : null;
+        const now = Date.now();
+        // One policy question per organization, asked together: a route may name several.
+        const ids = [...new Set(organizationIds)];
+        const answers = await Promise.all(
+            ids.map((organizationId) =>
+                packages.secondFactorRequiredFrom(env, { userId, organizationId, signInMethod }),
+            ),
+        );
+        const due = ids.filter((_, i) => typeof answers[i] === 'number' && now >= (answers[i] as number));
+        if (due.length > 0 && !(await Authenticator.hasTwoFactor(userId))) {
+            for (const organizationId of due) held.add(organizationId);
+        }
+    } catch (error) {
+        throw new SecurityContextUnavailableError('organization', error);
+    }
+    return held;
+}
+
+/** Whether one organization's two-factor policy holds this person back. See `organizationsHoldingBack`. */
+export async function secondFactorHeldBack(
+    env: CloudflareEnv,
+    request: Request,
+    userId: string,
+    organizationId: string,
+): Promise<boolean> {
+    return (await organizationsHoldingBack(env, request, userId, [organizationId])).has(organizationId);
+}
+
+/**
+ * The security context of a token holder (an agent's API key, the in-app assistant): one user
+ * acting in the one organization the token names, nothing a request header can widen.
+ *
+ * Unlike a session it leaves system-scoped grants out entirely: no `platformAdmin`, no `*:*`
+ * from a platform role, and `memberOrganizationIds` is that organization alone, so RLS never
+ * reaches the user's other tenants. A platform owner's token is an ordinary member's.
+ *
+ * Null when the user is gone, is held back by the organization's two-factor policy (as their
+ * session would be), or is no longer an active member of that organization (the membership
+ * list is the same cached lookup a session uses, so a removal takes effect when the member
+ * routes invalidate it, and within its TTL otherwise). Throws `SecurityContextUnavailableError`
+ * when membership cannot be resolved: a 503, never "no restrictions".
+ */
+export async function securityContextFor(
+    principal: { userId: string; organizationId: string },
+    env: CloudflareEnv,
+): Promise<SecurityContext | null> {
+    const { userId, organizationId } = principal;
+    // Platform authority is never delegated: its grants live in 'system', so a token never acts there.
+    if (organizationId === SYSTEM_ORGANIZATION_ID) return null;
+    let memberships: string[];
+    try {
+        memberships = await cachedMembershipLookup(env.OBCF_KV, userKey('auth', userId, 'member-orgs'), () =>
+            OrganizationMember.organizationIdsForUser(userId),
+        );
+    } catch (error) {
+        throw new SecurityContextUnavailableError('organization', error);
+    }
+    if (!memberships.includes(organizationId)) return null;
+
+    let user: User | null;
+    try {
+        user = await User.find(userId);
+    } catch (error) {
+        // A failed lookup is a 503, never "no such user": the docstring's promise.
+        throw new SecurityContextUnavailableError('organization', error);
+    }
+    if (!user) return null;
+
+    // An organization's two-factor policy confines a token holder: once its date has come, a
+    // person without a second factor is confined in the app, and a key or a connection they made
+    // earlier must not go on working around that. With no policy (no package sets one) this is
+    // one in-memory call. A failed lookup is a 503, never "no policy".
+    //
+    // A token has no sign-in of its own, so the question asked is whether ANY way this person
+    // signs in would give them an unconfined session: a second factor of their own, or a linked
+    // account the policy exempts. That union is LOOSER than one session: a member of an SSO
+    // organization keeps their keys through the exemption even though their password session is
+    // confined (stamping the minting session's sign-in method on the key would close that).
+    // Linked accounts are matched by their stored `provider`. SSO links store the sign-in method
+    // itself (`sso:<connectionId>`), so the Pro exemption matches; an OAuth link stores the bare
+    // provider (`google`) while its sessions say `oauth:google`, so a policy written for OAuth
+    // sign-ins never exempts a token. That mismatch fails closed and stays: do not "fix" it by
+    // mapping, it would widen the union above. `due(null)` must be the strictest answer a policy
+    // gives: the kernel hook documents that contract.
+    let confined = false;
+    try {
+        const due = async (signInMethod: string | null) => {
+            const from = await packages.secondFactorRequiredFrom(env, { userId, organizationId, signInMethod });
+            return typeof from === 'number' && Date.now() >= from;
+        };
+        if ((await due(null)) && !(await Authenticator.hasTwoFactor(userId))) {
+            const providers = (await Account.forUser(userId)).map((account) => String(account.get('provider') ?? ''));
+            const exempt = await Promise.all(providers.filter(Boolean).map(async (provider) => !(await due(provider))));
+            confined = !exempt.some(Boolean);
+        }
+    } catch (error) {
+        throw new SecurityContextUnavailableError('organization', error);
+    }
+    if (confined) return null;
+
+    // The organization's grants only, read the way a session reads them (packages/auth
+    // session-store.ts: role names for RLS `requiredRoles`, each role's permissions), minus the
+    // system-scope roles a session adds.
+    const roleNames = new Set<string>();
+    const permissions = new Set<string>();
+    try {
+        for (const role of await user.roles({ organizationId })) {
+            roleNames.add(String(role.get('name')));
+            for (const permission of role.getPermissions()) permissions.add(permission);
+        }
+    } catch (error) {
+        throw new SecurityContextUnavailableError('organization', error);
+    }
+
+    let memberGroupIds: string[];
+    try {
+        memberGroupIds = await cachedMembershipLookup(
+            env.OBCF_KV,
+            userKey('auth', userId, 'member-groups', organizationId),
+            () => UserGroup.groupIdsForUser(userId, organizationId),
+        );
+    } catch (error) {
+        throw new SecurityContextUnavailableError('group', error);
+    }
+
+    return {
+        userId,
+        organizationId,
+        appId: getOttabaseConfig(env).appId || 'web',
+        roles: [...roleNames],
+        permissions: [...permissions],
+        platformAdmin: false,
+        memberOrganizationIds: [organizationId],
         memberGroupIds,
     };
 }

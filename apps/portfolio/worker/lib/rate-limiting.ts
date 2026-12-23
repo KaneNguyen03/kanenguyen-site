@@ -142,18 +142,32 @@ export async function enforceUploadRateLimit(
     env: CloudflareEnv,
     userId: string,
 ): Promise<Response | null> {
-    const limiter = env.OBCF_RATE_LIMITER_UPLOADS;
+    return enforceOwnRateLimit(
+        env,
+        'OBCF_RATE_LIMITER_UPLOADS',
+        `files:upload:${userId}`,
+        UPLOAD_RATE_LIMIT_PER_MINUTE,
+    );
+}
+
+/** A limiter with a binding of its own: production refuses without it, elsewhere KV counts at the same rate. */
+async function enforceOwnRateLimit(
+    env: CloudflareEnv,
+    binding: 'OBCF_RATE_LIMITER_UPLOADS',
+    key: string,
+    perMinute: number,
+): Promise<Response | null> {
+    const limiter = env[binding] as RateLimit | undefined;
     if (!limiter && env.ENVIRONMENT === 'production') {
-        return errorResponse('Upload rate limiter not configured', 500, {
-            hint: 'Bind OBCF_RATE_LIMITER_UPLOADS in wrangler.jsonc',
+        return errorResponse('Rate limiter not configured', 500, {
+            hint: `Bind ${binding} in wrangler.jsonc`,
             code: 'CONFIG_ERROR',
         });
     }
-    const key = `files:upload:${userId}`;
-    const rateLimitData = await getRateLimitData(env, key, limiter, UPLOAD_RATE_LIMIT_PER_MINUTE);
+    const rateLimitData = await getRateLimitData(env, key, limiter, perMinute);
     if (!rateLimitData) {
         return errorResponse('Rate limiter not available', 500, {
-            hint: 'Enable OBCF_RATE_LIMITER_UPLOADS or OBCF_KV for rate limiting',
+            hint: `Enable ${binding} or OBCF_KV for rate limiting`,
             code: 'CONFIG_ERROR',
         });
     }
