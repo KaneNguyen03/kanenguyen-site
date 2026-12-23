@@ -92,6 +92,22 @@ describe("the blog list's pages", () => {
         expect(screen.queryByRole('alert')).toBeNull();
     });
 
+    it('takes the failure line away after a good retry, while a page is still left', async () => {
+        vi.mocked(fetch)
+            .mockResolvedValueOnce(page(posts(1, 50), 1, 3))
+            .mockResolvedValueOnce(new Response('{}', { status: 500 }))
+            .mockResolvedValueOnce(page([post(51)], 2, 3));
+        renderList();
+        const more = await screen.findByRole('button', { name: 'More posts' });
+
+        fireEvent.click(more);
+        expect(await screen.findByRole('alert')).toHaveTextContent(/next posts could not be loaded/i);
+        fireEvent.click(more);
+        expect(await screen.findByText('Post 51', { selector: 'h2' })).toBeInTheDocument();
+        expect(screen.getByRole('button', { name: 'More posts' })).toBe(more);
+        expect(screen.queryByRole('alert')).toBeNull();
+    });
+
     it('shows each post once, keeps protected posts out, and offers the tags of every page loaded', async () => {
         vi.mocked(fetch)
             .mockResolvedValueOnce(page([...posts(1, 49), post(50, { tags: [{ name: 'first' }] })], 1, 2))
