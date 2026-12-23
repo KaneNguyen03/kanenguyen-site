@@ -1,0 +1,44 @@
+import { handleBlogPostBySlug } from '../routes/blog';
+
+const BLOG_PATH = /^(\/vi)?\/blog(?:\/([^/]+))?$/i;
+
+const VI_LIST_DESCRIPTION = 'Ghi chú, phân tích chuyên sâu và các quyết định kiến trúc của Kha (Kane) Nguyen.';
+
+export const isBlogPath = (pathname: string): boolean => BLOG_PATH.test(pathname);
+
+export async function notFoundPage(request: Request, env: CloudflareEnv): Promise<Response> {
+    const notFound = await env.OBCF_ASSETS.fetch(new URL('/404', request.url));
+    return new Response(notFound.body, { status: 404, headers: notFound.headers });
+}
+
+async function publishedIn(language: string, segment: string, request: Request, env: CloudflareEnv): Promise<boolean> {
+    let slug: string;
+    try {
+        slug = decodeURIComponent(segment);
+    } catch {
+        return false;
+    }
+    const url = new URL(`/api/blog/posts/by-slug/${encodeURIComponent(slug)}?lang=${language}`, request.url);
+    const response = await handleBlogPostBySlug({ request: new Request(url), env, url }, slug);
+    if (!response.ok) return false;
+    const post = (await response.json()) as { language?: unknown };
+    return post.language === language;
+}
+
+export async function blogDocument(pathname: string, request: Request, env: CloudflareEnv): Promise<Response> {
+    const [, vi, segment] = BLOG_PATH.exec(pathname) ?? [];
+    const language = vi ? 'vi' : 'en';
+    if (segment) {
+        if (!(await publishedIn(language, segment, request, env))) return notFoundPage(request, env);
+        return env.OBCF_ASSETS.fetch(new URL('/blog-post', request.url));
+    }
+    const list = await env.OBCF_ASSETS.fetch(new URL('/blog', request.url));
+    if (!vi || !list.ok) return list;
+    const html = (await list.text())
+        .replace(/(<meta (?:name|property)="(?:og:|twitter:)?description" content=")[^"]*/g, `$1${VI_LIST_DESCRIPTION}`)
+        .replaceAll('https://kanenguyen.com/blog"', 'https://kanenguyen.com/vi/blog"');
+    const headers = new Headers(list.headers);
+    headers.delete('Content-Length');
+    headers.delete('ETag');
+    return new Response(html, { status: list.status, headers });
+}
