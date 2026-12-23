@@ -466,8 +466,8 @@ export function createGallery(options: GalleryOptions): GalleryHandle | null {
 			step(0);
 			render();
 			wake();
-			requestAnimationFrame(() => options.onReady());
-		}, options.onContextLost);
+			requestAnimationFrame(() => !disposed && options.onReady());
+		}, () => !disposed && options.onContextLost());
 	}
 	if (total === 0) whenLoaded();
 

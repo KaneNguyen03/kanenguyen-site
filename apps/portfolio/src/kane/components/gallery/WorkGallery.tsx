@@ -101,6 +101,7 @@ const WorkGallery = ({ items, renderText }: WorkGalleryProps) => {
 								progress: progressRef.current,
 								onReady: () => !cancelled && setState("live"),
 								onContextLost: () => {
+									cancelled = true;
 									teardown();
 									setState("still");
 								},
