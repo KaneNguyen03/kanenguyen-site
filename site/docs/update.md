@@ -17,8 +17,10 @@ deployed or sent to Cloudflare.
 - **Ledger:** [`OTTABASE_LOCAL.md`](../../OTTABASE_LOCAL.md). Its `owned` rows are paths an update lists and never
   writes. A `patch` row is a recorded change inside an upstream file, with the marker `ottabase-local: <id>` at each
   place ([rules](rules.md#upstream-files-and-site-files)). `node site/update/check.mjs` fails when a `patch` row has no
-  marker left (lost), when a marker has no row (unrecorded), or when a row is malformed; `site-ledger.yml` runs it on
-  every pull request. It does not notice a path missing from the ledger.
+  marker left (lost), when a marker has no row (unrecorded), or when a row with a backticked id is malformed;
+  `site-ledger.yml` runs it on every pull request. It does not notice a path missing from the ledger, and it reads a
+  row whose id lost its backticks as prose. So the `ledger` job does not guard the `owned` rows: with one removed,
+  `check.mjs` still exits 0.
 - **The update** is what upstream changed from the base to the new commit, applied file by file on top of this
   repository, with a three-way fallback. Never `git merge` upstream, and never make a file "match" upstream's newest:
   without the base, a site change and an upstream change look the same.
@@ -66,8 +68,12 @@ Make the list before applying anything:
   isolation: each one lands, by hand where it falls in a file the site changed. Security fixes go first: when the gap is
   large, land them in an update of their own.
 - **Breaking:** renamed packages, removed exports, changed config shapes, a new `packageManager` or Node version.
-- **Manual steps:** new bindings, variables or secrets, `ottaorm/init`, Cloudflare settings. These go in the pull
-  request for Kane, never done from a worktree.
+- **Manual steps:** new bindings, variables or secrets, and Cloudflare settings. These go in the pull request for Kane,
+  never done from a worktree.
+- **Schema:** here the schema goes in as SQL from outside the Worker (entry 4, F10), never by the Worker's own
+  `ottaorm/init`. An update that changes the framework's schema writes `apps/portfolio/db/init.sql` again
+  ([database](database.md#writing-dbinitsql-again)), and production moves by
+  [the migration](database.md#a-migration), which is Kane's to run.
 
 A gap with a breaking release in the middle is taken in steps, one per breaking release.
 
@@ -94,19 +100,24 @@ It prints six counts and writes six lists in `.upstream/run/ottabase/`. Work the
   - `packages/**` and root tooling are upstream's: take upstream's side, then re-apply a recorded `patch` with its
     marker.
   - `README.md`, `CHANGELOG.md`, `docs/`: keep both sides. The `## Docs` line that links `site/docs/` stays.
+
+  A file with a conflict also took upstream's other hunks, applied cleanly: read its whole diff, not only the markers.
+  In the rehearsal of 23 Dec 2026, `apps/portfolio/wrangler.jsonc` took two rate-limiter bindings for packages the app
+  does not install, outside its one conflict.
 - **clean:** applied. Read the diff of everything under `apps/portfolio/`: new files that belong to a package the app
   does not install arrive here too (the rehearsal of 23 Dec 2026 found `ottabase/packages/mcp.ts` and its tests), and
   are removed.
-- **failed:** the file no longer matches upstream's old version, mostly because the blog preset removed it. A removed
-  file stays removed, unless the change is a security fix.
+- **failed:** upstream's change could not be applied, and the file is as it was. Either the file is gone here, mostly
+  because the blog preset removed it: it stays removed, unless the change is a security fix. Or the site changed a file
+  that upstream deletes or rewrites: read upstream's change and port its intent into the site's file by hand.
 - **skipped:** files of an app this repository does not have. A renamed app missing from `apps` lands here.
 - **generated:** `pnpm-lock.yaml` is never patched. It is made again by `HUSKY=0 pnpm install`, in its own commit with a
   `Generated-by` trailer ([rules](rules.md#size)). `llms.txt` and `llms-full.txt` are copied from `$NEW`
   (`git -C .upstream/ottabase show $NEW:llms.txt > llms.txt`).
 
-Then search the site's code for every name a breaking entry renamed or removed. Upstream's template changes under
-`packages/*/app/` reach the app's copies only by hand: for each installed package, compare the app's copy with the old
-template, and take the new one where the copy was never edited.
+Then search the site's code for every name a breaking entry renamed or removed. Upstream's procedure also has a step
+for template copies under `packages/*/app/`. It has nothing to act on here: no package has that folder at `ff3bd080`
+or at `ac45abba`.
 
 ## 4. Check
 
@@ -114,8 +125,13 @@ The gates are the `portfolio` job's steps (`.github/workflows/site-ci.yml`), wit
 `node site/update/check.mjs` last. A test is never weakened or skipped to pass. A failure that is upstream's own (it
 fails in `.upstream/ottabase` too) is named in the pull request, unfixed.
 
-CI installs the pnpm named by `packageManager` and the Node named by `.nvmrc`, so an update that moves either moves CI
-with it. A change to `.github/workflows/site-*.yml` is the site's own, in its own entry.
+The schema: `db/init.sql` is written again on the update's branch, as [database](database.md#writing-dbinitsql-again)
+says. If it changes, it is committed as that page says, and the pull request lists
+[the migration](database.md#a-migration) for Kane.
+
+The `portfolio` job installs the pnpm named by `packageManager` and the Node named by `.nvmrc`, so an update that moves
+either moves that job with it. The `ledger` job runs on the runner's own Node. A change to
+`.github/workflows/site-*.yml` is the site's own, in its own entry.
 
 Then the regression map, with the commit before the update:
 
