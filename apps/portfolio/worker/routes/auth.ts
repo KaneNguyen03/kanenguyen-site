@@ -37,6 +37,7 @@ import {
     resolveMailer,
     sendDemoWelcomeEmail,
 } from '../lib/auth-utils';
+import { logMailRefused } from '../lib/email-provider';
 import { enforceRateLimit } from '../lib/rate-limiting';
 import { guardPublicForm, requireHuman } from '../lib/turnstile';
 import { provisionDefaultOrganizationForUser, signupRoleFallbacks } from '../lib/user-provisioning';
@@ -94,6 +95,8 @@ export function handleAuthConfig(context: AuthRouteContext): Response {
     const response = jsonResponse(
         {
             ...config,
+            // The password form follows the same answer as the routes behind it (env var, else config file).
+            showCredentials: config.showCredentials && getAuthOptions(env).disableCredentials !== true,
             authSecretConfigured: !!env.AUTH_SECRET,
             // A domain over https, or localhost: browsers refuse passkeys at an IP address.
             passkeys: passkeysAvailable(env as any),
@@ -141,19 +144,7 @@ export async function handleVerifyEmailResend(context: AuthRouteContext): Promis
         );
     }
 
-    if (await isMailCoolingDown(env, 'verify-resend', email)) {
-        return withAuthCors(jsonResponse({ success: true, sent: true }));
-    }
-
-    const user = await User.first({ email });
-    if (!user) {
-        return withAuthCors(jsonResponse({ success: true, sent: true }));
-    }
-
-    if (user.get('emailVerified')) {
-        return withAuthCors(jsonResponse({ success: true, alreadyVerified: true }));
-    }
-
+    // The mail check comes before the address is looked up, so every valid address gets the same answer.
     const { mailer, from } = await resolveMailer(env);
     if (!mailer) {
         return withAuthCors(
@@ -161,6 +152,18 @@ export async function handleVerifyEmailResend(context: AuthRouteContext): Promis
                 code: 'CONFIG_ERROR',
             }),
         );
+    }
+
+    if (await isMailCoolingDown(env, 'verify-resend', email)) {
+        return withAuthCors(jsonResponse({ success: true, sent: true }));
+    }
+
+    // Nothing to send for an unknown or verified address, but the cooldown starts all the same, so
+    // a repeat takes the same short path whatever the address.
+    const user = await User.first({ email });
+    if (!user || user.get('emailVerified')) {
+        await startMailCooldown(env, 'verify-resend', email);
+        return withAuthCors(jsonResponse({ success: true, sent: true }));
     }
 
     registerAppEmailTemplates();
@@ -172,7 +175,7 @@ export async function handleVerifyEmailResend(context: AuthRouteContext): Promis
     verifyUrl.searchParams.set('token', token);
     verifyUrl.searchParams.set('email', email);
 
-    await sendTemplatedEmail(mailer, {
+    const sent = await sendTemplatedEmail(mailer, {
         from,
         to: email,
         template: 'minimalist',
@@ -186,6 +189,8 @@ export async function handleVerifyEmailResend(context: AuthRouteContext): Promis
             footer: `<p>For security, this link expires in 24 hours.</p>`,
         },
     });
+    // Logged only: the answer and the cooldown stay the same for every address (no enumeration).
+    if (!sent.success) logMailRefused('verify-resend', sent);
     await startMailCooldown(env, 'verify-resend', email);
 
     return withAuthCors(jsonResponse({ success: true, sent: true }));
@@ -289,15 +294,7 @@ export async function handlePasswordResetRequest(context: AuthRouteContext): Pro
         );
     }
 
-    if (await isMailCoolingDown(env, 'password-reset', email)) {
-        return withAuthCors(jsonResponse({ success: true, sent: true }));
-    }
-
-    const user = await User.first({ email });
-    if (!user) {
-        return withAuthCors(jsonResponse({ success: true, sent: true }));
-    }
-
+    // The mail check comes before the address is looked up, so every valid address gets the same answer.
     const { mailer, from } = await resolveMailer(env);
     if (!mailer) {
         return withAuthCors(
@@ -305,6 +302,18 @@ export async function handlePasswordResetRequest(context: AuthRouteContext): Pro
                 code: 'CONFIG_ERROR',
             }),
         );
+    }
+
+    if (await isMailCoolingDown(env, 'password-reset', email)) {
+        return withAuthCors(jsonResponse({ success: true, sent: true }));
+    }
+
+    // Nothing to send for an unknown address, but the cooldown starts all the same, so a repeat
+    // takes the same short path whatever the address.
+    const user = await User.first({ email });
+    if (!user) {
+        await startMailCooldown(env, 'password-reset', email);
+        return withAuthCors(jsonResponse({ success: true, sent: true }));
     }
 
     registerAppEmailTemplates();
@@ -316,7 +325,7 @@ export async function handlePasswordResetRequest(context: AuthRouteContext): Pro
     resetUrl.searchParams.set('token', token);
     resetUrl.searchParams.set('email', email);
 
-    await sendTemplatedEmail(mailer, {
+    const sent = await sendTemplatedEmail(mailer, {
         from,
         to: email,
         template: 'minimalist',
@@ -330,6 +339,8 @@ export async function handlePasswordResetRequest(context: AuthRouteContext): Pro
             footer: `<p>This link expires in 60 minutes.</p>`,
         },
     });
+    // Logged only: the answer and the cooldown stay the same for every address (no enumeration).
+    if (!sent.success) logMailRefused('password-reset', sent);
     await startMailCooldown(env, 'password-reset', email);
 
     return withAuthCors(jsonResponse({ success: true, sent: true }));
@@ -429,9 +440,9 @@ export async function handlePasswordResetConfirm(context: AuthRouteContext): Pro
         );
     }
 
-    // Wrong guesses may have locked sign-in: the new password must work now. The reset itself is
-    // done, so a failure here only means waiting out the window.
-    await clearPasswordAttempts(email).catch((error) => logAuthFailure('auth_password_attempts_clear_failed', error));
+    // Wrong guesses may have locked sign-in: the new password must work now. The clear never
+    // throws; a failure is logged inside it and only means waiting out the window.
+    await clearPasswordAttempts(email);
 
     return withAuthCors(jsonResponse({ success: true }));
 }
@@ -517,6 +528,7 @@ export async function handlePasswordChange(context: AuthRouteContext): Promise<R
             }),
         );
     }
+    // Never throws, as at the reset: a failed clear is logged and the change goes on.
     await clearPasswordAttempts(userId, 'change');
 
     const isSamePassword = await verifyPassword(newPassword, existingHash);
@@ -713,7 +725,9 @@ export async function handleAuthRegister(context: AuthRouteContext): Promise<Res
         );
     }
 
-    if (env.AUTH_DISABLE_CREDENTIALS === 'true' || env.AUTH_DISABLE_CREDENTIALS === '1') {
+    // The same two answers the sign-in routes get: the env var where set, else the config file.
+    const authOptions = getAuthOptions(env);
+    if (authOptions.disableCredentials === true) {
         return withAuthCors(
             errorResponse('Credentials registration is disabled', 403, {
                 code: 'CREDENTIALS_DISABLED',
@@ -853,7 +867,7 @@ export async function handleAuthRegister(context: AuthRouteContext): Promise<Res
         });
 
 
-        const requireVerified = env.AUTH_REQUIRE_EMAIL_VERIFIED === 'true' || env.AUTH_REQUIRE_EMAIL_VERIFIED === '1';
+        const requireVerified = authOptions.requireVerifiedEmail === true;
         let verificationSent = false;
 
         if (requireVerified) {
@@ -875,7 +889,7 @@ export async function handleAuthRegister(context: AuthRouteContext): Promise<Res
             verifyUrl.searchParams.set('token', token);
             verifyUrl.searchParams.set('email', email);
 
-            await sendTemplatedEmail(mailer, {
+            const sent = await sendTemplatedEmail(mailer, {
                 from,
                 to: email,
                 template: 'minimalist',
@@ -889,7 +903,9 @@ export async function handleAuthRegister(context: AuthRouteContext): Promise<Res
                     footer: `<p>This link expires in 24 hours.</p>`,
                 },
             });
-            verificationSent = true;
+            // The page says the mail went out only when it did (it offers a resend otherwise).
+            verificationSent = sent.success;
+            if (!sent.success) logMailRefused('verify-signup', sent);
         } else {
             // Public demo: the verification mail doubles as the welcome when one is required.
             await sendDemoWelcomeEmail(env, email);
@@ -912,8 +928,7 @@ export async function handleAuthRegister(context: AuthRouteContext): Promise<Res
                 env as any,
                 request,
                 getAuthOptions(env),
-                // A brand-new account has no factor yet: nothing to read.
-                { signInMethod: 'register', twoFactorEnabled: false },
+                { signInMethod: 'register' },
             );
             if (!signedIn) {
                 // The account and its workspace stand; only the session is missing, and signing in retries it.

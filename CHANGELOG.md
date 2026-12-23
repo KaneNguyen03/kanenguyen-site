@@ -9,6 +9,73 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added (Unreleased)
 
+- **Comments can be checked before they go live.** A signed-in member's comment used to publish at once, with no check;
+  only a guest's waited. `configureComments({ moderator })` (`@ottabase/comments/moderation`) registers a function
+  `Comment.create()` asks about every comment that would start `active`: a hold starts it `pending` in the moderation
+  queue, like a guest's. A moderator can only make a comment wait, and one that throws, times out or has no opinion
+  changes nothing. `createDecisionModerator` builds one over a decision model with `spam` and `abuse` questions, to
+  which a host adds its own (a spoiler rule) and its own context. otta-web ships it over Cloudflare's Clef 2 in
+  `worker/lib/comment-moderation.ts`, **off by default**: `COMMENTS_AI_MODERATION=true` turns it on, inside a budget of
+  `COMMENTS_AI_MODERATION_PER_MINUTE` calls across the app (default 30) kept in KV; past the budget the model is not
+  called and members' comments wait for a person until the next minute, and without KV it does not run. Not yet run
+  against the live model.
+- **`AiClient.decide()` in `@ottabase/cf/ai`.** Ask a Workers AI decision model (Clef 2 by default) up to 64 yes/no,
+  pick-one or score questions about one piece of content and get a probability per answer. For moderation, routing,
+  tagging and scoring; it writes no text, so it is not an `@ottabase/ottaai` task model.
+- **Agent access: `@ottabase/mcp`.** An app's records as tools for AI agents. `/api/mcp` is a remote MCP server
+  (stateless, the official SDK, modern and legacy revisions): Claude Code, Cursor or a script connects with a personal
+  API key and acts as that person inside the organization the key was issued in, with their permissions there, RLS,
+  every rule of the CRUD route (publish gate, plan and status strip, taxonomy gate) and an `agent:<tool>` audit row per
+  call. Tools: `list_models`, `describe_model`, `query_records`, `get_record`, and, for a key with the write scope on a
+  model that allows it, `create_record`, `update_record`, `delete_record` and `run_action` (a model's `adminActions`,
+  with `permission` and `when` checked again). Agent keys carry their own scopes, `agent:read` and `agent:write`: a key
+  minted for something else (`read`, `write`, `*`) is refused, so agent access is always a deliberate grant. What
+  reaches an agent is one list, `agentModels` in `ottabase/packages/mcp.ts` (otta-web: posts read only with two row
+  actions, todos read and write, declared `personal` because its rows are user-scoped; the wiring test refuses a
+  user-scoped model without that declaration). The same key works on `/api/ottaorm/*` for those models, described by
+  `GET /api/openapi.json`, and a keyed REST call writes an `agent:rest:<method>` audit row from the path alone. Platform
+  authority is never delegated: a key carries only its organization's grants, never `system`, so a platform owner's key
+  sees what a member sees. A filter, sort, search or unique lookup on a field the model does not describe is refused, so
+  hidden columns cannot be probed. Read-only mode refuses an agent's writes per call and keeps reads going. One call per
+  request: a JSON-RPC batch is refused, so the per-key limit counts every tool call. An organization's two-factor policy
+  holds a key or token as it holds a session. The profile gains an **Agent access** card (create a read-only key, copy
+  the Claude Code and Cursor setup, revoke). Kept by the `saas` preset; `otta strip mcp` takes it all.
+- **"Connect" for agents: `@ottabase/oauth-server`.** An OAuth 2.1 authorization server for the app's MCP route, so
+  Claude, ChatGPT and Cursor connect from the server URL without a pasted key. `/api/mcp`'s 401 names it (RFC 9728);
+  clients identify themselves with a Client ID Metadata Document or register (RFC 7591); the person agrees on the app's
+  consent page at `/oauth/authorize` and picks the organization; the client gets an access token (`oat_`, one hour) that
+  resolves exactly like a personal key (same membership check, same grant, same limiter, same audit with the client's
+  id), and a refresh token that rotates on every use (a reused one revokes the whole grant; a replayed code does too,
+  but only after PKCE proves the caller once held the verifier, so a stranger's replay cannot revoke the rightful
+  holder's grant). The server's required scopes (`requiredScopes`, default the default scopes) are in every grant and
+  shown locked on consent, so a connected agent can always at least read. PKCE S256 only, exact redirect matching
+  (loopback ports aside), tokens and codes stored only as hashes, codes single-use and bound to client, redirect,
+  challenge, scopes, resource, person and organization. A request the server refuses is shown on the consent page with a
+  button back to the client, never followed on load (anyone can register a client, so that would be an open redirect),
+  and the page cannot be framed. The profile gains **Connected apps** (disconnect revokes every token of that app).
+  Read-only mode issues no tokens; issued ones read until they expire. Kept by the `saas` preset. Also: `/api/mcp` and
+  the OAuth wire endpoints now answer their own CORS preflight, so browser-based MCP clients reach them (the app's
+  `/api` preflight used to answer for them, with its restricted origins).
+- **The in-app assistant: `POST /api/ai/assistant`.** One question, answered by the model through the same agent tools,
+  read only, as the signed-in person in their current organization (a new `agent` AI task declaring the `tools`
+  capability). The tool loop and the provider's replay copies stay on the server. Three questions a minute per person,
+  counted by a rate limit binding of its own (`OBCF_RATE_LIMITER_ASSISTANT`, in every env block, required in production:
+  each question is up to six model calls on what may be the platform's key). A reply that was cut off or came back empty
+  is an error, not an answer, and a store failure inside a tool ends the question as that failure, never as a
+  model-written apology. The AI demo page has an Assistant tab.
+- **Tool calling in `@ottabase/ottaai`.** `tools` and `toolChoice` on a call, tool calls and `finishReason` on the
+  result, and `runWithTools({ complete, messages, tools, execute })` for the loop, bounded in steps, in tool calls per
+  reply and in the tool output it sends back, with the tokens of every step added up in `usage`; the last allowed call
+  is sent with `toolChoice: 'none'`, so the model spends it answering instead of asking for tools that will not run.
+  Wired for OpenAI, Groq, Mistral, Azure, Anthropic and Google AI Studio (verified against each provider's docs, not yet
+  against live keys); refused with `CAPABILITY_UNMET` on routes without tool support. A task must declare
+  `requiredCapabilities: ['tools']`.
+- **`fieldsToJsonSchema` in `@ottabase/ottaorm`.** A model's fields as JSON Schema for reads, creates and updates: casts
+  first, nullable columns allow `null`, hidden and password fields never, and the write schemas leave out what the
+  server or RLS stamps.
+- **API keys get their own rate limiter.** `OBCF_RATE_LIMITER_API_KEYS`, 120 a minute per key, in every env block of
+  `wrangler.jsonc` (an agent sends one request per tool call; the shared limiter's 10 ended a session in seconds).
+  Required in production, like the uploads limiter.
 - **`otta add` prints a package's note.** An `ottabase` descriptor may carry `note`: one line printed under the plan
   when `otta add` wires the package, for something to know before going on (Tower uses it: one Tower watches every app).
   Not printed once the package is already wired.
@@ -80,6 +147,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   Crypto only, no new dependency in the package. One table, `authenticators` (core, denied to generic CRUD, one
   authenticator app per person); TOTP secrets sealed under `AUTH_FACTOR_KEY` (else `AUTH_SECRET`; rotating it breaks
   authenticator apps, which then answer `AUTHENTICATOR_UNREADABLE` and leave recovery codes and passkeys working).
+  **Upgrading: run init straight after the deploy** (`POST /api/ottaorm/init` with `MIGRATION_SECRET`): every password,
+  magic-link and OAuth sign-in looks at `authenticators`, so nobody can sign in until the table exists (an admin whose
+  session is already open can still reach Admin > Migrations). A database set up before 2026-10-13 still holds an older,
+  empty `authenticators` table from the Auth.js adapter: init then reports `success: false`, sign-in works, and
+  two-factor and passkeys answer 500. Run `DROP TABLE authenticators` on the database, then init again. Allowing
+  destructive changes instead rebuilds every table whose columns drifted, not only this one, and drops the columns it
+  rebuilds without: use it only if the plain init's "Detected removed columns" lines name `authenticators` alone.
   Guesses are limited race-free in D1: five per pending sign-in, thirty an hour per account; a passkey is never blocked.
   Changing a factor needs a sign-in under fifteen minutes old, measured from the session's `authAt`, which a password
   change does not refresh. Every failure answers a stable `code`. otta-web gets `/login/two-factor`, and `/security`
@@ -477,6 +551,79 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Security (Unreleased)
 
+- **The audit log shows a member only their own rows in an organization they do not run.** `GET /api/audit/logs` gave a
+  caller who passed the admin guard every row of every organization they were an active member of, whatever their role
+  there, and everyone passes that guard as the owner of their own workspace. So a plain member of an organization could
+  read all of its audit rows: who did what, with email, IP address and user agent. Full rows now need an owner or admin
+  membership of that organization; a plain member gets only the rows they made themselves, as a caller who is no admin
+  anywhere already did.
+- **Only the author and moderators can see a pending or hidden comment.** Reading one was already blocked, but reacting
+  to one still returned its text. Now everyone else gets "Comment not found", whether they read it, react to it or edit
+  it, and they cannot reply to it. Comments accept only the six reactions in `DEFAULT_REACTIONS`, and a deleted comment
+  accepts none.
+- **A session is not served from its old snapshot when the re-read after a change fails.** After a role, factor or
+  two-factor policy change, each live session re-reads its snapshot on its next request. When that read failed (a
+  database fault, or a policy hook that threw), or a failed read of the person's organization or roles was taken for
+  "none", the session went on with the snapshot it had, which could still carry a revoked role or miss a new two-factor
+  requirement. Such a request is now refused with the new refusal `unavailable`: the web template answers it 503
+  `SECURITY_CONTEXT_UNAVAILABLE`, and so does `/api/auth/session`, so the person is not signed out and the next request
+  tries again. An app that turns refusals into 401s itself should answer `unavailable` with a 503. `Role.getPermissions`
+  now always returns a list of strings, so a role stored with something else in its permissions grants nothing rather
+  than failing every refresh of its holders.
+- **An organization's two-factor policy holds for routes that name the organization.** The policy was asked only about
+  the organization a session is active in. An owner or admin of an organization that requires two-factor, with none set
+  up, could switch to their own workspace and still rename or delete that organization through
+  `/api/ottaorm/organizations`, read its audit rows, list, invite, change and remove its members, and (in org mode) run
+  its blog Studio. Those places now ask the policy about the organization they act on (`secondFactorHeldBack`,
+  `organizationsHoldingBack` in the web template's `auth-utils`), with the sign-in method of the session on the request,
+  so a policy that exempts a way of signing in exempts it here too. The model API, the member routes and the Studio
+  answer 403 `SECOND_FACTOR_REQUIRED`; the audit log treats such an organization as one the caller is not in. The blog
+  preview mint lets an author mint a link for their own post without a manage grant, so the same policy is applied there
+  by a new `organizationHoldsCallerBack` hook on `createBlogHandlers` (the web template wires it to
+  `previewMintHeldBack`, which a platform administrator passes): a preview link for a post in such an organization is
+  not minted. An app that mounts the blog router applies this to own-post previews only once it wires that hook; left
+  unwired, the author fast-path mints as before. A failed policy lookup is a 503 on the model API, the member routes and
+  the audit log; the preview mint and the blog's manage check refuse instead (404) and log it. Not changed: a platform
+  administrator still edits any organization through the model API without that organization's policy being asked.
+- **A change made while a session is being created applies to it.** A new session took its roles and two-factor state
+  from one read and its version stamp from a later one, and a sign-in passed on the two-factor flag it had read when the
+  code was checked. A role change, a two-factor reset or an organization's new policy that landed in between was stamped
+  as already applied, so the session went on without it until the next change or its expiry. The stamp is now read
+  before what it covers, and the two-factor flag is read fresh when the session is made: `completeSignIn` and
+  `createSessionForUser` no longer take a `twoFactorEnabled` option.
+- **The admin data hub writes app-wide data only for a platform administrator.** A hub model marked `scope: 'org'` let
+  any organization admin write it, and the hub runs none of the model API's own guards. That is right while the model's
+  row rules keep each organization to its own rows. The blog's tags, categories and series are one list for the whole
+  app in platform mode, so any sign-up, an admin of their own workspace, could rename or delete them through
+  `/api/admin/crudhub`. A write or an action on an `org` model whose rows are not kept apart by organization (an
+  app-wide or public policy, a custom one that filters nothing, or none) now needs a platform administrator, for a
+  signed-in admin and for a token's hub action alike; reads are unchanged. The model API's own write path for the blog's
+  vocabulary is the entry on the blog's shared vocabulary; ship the two together.
+- **A recovery code goes back only into the set it came from.** A recovery code spent on a sign-in that then failed was
+  put back without checking whether the person had regenerated their codes in the meantime, so a code they had replaced
+  to cancel it could come back and work again. Each set of codes now has an id, kept beside them in
+  `verification_tokens` and written with them in one batch (`VerificationToken.replaceMarkedSet`), and a spent code is
+  put back only while its set is still the current one, checked and inserted in one statement
+  (`VerificationToken.insertIfMarked`). A code spent while two-factor was reset or turned off stays spent too.
+- **In platform mode only a platform administrator publishes to the blog.** In platform mode the blog is one public
+  surface for the whole app, but a sign-up who owned a workspace and held `posts:publish` there could set a post to
+  `published` or `scheduled`, and the public blog list (which applies no organization filter in platform mode) then
+  showed that post to everyone. Putting a post at a live status now requires a platform administrator whenever the blog
+  is in platform mode: `posts:publish` inside an organization is no longer enough there. In org mode each organization
+  runs its own blog, so `posts:publish` (or platform admin) stays enough, unchanged. The generic CRUD posts gate in
+  `ottaorm-crud.ts` and every editorial, translation and import path in `@ottabase/ottablog` now share one rule,
+  `mayPublishInMode`; an import by a caller who may not publish lands its live rows as drafts with a warning. Saving a
+  draft, and editing a post that stays a draft, are unchanged. Who else this affects in platform mode: anyone whose
+  publishing came from an organization role, the built-in `editor` included, and the owners and admins of the operator's
+  own organization. They can write drafts but not publish, nor edit or unpublish a post that is already live; only a
+  system-scoped platform grant publishes. Posts a non-administrator put live or scheduled before this change stay as
+  they are (a scheduled one still goes live when due), so move those back to draft if your blog had sign-ups publishing.
+- **The verify-email resend and the password reset request answer alike for every address.** The resend answered
+  `alreadyVerified` for a verified account, and with no mail provider both routes answered 500 for an account but `sent`
+  for an unknown address, so either could be asked which addresses hold an account. Both now check for a mail provider
+  before they look the address up, so with none every valid address gets the 500, and a verified account gets the same
+  `sent` as any other. The one-minute cooldown now starts for every address too, not only one that was mailed, so a
+  repeat takes the same short path whatever the address.
 - **Password guesses are capped per account.** A per-IP limit does not stop guesses spread over many addresses, so the
   credentials callback in `@ottabase/auth` now counts wrong passwords per normalized email: after ten in fifteen minutes
   the next try answers 429 `TOO_MANY_ATTEMPTS` before the password is looked at, a custom `authorize` included. Counted
@@ -486,10 +633,25 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   otta-web counts its password change per user (scope `change`) and clears the sign-in count after a password reset. The
   trade-off of any per-account cap: someone who keeps guessing can keep password sign-in locked for that address;
   passkeys, magic links and OAuth are never counted.
+- **A password reset or change ends a sign-in that was waiting for its second factor.** `revokeAllUserSessions` ended
+  every session but not a sign-in that had passed the password step and was still on the two-factor screen: for up to
+  ten minutes it could be completed with a code, a recovery code or a passkey, and gave a fresh session made with the
+  old password. The pending sign-in now carries its creation time in milliseconds and is held to the same revoke-all
+  marker as a session, read before any code is tried, so a refused recovery code is not spent. One that cannot be
+  checked (no creation time, no KV, a failed read) is refused, so a sign-in waiting on the two-factor screen during an
+  upgrade starts again.
 - **Email templates escape values in a Worker too.** Handlebars cannot compile in a Worker (code generated from strings
   is refused), so every template fell back to a regex interpolator that escaped nothing: a `{{name}}` holding an
   organization's or a person's name reached the HTML as markup. The new template syntax (Changed, below) escapes
   `{{name}}` everywhere and never reads a value as template.
+- **The docs server's `search_docs` tool cannot run up AI Search queries without bound.** `/mcp` has no per-address
+  limit, on purpose, and the reason given was that every tool is an in-memory lookup. `search_docs` is not: it asks AI
+  Search first, which is metered, and one request can carry a batch of 100 calls. Those queries now draw on one shared
+  allowance, a new rate limit binding `MCP_SEARCH_LIMIT` (10 a minute, one key for every caller, counted per tool call).
+  Past it the tool answers from the keyword index, and so it does where the binding is missing: `/mcp` reaches AI Search
+  only when the allowance is bound. Like every Worker rate limit this one counts per Cloudflare location, so it bounds
+  the rate at each location rather than setting one global ceiling; a hard cap would need a counter the Worker does not
+  have yet. Takes effect when the docs server is next deployed.
 - **The HTML sanitizers never ran DOMPurify.** `sanitizeInlineHtml`, `sanitizeBlockHtml` and `sanitizeSvgHtml`
   (`@ottabase/utils/sanitize`) accepted a DOMPurify instance only when it was an object, and a real instance is a
   function, so every runtime fell through to the regex fallback, which let `<img/src="x"/onerror="…">` through. The
@@ -497,10 +659,38 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   Worker uses also strips a handler or a script address that follows a slash or a quote, a closing tag written
   `</script >`, and what is left of script, style, iframe, object, embed, link, meta, base and form tags, closed or not.
   `sanitizeHtmlWithoutDom` exposes that pass so it can be tested where a DOM exists.
+- **`requireEmailVerified` and `disableCredentials` in `ottabase.config.ts` now take effect.** The web template read
+  both rules from the env vars only, so an app that set `features.authBehavior.requireEmailVerified: true` or
+  `disableCredentials: true` in its config file still signed unverified accounts in and still accepted passwords.
+  Sign-in, registration and the login page now ask `getAuthOptions`, which reads the resolved config: the env var where
+  it is set, else the file. An env var wins over the file, `false` included, and `.env.example` now leaves the two empty
+  (an empty value counts as unset) instead of setting them `false`: an `.env.local` made from the older template still
+  sets `false`, so empty those two lines before relying on the file. The login page read `yes` as well as `true` and `1`
+  for `AUTH_DISABLE_CREDENTIALS` while the routes read only `true` or `1`, so `yes` hid the password form yet still let
+  a password through; the routes now follow the same check the form does. Every boolean env var in `@ottabase/config`
+  now reads `true`/`1`/`yes`/`on` as on and `false`/`0`/`no`/`off` as off, and ignores anything else so the file
+  decides; before, every value but `true` and `1` read as off, so a typo such as `AUTH_REQUIRE_EMAIL_VERIFIED=yes`
+  quietly turned off a `true` set in the file. Not changed: the session length still comes from `AUTH_SESSION_MAX_AGE`
+  only.
 - **User HTML could carry a working form.** `sanitizeBlockHtml` kept DOMPurify's html profile whole, forms included, so
   a post could hold a button that POSTs to the app's own routes with the visitor's cookies (a same-origin request that
   passes every origin check). Forms, form fields, buttons and the `action`, `formaction` and `form` attributes are now
   dropped in the browser and in the Worker pass alike.
+- **Any sign-up could rewrite the blog's shared vocabulary and tag other organizations' posts.** In platform mode (the
+  default) tags, categories and series are one list for the whole app, and writes through `/api/ottaorm` asked only for
+  `org:admin` or `taxonomy:manage`. Every sign-up owns a workspace and holds `org:admin` there, so a new account could
+  rename or delete any tag, add categories and series, and add or remove links on posts it could not otherwise touch.
+  Now a vocabulary that is not tenant-scoped is changed only by a platform administrator, and a link is added or removed
+  only on a post the caller's own posts rules let them manage, with a term they can see; links are never edited in
+  place, and a link left behind by a deleted post is cleared only by a platform administrator. `POST /api/blog/import`
+  follows the same rule: it links terms that exist and adds new ones to a shared vocabulary only for a platform
+  administrator, with a note about the rest. The Tags, Categories and Series pages and the editor's "new tag" field no
+  longer offer those controls to anyone else. **Behaviour change:** in platform mode a workspace owner can still tag
+  their own posts with existing terms, but can no longer create, rename or delete terms. A platform administrator is
+  held to the same post rule: acting in a workspace they tag that workspace's posts, and with no active organization the
+  platform's own. Org mode is unchanged: each organization's administrators manage their own vocabulary. This entry
+  covers `/api/ottaorm` and the import; the admin data hub (`/api/admin/crudhub`) writes the same rows, and is closed by
+  the entry that limits its app-wide writes to a platform administrator. Ship the two together.
 - **The Worker's sanitizer pass could run for minutes.** Its script and style patterns were cubic on tags never closed:
   40 KB of `<script>` took 20 seconds, and anyone who can send mail to an app reaches it. Whole elements are now cut in
   one forward scan. A cut leaves a space, so `<scr<iframe>ipt>` can no longer join into a script tag; SVG `<animate>`
@@ -787,8 +977,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - otta-web queue DLQ: entries are keyed by job id (`queue:dlq:<jobId>`), so lookup, retry and delete are one KV read
   instead of listing up to 1000 keys. Listings are ordered by `failedAt` per page.
 - `@ottabase/ottaorm`: removed the Auth.js adapter leftovers `Session`/`sessions` and `Authenticator`/`authenticators`
-  (model, schema, core migration, RLS policy, app registration). Nothing read or wrote them: a session is a signed
-  cookie plus a KV registry entry, and there is no passkey support. Also removed core migrations
+  (model, schema, core migration, RLS policy, app registration). No framework code read or wrote them: a session is a
+  signed cookie plus a KV registry entry, and there is no passkey support. The tables stay in an existing database; the
+  later two-factor `authenticators` table needs the old one gone (see its upgrade note). Also removed core migrations
   `003_create_posts_table` and `005_create_post_tags_table`, which predate `Post` moving to `@ottabase/ottablog` and
   only created stray tables when the blog was disabled.
 - **otta-web Worker type-checks are green** (`tsconfig.worker.json`, `tsconfig.worker-test.json`), still without the DOM
@@ -908,6 +1099,227 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed (Unreleased)
 
+- **A right password or code goes through when the count of wrong tries cannot be cleared.** The password change in
+  otta-web cleared that count with nothing to catch a failure, so one failed database write answered 500 and kept the
+  old password although everything typed was right. The same clear at the second sign-in step lost a recovery code for
+  good (spent, no session, refused on the next try), and an authenticator code there or at the app setup confirm
+  answered 500. `clearPasswordAttempts` and the second-factor clear now never throw: a failure is logged as
+  `auth_password_attempts_clear_failed` or `auth_factor_attempts_clear_failed` (a warning, also at the reset), with the
+  counter's identifier left out, and the stale count only refuses sooner until its window runs out. Counting a try still
+  fails closed (#264).
+
+- **The replies to a deleted or hidden comment stay on the post.** The post page asked for active comments only and drew
+  a reply under the comment it answers, so when a comment was deleted or hidden its replies, and everything below them,
+  vanished from the page although they were still active, and the count above the thread still included them. A reply
+  whose parent is not in the list, whatever the reason, is now drawn at the top level under a "This comment is not
+  shown" line in the parent's place, with its own replies below it. The page still reads active comments only, so the
+  count and "Show more" stay exact (#262).
+- **The studio's posts list shows a delete or a highlight as soon as the server confirms it.** The list was cached under
+  a key the posts model hooks never refresh, so a deleted post stayed listed with its buttons, and a highlighted one
+  kept "Highlight this post", until the page was reloaded; a second press sent the same change again. A post deleted in
+  the article, blurb or photo journal editor was still listed after the editor returned to the list. The list now sits
+  under `['posts', 'list']`, the family the hooks refresh, and the highlight button stays disabled until the list has
+  been read again. The same kind of slip hit two other screens: the organization members list did not reload after a
+  member was invited, changed or removed (the hooks refreshed a key no query used), and a deleted Brand Kit stayed in
+  the gallery. Both reload now. The OttaORM README says which keys the model hooks refresh (#261).
+- **The blog's own write routes answer a field the models refuse with a 4xx, never a 500.** A photo journal titled with
+  one or two letters, created or renamed, answered "Internal server error", because the `Post` model wants 3 characters
+  and the route did not check it; a lead photograph labelled "NY" did the same for an untitled journal. A blog import
+  with a short or overlong title, or a tag, category or series name its model refuses, failed the whole request after
+  writing the posts before it, and a Studio theme or plugin id sent as a number answered 500. A typed journal title
+  shorter than 3 characters now answers 400 "Photo journal title must be at least 3 characters" (422 with
+  `fieldErrors.title` through `/api/ottaorm/posts`). Without a typed title the lead photograph's title is used, else its
+  caption, whichever first fits a title, else the date title. Import checks titles and term names against the models'
+  own rules first: a refused title skips that post with the reason, a refused term name is left off with a warning
+  naming it. The theme and plugin ids answer 400 when they are not text. Any other model field rule a blurb or photo
+  journal route meets now answers 422 with the field errors, as `/api/ottaorm/posts` does (#263).
+- **A scheduled `queue:send-email` task keeps the mail's stream.** The task built its `send-email` job from `to`,
+  `subject`, `body`, `template` and `data` only, so a newsletter scheduled with `stream: 'bulk'` was queued without a
+  stream and sent as transactional mail: through Cloudflare Email Service when that was configured, from `EMAIL_FROM`,
+  and the task reported success. The job now carries `stream` when it is `bulk` or `transactional`, leaves it out when
+  the payload has none, and fails the run with `payload.stream must be "bulk" or "transactional"` for any other value,
+  so a misspelt stream never goes out as transactional (#260).
+- **Two-factor sign-in never turns on without its recovery codes.** Confirming an authenticator app switched it on in
+  the same write that accepted the code, and the recovery codes were saved after. If saving them failed, the person saw
+  "Internal server error" with two-factor already on and no codes, the next code answered "Start the setup again" and
+  starting again "An authenticator app is already set up"; someone who believed the error and deleted the app was locked
+  out. A first passkey had the same gap. The code's step is still accepted on its own (one statement, so a code works
+  once), but the app is now confirmed in one batch with the codes, and a first passkey is stored in one batch with them:
+  when the batch fails nothing turns on and the next code, or passkey, finishes the setup. The confirm matches only the
+  app as it was checked (still pending, same secret, the step just accepted): a setup restarted, removed or finished by
+  another code in between is refused with 409 `NO_PENDING_SETUP`, and the codes are written only when the confirm
+  matched and no other factor is on, so a passkey or an app added at the same moment keeps the codes it came with.
+  `VerificationToken.markedSetStatements` builds the codes' statements under a condition, `Authenticator.confirmTotp`
+  confirms the app, and `Authenticator.addPasskeyWith` stores a first passkey with them. The Security page reads the
+  factors again after a setup step that failed (#245).
+- **A mail the provider refuses fails the `send-email` job instead of being logged as sent.** The providers report a
+  refusal as `{ success: false }`, not a throw, and the job never looked: it logged "Email sent to" the recipient and
+  completed, so the mail was not retried, never reached the dead-letter store, and its reason was lost. With no provider
+  configured it logged a warning and completed too. Both now fail the job, so the queue retries it and then keeps it in
+  the dead-letter store, and the log carries the provider's reason (addresses taken out, URL-encoded ones too) and the
+  job id, never the address. On a public demo, mail held from a stranger still reports as sent when the dev-mail store
+  cannot keep its copy (the failure is logged), so the job does not retry held mail. The other sends that ignored the
+  answer now log a refusal as one `mail_refused` event without the address: the verification resend and the password
+  reset (their answers and cooldown stay the same for every address), registration (which now answers
+  `verificationSent: false` when the mail was refused), the organization invite and the demo welcome (#247).
+- **The studio offers publishing only to someone who may publish.** In platform mode (the default) only a platform
+  administrator may put a post live, but every writer saw Publish now in the editor, Publish in the short-post box, the
+  blurb and photo journal editors, and Published and Scheduled in their status selects. Pressing one answered 403, saved
+  nothing, and the editor said "Failed to save post. Please try again." A shared `useCanPublishBlogPosts` hook now
+  follows the server's rule (a platform administrator in platform mode, `posts:publish` or a platform administrator in
+  org mode): someone who may not publish is offered drafts only, a status an item already has stays selectable, and a
+  short line says who publishes. The translations panel follows the same rule. A draft with a publish date is no longer
+  turned into a scheduled post for them, and the schedule field is disabled. When the server refuses a save with 403,
+  the editor now shows the server's reason (#249).
+- **The blog's Settings page and tab are offered only to someone who may use them.** In platform mode (the default) only
+  a platform administrator may change the blog's languages, themes and plugins, but `/studio/settings` and the Settings
+  tab asked only for `org:admin`, which every new sign-up holds in their own workspace. They got the whole page, and
+  every save answered 403. The page now asks for a platform administrator in platform mode (`org:admin` stays the rule
+  in org mode), and the tab follows the same rule through a shared `useCanManageBlogStudio` hook. Under
+  `/admin/content/blog` the tab now also needs a platform administrator, since the page it opens is a platform-only
+  admin page in every mode (#252).
+- **A platform admin who picks Platform in the organization switcher keeps it after a reload.** The app's session sync
+  ran on the first render, before the session had loaded, found no user and cleared the stored choice. When the session
+  arrived the switcher went back to the admin's own workspace and requests carried its id in `x-org-id`, with nothing on
+  screen saying so. The sync now waits for the first session read before it resolves or stores the active organization.
+  The same wait keeps a remembered organization when the session that arrives names none. Requests sent before that
+  first read settles name the remembered choice in `x-org-id` too, before the cached session's workspace (#251).
+- **`otta new` reports only npm packages as dropped dependencies.** Since strip drops a footprint's `package.json`
+  scripts, `otta new --minimal` listed `script gen:screenshots` among the dependencies it dropped, because it read them
+  from the plan's text, and `otta presets check` then looked for imports of that name. The strip plan now returns
+  `dependenciesDropped` and `scriptsDropped` as lists, and `otta new` reads the first. The CLI README says that
+  `otta add` brings back a footprint's paths, not its other dependencies or scripts.
+- **`otta strip` takes a script with what it runs.** The web template's `gen:screenshots` script runs
+  `scripts/gen-screenshots.mjs`, which needs `@ottabase/screenshot`. Stripping `demo` (every preset does) deleted the
+  file and kept the script; stripping `screenshot` kept both, with the package gone. A footprint can now list the
+  `package.json` `scripts` it owns, and strip removes them in the same edit as its dependencies. `demo` and `screenshot`
+  both list `gen:screenshots`; the file stays with `demo`, whose pages it shoots.
+- **A new app is called by its own name.** `otta new web my-app` renamed the app in `ottabase.config.ts` only. Init and
+  the bootstrap wizard still created the default brand kit as "Ottabase" (which social images use before the app's
+  name), `index.html` kept "Ottabase Template App" as the tab's title, and the legal pages spoke of the features
+  "described at https://ottabase.com". The brand kit now takes the config's `appName`, and `otta new` writes the app's
+  name into `index.html` and `https://example.com` into the legal `siteUrl`, which the `legal:config` health check
+  reports until it is set. That check now also names a placeholder `contactEmail` or `privacyEmail`, such as the
+  template's `noreply@example.com` sender.
+- **The i18n language-switch tests hold on a slow machine.** Four of them clicked before React had run the effect in
+  which react-i18next starts to listen for language changes, so now and then the switch was lost and the test failed.
+  They await the first render in `act` now, and a new test forces that gap and checks the switch is still shown.
+- **A long comment list keeps its authors and reactions.** `GET /api/ottaorm/comments` with more than 100 rows came back
+  with no `_user` and no `reactions` on any row, still as a 200: the reactions were read with one `IN (...)` of every
+  comment id, D1 binds at most 100 parameters, and the error ended in an empty `catch`. `CommentReaction.reactionsFor`
+  now asks in groups of 90, and a failed lookup is logged. Verified locally against the same limit, not on a deployed
+  Worker.
+- **Leaving a blog post clears its title and head tags.** A post opened by its address comes from the Worker with its
+  title and its canonical, description, Open Graph, Twitter and JSON-LD tags in `<head>`. After a link to Home or Login,
+  the tab still showed the post's title and the head kept every one of those tags: `SEOHead` took the post's title for
+  the page's original one and put it back, and removed only the tags it had made itself. It now restores the app's name
+  and removes the Worker's tags (`data-blog-seo`) when the post's page goes, so the blog list no longer keeps the post's
+  canonical and Article JSON-LD either.
+- **The phone menu is a real modal.** The header's menu on phones said it was a modal dialog but did not act as one:
+  focus stayed on the menu button, Tab walked the page under the overlay, Escape did nothing and Close dropped focus on
+  `<body>`. It is built on the UI kit's `Sheet` now, like the admin area's phone menu: focus moves in when it opens, Tab
+  stays inside, Escape closes it and focus goes back to the menu button. This is the phone menu of every layout with
+  links in the header, and of the drawer layouts.
+- **Mail goes out from the sender in `ottabase.config.ts`.** `email.from` and `email.sesRegion` were read by nothing
+  that sends mail: the app sent from `noreply@example.com` and called SES in `us-east-1` unless `EMAIL_FROM` and
+  `AWS_REGION` were set, so a provider refused the mail of an app that set its sender only in the file. The app's mailer
+  now takes both from the resolved config, where the env variables still win. The template's `.env.example` no longer
+  sets `EMAIL_FROM` and `AWS_REGION`, so a copied env file does not shadow the config.
+- **The media lightbox is a modal dialog.** Both viewers (`MediaLightbox` and `MediaImmersiveLightbox`) opened as a
+  plain overlay: focus stayed on the button behind it, Tab walked out into the page, and screen readers were not told a
+  viewer had opened. They now render in a modal dialog named after the item: focus moves to Close when it opens, Tab
+  stays inside, Escape closes it and focus goes back to the opener. The full-screen backdrop is a mouse-only click
+  target, no longer a second "Close" button in the tab order. Opened from inside a dialog built on the UI kit's
+  `Dialog`, such as the blog editor's version preview, the viewer stacks above it and Escape closes only the viewer.
+  `@ottabase/medialibrary` now depends on `@radix-ui/react-dialog`, the primitive the UI kit's `Dialog` uses (#236).
+- **A platform admin sees the platform's own audit rows.** Audit rows written with no organization, or with `system`,
+  never showed in the audit log, even for the platform's owner: the route showed them only when the caller's active
+  organization was `system`, and a signed-in owner is always acting in a real organization, their workspace. The route
+  now asks whether the caller is a platform admin (a system-scoped grant, read live), which the admin guard returns as
+  `platformAdmin`. Tenant rows are unchanged: an admin, the platform owner included, sees only the organizations they
+  are an active member of (#234). Two other admin checks moved to the same live answer: the hub's model list, and who
+  may search every user in `/api/admin/users` (a platform admin acting in their workspace now can; a system-scoped role
+  without the platform grant no longer can).
+- **An organization's owners and admins can open and manage its members again.** Every call to
+  `/api/admin/organizations/:id/members` answered 403: the route read the acting user's id as `user.id`, and the admin
+  guard hands routes a `User` model, which has no such property. The owner-only rules in the same file read it the same
+  way and would have been skipped rather than enforced. The guard now gives routes `userId` and `userEmail` (the
+  account's current email, else the session's), the members routes use them, and an owner-only rule refuses when there
+  is no acting user. A member who has an account can no longer be set back to `invited` (400): nothing would ever
+  activate the row again, and the members page no longer offers it. The same fault left `GET /api/admin/users/:id`
+  without the memberships the caller shares with that user, and CrudHub audit rows without the person who made the
+  change; both are fixed (#226).
+- **Turnstile works in local development.** With both keys set (Cloudflare's test keys, as the config comment suggests),
+  the local Worker checked every public form, but in development Vite serves the pages and nothing added the site key to
+  them: no widget, and registering or signing in with a password was refused with 403 `TURNSTILE_FAILED`. The Vite dev
+  server now adds the same `<meta name="turnstile-site-key">` the Worker adds in production, reading the keys where
+  `wrangler dev` reads them (`wrangler.jsonc` vars, then `.dev.vars`, else `.env` and `.env.local`). Only the site key
+  reaches the page, and a build is not affected (#228).
+- **The home page is served through the Worker, so forms reached from it pass the bot check.** `/` matched the built
+  `index.html` and Cloudflare served it without running the Worker, so it had no Turnstile site key and no brand CSS. A
+  visitor who opened `/` and followed a link to register or sign in saw no widget and was refused with 403
+  `TURNSTILE_FAILED`; opening `/register` directly worked. Every assets block in `apps/otta-web/wrangler.jsonc` now has
+  `"run_worker_first": ["/"]`. Each visit to `/` is one Worker request (it was none), and the bootstrap gate and the
+  lockdown now cover the home page too. An app created earlier needs the same line in its own `wrangler.jsonc` (#227).
+- **Layouts with their navigation in the header have a menu on phones.** Below 768 px the header's links are hidden, and
+  the `homepage`, `marketing` and `landing` presets (any layout with `navigation: 'topbar'`) showed nothing in their
+  place, so a phone had no way to reach them. The header now starts with a menu button below 768 px that opens the
+  navigation drawer: the `mobile-nav` menu when one is bound, else the `header-nav` menu, else the default links.
+  Choosing any link closes the drawer, and the button has a name for screen readers. Desktop headers and the drawer and
+  sidebar layouts are unchanged (#232).
+- **A scheduled task no longer spends KV writes on every run.** With a queue bound, each run of a database-scheduled
+  task is a `cron:run` queue job, and the queue recorded every finished job in KV: two writes a run, so the every-minute
+  `landing:notify-leads` task alone made 2,880 writes a day on an idle app, past the 1,000 a day of Workers Free. A
+  scheduled run is now recorded on its task row only (Admin › Cron), where a task that fails already shows its error; a
+  `cron:run` job that could not run or be saved after its retries is still counted, listed and dead-lettered in the
+  queue. Admin › Queues says so on the `cron:run` row. Verified locally against the Worker's own handlers, not on a
+  Cloudflare account (#230).
+- **`otta deploy` no longer tells you to rerun with `--url` to move to a custom domain.** The deploy sets `AUTH_URL`
+  once and never overwrites it, so that rerun left the mail links, the OAuth redirect and passkeys on the `workers.dev`
+  address without a word. The next steps now give the command that changes it
+  (`wrangler secret put AUTH_URL --env <env>`), a deploy given `--url` while `AUTH_URL` exists says that it was not
+  changed and prints the same command, and the `--url` help and the README say it is stored by the first deploy only
+  (#229).
+- **`@ottabase/ui-datatable`: the column header menu is no longer cut off by a short table.** The menu was drawn inside
+  the table's scrolling container, so with one or two rows, or none, "Descending" and "Hide column" fell below the
+  container's edge and could not be clicked, and the table grew a scrollbar. It is now the `@ottabase/ui` dropdown menu,
+  drawn outside the table and kept inside the window, with arrow keys and Escape. The JSON quick look in CrudHub list
+  cells (`@ottabase/forms`) had the same fault and is fixed the same way (#235).
+- **A post shows all of its comments (#231).** The blog post page asked for its thread without a page or a limit, so the
+  list route answered with its first 15 rows, oldest first: from the 16th comment on nothing appeared, the count stopped
+  at 15, and a reader who posted did not see their own comment. The thread now loads 50 at a time with a "Show more
+  comments" button, takes its count from the route's total, and after a post or a reply loads on to the end, where the
+  new comment is. `useInfiniteList` in `@ottabase/ottaorm/client` gains a third argument, `{ enabled }`, and the README
+  says what `useList()` returns when it is given no window.
+- **`MediaLightbox` gives the media the full width when `showMetadata` is false (#237).** The details panel was left
+  out, but its 22rem grid column stayed, so from 768 px up the image was narrower than it could be and sat left of
+  centre beside an empty strip. The second column is now declared only when the panel is drawn.
+- **Closing the media viewer ends the fullscreen it started (#238).** The fullscreen button in `MediaLightbox` and the
+  immersive viewer makes the whole page fullscreen, and closing the viewer left the page that way with the button gone.
+  Both viewers now share one hook, `useViewerFullscreen`: Close, the backdrop, Escape, Back and an unmounting parent all
+  end a fullscreen the viewer asked for, and a page that was already fullscreen is left alone. The button's label also
+  starts from the page's real state.
+- **Calendar invitations sent to an app keep their attachment (#233).** `parseRawEmail` and `parseInboundEmail` in
+  `@ottabase/postmaster` returned every `text/calendar` and `application/ics` attachment with a size of 0 and no
+  content: the mail parser hands calendar parts over as a typed array, and only an `ArrayBuffer` was accepted. Any typed
+  array is now copied to its own `ArrayBuffer`, and `size` is taken from the result. The parser decodes a calendar part
+  as text, so those bytes are UTF-8 with LF line endings.
+- **The two-factor page tests no longer fail a run now and then.** The six-digit code field re-reads its selection on
+  timers at 0, 10 and 50 ms that it never cancels. `TwoFactorPage.test.tsx` and `SecurityPage.test.tsx` both end with
+  the field on screen, so on a busy machine a timer could fire after the file's DOM was gone, throw
+  `window is not defined`, and fail the whole test run with every test passing. Both files now wait out the timers
+  before they finish.
+- **An app's `type-check` checks only that app.** otta-web and otta-worker ran their tsc projects with
+  `pnpm run --parallel`, which is a run across the whole workspace: each app's `type-check` also ran every other
+  workspace's `type-check:*` scripts. Under turbo, otta-worker's task then type-checked otta-web before otta-web's own
+  dependencies were built, which fails wherever they are not built yet, as on a fresh CI runner. Both scripts now pass
+  the script regex alone, which stays inside the package and still runs its projects side by side.
+- **An account can be created without a name again (#225).** `User.name` carried the `required` rule while the column is
+  nullable, so every flow that makes an account before anyone has typed a name was refused by the model: a magic link
+  for a new address answered 500 `AUTH_ERROR` (and spent the link), an OAuth profile without a name bounced to the login
+  page, and registering or creating the platform owner with the name left blank failed too. The rule is gone;
+  `PATCH /api/users/me` still requires a name of its own accord. `nameless-account.test.ts` runs the magic-link and
+  OAuth callbacks through the real `User` model.
 - **Stripping a feature from otta-web takes all of its files.** `footprints.json` lists the Turnstile test under `demo`,
   the blog-unlock test under `ottablog` and the admin comments page under `comments`, and stripping the demo no longer
   leaves an empty `describe` block in the router dispatch test.

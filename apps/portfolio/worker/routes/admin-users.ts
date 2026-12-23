@@ -72,9 +72,12 @@ export async function handleAdminUserSearch(context: ApiRouteContext): Promise<R
     }
 
     const limit = parseSearchLimit(url.searchParams.get('limit'));
-    const isSystemAdmin = auth.organizationId === 'system';
+    // A platform admin by grant, not by the organization they are acting in: the platform owner is
+    // usually acting in their own workspace, and a system-scoped role without the platform admin
+    // permission must not search every tenant's users.
+    const isSystemAdmin = auth.platformAdmin;
 
-    // For tenant-scoped admins, only allow exact-email lookup to avoid broad cross-tenant enumeration.
+    // For everyone else, only allow exact-email lookup to avoid broad cross-tenant enumeration.
     let users;
     if (!isSystemAdmin) {
         if (!query.includes('@')) {
@@ -139,8 +142,8 @@ export async function handleAdminUserById(context: ApiRouteContext, userId: stri
     // audit routes (reached here via a user id instead of an org id).
     let memberships: any[] = [];
     try {
-        const callerOrgIds = auth.user?.id
-            ? new Set(await OrganizationMember.organizationIdsForUser(auth.user.id))
+        const callerOrgIds = auth.userId
+            ? new Set(await OrganizationMember.organizationIdsForUser(auth.userId))
             : new Set<string>();
         const members = await OrganizationMember.where({ userId });
         memberships = members.map((m) => m.toJson()).filter((m: any) => callerOrgIds.has(m.organizationId));

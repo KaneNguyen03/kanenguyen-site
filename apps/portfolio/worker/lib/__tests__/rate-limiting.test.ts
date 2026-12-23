@@ -23,7 +23,11 @@ vi.mock('@ottabase/cf/kv', () => ({
     }),
 }));
 
-import { enforceBruteForceThrottle, enforceUploadRateLimit, simulateRateLimit } from '../rate-limiting';
+import {
+    enforceBruteForceThrottle,
+    enforceUploadRateLimit,
+    simulateRateLimit,
+} from '../rate-limiting';
 
 function makeEnv(overrides: Record<string, unknown> = {}) {
     // OBCF_RATE_LIMITER intentionally left unset so getRateLimitData falls through to simulateRateLimit.

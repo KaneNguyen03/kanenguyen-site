@@ -158,7 +158,9 @@ A host app that sets or checks passwords itself uses the same counter, from `@ot
 `clearPasswordAttempts(email)` after a password reset (or the new password stays locked out), and
 `passwordAttemptRefused(who, scope)` before checking a password anywhere else. The scope (default `sign-in`) keeps
 counters apart: give one written in your code, never one from the request. otta-web does both: its password change
-counts the user id under `change`.
+counts the user id under `change`. `clearPasswordAttempts` never throws: when the write fails it logs
+`auth_password_attempts_clear_failed` and the old count runs out on its own, so call it without a `catch`. The
+second-factor counters are cleared the same way (`auth_factor_attempts_clear_failed`).
 
 ## First-user provisioning
 
@@ -253,7 +255,9 @@ counted as a guess) and the person uses a recovery code or a passkey, then sets 
 **Recovery codes.** Ten, `xxxx-xxxx-xxxx-xxxx` (80 bits each), handed out when two-factor first turns on: the TOTP
 confirm or the first passkey answers with `recoveryCodes`. Shown once, stored as SHA-256 hashes in
 `verification_tokens`, single-use, regenerable, deleted when the last factor goes. A recovery code spent on a sign-in
-that then fails (the app's `onSignIn` threw) is put back.
+that then fails (the app's `onSignIn` threw) is put back, but only into the set it came from: each set has an id (a
+`recovery-set:<userId>` row, written in one batch with the codes), and a code whose set was regenerated or removed in
+the meantime stays spent. The check and the give-back are one statement (`VerificationToken.insertIfMarked`).
 
 **Attempt limits.** Every code and recovery code is counted BEFORE it is checked, as a row in `verification_tokens`
 inserted then counted (`VerificationToken.recordAttempts`), so parallel guesses cannot all slip under the limit: more
@@ -278,7 +282,9 @@ it.
 (`RECENT_SIGN_IN_MS`), else `403 REAUTH_REQUIRED`: a stolen cookie cannot add its own passkey or remove the app, and a
 password change does not reopen the window. `requireRecentSignIn(request, env, options)` gives a host route the same
 check (null, or the 401/403 to send). Removing the last factor while the active organization's policy applies is 409
-`TWO_FACTOR_REQUIRED`.
+`TWO_FACTOR_REQUIRED`. The factor that turns two-factor on (the app's confirm, or a first passkey) is written in one
+batch with the first recovery codes: when that write fails, two-factor stays off and the next code (or passkey) finishes
+the setup.
 
 | Route                                | Method        | Body / answer                                                                                                                                                   |
 | ------------------------------------ | ------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -305,7 +311,7 @@ Every failure is an `errorResponse` with a stable `code`:
 | `PASSKEY_REFUSED`             | 401/400 | a passkey that does not check out (sign-in, challenge) / cannot be added               |
 | `PASSKEY_EXISTS`              | 409     | that passkey is already added                                                          |
 | `ALREADY_ENABLED`             | 409     | an authenticator app is already set up                                                 |
-| `NO_PENDING_SETUP`            | 409     | confirm without a started setup                                                        |
+| `NO_PENDING_SETUP`            | 409     | confirm without a started setup, or one restarted, removed or finished meanwhile       |
 | `NOT_ENABLED`                 | 409     | recovery codes asked for while two-factor is off                                       |
 | `NOT_FOUND`                   | 404     | no such passkey (of the caller's), no app to remove, no passkey on the pending account |
 | `VALIDATION_ERROR`            | 400     | a missing name or proof                                                                |
@@ -346,9 +352,19 @@ When the answer changes for one person, bump their profile version (`bumpProfile
 organization, call `bumpOrganizationVersion(organizationId, env)` once, and every live session in it re-reads its
 snapshot on its next request. Once the time passes, `getSession` returns null for that session everywhere except
 `/api/auth/*` and `/api/users/me`, and the session read carries `twoFactorSetupRequired: true` so the app shows its
-setup page. A throw fails the sign-in closed; a failed refresh keeps the previous snapshot. Apps built on Ottabase wire
-it from the package registry (`auth.secondFactorRequiredFrom` on a manifest), so an organization policy package needs no
-auth code.
+setup page. A throw fails the sign-in closed. A refresh that fails (the policy hook throws, or any database read behind
+the person's organization, roles or factors) refuses that request with the refusal `unavailable`, since the old snapshot
+may still carry a revoked role or miss a new requirement; the session is kept, and the next request tries again. This
+fails closed: a policy hook that throws every time, or a database that stays down, keeps each session whose versions
+moved at 503 until it answers. Apps built on Ottabase wire it from the package registry (`auth.secondFactorRequiredFrom`
+on a manifest), so an organization policy package needs no auth code.
+
+That check covers the organization a session is active in. A route that acts on another organization, one named in the
+URL, a query or a row, asks the policy about that one itself: the web template does so before an owner or admin renames
+or deletes an organization through the model API, reads its audit rows, lists and changes its members, or runs its blog
+Studio (`secondFactorHeldBack` and `organizationsHoldingBack` in its `worker/lib/auth-utils.ts`). They ask with the
+sign-in method of the session on the request (`readSessionIdentity`), as the session check does, so a policy's
+exemptions hold there too. An app that adds such a route does the same.
 
 ## Session Model
 
@@ -385,7 +401,9 @@ Revocation is a **deny-list**, which is the correct primitive under KV's eventua
 - **All-sessions revocation** (password change/reset) writes a bulk `auth:usr:<userId>:revoked` key with a "revoked
   since &lt;ms&gt;" value; any session created strictly _before_ that millisecond is rejected. Millisecond granularity +
   the strict comparison mean a session reissued in the same second as a revoke-all (e.g. staying signed in after a
-  password change) is **not** wrongly killed.
+  password change) is **not** wrongly killed. A sign-in that has passed its password step and is waiting for the second
+  factor is held to the same marker: one started before the revoke-all can no longer be completed, with a code, a
+  recovery code or a passkey.
 
 **KV eventual-consistency grace window:** the per-session registry snapshot is written at one colo at sign-in; a request
 landing on another colo before it propagates would otherwise be rejected. Within a short issued-at grace window (~120s)
@@ -454,8 +472,10 @@ what an erasure needs, since a "revoked since" marker alone leaves the records u
 `wasSessionRevoked(request, env)` answers why a request with a validly signed cookie failed: true when its jti was
 tombstoned (revoked from another session) or it predates a "revoked since" marker (password change). Call it only on a
 request that already failed authentication; it costs two KV reads. Cheaper first: `sessionRefusal(request)` returns what
-`getSession` already concluded about that same `Request` object (`'revoked'`, `'two-factor-setup'`, null for no reason
-worth telling, `undefined` when `getSession` never saw it), so a 401 handler probes only on `undefined`.
+`getSession` already concluded about that same `Request` object (`'revoked'`, `'two-factor-setup'`, `'unavailable'`,
+null for no reason worth telling, `undefined` when `getSession` never saw it), so a 401 handler probes only on
+`undefined`. Answer `'unavailable'` with a 503, not a 401: the session is fine, its refresh failed for now, and a 401
+would sign the person out. The web template does this in `worker/routes/router.ts`.
 
 ### Locale and timezone defaults for new accounts
 

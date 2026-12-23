@@ -171,10 +171,10 @@ customized per language. The API continues to receive the complete slug.
 
 Translation creation is create-only: a duplicate language, including concurrent creates, returns 422 instead of
 overwriting another draft or published version. Use PATCH to edit an existing translation. Updating or deleting
-published/scheduled translations requires `posts:publish`. Admin slug checks use the scoped query client and ignore
-outdated results when the author changes the input. Clearing the original excerpt, series, series order, or
-version-retention limit sends an explicit null so PATCH persists the clear rather than retaining the old value; a zero
-series order is preserved.
+published/scheduled translations requires the right to publish (see Writes below). Admin slug checks use the scoped
+query client and ignore outdated results when the author changes the input. Clearing the original excerpt, series,
+series order, or version-retention limit sends an explicit null so PATCH persists the clear rather than retaining the
+old value; a zero series order is preserved.
 
 ```http
 GET    /api/blog/posts/{postId}/translations
@@ -294,8 +294,8 @@ await thought.updateBlurb('Watched it again. The ending lands differently now.')
 
 Applications should use `POST /api/blog/blurbs` and `PATCH /api/blog/blurbs/{postId}` for editorial writes. Those routes
 derive app/user/organization scope from the verified server context, enforce `posts:create` / `posts:update` and the
-separate `posts:publish` capability, and invoke the fat-model methods above. The Studio content list provides a quick
-composer plus a dedicated blurb editor for status, scheduling, comments, and tags.
+separate right to publish (see Writes below), and invoke the fat-model methods above. The Studio content list provides a
+quick composer plus a dedicated blurb editor for status, scheduling, comments, and tags.
 
 Blurbs, like every other content type, can link their copies on Instagram/X/Facebook — see
 [Crossposts](#crossposts-the-same-post-elsewhere).
@@ -366,9 +366,11 @@ const journal = await Post.createPhotoJournal(
 
 The ordered `photoAlbum` supports 1 to 60 photographs. Each frame is an `image` (a `FileSource`, whose stored file
 carries the size) plus optional title, alt text, caption, location, and capture date; a stored frame without its own
-`id` takes the file's id. The model derives `heroImage` from the first frame for existing featured cards, Open Graph
-previews, and RSS enclosure support. It also owns the permalink, excerpt, reading stats, publication dates, and
-article-only field resets.
+`id` takes the file's id. A typed title is 3 to 180 characters (a shorter or longer one answers 400, or 422 with
+`fieldErrors.title` through generic CRUD); without one, the lead frame's title is used, else its caption, whichever
+first has 3 to 180 characters, else a title made from the date. The model derives `heroImage` from the first frame for
+existing featured cards, Open Graph previews, and RSS enclosure support. It also owns the permalink, excerpt, reading
+stats, publication dates, and article-only field resets.
 
 Applications should use `POST /api/blog/photo-journals` and `PATCH /api/blog/photo-journals/{postId}`. The endpoints
 derive ownership from the verified server context, enforce create/update and separate publish capabilities, validate the
@@ -869,6 +871,15 @@ Apps that keep their own handler module as a test/mock seam (like `otta-web`) ca
 `buildBlogRouter(handlers, { makeContext })` — the canonical route table over an app-supplied `BlogHandlers` object.
 `createBlogHandlers(config)` builds that handlers object from the same injected config.
 
+Two optional hooks decide who may mint a draft's preview link (`POST /api/blog/posts/preview-token`):
+
+- `canManagePost(ctx, post)`: may this caller manage a post they did not write (an editor or administrator grant in the
+  post's own organization, or a platform administrator)? Without it, a caller mints only for their own posts.
+- `organizationHoldsCallerBack(ctx, organizationId)`: does that organization's policy (two-factor, for one) hold this
+  caller back? Asked about the post's organization on every mint, the caller's own posts included; true answers 404, as
+  a missing post does. **Without it, no such policy is applied to the mint**, so an app that enforces an organization
+  policy on its other routes should wire it (`otta-web` uses `previewMintHeldBack` from `worker/lib/content-guard.ts`).
+
 ## Data-Driven Theme Tokens (Brand Contract)
 
 Blog themes can carry data, not just code: each `ottablog_themes` row has a sparse `tokens` JSON column
@@ -949,9 +960,12 @@ Content-Type: application/json
 
 On `PATCH`, an absent `crossposts` means unchanged; `[]` or `null` clears the list.
 
-Writes are authenticated and RLS-enforced. Published/scheduled status additionally requires `posts:publish`. The
-application adapter must return the same canonical, membership-validated `SecurityContext` used by its OttaORM CRUD
-boundary; an RBAC request context (including its internal `system` sentinel) is authorization input, not row scope.
+Writes are authenticated and RLS-enforced. Published/scheduled status additionally requires the right to publish,
+decided by one rule, `mayPublishInMode`, for every write path: in org mode `posts:publish` in the caller's organization
+(or platform admin); in platform mode, where the blog is one public surface for the whole app, only a platform
+administrator (`posts:publish` inside an organization is not enough). The application adapter must return the same
+canonical, membership-validated `SecurityContext` used by its OttaORM CRUD boundary; an RBAC request context (including
+its internal `system` sentinel) is authorization input, not row scope.
 
 ### Create or Update a Photo Journal
 
@@ -1194,11 +1208,21 @@ editor's rules:
 - Posts are created as the caller, in the caller's app/organization scope, through `Post.create` (full write
   validation). `publishedAt` is kept for published posts, so archives keep their real dates.
 - A slug that already exists is **skipped**, never overwritten, so re-running an import is safe.
-- `published`/`scheduled` posts need `posts:publish`; without it they land as drafts with a note.
+- Titles and term names are checked against the models' own rules before anything is written: a post whose title the
+  `Post` model refuses (3 to 200 characters) is skipped with the reason, and a tag, category or series name its model
+  refuses is left off the post with a note naming it. One bad item never fails the batch.
+- `published`/`scheduled` posts need the right to publish (in platform mode, a platform administrator); without it they
+  land as drafts with a note.
 - A password-protected post lands as an unprotected **draft** — passwords never leave the server, so it cannot stay
   protected, and it must not go public by accident.
-- Tags, categories, and series are found by slug or created, but only for callers with `org:admin` or `taxonomy:manage`
+- Tags, categories, and series are found by slug and linked, but only for callers with `org:admin` or `taxonomy:manage`
   (the same rule as generic CRUD); others get the post without taxonomy and a note.
+- A term that does not exist yet is created only by someone who may add to the vocabulary. In platform mode the
+  vocabulary is one list for the whole app, so that is a platform administrator: every sign-up owns a workspace, and
+  `org:admin` there says nothing about the app's list. Anyone else gets the terms that exist and a note about the rest.
+  In org mode each organization's administrators add to their own.
+- The generic CRUD route follows the same two rules, and one more: a link between a post and a term is added or removed
+  only on a post the caller's own posts rules let them manage.
 
 The response lists `created`, `skipped` (with reasons), and `warnings` per slug.
 

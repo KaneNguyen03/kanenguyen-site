@@ -267,6 +267,13 @@ Cache → Custom Purge).
 **Uploads have their own rate limiter**, `OBCF_RATE_LIMITER_UPLOADS` (60 a minute per user, in every env block); a
 production deploy without it refuses uploads.
 
+**API keys have their own rate limiter**, `OBCF_RATE_LIMITER_API_KEYS` (120 a minute per key, in every env block): an
+agent on `/api/mcp` sends one request per tool call. A production deploy without it refuses key requests.
+
+**The assistant has its own rate limiter**, `OBCF_RATE_LIMITER_ASSISTANT` (3 questions a minute per person, in every env
+block): each question is up to six model calls on what may be the platform's provider key. A production deploy without
+it refuses assistant questions.
+
 ### Turnstile: the bot check on public forms
 
 Every form a stranger can submit (sign in, register, magic link, password reset, verification resend, protected post
@@ -283,9 +290,16 @@ Cloudflare Turnstile. It is free, invisible for most people, and off until you t
 Checks run only when both keys are set, so a secret alone never locks the forms. Admin → System readiness shows both.
 When Cloudflare cannot be reached, forms that mail an address or create something refuse with a 503, and password
 sign-in goes through (logged) behind its rate limit. Preview and staging can use Cloudflare's test keys (site
-`1x00000000000000000000AA`, secret `1x0000000000000000000000000000000AA`), which pass on any hostname. Try it at
-`/demo/cloudflare/turnstile`; `packages/cf/README.md` ("Turnstile") has the API for adding it to a new form. If a
-Content-Security-Policy is added later, allow `https://challenges.cloudflare.com` in `script-src` and `frame-src`.
+`1x00000000000000000000AA`, secret `1x0000000000000000000000000000000AA`), which pass on any hostname. They work in
+local development too: put both in `apps/otta-web/.env.local` and the Vite dev server adds the site key to its pages.
+Try it at `/demo/cloudflare/turnstile`; `packages/cf/README.md` ("Turnstile") has the API for adding it to a new form.
+If a Content-Security-Policy is added later, allow `https://challenges.cloudflare.com` in `script-src` and `frame-src`.
+
+The Worker adds the site key to each page it serves, and every assets block in `wrangler.jsonc` sends the home page
+through it with `"run_worker_first": ["/"]`. Keep that line: without it Cloudflare serves `/` as a static file with no
+key, and a visitor who goes from the home page to a form gets no widget and is refused. It makes each visit to `/` one
+Worker request (it was none), and the bootstrap gate and the lockdown now cover the home page as they cover every other
+page. Scripts, styles and images are still served without the Worker.
 
 ---
 

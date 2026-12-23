@@ -298,8 +298,8 @@ throw new DomainValidationError('A published post needs a title', {
 
 ```typescript
 // Throws if validation fails
-const user = await User.create({ name: '', email: 'bad' });
-// → Error('Validation failed: Name is required')
+const user = await User.create({ name: 'John', email: 'bad' });
+// → Error('Validation failed: Must be a valid email')
 ```
 
 ### Manual
@@ -311,7 +311,7 @@ const result = schema.safeParse(data);
 
 // Validate with flat error map
 const { success, errors } = User.validate({ name: 'John', email: 'bad' }, 'create');
-// → { success: false, errors: { email: 'Invalid email format' } }
+// → { success: false, errors: { email: 'Must be a valid email' } }
 ```
 
 ### Schema Builder
@@ -327,6 +327,24 @@ const error = validateField(field, value); // null if valid
 ```
 
 **Supported rules**: `required`, `email`, `url`, `min:N`, `max:N` (defined in `field.validation.rules`)
+
+## JSON Schema (agent tools, OpenAPI)
+
+```typescript
+import { fieldsToJsonSchema, visibleFieldNames } from '@ottabase/ottaorm';
+
+fieldsToJsonSchema(Post); // what a reader receives (open object)
+fieldsToJsonSchema(Post, 'create'); // what a create may send; `required` = NOT NULL columns without a default
+fieldsToJsonSchema(Post, 'update'); // what an update may send
+visibleFieldNames(Post); // the same visible set as a list, for refusing a filter or sort on anything else
+```
+
+Built from the Drizzle columns, refined by `casts` (what the API returns) and field metadata (labels, descriptions,
+select options as `enum`). Nullable columns allow `null`. `hidden` and password fields never appear. The write schemas
+are closed (`additionalProperties: false`), leave out `createdAt`/`updatedAt`/`deletedAt`, `editable: false` fields and
+a generated primary key, follow `static writable` when the model declares it, and leave out the columns RLS fills from
+the caller's security context (the policy's tenant, owner or app field, and its `contextFields`). `@ottabase/mcp` uses
+it for its tools and the OpenAPI document.
 
 ## Fat Model Pattern
 
@@ -1621,13 +1639,15 @@ function BlogDetailPage() {
 
 **Available hooks:**
 
-- `useList()` - List all records (supports filters and pagination via endpoint)
+- `useList()` - List records. Without `limit` or `page` it returns the route's first page (15 rows) and no total, so use
+  it for lists known to be short, and `useInfiniteList()` for anything that can grow
 - `useDetail(id)` - Get by primary key
 - `useFind(field, value)` - Get by field/value
 - `useCreate()` - Create new record
 - `useUpdate()` - Update existing record
 - `useDelete()` - Delete record
-- `useInfiniteList()` - Infinite scroll pagination
+- `useInfiniteList(options, perPage, { enabled })` - One page at a time, for "show more" and infinite scroll. Every page
+  carries `total` and `hasNextPage`
 
 ### Cache & Invalidation
 
@@ -1644,6 +1664,18 @@ operation-specific cache behavior:
 - Delete removes the detail and invalidates collection/find families.
 
 This avoids refetching unrelated detail records while keeping every collection representation current.
+
+The model hooks refresh only the `[entityName, 'list']`, `[entityName, 'infinite']` and `[entityName, 'find']` keys. A
+list of the same entity read with `useApiQuery` (a custom endpoint or extra filters) is refreshed by them only when its
+key sits under one of those, `useApiQuery` putting the entity in front:
+
+```typescript
+// Stored as ['posts', 'list', 'admin', params]: a delete or update through the posts hooks reloads it.
+useApiQuery({ entity: 'posts', queryKey: ['list', 'admin', params], endpoint: `/api/ottaorm/posts?${params}` });
+```
+
+A key outside those families (`['posts', 'admin-posts', params]`) stays stale after the hooks' writes until the page
+invalidates it itself.
 
 #### `createModelHooks` — automatic, zero config
 

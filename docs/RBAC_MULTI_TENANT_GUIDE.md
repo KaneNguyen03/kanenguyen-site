@@ -391,14 +391,20 @@ Policies live in `packages/ottaorm/src/rls/registry.ts`; the hard blocks live in
 
 - organizations, organization_members (membership-scoped)
 - user_groups, user_group_members (group-membership-scoped)
-- audit_logs (org-scoped, platform-admin gated)
+- audit_logs (org-scoped, platform-admin gated). In the viewer an admin sees the rows of the organizations they are an
+  active member of. A platform admin (a system-scoped grant, whatever organization they are acting in) also sees the
+  platform's own rows, those with organization `system` or none, and still no other tenant's rows.
 
 **User-scoped:** users (self only), accounts, sessions
 
 **Blocked from generic `/api/ottaorm` CRUD** (dedicated routes instead):
 
 - `users` → `/api/users/me`
-- `organization_members` → `/api/admin/organizations/:id/members` (last-owner guardrails, cache invalidation)
+- `organization_members` → `/api/admin/organizations/:id/members` (last-owner guardrails, cache invalidation). Open to a
+  caller who passes the admin guard and is an owner or admin on that organization's roster: a platform admin who is not
+  on it is refused. Only an owner may invite an owner, grant owner, or change or remove an owner. The roster role is not
+  itself a permission grant: the guard checks `org:admin` in the organization the caller is acting in, which for most
+  people is their own workspace.
 - `roles`, `permissions`, `user_roles` → `/api/admin/roles` and the member / promote-owner endpoints. Roles have no
   `organizationId` column; the RLS policies on these three are platform-admin gated as defence in depth.
 - `verification_tokens` (consumed only by the auth flows; RLS also denies reads)
@@ -736,7 +742,8 @@ invalidateAll(); // After major changes
 ### Cache Strategies
 
 - Organizations and roles use the `createModelHooks` keys for their entity; members use
-  `['admin-organization-members', orgId, page, perPage]`.
+  `['organization_members', 'admin-organization-members', orgId, page, perPage]` (`useApiQuery` puts the entity first),
+  and the member mutations refresh every page of that organization's list.
 - Audit logs: 1 min `staleTime`; everything else uses the provider defaults.
 - `useInvalidateRBAC()` invalidates all of the above after a bulk change.
 

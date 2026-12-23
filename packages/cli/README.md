@@ -29,7 +29,7 @@ pnpm otta new web my-app
 # The same, stripped to what the product needs: a preset keeps part of the template
 pnpm otta new web my-app --minimal         # auth, organizations, RBAC, the admin shell, Brand Engine
 pnpm otta new web my-app --preset blog     # minimal plus the blog, comments and the legal pages
-pnpm otta new web my-app --preset saas     # minimal plus alerts, API keys, flags, meter, postmaster, legal, referrals, vault, webhooks
+pnpm otta new web my-app --preset saas     # minimal plus alerts, API keys, agent access (mcp, oauth-server), flags, meter, postmaster, legal, referrals, vault, webhooks
 
 # Create a landing page (Next.js + Cloudflare Workers), or a single Worker (API-first, no SPA)
 pnpm otta new landing my-site               # reads the web app's content; --web <app> when there are several
@@ -64,8 +64,9 @@ pnpm otta strip demo my-app --dry-run    # the plan, nothing written
 declares as the key's:
 
 - **`ottabase/footprints.json`**: per key, the `paths` (files and folders) that exist only for it, the npm
-  `dependencies` only it uses, and the keys it `needs` (a key that needs a stripped one is stripped along: `comments`
-  needs `ottablog`, `ottaai` needs `meter`). A `description` says what the key is.
+  `dependencies` only it uses, the `package.json` `scripts` that run them (JSON holds no markers), and the keys it
+  `needs` (a key that needs a stripped one is stripped along: `comments` needs `ottablog`, `ottaai` needs `meter`). A
+  `description` says what the key is.
 - **Markers** in the files the app keeps, on the lines a key owns there (a route, a nav entry, an import, a
   `packages.has()` branch):
 
@@ -86,7 +87,9 @@ declares as the key's:
 
 A package's pages copied from its `app/` folder are deleted only while they are still the shipped copy; an edited one is
 left and named in the plan. `otta add <key> <app>` later copies the key's footprint paths back from `apps/otta-web`
-(what is marked there is not copied: the plan says so).
+(what is marked there is not copied: the plan says so). It adds the package itself as a dependency, but not a
+footprint's other `dependencies` or its `scripts`: a script may run a file that belongs to another key the app does not
+have. Copy those from `apps/otta-web/package.json` by hand when the app has what they run.
 
 `pnpm otta presets check [preset…]` scaffolds each preset into `apps/preset-check-<preset>`, borrows otta-web's
 `node_modules`, and runs every tsconfig, the linter and the tests on the result, plus a check that no import of a
@@ -172,7 +175,7 @@ pnpm cf:login                                   # once: a browser login for wran
 pnpm otta deploy my-app                         # env.production
 pnpm otta deploy my-app --owner-email me@example.com --owner-password 'correct horse'   # and bootstrap
 pnpm otta deploy my-app --env demo --set DEMO_URL=https://demo.example.com
-pnpm otta deploy my-app --url https://my-app.example.com   # after a custom domain points at the Worker
+pnpm otta deploy my-app --url https://my-app.example.com   # a first deploy behind a custom domain
 pnpm otta deploy my-app --dry-run
 ```
 
@@ -190,7 +193,10 @@ The whole first deploy, from one terminal and without a GitHub repository:
    `wrangler deploy --env <env>`, tagged with the short commit. The env defaults to the app's `wranglerEnv`.
 4. **Secrets.** The generated secrets the app declares in `.env.example` (`AUTH_SECRET`, `MIGRATION_SECRET`,
    `BOOTSTRAP_OWNER_SECRET`, `CRON_SECRET`, …) and `AUTH_URL` are set where they are not set yet, and never changed
-   afterwards. Your own secrets (OAuth clients, mail) stay `wrangler secret put`.
+   afterwards. Your own secrets (OAuth clients, mail) stay `wrangler secret put`. `AUTH_URL` is the address the first
+   deploy ends up with: `--url`, else the workers.dev address, else the custom domain in the app's Wrangler config. To
+   move a deployed app to another address, run `wrangler secret put AUTH_URL --env <env>` in the app's folder: a later
+   `--url` does not change it, and the command says so.
 5. **Bootstrap.** With `--owner-email` and `--owner-password` (or `OTTA_OWNER_PASSWORD`), the fresh database gets its
    tables, roles and owner and is marked READY through `/__bootstrap__/api`. Without them the command prints the wizard
    URL with the bootstrap secret, once.

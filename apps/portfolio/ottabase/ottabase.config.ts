@@ -107,8 +107,10 @@ export default defineOttabaseConfig({
         },
 
         // ── Auth behaviour (non-secret flags) ──────────────────
-        // These replace the AUTH_SESSION_MAX_AGE, AUTH_REQUIRE_EMAIL_VERIFIED,
-        // AUTH_DISABLE_CREDENTIALS, and AUTH_VERBOSE env vars.
+        // `requireEmailVerified` and `disableCredentials` take effect from here: sign-in, registration
+        // and the login page all read them. An env var of the same meaning (AUTH_REQUIRE_EMAIL_VERIFIED,
+        // AUTH_DISABLE_CREDENTIALS) wins over this file when it is set, `false` included.
+        // The session length still comes from AUTH_SESSION_MAX_AGE only.
         // Secrets (AUTH_SECRET, OAuth credentials) still go in env vars.
         authBehavior: {
             sessionMaxAge: 30 * 24 * 60 * 60, // 30 days in seconds
@@ -124,7 +126,7 @@ export default defineOttabaseConfig({
     },
 
     // ── Email (non-secret settings) ───────────────────────────
-    // Replaces EMAIL_FROM and AWS_REGION env vars.
+    // The sender and SES region of every mail the app sends. EMAIL_FROM and AWS_REGION, when set, win over these.
     // Secrets (EMAIL_RESEND_API_KEY, AWS_ACCESS_KEY_ID, etc.) stay in env vars.
     email: {
         from: 'noreply@example.com', // Change to your domain: noreply@yourdomain.com

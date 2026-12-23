@@ -58,6 +58,10 @@ export interface StripPlan {
     /** Every key removed: the ones asked for plus the ones that needed them. */
     keys: string[];
     steps: StripStep[];
+    /** The npm packages dropped from the app's package.json. */
+    dependenciesDropped: string[];
+    /** The package.json scripts dropped with them. */
+    scriptsDropped: string[];
 }
 
 /** `otta:only k`, `otta:begin k`, `otta:end k`, `otta:unless k`; several keys separated by spaces or commas. */
@@ -227,6 +231,7 @@ export function planStrip(root: string, appName: string, requested: string[]): S
     const schemaFile = path.join(appDir, 'ottabase', 'db', 'schema.ts');
     const mainFile = path.join(appDir, 'src', 'main.tsx');
     const dropDependencies = new Set<string>();
+    const dropScripts = new Set<string>();
 
     // What `otta add` wrote for the package: the composition, the list entry, the client entry, the
     // table re-exports, the error reporter, and its shipped pages while they are still the shipped copy.
@@ -305,6 +310,7 @@ export function planStrip(root: string, appName: string, requested: string[]): S
             stripWiring(descriptor);
         }
         for (const dependency of footprint?.dependencies ?? []) dropDependencies.add(dependency);
+        for (const script of footprint?.scripts ?? []) dropScripts.add(script);
         for (const p of footprint?.paths ?? []) {
             const target = path.join(appDir, p);
             if (fs.existsSync(target))
@@ -313,13 +319,15 @@ export function planStrip(root: string, appName: string, requested: string[]): S
         }
     }
 
-    // The dependencies, in one edit.
+    // The dependencies and the scripts that run what goes, in one edit.
     const appPkg = fs.readJsonSync(pkgJsonFile) as {
+        scripts?: Record<string, string>;
         dependencies?: Record<string, string>;
         devDependencies?: Record<string, string>;
     };
     const gone = [...dropDependencies].filter((name) => appPkg.dependencies?.[name] || appPkg.devDependencies?.[name]);
-    if (gone.length > 0) {
+    const goneScripts = [...dropScripts].filter((name) => appPkg.scripts?.[name] !== undefined);
+    if (gone.length > 0 || goneScripts.length > 0) {
         const raw = fs.readFileSync(pkgJsonFile, 'utf8');
         const updated = { ...appPkg };
         for (const field of ['dependencies', 'devDependencies'] as const) {
@@ -327,8 +335,13 @@ export function planStrip(root: string, appName: string, requested: string[]): S
             updated[field] = { ...updated[field] };
             for (const name of gone) delete updated[field]![name];
         }
+        if (goneScripts.length > 0) {
+            updated.scripts = { ...updated.scripts };
+            for (const name of goneScripts) delete updated.scripts[name];
+        }
         const eol = eolOf(raw);
-        edit(pkgJsonFile, `drop ${gone.join(', ')}`, JSON.stringify(updated, null, 4).replace(/\n/g, eol) + eol);
+        const what = [...gone, ...goneScripts.map((name) => `script ${name}`)];
+        edit(pkgJsonFile, `drop ${what.join(', ')}`, JSON.stringify(updated, null, 4).replace(/\n/g, eol) + eol);
     }
 
     // The markers, in every text file the app keeps.
@@ -362,7 +375,7 @@ export function planStrip(root: string, appName: string, requested: string[]): S
         else edit(recordFile, `forget the templates of ${keys.join(', ')}`, content);
     }
 
-    return { app: appName, appDir, keys, steps };
+    return { app: appName, appDir, keys, steps, dependenciesDropped: gone, scriptsDropped: goneScripts };
 }
 
 export function applyStrip(root: string, plan: StripPlan): void {

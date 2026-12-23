@@ -18,7 +18,12 @@ import { errorResponse } from '@ottabase/utils/http-errors';
 import { getOttabaseConfig } from '../../ottabase/config.loader';
 import { TURNSTILE_ACTIONS } from '../../ottabase/turnstile';
 import { requireAdminAccess } from '../lib/admin-guard';
-import { canManagePostInOrg, requireContentPermission, requireStudioAdminForScope } from '../lib/content-guard';
+import {
+    canManagePostInOrg,
+    previewMintHeldBack,
+    requireContentPermission,
+    requireStudioAdminForScope,
+} from '../lib/content-guard';
 import { guardPublicForm } from '../lib/turnstile';
 import { blogTokenSecret, checkCronAuth, getClientIpAddress } from '../lib/utils';
 
@@ -120,6 +125,8 @@ const handlers = createBlogHandlers<CloudflareEnv>({
     // Object-level check for minting previews of posts the caller does not own:
     // manage-grade grants evaluated in the POST's org (never a request hint).
     canManagePost: (ctx, post) => canManagePostInOrg(ctx, post),
+    // The post's org may hold the caller back (its two-factor policy) even for their own post.
+    organizationHoldsCallerBack: (ctx, organizationId) => previewMintHeldBack(ctx, organizationId),
     // Signs preview links and post-unlock tokens; the comments route verifies the latter with it.
     previewTokenSecret: (env) => blogTokenSecret(env),
     checkCronAuth,

@@ -1,5 +1,11 @@
 import { BaseModel, DomainValidationError, ModelFields, type PackageType } from '@ottabase/ottaorm';
-import { COMMENT_AUTHOR_NAME_MAX_LENGTH } from '../types';
+import { moderateComment } from '../moderation';
+import {
+    COMMENT_AUTHOR_NAME_MAX_LENGTH,
+    DEFAULT_REACTIONS,
+    type DefaultReaction,
+    UNPUBLISHED_COMMENT_STATUSES,
+} from '../types';
 import { commentsTable } from './Comment.schema';
 import { CommentReaction } from './CommentReaction';
 
@@ -241,10 +247,22 @@ export class Comment extends BaseModel {
      * Toggle a user's reaction on this comment — adds if absent, removes if present.
      * Delegates to CommentReaction.toggle, which is a single atomic row DELETE-or-INSERT
      * against the normalized comment_reactions table (no read-modify-write race).
+     * Only the reactions in DEFAULT_REACTIONS are accepted. Anything else throws.
      */
     async toggleReaction(emoji: string, userId: string): Promise<{ added: boolean }> {
+        if (!Comment.isAllowedReaction(emoji)) {
+            throw new DomainValidationError('Unknown reaction', {
+                status: 400,
+                fieldErrors: { _reaction: [`Use one of ${DEFAULT_REACTIONS.join(' ')}`] },
+            });
+        }
         const id = this.get('id') as string;
         return CommentReaction.toggle(id, emoji, userId);
+    }
+
+    /** True when `value` is in DEFAULT_REACTIONS. */
+    static isAllowedReaction(value: unknown): value is DefaultReaction {
+        return (DEFAULT_REACTIONS as readonly unknown[]).includes(value);
     }
 
     /** Check if this is a top-level comment (not a reply) */
@@ -267,6 +285,10 @@ export class Comment extends BaseModel {
      * COMMENT_AUTHOR_NAME_MAX_LENGTH), may carry an `authorEmail`, and starts `pending` unless the
      * caller sets a status itself (generic CRUD cannot: status is not writable on create). A
      * signed-in author's name comes from the account, so both guest fields are dropped.
+     *
+     * A comment that would start `active` by default (a signed-in author, no status given) is
+     * shown to the host's moderator first, when one is registered (`configureComments`); a hold
+     * starts it `pending` like a guest's. A caller that passes a status is not second-guessed.
      */
     static override async create<T extends typeof BaseModel>(
         this: T,
@@ -278,7 +300,33 @@ export class Comment extends BaseModel {
         const author = data.userId
             ? { authorName: null, authorEmail: null }
             : { ...Comment.guestAuthor(data), status: data.status ?? 'pending' };
-        return super.create.call(this, { ...data, ...author, depth }, driver) as Promise<InstanceType<T>>;
+        const row: Record<string, unknown> = { ...data, ...author, depth };
+        // Only a comment about to go live by default is worth a moderator's time (and the host's
+        // money): a guest's is already waiting for a person, and a caller that sets a status itself
+        // (a seed, an import) has decided. A hold makes it wait too; nothing else changes.
+        if (row.status === undefined && typeof row.body === 'string') {
+            const verdict = await moderateComment({
+                // The model's own limit; a longer body is refused by validation right after.
+                body: row.body.slice(0, 10_000),
+                targetType: String(row.targetType ?? ''),
+                targetId: String(row.targetId ?? ''),
+                parentId,
+                organizationId: typeof row.organizationId === 'string' ? row.organizationId : null,
+            });
+            if (verdict) {
+                row.status = 'pending';
+                // Why it is in the queue. The reason is a question id, never the comment.
+                console.info(
+                    JSON.stringify({
+                        event: 'comments.held',
+                        reason: verdict.reason,
+                        targetType: row.targetType ?? null,
+                        targetId: row.targetId ?? null,
+                    }),
+                );
+            }
+        }
+        return super.create.call(this, row, driver) as Promise<InstanceType<T>>;
     }
 
     /**
@@ -330,7 +378,16 @@ export class Comment extends BaseModel {
      */
     static async validateReplyParent(
         parentId: string | null,
-        context: { targetType: string; targetId: string; organizationId: string | null },
+        context: {
+            targetType: string;
+            targetId: string;
+            organizationId: string | null;
+            /**
+             * Says if this person can see a pending or hidden parent (its author or a moderator).
+             * Leave it out and nobody can reply to one.
+             */
+            canSeeUnpublished?: (parent: Comment) => boolean;
+        },
     ): Promise<{ ok: true; depth: number } | { ok: false }> {
         if (!parentId) return { ok: true, depth: 0 };
 
@@ -342,6 +399,9 @@ export class Comment extends BaseModel {
             parent.get('targetId') === context.targetId &&
             (parent.get('organizationId') ?? null) === (context.organizationId ?? null);
         if (!sameTarget) return { ok: false };
+
+        const unpublished = (UNPUBLISHED_COMMENT_STATUSES as readonly unknown[]).includes(parent.get('status'));
+        if (unpublished && !context.canSeeUnpublished?.(parent)) return { ok: false };
 
         return { ok: true, depth: ((parent.get('depth') as number) ?? 0) + 1 };
     }
