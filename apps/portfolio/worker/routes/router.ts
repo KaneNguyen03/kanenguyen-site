@@ -114,8 +114,18 @@ export const apiRouter = new Router<CloudflareEnv>();
 // CORS preflight — middleware, not a route, so it wins over
 // every /api/* route (including the ALL /api/auth/* catch-all)
 // -------------------------------------------------------
+// Routes that answer their own preflight: CORS-open, they never read a cookie, and browser-based
+// MCP clients call them from other origins.
+const OWN_PREFLIGHT = new Set<string>([
+    '/api/mcp', // otta:only mcp
+    // otta:begin oauth-server
+    '/api/oauth/register',
+    '/api/oauth/token',
+    '/api/oauth/revoke',
+    // otta:end oauth-server
+]);
 apiRouter.use('/api', (c, next) => {
-    if (c.method === 'OPTIONS' && c.path.startsWith('/api/')) {
+    if (c.method === 'OPTIONS' && c.path.startsWith('/api/') && !OWN_PREFLIGHT.has(c.path.replace(/\/$/, ''))) {
         return new Response(null, { status: 204, headers: buildCorsHeaders(c.req, c.env) });
     }
     return next();
@@ -440,6 +450,18 @@ async function markRevokedSession(request: Request, env: CloudflareEnv, response
                 ? 'two-factor-setup'
                 : null;
     if (!reason) return response;
+    // The session is fine but its snapshot could not be re-read after a role, factor or policy
+    // change: a 401 would sign the person out over a passing fault, so answer 503 and let them retry.
+    if (reason === 'unavailable') {
+        const unavailable = errorResponse('Security context temporarily unavailable', 503, {
+            code: 'SECURITY_CONTEXT_UNAVAILABLE',
+        });
+        // Keep the 401's own headers (caching, CORS) on the new status and body.
+        const headers = new Headers(response.headers);
+        headers.delete('content-length');
+        unavailable.headers.forEach((value, key) => headers.set(key, value));
+        return new Response(unavailable.body, { status: 503, headers });
+    }
     const marked = new Response(response.body, response);
     marked.headers.set(SESSION_ENDED_HEADER, reason);
     return marked;

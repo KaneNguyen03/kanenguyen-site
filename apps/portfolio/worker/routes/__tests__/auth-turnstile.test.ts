@@ -20,7 +20,8 @@ const mocks = vi.hoisted(() => ({
     userFirst: vi.fn(),
     userCreate: vi.fn(),
     provisionOrganization: vi.fn(),
-    sendTemplatedEmail: vi.fn(),
+    // What the real one answers for a delivered mail (a refusal is { success: false }, never a throw).
+    sendTemplatedEmail: vi.fn(async () => ({ provider: 'test', success: true })),
     resolveMailer: vi.fn(),
 }));
 
@@ -53,7 +54,10 @@ vi.mock('../../lib/auth-utils', () => ({
     bumpProfileVersion: vi.fn(),
     createVerificationToken: vi.fn(async () => ({ token: 'mail-token' })),
     emitAccountEvent: vi.fn(),
-    getAuthOptions: vi.fn(() => ({})),
+    // The real one answers from the resolved config; here the env var stands in for it.
+    getAuthOptions: vi.fn((env: { AUTH_REQUIRE_EMAIL_VERIFIED?: string }) =>
+        env?.AUTH_REQUIRE_EMAIL_VERIFIED === 'true' ? { requireVerifiedEmail: true } : {},
+    ),
     getUserLinkedAccounts: vi.fn(),
     resolveMailer: mocks.resolveMailer,
     sendDemoWelcomeEmail: vi.fn(),
@@ -338,7 +342,7 @@ describe('register signs the new account in itself', () => {
             expect.any(Request),
             expect.anything(),
             // Stamped as a registration, with no factor to look up.
-            { signInMethod: 'register', twoFactorEnabled: false },
+            { signInMethod: 'register' },
         );
     });
 

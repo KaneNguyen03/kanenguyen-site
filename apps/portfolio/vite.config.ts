@@ -4,11 +4,13 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { defineConfig, Plugin } from 'vite';
 import tsconfigPaths from 'vite-tsconfig-paths';
+import { turnstileDev } from './vite.turnstile-dev';
 
 // Resolve __dirname in ESM
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
-const BYPASS_PATHS = ['/api', '/s/', '/__bootstrap__'];
+// `/.well-known` carries the OAuth discovery documents (@ottabase/oauth-server) that MCP clients read.
+const BYPASS_PATHS = ['/api', '/s/', '/__bootstrap__', '/.well-known'];
 
 const KANE_PAGES = ['about', 'projects', 'experience', 'education', 'contact', '404', 'blog', 'blog-post'];
 
@@ -87,6 +89,7 @@ export default defineConfig(({ command }) => ({
         }),
         kaneIcons(),
         spaFallback(),
+        turnstileDev(__dirname),
     ],
     resolve: {
         alias: {
