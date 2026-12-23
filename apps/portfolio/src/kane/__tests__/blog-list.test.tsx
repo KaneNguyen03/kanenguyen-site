@@ -1,5 +1,5 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { LanguageProvider } from '../contexts/LanguageContext';
 import BlogPage from '../pages/BlogPage';
 
@@ -97,5 +97,38 @@ describe("the blog list's pages", () => {
         expect(await screen.findByText('Post 51', { selector: 'h2' })).toBeInTheDocument();
         expect(titles()).toEqual(posts(1, 51).map((p) => p.title));
         expect(screen.getByRole('button', { name: '#second' })).toBeInTheDocument();
+    });
+});
+
+describe("the list's head, once its scripts have run", () => {
+    const head = [
+        '<title>Blog | Kha (Kane) Nguyen (KaneNguyen03)</title>',
+        '<meta name="description" content="Notes from the lab">',
+        '<meta name="robots" content="index, follow">',
+        '<link rel="canonical" href="https://kanenguyen.com/blog">',
+        '<link rel="alternate" hreflang="en" href="https://kanenguyen.com/blog">',
+        '<link rel="alternate" hreflang="vi" href="https://kanenguyen.com/vi/blog">',
+        '<meta property="og:type" content="website">',
+        '<meta property="og:url" content="https://kanenguyen.com/blog">',
+    ].join('');
+
+    beforeEach(() => {
+        vi.mocked(fetch).mockReset();
+        vi.stubEnv('VITE_SITE_URL', 'https://kanenguyen.com');
+        document.head.innerHTML = head;
+    });
+    afterEach(() => vi.unstubAllEnvs());
+
+    it('still says what the Worker wrote, with the list rendered and after a next page loaded', async () => {
+        vi.mocked(fetch)
+            .mockResolvedValueOnce(page(posts(1, 50), 1, 2))
+            .mockResolvedValueOnce(page([post(51)], 2, 2));
+        renderList();
+        expect(await screen.findByText('Post 50', { selector: 'h2' })).toBeInTheDocument();
+        expect(document.head.innerHTML).toBe(head);
+
+        fireEvent.click(screen.getByRole('button', { name: 'More posts' }));
+        expect(await screen.findByText('Post 51', { selector: 'h2' })).toBeInTheDocument();
+        expect(document.head.innerHTML).toBe(head);
     });
 });
