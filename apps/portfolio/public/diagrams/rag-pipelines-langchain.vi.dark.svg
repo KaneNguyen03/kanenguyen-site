@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="348" height="368" viewBox="0 0 348 368" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="rag-pipelines-langchain-vi-dark-title rag-pipelines-langchain-vi-dark-desc" id="rag-pipelines-langchain-vi-dark-root">
+        <title id="rag-pipelines-langchain-vi-dark-title">Tổng Quan Kiến Trúc Hệ Thống</title>
+        <desc id="rag-pipelines-langchain-vi-dark-desc">Một pipeline RAG tối giản có ba giai đoạn: tiếp nhận và embed tài liệu nguồn, truy xuất các đoạn liên quan cho một truy vấn, rồi sinh câu trả lời dựa trên các đoạn đó.</desc>
+        <defs>
+      <style>#rag-pipelines-langchain-vi-dark-root { --color-paper:   #020617;
+      --color-ink:     #f8fafc;
+      --color-muted:   #94a3b8;
+      --color-accent:  #4ade80;
+      --font-sans:     'Geist', system-ui, sans-serif;
+      --font-serif:    'Instrument Serif', 'Noto Serif', serif;
+      --font-mono:     'Geist Mono', ui-monospace, monospace; }
+      #rag-pipelines-langchain-vi-dark-root { font-family: var(--font-sans); color: var(--color-ink); }
+      #rag-pipelines-langchain-vi-dark-root .diagram-container { width: 100%; overflow-x: auto; }
+      @media print {
+#rag-pipelines-langchain-vi-dark-root .diagram-container { overflow-x: visible; }
+}</style>
+          <marker id="rag-pipelines-langchain-vi-dark-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#94a3b8"/></marker>
+          <marker id="rag-pipelines-langchain-vi-dark-arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#4ade80"/></marker>
+          <marker id="rag-pipelines-langchain-vi-dark-arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#38bdf8"/></marker>
+        </defs>
+        <rect width="100%" height="100%" fill="#020617"/>
+<path d="M 176,88 V 120" fill="none" stroke="#94a3b8" stroke-width="1.2" marker-end="url(#rag-pipelines-langchain-vi-dark-arrow)"/>
+<path d="M 176,168 V 200" fill="none" stroke="#94a3b8" stroke-width="1.2" marker-end="url(#rag-pipelines-langchain-vi-dark-arrow)"/>
+<path d="M 176,248 V 280" fill="none" stroke="#94a3b8" stroke-width="1.2" marker-end="url(#rag-pipelines-langchain-vi-dark-arrow)"/>
+
+<rect x="72.0" y="40" width="208.0" height="48" rx="6" fill="#020617"/>
+<rect x="72.0" y="40" width="208.0" height="48" rx="6" fill="#94a3b8" stroke="#8090a6" stroke-width="1" fill-opacity="0.1"/>
+<text x="176" y="69.5" fill="#f8fafc" font-size="16" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Tiếp nhận tài liệu</text>
+<rect x="44.0" y="120" width="264.0" height="48" rx="6" fill="#020617"/>
+<rect x="44.0" y="120" width="264.0" height="48" rx="6" fill="#f8fafc" stroke="#94a3b8" stroke-width="1" fill-opacity="0.05"/>
+<text x="176" y="149.5" fill="#f8fafc" font-size="16" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Embedding + Vector Store</text>
+<rect x="116.0" y="200" width="120.0" height="48" rx="6" fill="#020617"/>
+<rect x="116.0" y="200" width="120.0" height="48" rx="6" fill="#22c55e" stroke="#4ade80" stroke-width="1" fill-opacity="0.1"/>
+<text x="176" y="229.5" fill="#f8fafc" font-size="16" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Retriever</text>
+<rect x="44.0" y="280" width="264.0" height="48" rx="6" fill="#020617"/>
+<rect x="44.0" y="280" width="264.0" height="48" rx="6" fill="#0b1222" stroke="#f8fafc" stroke-width="1"/>
+<text x="176" y="309.5" fill="#f8fafc" font-size="16" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Sinh câu trả lời bằng LLM</text>
+      </svg>
