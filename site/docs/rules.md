@@ -217,14 +217,14 @@ Until the repository has a log store of its own:
 | A hand-written line in Kane's own pages: `apps/portfolio/*.html`, `apps/portfolio/src/kane/**`                  | Also his public contact email, the one item of [what he publishes on purpose](decisions.md#what-kane-publishes-on-purpose) the scan matches. The scan reads it from the current site's `index.html` at `6a54247`, so this repository never writes it down. |
 | A file a `Copied-from` commit adds or replaces                                                          | What the same file holds at the named public commit. The copy check proves it is that file, so nothing new arrives this way; Kane's contact details in his CV are such a case. |
 | A file in `apps/portfolio/` that a `Generated-by` commit adds or replaces                               | Only matches the same file of `apps/otta-web` already holds at the base commit: the template's example and test addresses, its local addresses, its type hash.   |
-| `pnpm-lock.yaml` at the repository's root, in a `Generated-by` commit                                   | Only added lines the same file already holds at the base commit, each whole and character for character, wherever in the file they are added: for example, a registry `deprecated:` notice that names its maintainer's address, repeated for another version of the same package. Nothing new arrives this way. Every other match in the lines it adds is a finding, and so is the same line in any other file or in a commit without the trailer. When the base has no such file, or an empty one, or the comparison fails, no line is dropped. |
+| `pnpm-lock.yaml` at the repository's root, in a `Generated-by` commit                                   | Only added lines the same file already holds at the base commit, each whole and character for character, wherever in the file they are added: for example, a registry `deprecated:` notice that names its maintainer's address, repeated for another version of the same package. Nothing new arrives this way. Every other match in the lines it adds is a finding, and so is the same line in any other file or in a commit without the trailer. When the base has no such file, or one that is empty or holds only empty lines, or the comparison fails, no line is dropped. |
 | Any other generated file: the schema SQL, the posts' import file                                        | Nothing.                                                                                                                                                          |
 
 The scan, `site/checks/scan.sh`, applies that table. Run it from the branch, with the files about to be posted as its
 arguments (`bash site/checks/scan.sh body.md comment.md`), and with `SITE_SRC` set to a scratch clone of the current
 site (without it, Kane's address is reported like any other). It prints each finding, and its exit status is 0 only
-when it prints nothing. An argument it cannot read is a finding; run anywhere but a branch with `origin/main`, it stops
-with status 2.
+when it prints nothing. An argument it cannot read is a finding, and so is a `git` step whose failure would leave lines
+unread, as `cannot read: git <its arguments>`; run anywhere but a branch with `origin/main`, it stops with status 2.
 
 It reads the path of every file a commit adds or replaces as well as its content, and an added line keeps its text
 whatever it starts with. The one path it does not read is that of a file a `Generated-by` commit adds or replaces under
@@ -247,6 +247,12 @@ What the scan does not catch, so the builder and the reviewer still read what th
 - a token or address split over two lines, or encoded (base64, URL encoding);
 - secrets with no fixed format: passwords, Cloudflare API tokens, most other tokens;
 - other personal data: names, phone numbers, postal addresses, private host names;
+- the added lines of a file whose name starts with `:`, when the scan runs from the top of the work tree, since git
+  reads the name as pathspec magic, until [plan](plan.md) entry 20 closes it;
+- every finding of a file git counts as text that holds a NUL after its first 8000 bytes, before the NUL as well as
+  after it, until entry 20 closes it;
+- every added line, under a git configuration that colours diffs (`color.diff` or `color.ui` set to `always`), until
+  entry 20 closes it;
 - anything already pushed.
 
 ## Upstream files and site files

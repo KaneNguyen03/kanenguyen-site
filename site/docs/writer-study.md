@@ -6,8 +6,8 @@ the coordinator's evidence folder ([how sources are named](trial-findings.md#how
 from them, word for word, the parts those entries are built from, so they can be built from this repository alone.
 
 These are inputs, not decisions. Nothing here was run: every threshold is an uncalibrated starting value, and 10b sets
-the values from dry runs. The source list is open for Kane ([decisions](decisions.md#open-for-kane), O4), as is the AI
-line's wording (O2); where the design below says the owner approves something, that is the step in the
+the values from dry runs. The source list is open for Kane ([decisions](decisions.md#open-for-kane), O4); the AI
+line's wording is answered (K22); where the design below says the owner approves something, that is the step in the
 [rules](rules.md#questions-for-kane). Where this page and the [plan](plan.md) differ, the plan wins: in particular the
 first writer does not execute code examples (decision C18), so check C08 is not built, and the routes and their names
 are 9a's and 9b's. The studies' own `evidence` fields are left out: they point at copies kept on the machines that ran
