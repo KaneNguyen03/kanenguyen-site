@@ -1,0 +1,52 @@
+import type { Block } from '@ottabase/ottarenderer';
+import { render } from '@testing-library/react';
+import { describe, expect, it } from 'vitest';
+import PostBody from '../components/PostBody';
+import { ThemeProvider } from '../contexts/ThemeContext';
+
+const show = (blocks: Block[]) =>
+    render(
+        <ThemeProvider>
+            <PostBody data={{ blocks }} />
+        </ThemeProvider>,
+    );
+
+describe("a post's images", () => {
+    it.each(['/og-image.jpg', '/blog/a-picture.webp'])('shows %s, an address of the site', (image) => {
+        const { container } = show([{ type: 'image', data: { image, caption: 'A caption' } }]);
+        expect(container.querySelector('img')).toHaveAttribute('src', image);
+    });
+
+    it.each([
+        'https://elsewhere.example/a.png',
+        '//elsewhere.example/a.png',
+        'data:image/png;base64,iVBORw0KGgo=',
+        'javascript:alert(1)',
+        '/blog/../../a.png',
+        '/./a.png',
+        '/%2e%2e/a.png',
+        '/a.png?x=1',
+        '\\\\elsewhere.example\\a.png',
+        '/api/blog/posts',
+    ])('shows nothing for %s', (image) => {
+        const { container } = show([{ type: 'image', data: { image } }]);
+        expect(container.querySelector('img')).toBeNull();
+    });
+});
+
+describe("a post's links", () => {
+    it('all carry rel="ugc nofollow noopener"', () => {
+        const link = (text: string) => `<a href="https://elsewhere.example/${text}">${text}</a>`;
+        const { container } = show([
+            { type: 'paragraph', data: { text: `${link('p')} <a href="/about" target="_blank">t</a>` } },
+            { type: 'list', data: { style: 'unordered', items: [{ content: link('ul'), items: [] }] } },
+            { type: 'list', data: { style: 'checklist', items: [{ content: link('check'), meta: { checked: true } }] } },
+            { type: 'table', data: { content: [[link('td')]] } },
+            { type: 'quote', data: { text: link('q'), caption: link('cite') } },
+            { type: 'image', data: { image: '/og-image.jpg', linkUrl: 'https://elsewhere.example/img' } },
+        ]);
+        const links = Array.from(container.querySelectorAll('.kane-post a'));
+        expect(links).toHaveLength(8);
+        for (const a of links) expect(a.getAttribute('rel')?.split(' ')).toEqual(expect.arrayContaining(['ugc', 'nofollow', 'noopener']));
+    });
+});
