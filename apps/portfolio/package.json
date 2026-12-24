@@ -148,6 +148,7 @@
         "cross-env": "catalog:",
         "drizzle-kit": "catalog:",
         "eslint": "catalog:",
+        "fast-xml-parser": "5.2.5",
         "localflare": "catalog:",
         "nodemailer": "catalog:",
         "postcss": "catalog:",
