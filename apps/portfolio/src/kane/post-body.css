@@ -113,6 +113,11 @@
     @apply basis-full pl-8;
 }
 
+.kane-post .otta-list--checklist .otta-list__text {
+    flex: 1 1 0;
+    min-width: 0;
+}
+
 .kane-post .otta-check {
     @apply mt-[0.15rem] inline-flex h-[1.125rem] w-[1.125rem] shrink-0 items-center justify-center rounded border border-line-strong bg-paper text-on-accent;
 }
@@ -219,4 +224,17 @@
 
 .kane-post cite {
     @apply not-italic;
+}
+
+.kane-post .kane-diagram {
+    @apply overflow-x-auto rounded-xl border border-line bg-paper-2 p-4 text-center;
+    contain: paint;
+}
+
+.kane-post .otta-image__img {
+    @apply h-auto max-w-full rounded-xl border border-line;
+}
+
+.kane-post .otta-caption {
+    @apply mt-3 font-mono text-[11px] tracking-[0.14em] text-muted uppercase;
 }
