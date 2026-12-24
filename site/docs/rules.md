@@ -247,6 +247,12 @@ What the scan does not catch, so the builder and the reviewer still read what th
 - a token or address split over two lines, or encoded (base64, URL encoding);
 - secrets with no fixed format: passwords, Cloudflare API tokens, most other tokens;
 - other personal data: names, phone numbers, postal addresses, private host names;
+- the added lines of a file whose name starts with `:`, when the scan runs from the top of the work tree, since git
+  reads the name as pathspec magic, until [plan](plan.md) entry 20 closes it;
+- every finding after a NUL that comes after the first 8000 bytes of a file git counts as text, until entry 20 closes
+  it;
+- every added line, under a git configuration that colours diffs (`color.diff` or `color.ui` set to `always`), until
+  entry 20 closes it;
 - anything already pushed.
 
 ## Upstream files and site files

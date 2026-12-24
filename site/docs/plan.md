@@ -47,7 +47,8 @@ evidence behind each is in [what the trial settled](trial-findings.md) (F and R 
 Entries that wait for Kane ([Open for Kane](decisions.md#open-for-kane)): 9a cannot start before O1, nor merge before
 O18; 10a cannot merge before O4 and O18; 10b cannot start before O8, nor merge before O4's thresholds; 10c cannot merge
 before O1 and O9; 11 cannot merge before O5, O7 and O15; 19 cannot merge before O19, which shows Kane its wide drawings
-once they exist. O2, O3, O13, O14, O16 and O17 are answered (K22 to K26, and K28), so 8c and 8d wait for none. 13
+once they exist. O2, O3, O13, O14, O16 and O17 are answered (K22 to K26, and K28), so 8d waits for none, and 8c for
+none at `a17be069`; a later commit to 8c that changes how a diagram looks waits for his look again (8c). 13
 cannot merge before O11, which asks Kane about its pictures once they exist, as K18 says he sees them before the merge.
 
 Only the three in step 5, then 12 and 6b, then 16 and 17, then 18 and 8d, then 13 with each of 8d to 11, 19 with 13
@@ -83,8 +84,9 @@ production before 13 is merged. The site goes live in 11; the writer's scheduled
   repository. The coordinator keeps it unchanged until 15b merges.
   - They come once the pages are ported (7b) and before 8a: each may touch `apps/portfolio/src/kane/`, as every
     entry from 6b to 8c but 17 does, so none of them can run beside those. Placed there, 13 still starts after 18,
-    the last entry before it that touches that folder, no entry after 13 touches that folder, and the part of the order
-    that runs side by side is as it was.
+    the last entry before it that touches that folder, no entry after 13 touches the pictures' folder,
+    `apps/portfolio/src/kane/assets/` (19's files in `src/kane/` are not pictures, and its "Must not change" holds that
+    folder), and the part of the order that runs side by side is as it was.
   - Two samples, at least two entries: each lives in its own section, each can be reviewed alone, and the two patches
     are about 1,170 hand-written lines. Depth Gallery is two entries, its layout in 2D (15a) and its three.js scene
     (15b), because its patch alone is about 800 lines, and the 2D stage is also what the scene falls back to.
@@ -94,23 +96,26 @@ production before 13 is merged. The site goes live in 11; the writer's scheduled
     ([#19's first review](https://github.com/KaneNguyen03/kanenguyen-site/pull/19#pullrequestreview-6476821773), S5),
     and a daily writer (C14) passes 50 in under two months. It must land before 10c, which starts the schedule. It
     comes after 8b, which may touch the same folder, and before 8c: it touches only `apps/portfolio/src/kane/`, so 13
-    still starts after 18, the last entry before it that touches that folder, and no entry after 13 touches that folder.
+    still starts after 18, the last entry before it that touches that folder, and no entry after 13 touches the
+    pictures' folder, `apps/portfolio/src/kane/assets/` (19's files in `src/kane/` are not pictures, and its "Must not
+    change" holds that folder).
   - 17, the scan's own weak points, found by the two reviews of
     [#21](https://github.com/KaneNguyen03/kanenguyen-site/pull/21): a `docs(plan)` pull request that changes
     `site/checks/scan.sh`, as #21 was. Its paths are no other entry's, so it runs beside 16.
 - **18 is new**, from the two reviews of [#25](https://github.com/KaneNguyen03/kanenguyen-site/pull/25), which built
   16. It takes the next free number, as 16 and 17 did. It touches only `apps/portfolio/src/kane/`, so it comes after
   8c, which may touch the same folder, and before 13, which now depends on 18 instead of 8c: no entry after 13 touches
-  that folder. Its paths are disjoint from 8d's, so it runs beside 8d.
+  the pictures' folder, `apps/portfolio/src/kane/assets/` (19's files in `src/kane/` are not pictures, and its "Must not
+  change" holds that folder). Its paths are disjoint from 8d's, so it runs beside 8d.
 - **19 and 20 are new**, from Kane's second look at 8c's diagrams (K28) and from
   [the independent review of #29](https://github.com/KaneNguyen03/kanenguyen-site/pull/29#pullrequestreview-6493431666),
   which built 17. They take the next free numbers, as 16 to 18 did.
   - 19, the wide drawings for a desktop: an entry of its own, which no entry depends on, so its wait for Kane (O19)
     holds up no other, as the option he chose said: "bản vẽ ngang cho máy tính thành một mục riêng của kế hoạch, không
     chặn việc khác". It comes after 18 and 8d, which may touch `apps/portfolio/src/kane/` and `apps/portfolio/public/`,
-    where its files are. It runs beside 13, not after it: in `apps/portfolio/src/kane/` it touches four named files,
-    none of them a picture, and `apps/portfolio/src/kane/assets/**` is under its "Must not change". Its paths are
-    disjoint from those of 9a to 11 and of 20, so it runs beside them too.
+    where its files are. It comes after 13 in the order and runs beside it: in `apps/portfolio/src/kane/` it touches
+    four named files, none of them a picture, and `apps/portfolio/src/kane/assets/**` is under its "Must not change".
+    Its paths are disjoint from those of 9a to 11 and of 20, so it runs beside them too.
   - 20, the scan's remaining weak points: a `docs(plan)` pull request that changes `site/checks/scan.sh`, as 17 was.
     Its paths are no other entry's, so it runs beside each entry from 8c to 11.
 
@@ -1046,7 +1051,10 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
       diagrams; a diagram is shown as a picture, an `<img>`, never as markup put into the page, so nothing in its file
       runs on the post; and a diagram fetches nothing from any other host. On the current site Mermaid draws it in the
       reader's browser and puts its markup into the page (`src/components/MermaidDiagram.tsx` at `6a54247`).
-    - Its text is drawn by each reader's device, in its own system font: the coordinator's choice (coordinator). K16
+    - Its text is drawn by each reader's device, in the first font of the file's list that the device has: Geist, or
+      Geist Mono for an arrow's label, which the site does not serve, so only a reader who has installed it sees it;
+      otherwise the device's system UI font, or its monospace font for an arrow's label (`'Geist', system-ui,
+      sans-serif` and `'Geist Mono', ui-monospace, monospace`). That is the coordinator's choice (coordinator). K16
       chose fonts served from the site over Google Fonts, so it rules out a font fetched from another host; it did not
       choose system fonts
       ([#27's re-review](https://github.com/KaneNguyen03/kanenguyen-site/pull/27#pullrequestreview-6491070342), R4).
@@ -1062,9 +1070,11 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
       address's ending `.light.svg` with `.dark.svg`, shows the picture of the reader's theme, and changes it when the
       theme is switched.
     - How it shows on a wide screen (K28): centred in the column, and from 768 px up 1.25 times its drawn size, never
-      wider than its column; below 768 px, at its drawn size, never wider than its column, as at 390 px. One rule in
-      `apps/portfolio/src/kane/post-body.css` makes it: from 768 px up, a diagram is 437 px wide, its drawn 348 px
-      times 1.25 with its 1 px border. A separate wide drawing for a desktop is entry 19.
+      wider than its column; below 768 px, at its drawn size where the column is wider than that, and fitted to the
+      column where it is not, as at 390 px. One rule in `apps/portfolio/src/kane/post-body.css` makes it: from 768 px
+      up, a diagram is 437 px wide, its drawn 348 px times 1.25 with its 1 px border. The centring applies to every
+      image of a post, of which the five posts have none but the diagrams. A separate wide drawing for a desktop is
+      entry 19.
     - Its text alternative, `data.alt`, is made from the post's own words, in the post's language: its summary line
       (`architecture.summary`), then each part's name and sentence from its list of parts (`architecture.components`),
       in order. No new sentence is written for it; the converter builds it from the data file.
@@ -1102,8 +1112,11 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
     keeps its current slug, so its `/blog/<slug>` link keeps working (K12), shows Kane as its author
     (K23), and carries the AI line (K13) in K26's words, in its language, with nothing after them: "Written by AI." in
     English, "Bài này do AI viết." in Vietnamese. Importing it into production is a runbook step (11).
-- **Waits for Kane:** nothing: O17 is answered (K28), for the head `a17be069`. O2, O3 and O13 are answered (K22, K23,
-  K24), and so is the AI line on the five posts (K26).
+- **Waits for Kane:** nothing at the head `a17be069`: O17 is answered there (K28). A commit after `a17be069` that
+  changes how a diagram looks on a post (any of the twelve files, the rule in the post page's stylesheet, or how the
+  page shows an image) is shown to him before the merge, as a row of Open for Kane, and the review waits for his
+  answer; a commit that changes none of those needs no new look, and a merge of `main` is judged as K28's note says.
+  O2, O3 and O13 are answered (K22, K23, K24), and so is the AI line on the five posts (K26).
 - **Depends on:** 16.
 - **May touch:** `apps/portfolio/src/kane/**`, `apps/portfolio/db/**`, `apps/portfolio/public/**`,
   `apps/portfolio/vite.config.ts`.
@@ -1125,16 +1138,24 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
     list block, word for word.
   - Live: the five posts, imported into a local database, render in both languages: the two without a diagram with
     their list of parts in full, the three with one with their picture and no list. The three diagrams on their
-    posts, in both themes and both languages, at 1440 and 390 px: 24 captures in the evidence folder, the ones O17
-    shows Kane. In the browser, every request a post with a diagram makes goes to the page's own origin. On such a
-    post, a switch of theme changes the picture's `currentSrc` from its light file to its dark one and back, with no
-    reload, and the picture's `alt` is its post's summary line and list of parts.
+    posts, in both themes and both languages, at 1440 and 390 px: 24 captures in the evidence folder; K28 says which
+    of them O17 showed Kane. In the browser, every request a post with a diagram makes goes to the page's own origin.
+    On such a post, a switch of theme changes the picture's `currentSrc` from its light file to its dark one and back,
+    with no reload, and the picture's `alt` is its post's summary line and list of parts.
   - How a diagram shows by width (K28): on each of the three posts, at 390, 767, 768, 1024 and 1440 px, the picture's
-    width and its place in the column: at its drawn size, never wider than the column, at 390 and 767 px; 437 px from
+    width and its place in the column: at 767 px at its drawn size, and at 390 px fitted to the column; 437 px from
     768 px up; centred in the column at each width; and no sideways scroll at any of them (the document's
     `scrollWidth` is at most its `clientWidth`).
-  - Under another system's font (the font choice above): the reviewer checks whether a label can leave its box, and
-    says what it found.
+  - Under another system's font (the font choice above), with the browser the live checks use and nothing installed
+    for it. Measured: each `<text>` of the twelve files, its width as drawn (`getComputedTextLength()`) against the
+    width of the box it sits in, the smallest `<rect>` that holds its anchor point, as the space left on each side.
+    Fonts: first the files' own lists as the browser resolves them, which in the builders' container
+    (`node:24-bookworm`, where #28's captures were taken; it has DejaVu Sans, DejaVu Sans Mono and DejaVu Serif only)
+    is DejaVu Sans Bold for a box's name and DejaVu Sans Mono for an arrow's label; then, in a scratch copy never
+    committed, every `<text>` set in turn to each other sans and monospace family `fc-list` shows on the machine. A
+    wider font, which a machine with only its own cannot show, is stood in for by the margin: it passes when every
+    label has at least 4 px of its box on each side under every font measured, which leaves a name 160 px long room
+    for a font 5 % wider than the widest measured. The comment gives each font's tightest label and its margin.
   - A post with an image shows it with no error; at 390 px a checklist item holding an unbroken URL ends inside the
     column (the document's `scrollWidth` is its `clientWidth`); every link in a post's body, each heading's anchor
     included, carries `rel="ugc nofollow noopener"` (K24); each of the five posts names Kane as its author (K23) and
@@ -1175,8 +1196,11 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
 
   The first three let a private detail through unseen, so the entry also sweeps the repository's whole history for a
   file of the first two shapes, a path that starts with `:` and a text file with a NUL after its first 8000 bytes, and
-  writes the result in the pull request. The rule 17 was built under holds: after the change the scan reports every
-  line it reports today. A point that stays as it is, a named limit and not a fix, is named in the
+  writes the result in the pull request. If it finds a file of either shape, its content is read for what the scan
+  matches, and that result is written in the pull request too. The rule 17 was built under holds: after the change the
+  scan reports every line it reports today. That rule is that no finding is lost; the line `main` prints a second time
+  under the colon name, for a finding that still prints under its own file's name, is not a finding of its own, and
+  closing the gap may drop it (coordinator). A point that stays as it is, a named limit and not a fix, is named in the
   [rules](rules.md#evidence): a way the scan stays silent in their list of what it does not catch, a stop beside the
   one they give for status 2.
 - **Depends on:** 17. **Runs beside:** 8c, 18, 8d, 13, 19, 9a, 9b, 10a, 10b, 10c and 11.
@@ -1464,8 +1488,10 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
     `fdbaf9ad` still prints nothing, since that commit does not change. Run on this entry's commit, it prints
     `no Copied-from trailer` and one `outside every target:` line for each picture, and exits 1: the commit claims to
     copy nothing, and does not. The size count prints `hand-written lines: 0`: `git show --numstat` lists a binary file
-    as `-`, which the count adds as 0. No entry after 13 may touch `apps/portfolio/src/kane/`, so no later copy can
-    bring a covered file back; such a copy would pass the copy check, since it would match its source.
+    as `-`, which the count adds as 0. No entry after 13 may touch the pictures' folder,
+    `apps/portfolio/src/kane/assets/`, so no later copy can bring a covered file back; such a copy would pass the copy
+    check, since it would match its source. 19's files in `src/kane/` are not pictures, and its "Must not change" holds
+    that folder.
 - **Waits for Kane (K18, O11):** cannot merge before O11 is answered and recorded as a dated K row
   ([rules](rules.md#questions-for-kane)). In this order: the builder pushes and posts its verification comment; the
   coordinator asks O11, showing Kane each of the seven pictures as they are at that head beside its source at
@@ -1618,15 +1644,16 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
     picture and never markup put into the page. C10 stays: `data.image` still names the narrow light file, and the
     wide file's name follows from it by rule, so the import file does not change.
   - 8c's diagram check covers the twelve wide files as it covers the twelve narrow ones.
-  - Way 2's enlargement (8c, K28) stays for the narrow drawing between 768 and 1023 px, unless Kane's look (O19)
-    changes it.
+  - Way 2's enlargement stays for the narrow drawing between 768 and 1023 px, as 8c has it from 768 px up (K28). O19
+    shows him 1024 and 1440 px, where the wide drawing takes over; under its (b) he may change the layout, the width at
+    which the page switches drawings included.
 - **Waits for Kane:** cannot merge before O19: Kane has seen the twelve wide drawings on their posts, beside the narrow
   ones, and said they may go on his site. He has seen one mock, of one post, in English, at one width (K28). In this
   order: the builder pushes the pictures, CI is green, and it posts its verification comment; the coordinator asks O19,
   showing him each wide drawing on its post beside the narrow one; his answer, naming that head, goes into
   [decisions](decisions.md#kanes-decisions) through a `docs(plan)` pull request; then the review is requested. A change
   he asks for under (b) is a new commit on the same branch, never a rewrite of pushed history, then O19 again for the
-  new head.
+  new head. Under (c), its pull request is closed without a merge.
 - **Depends on:** 18 and 8d, which may touch `apps/portfolio/src/kane/` and `apps/portfolio/public/`, where its files
   are. **Runs beside:** 13, 20, 9a, 9b, 10a, 10b, 10c and 11. No entry depends on it.
 - **May touch:** `apps/portfolio/public/diagrams/*.wide.svg`, `apps/portfolio/src/kane/components/PostBody.tsx`,
@@ -1646,9 +1673,10 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
     diagram makes goes to the page's own origin.
   - The twelve wide drawings on their posts, in both themes and both languages, at 1024 and 1440 px: 24 captures in
     the evidence folder, the ones O19 shows Kane, each beside the narrow drawing as `main` shows it at that width.
-  - Under another system's font, as in 8c: the reviewer checks whether a label can leave its box.
-- **Leaves:** the writer's diagrams (O18): the page asks for a wide file from 1024 px, so a writer's diagram that
-  reaches the site would need one too.
+  - Under another system's font: 8c's check, its fonts and its pass mark, on the twelve wide files.
+- **Leaves:** the writer's diagrams (O18): the page asks for a wide file from 1024 px, and a `<picture>` source whose
+  file is missing shows a broken picture, not the narrow one. So a writer's diagram that reaches the site needs a wide
+  file too, unless O18 or a later entry names the fallback.
 - **Size:** about 60 hand-written lines (estimate: the `<picture>` and the choice by width, about 25; the stylesheet,
   about 5; the check's list and the test, about 30), and the twelve drawn files, which `count.sh` counts and the body
   takes out ([rules](rules.md#size)).
@@ -1901,9 +1929,9 @@ created = {
     "15a": ["apps/portfolio/src/kane/components/gallery/WorkGallery.tsx"],
     "15b": ["apps/portfolio/src/kane/components/gallery/galleryRenderer.ts"],
     "8a": ["apps/portfolio/blog.html", "apps/portfolio/blog-post.html"],
-    "8c": ["apps/portfolio/src/kane/__tests__/diagrams.test.ts",
+    "19": ["apps/portfolio/public/diagrams/nestjs-grpc-microservices.en.light.wide.svg",
+           "apps/portfolio/src/kane/__tests__/diagrams.test.ts",
            "apps/portfolio/src/kane/__tests__/post-body.test.tsx"],
-    "19": ["apps/portfolio/public/diagrams/nestjs-grpc-microservices.en.light.wide.svg"],
     "10a": ["site/writer/run.mjs", "site/docs/writer.md"],
     "11": ["site/docs/runbook.md"],
 }
