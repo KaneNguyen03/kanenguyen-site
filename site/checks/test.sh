@@ -38,14 +38,28 @@ no_pattern() { PATH=$t/bb:$PATH bash "$checks/scan.sh"; }
 step() { STEP=$1 PATH=$t/git:$PATH bash "$checks/scan.sh"; }
 from_sub() { (cd sub && bash "$checks/scan.sh"); }
 reread() { rm -f "$t/once"; PATH=$t/bb:$t/reread:$PATH bash "$checks/scan.sh"; }
+coloured() { GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=color.$1 GIT_CONFIG_VALUE_0=always bash "$checks/scan.sh"; }
+killed() {
+  local p l
+  rm -rf "$t/held" "$t/tmp" && mkdir "$t/tmp" || return
+  HOLD=$2 TMPDIR=$t/tmp PATH=$t/hold:$PATH SITE_SRC=$t/site-src bash "$checks/scan.sh" > /dev/null 2> "$t/tree" & p=$!
+  exec 5< "$t/tree"
+  while read -r l <&5 && [ "$l" != held ]; do :; done
+  [ "$l" = held ] && kill -"$1" "$p" && { wait "$p"; echo > "$t/go"; } 2> /dev/null
+  cat <&5 > /dev/null
+  exec 5<&-
+  [ "$l" = held ] || echo "never held"
+  ls -A "$t/tmp"
+}
 g=$(command -v grep) gt=$(command -v git)
-mkdir "$t/fail" "$t/die" "$t/bb" "$t/git" "$t/reread"
+mkdir "$t/fail" "$t/die" "$t/bb" "$t/git" "$t/reread" "$t/hold" && mkfifo "$t/go" "$t/tree"
 printf '#!/bin/sh\n[ "$1" = -avxFf ] && { cat "$2" - > /dev/null; exit 2; }\nexec %s "$@"\n' "$g" > "$t/fail/grep"
 printf '#!/bin/sh\n[ "$1" = -avxFf ] && exit 2\nexec %s "$@"\n' "$g" > "$t/die/grep"
 printf '#!/bin/sh\n[ "$1" = -avxFf ] || exec %s "$@"\np=$(cat "$2")\n[ -n "$p" ] || exit 1\nexec %s -avxF -e "$p"\n' "$g" "$g" > "$t/bb/grep"
 printf '#!/bin/sh\n[ "$1" = "$STEP" ] && exit 128\nexec %s "$@"\n' "$gt" > "$t/git/git"
 printf '#!/bin/sh\ncase "$1 $2" in "show "*:pnpm-lock.yaml) [ -e %s/once ] && exit 128; : > %s/once ;; esac\nexec %s "$@"\n' "$t" "$t" "$gt" > "$t/reread/git"
-chmod +x "$t/fail/grep" "$t/die/grep" "$t/bb/grep" "$t/git/git" "$t/reread/git"
+printf '#!/bin/sh\ncase "$1 $2" in $HOLD) [ -e %s/held ] || { : > %s/held; echo held > %s/tree; read x < %s/go; } ;; esac\nexec %s "$@"\n' "$t" "$t" "$t" "$t" "$gt" > "$t/hold/git"
+chmod +x "$t/fail/grep" "$t/die/grep" "$t/bb/grep" "$t/git/git" "$t/reread/git" "$t/hold/git"
 
 git init -q -b main "$t/src" && cd "$t/src" || exit 2
 mkdir -p "lib/sub dir"
@@ -255,6 +269,26 @@ fresh; printf '%s\r\n' "$dep" >> pnpm-lock.yaml; commit -m k3 -m "Generated-by: 
 check "K3 a base line with a carriage return" 1 "$id pnpm-lock.yaml: $person" scan
 fresh; printf '\0\n' >> pnpm-lock.yaml; commit -m k4 -m "Generated-by: HUSKY=0 pnpm install"
 check "K4 a binary lockfile that holds a base line" 1 "$id pnpm-lock.yaml: $person" scan
+fresh; printf '\211PNG\0\0' > s.png; commit -m n1a; git rm -q --cached s.png; rm s.png
+git update-index --add --cacheinfo "160000,$(git rev-parse HEAD),s.png"; git commit -q -m n1
+check "N1 a binary file replaced by a submodule entry" 0 "" scan
+fresh; mkdir :; echo "$a172" > :/z; echo "$a10" > :x; echo "$a192" > x; commit -m n2
+check "N2 names that start with ':', from the top: main's read of each, then its own lines" 1 "$id :/z: $a172
+$id :x: $a192
+$id :x: $a10
+$id x: $a192" scan
+fresh; { printf '%9000s\n' ''; echo "host $a10"; printf '\0\n'; echo "host $a192"; } > nul.txt; commit -m n3
+check "N3 a text file with a NUL after its first 8000 bytes" 1 "$id nul.txt: $a10
+$id nul.txt: $a192" scan
+fresh; echo "host $a10" > a.txt; commit -m n4
+check "N4 color.diff=always" 1 "$id a.txt: $a10" coloured diff
+check "N4b color.ui=always" 1 "$id a.txt: $a10" coloured ui
+fresh; echo "a: 1" >> pnpm-lock.yaml; commit -m n5a -m "Generated-by: HUSKY=0 pnpm install"
+echo "b: 2" >> pnpm-lock.yaml; commit -m n5b -m "Generated-by: HUSKY=0 pnpm install"
+check "N5 SIGTERM to the scan's shell alone while it reads: no temporary file left" 0 "" killed TERM 'show *:pnpm-lock.yaml'
+check "N5b SIGHUP to the scan's shell alone while it reads: no temporary file left" 0 "" killed HUP 'show *:pnpm-lock.yaml'
+check "N5c SIGTERM to the scan's shell before it reads: no temporary file left" 0 "" killed TERM '-C *'
+check "N6 scan without a writable TMPDIR" 2 '*' env TMPDIR="$t/no-such-dir" bash "$checks/scan.sh"
 
 git init -q -b main "$t/bare" && cd "$t/bare" && commit -m only
 check "X1 scan without origin/main" 2 '*' bash "$checks/scan.sh"
