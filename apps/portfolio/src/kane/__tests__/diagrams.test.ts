@@ -10,6 +10,7 @@ const NAMESPACE = new Set(['xmlns', 'xmlns:xlink']);
 const OUTSIDE = /https?:|(^|[\s"'(,=])\/\//i;
 const DATA = /(^|[^a-z0-9+.-])data:/i;
 const NOT_INSIDE = /url\(\s*(?!['"]?\s*#)|image-set\(/i;
+const ANIMATION = new Set(['set', 'animate', 'animatetransform', 'animatemotion', 'animatecolor', 'mpath', 'discard']);
 
 function refusals(svg: string): string[] {
     const doc = new DOMParser().parseFromString(svg, 'image/svg+xml');
@@ -33,6 +34,7 @@ function refusals(svg: string): string[] {
         const name = element.localName.toLowerCase();
         if (element.namespaceURI !== SVG) found.push(`${where}: outside the SVG namespace`);
         if (name === 'script' || name === 'foreignobject') found.push(where);
+        if (ANIMATION.has(name)) found.push(`${where}: an animation`);
         if (name === 'style') {
             if (element.textContent?.includes('\\')) found.push(`${where}: a backslash`);
             address(where, element.textContent ?? '');
@@ -40,6 +42,7 @@ function refusals(svg: string): string[] {
         for (const { name: attribute, localName, value } of Array.from(element.attributes)) {
             const at = `${attribute} on ${where}`;
             if (localName.toLowerCase().startsWith('on')) found.push(at);
+            if (localName.toLowerCase() === 'base') found.push(`${at}: a base address`);
             if (/^(href|src)$/i.test(localName) && !value.trim().startsWith('#')) found.push(`${at}: not a place in the file`);
             if (value.includes('\\')) found.push(`${at}: a backslash`);
             address(at, value, { namespace: NAMESPACE.has(attribute.toLowerCase()) });
