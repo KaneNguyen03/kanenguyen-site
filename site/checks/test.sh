@@ -41,6 +41,7 @@ reread() { rm -f "$t/once"; PATH=$t/bb:$t/reread:$PATH bash "$checks/scan.sh"; }
 coloured() { GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=color.$1 GIT_CONFIG_VALUE_0=always bash "$checks/scan.sh"; }
 killed() {
   local p l
+  case $(trap -p "$1") in "trap -- '' "*) echo "SIG$1 is ignored in this shell, so the case cannot stop the scan with it"; return 1 ;; esac
   rm -rf "$t/held" "$t/tmp" && mkdir "$t/tmp" || return
   HOLD=$2 TMPDIR=$t/tmp PATH=$t/hold:$PATH SITE_SRC=$t/site-src bash "$checks/scan.sh" > /dev/null 2> "$t/tree" & p=$!
   exec 5< "$t/tree"
@@ -272,6 +273,9 @@ check "K4 a binary lockfile that holds a base line" 1 "$id pnpm-lock.yaml: $pers
 fresh; printf '\211PNG\0\0' > s.png; commit -m n1a; git rm -q --cached s.png; rm s.png
 git update-index --add --cacheinfo "160000,$(git rev-parse HEAD),s.png"; git commit -q -m n1
 check "N1 a binary file replaced by a submodule entry" 0 "" scan
+check "N1b the same, from a subfolder" 0 "" from_sub
+fresh; printf '\211PNG\0\0host %s\n' "$a10" > x160000.bin; commit -m n1c
+check "N1c a binary with 160000 in its name" 1 "$id x160000.bin: $a10" scan
 fresh; mkdir :; echo "$a172" > :/z; echo "$a10" > :x; echo "$a192" > x; commit -m n2
 check "N2 names that start with ':', from the top: main's read of each, then its own lines" 1 "$id :/z: $a172
 $id :x: $a192
@@ -283,6 +287,7 @@ $id nul.txt: $a192" scan
 fresh; echo "host $a10" > a.txt; commit -m n4
 check "N4 color.diff=always" 1 "$id a.txt: $a10" coloured diff
 check "N4b color.ui=always" 1 "$id a.txt: $a10" coloured ui
+check "N4c color.diff=always through the caller's GIT_CONFIG_PARAMETERS" 1 "$id a.txt: $a10" env GIT_CONFIG_PARAMETERS="'color.diff=always'" bash "$checks/scan.sh"
 fresh; echo "a: 1" >> pnpm-lock.yaml; commit -m n5a -m "Generated-by: HUSKY=0 pnpm install"
 echo "b: 2" >> pnpm-lock.yaml; commit -m n5b -m "Generated-by: HUSKY=0 pnpm install"
 check "N5 SIGTERM to the scan's shell alone while it reads: no temporary file left" 0 "" killed TERM 'show *:pnpm-lock.yaml'
