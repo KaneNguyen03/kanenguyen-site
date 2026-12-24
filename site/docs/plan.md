@@ -1180,9 +1180,9 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
     `-- "$f"` (`site/checks/scan.sh:6`), so the added lines of `:x`, of `:(top)x` or of a file under a folder named
     `:` are not read, and the scan exits 0; from a subfolder, `../:x` has no magic and is read (N2; also found by
     #29's builder);
-  - a NUL after the first 8000 bytes of a text file hides every finding after it: git counts the file as text, and
-    the first `grep -oE` in `hits()` has no `-a` (`site/checks/scan.sh:4`), so once GNU grep has seen the NUL it prints
-    only `binary file matches`, on stderr, and the exit status is 0 (N3);
+  - in a file git counts as text that holds a NUL after its first 8000 bytes, the scan can miss every finding, before
+    the NUL as well as after it: the first `grep -oE` in `hits()` has no `-a` (`site/checks/scan.sh:4`), so once GNU
+    grep has seen the NUL it prints only `binary file matches`, on stderr, and the exit status is 0 (N3);
   - a git configuration with `color.diff=always` or `color.ui=always` hides every added line: `git show` colours the
     `>` lines, and `sed -n 's/^>//p'` matches none of them (`site/checks/scan.sh:6`; N4);
   - a binary file replaced by a submodule entry gives `cannot read` on a clean branch: for this type change
@@ -1196,8 +1196,9 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
 
   The first three let a private detail through unseen, so the entry also sweeps the repository's whole history for a
   file of the first two shapes, a path that starts with `:` and a text file with a NUL after its first 8000 bytes, and
-  writes the result in the pull request. If it finds a file of either shape, its content is read for what the scan
-  matches, and that result is written in the pull request too. The rule 17 was built under holds: after the change the
+  writes the result in the pull request. If it finds a file of either shape, its whole content, before any NUL as well
+  as after it, is read for what the scan matches, and that result is written in the pull request too. The rule 17 was
+  built under holds: after the change the
   scan reports every line it reports today. That rule is that no finding is lost; the line `main` prints a second time
   under the colon name, for a finding that still prints under its own file's name, is not a finding of its own, and
   closing the gap may drop it (coordinator). A point that stays as it is, a named limit and not a fix, is named in the
