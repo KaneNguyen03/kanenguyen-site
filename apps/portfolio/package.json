@@ -123,6 +123,7 @@
         "jotai": "catalog:",
         "lucide-react": "catalog:",
         "lucide-react-kane": "npm:lucide-react@0.563.0",
+        "mermaid": "11.16.0",
         "next-themes": "catalog:",
         "react": "catalog:",
         "react-dom": "catalog:",
