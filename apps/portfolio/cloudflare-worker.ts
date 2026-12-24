@@ -14,6 +14,7 @@ import {
 import { injectBlogThemeCss } from './worker/lib/blog-theme-inject'; // otta:only ottablog
 import { isAppRoute } from './worker/lib/app-routes';
 import { blogDocument, blogRedirect, notFoundPage, readBlogAddress } from './worker/lib/kane-blog';
+import { siteFile } from './worker/lib/kane-feeds';
 import { injectBrandCriticalCSS } from './worker/lib/brand-html-inject';
 import { injectTurnstileSiteKey } from './worker/lib/turnstile';
 import { withD1Counter } from './worker/lib/d1-counter';
@@ -110,6 +111,9 @@ export default withD1Counter({
                 ensureDbConnection(env);
             }
 
+
+            const file = request.method === 'GET' || request.method === 'HEAD' ? await siteFile(url.pathname, env) : null;
+            if (file) return file;
 
             // API routes (core routes, then every package's) — null falls through
             const apiResponse = await handleApiRequest(request, env, ctx);
