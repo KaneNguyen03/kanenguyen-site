@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { render } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import { AI_LINE, BYLINE, postBlocks, postsSql, type Language } from '../../../db/posts';
+import { BYLINE, postBlocks, postsSql, type Language } from '../../../db/posts';
 import PostBody from '../components/PostBody';
 import { ThemeProvider } from '../contexts/ThemeContext';
 import { blogPostsEn } from '../data/blog.en';
@@ -9,6 +9,7 @@ import { blogPostsVi } from '../data/blog.vi';
 import { strings } from '../i18n/strings';
 import type { BlogPost } from '../types/blog';
 
+const LAST_LINE: Record<Language, string> = { en: 'Written by AI.', vi: 'Bài này do AI viết.' };
 const posts: Record<Language, BlogPost[]> = { en: blogPostsEn, vi: blogPostsVi };
 const headings = { en: strings.en.blog, vi: strings.vi.blog };
 const words = (texts: string[]) => texts.join(' ').split(/\s+/).filter(Boolean);
@@ -49,7 +50,7 @@ describe("the current site's five posts", () => {
                     ...post.implementation,
                     headings[language].results,
                     ...post.results,
-                    AI_LINE[language],
+                    LAST_LINE[language],
                 ]),
             );
             const at = blocks.findIndex((b) => b.type === 'image');
@@ -64,7 +65,7 @@ describe("the current site's five posts", () => {
                 expect(at).toBe(-1);
                 expect(container.querySelectorAll('.otta-list')).toHaveLength(3);
             }
-            expect(container.querySelector('.kane-post > :last-child')?.textContent).toBe(AI_LINE[language]);
+            expect(container.querySelector('.kane-post > :last-child')?.textContent).toBe(LAST_LINE[language]);
         },
     );
 
