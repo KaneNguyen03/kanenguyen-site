@@ -115,8 +115,17 @@ describe("the post page's head, once its scripts have run", () => {
         [500, { error: 'Internal server error' }, /could not be loaded/i],
     ] as const)('still says what the Worker wrote after the API answers %s', async (status, body, heading) => {
         answer(status, body);
+        const effectsRan = new Promise<void>((resolve) => {
+            const writes = new MutationObserver(() => {
+                if (!document.querySelector('h1')) return;
+                writes.disconnect();
+                resolve();
+            });
+            writes.observe(document.head, { subtree: true, childList: true, attributes: true, characterData: true });
+        });
         await renderPost();
         expect(await screen.findByRole('heading', { level: 1, name: heading })).toBeInTheDocument();
+        await effectsRan;
         expect(document.head.innerHTML).toBe(head);
     });
 });

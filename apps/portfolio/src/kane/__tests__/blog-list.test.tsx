@@ -1,0 +1,157 @@
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { LanguageProvider } from '../contexts/LanguageContext';
+import BlogPage from '../pages/BlogPage';
+
+vi.hoisted(() => window.history.replaceState({}, '', '/blog'));
+
+const first = '/api/blog/posts?lang=en&perPage=50';
+
+const post = (n: number, extra: object = {}) => ({
+    slug: `post-${n}`,
+    baseSlug: `post-${n}`,
+    title: `Post ${n}`,
+    excerpt: `Excerpt ${n}`,
+    language: 'en',
+    publishedAt: 0,
+    ...extra,
+});
+
+const posts = (from: number, to: number) => Array.from({ length: to - from + 1 }, (_, i) => post(from + i));
+
+const page = (data: unknown[], page: number, totalPages: number) =>
+    new Response(JSON.stringify({ data, pagination: { page, perPage: 50, total: 0, totalPages } }), {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' },
+    });
+
+const titles = () => Array.from(document.querySelectorAll('li h2'), (h) => h.textContent);
+
+const animationsEnded = () =>
+    waitFor(() => expect(Array.from(document.querySelectorAll('li'), (li) => li.style.opacity).filter((o) => o !== '1')).toEqual([]), {
+        timeout: 5000,
+    });
+
+const renderList = () =>
+    render(
+        <LanguageProvider>
+            <BlogPage />
+        </LanguageProvider>,
+    );
+
+describe("the blog list's pages", () => {
+    beforeEach(() => vi.mocked(fetch).mockReset());
+
+    it('asks for a next page only while pagination says one is left, and adds its posts', async () => {
+        vi.mocked(fetch)
+            .mockResolvedValueOnce(page(posts(1, 50), 1, 2))
+            .mockResolvedValueOnce(page([post(51)], 2, 2));
+        renderList();
+        expect(await screen.findByText('Post 50', { selector: 'h2' })).toBeInTheDocument();
+        expect(vi.mocked(fetch).mock.calls.map(([path]) => path)).toEqual([first]);
+
+        fireEvent.click(screen.getByRole('button', { name: 'More posts' }));
+        expect(await screen.findByText('Post 51', { selector: 'h2' })).toBeInTheDocument();
+        expect(vi.mocked(fetch).mock.calls.map(([path]) => path)).toEqual([first, `${first}&page=2`]);
+        await animationsEnded();
+        expect(titles()).toEqual(posts(1, 51).map((p) => p.title));
+        expect(screen.queryByRole('button', { name: 'More posts' })).toBeNull();
+        await waitFor(() => expect(document.activeElement).toBe(screen.getByText('Post 51').closest('a')));
+    });
+
+    it('shows no button when the first page is the last', async () => {
+        vi.mocked(fetch).mockResolvedValueOnce(page(posts(1, 50), 1, 1));
+        renderList();
+        expect(await screen.findByText('Post 50', { selector: 'h2' })).toBeInTheDocument();
+        expect(screen.queryByRole('button', { name: 'More posts' })).toBeNull();
+        expect(fetch).toHaveBeenCalledTimes(1);
+    });
+
+    it('asks once for a page pressed twice, says when it fails, and asks again on the next press', async () => {
+        let fail: (answer: Response) => void = () => {};
+        vi.mocked(fetch)
+            .mockResolvedValueOnce(page(posts(1, 50), 1, 2))
+            .mockReturnValueOnce(new Promise((resolve) => (fail = resolve)))
+            .mockResolvedValueOnce(page([post(51)], 2, 2));
+        renderList();
+        const more = await screen.findByRole('button', { name: 'More posts' });
+
+        fireEvent.click(more);
+        fireEvent.click(more);
+        expect(more).toHaveTextContent('Loading posts…');
+        expect(more).toHaveAttribute('aria-disabled', 'true');
+        expect(fetch).toHaveBeenCalledTimes(2);
+
+        fail(new Response('{}', { status: 500 }));
+        expect(await screen.findByRole('alert')).toHaveTextContent(/next posts could not be loaded/i);
+        expect(more).toHaveTextContent('More posts');
+
+        fireEvent.click(more);
+        expect(await screen.findByText('Post 51', { selector: 'h2' })).toBeInTheDocument();
+        expect(vi.mocked(fetch).mock.calls.map(([path]) => path)).toEqual([first, `${first}&page=2`, `${first}&page=2`]);
+        expect(screen.queryByRole('alert')).toBeNull();
+    });
+
+    it('takes the failure line away after a good retry, while a page is still left', async () => {
+        vi.mocked(fetch)
+            .mockResolvedValueOnce(page(posts(1, 50), 1, 3))
+            .mockResolvedValueOnce(new Response('{}', { status: 500 }))
+            .mockResolvedValueOnce(page([post(51)], 2, 3));
+        renderList();
+        const more = await screen.findByRole('button', { name: 'More posts' });
+
+        fireEvent.click(more);
+        expect(await screen.findByRole('alert')).toHaveTextContent(/next posts could not be loaded/i);
+        fireEvent.click(more);
+        expect(await screen.findByText('Post 51', { selector: 'h2' })).toBeInTheDocument();
+        expect(screen.getByRole('button', { name: 'More posts' })).toBe(more);
+        expect(screen.queryByRole('alert')).toBeNull();
+    });
+
+    it('shows each post once, keeps protected posts out, and offers the tags of every page loaded', async () => {
+        vi.mocked(fetch)
+            .mockResolvedValueOnce(page([...posts(1, 49), post(50, { tags: [{ name: 'first' }] })], 1, 2))
+            .mockResolvedValueOnce(
+                page([post(50, { tags: [{ name: 'first' }] }), post(51, { tags: [{ name: 'second' }] }), post(52, { isProtected: true })], 2, 2),
+            );
+        renderList();
+        fireEvent.click(await screen.findByRole('button', { name: 'More posts' }));
+        expect(await screen.findByText('Post 51', { selector: 'h2' })).toBeInTheDocument();
+        await animationsEnded();
+        expect(titles()).toEqual(posts(1, 51).map((p) => p.title));
+        expect(screen.getByRole('button', { name: '#second' })).toBeInTheDocument();
+    });
+});
+
+describe("the list's head, once its scripts have run", () => {
+    const head = [
+        '<title>Blog | Kha (Kane) Nguyen (KaneNguyen03)</title>',
+        '<meta name="description" content="Notes from the lab">',
+        '<meta name="robots" content="index, follow">',
+        '<link rel="canonical" href="https://kanenguyen.com/blog">',
+        '<link rel="alternate" hreflang="en" href="https://kanenguyen.com/blog">',
+        '<link rel="alternate" hreflang="vi" href="https://kanenguyen.com/vi/blog">',
+        '<meta property="og:type" content="website">',
+        '<meta property="og:url" content="https://kanenguyen.com/blog">',
+    ].join('');
+
+    beforeEach(() => {
+        vi.mocked(fetch).mockReset();
+        vi.stubEnv('VITE_SITE_URL', 'https://kanenguyen.com');
+        document.head.innerHTML = head;
+    });
+    afterEach(() => vi.unstubAllEnvs());
+
+    it('still says what the Worker wrote, with the list rendered and after a next page loaded', async () => {
+        vi.mocked(fetch)
+            .mockResolvedValueOnce(page(posts(1, 50), 1, 2))
+            .mockResolvedValueOnce(page([post(51)], 2, 2));
+        renderList();
+        expect(await screen.findByText('Post 50', { selector: 'h2' })).toBeInTheDocument();
+        expect(document.head.innerHTML).toBe(head);
+
+        fireEvent.click(screen.getByRole('button', { name: 'More posts' }));
+        expect(await screen.findByText('Post 51', { selector: 'h2' })).toBeInTheDocument();
+        expect(document.head.innerHTML).toBe(head);
+    });
+});
