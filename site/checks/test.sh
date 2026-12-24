@@ -35,12 +35,17 @@ with_site() { SITE_SRC=$t/site-src bash "$checks/scan.sh" "$@"; }
 failing() { PATH=$t/fail:$PATH bash "$checks/scan.sh"; }
 dying() { PATH=$t/die:$PATH bash "$checks/scan.sh" 2>/dev/null; }
 no_pattern() { PATH=$t/bb:$PATH bash "$checks/scan.sh"; }
-g=$(command -v grep)
-mkdir "$t/fail" "$t/die" "$t/bb"
+step() { STEP=$1 PATH=$t/git:$PATH bash "$checks/scan.sh"; }
+from_sub() { (cd sub && bash "$checks/scan.sh"); }
+reread() { rm -f "$t/once"; PATH=$t/bb:$t/reread:$PATH bash "$checks/scan.sh"; }
+g=$(command -v grep) gt=$(command -v git)
+mkdir "$t/fail" "$t/die" "$t/bb" "$t/git" "$t/reread"
 printf '#!/bin/sh\n[ "$1" = -avxFf ] && { cat "$2" - > /dev/null; exit 2; }\nexec %s "$@"\n' "$g" > "$t/fail/grep"
 printf '#!/bin/sh\n[ "$1" = -avxFf ] && exit 2\nexec %s "$@"\n' "$g" > "$t/die/grep"
 printf '#!/bin/sh\n[ "$1" = -avxFf ] || exec %s "$@"\np=$(cat "$2")\n[ -n "$p" ] || exit 1\nexec %s -avxF -e "$p"\n' "$g" "$g" > "$t/bb/grep"
-chmod +x "$t/fail/grep" "$t/die/grep" "$t/bb/grep"
+printf '#!/bin/sh\n[ "$1" = "$STEP" ] && exit 128\nexec %s "$@"\n' "$gt" > "$t/git/git"
+printf '#!/bin/sh\ncase "$1 $2" in "show "*:pnpm-lock.yaml) [ -e %s/once ] && exit 128; : > %s/once ;; esac\nexec %s "$@"\n' "$t" "$t" "$gt" > "$t/reread/git"
+chmod +x "$t/fail/grep" "$t/die/grep" "$t/bb/grep" "$t/git/git" "$t/reread/git"
 
 git init -q -b main "$t/src" && cd "$t/src" || exit 2
 mkdir -p "lib/sub dir"
@@ -220,6 +225,36 @@ fresh; git rm -q pnpm-lock.yaml; commit -m l10a; git update-ref refs/remotes/ori
 echo "$dep" > pnpm-lock.yaml; commit -m l10 -m "Generated-by: HUSKY=0 pnpm install"
 check "L10 base without a lockfile, a grep that drops every line on no pattern" 1 "$id pnpm-lock.yaml: $person" no_pattern
 git update-ref refs/remotes/origin/main HEAD~2
+fresh; echo "host $a10" > a.txt; commit -m w1; full=$(git rev-parse HEAD) b0=$(git rev-parse origin/main)
+check "W1a git rev-list fails" 1 "cannot read: git rev-list --merges $b0..HEAD
+cannot read: git rev-list --no-merges $b0..HEAD" step rev-list
+check "W1b git diff-tree fails" 1 "cannot read: git diff-tree -r -z --no-commit-id --numstat --diff-filter=AMT $full" step diff-tree
+check "W1c git show fails" 1 "cannot read: git show --format= -U0 --output-indicator-new=> $full -- a.txt" step show
+fresh; commit -m "seen at $a172"; full=$(git rev-parse HEAD)
+check "W1d git log fails" 1 "cannot read: git log -1 --format=%an <%ae>%n%cn <%ce>%n%B $full" step log
+fresh; printf '\211PNG\0\0host %s\n' "$a192" > b.png; commit -m w1e; full=$(git rev-parse HEAD)
+check "W1e git cat-file fails" 1 "cannot read: git cat-file blob $full:b.png
+cannot read: git cat-file blob $full:b.png" step cat-file
+fresh; echo "host $a10" > a.txt; commit -m w2
+check "W2 run from a subfolder" 1 "$id a.txt: $a10" from_sub
+fresh; ln -s README.md ln; commit -m w3a; rm ln; echo "host $a10" > ln; commit -m w3
+check "W3 a symlink replaced by a file" 1 "$id ln: $a10" scan
+fresh; printf '\n\n' > pnpm-lock.yaml; commit -m w4a; git update-ref refs/remotes/origin/main HEAD
+echo "$dep" >> pnpm-lock.yaml; commit -m w4 -m "Generated-by: HUSKY=0 pnpm install"
+check "W4 base lockfile of blank lines, a grep that drops every line on no pattern" 1 "$id pnpm-lock.yaml: $person" no_pattern
+git update-ref refs/remotes/origin/main HEAD~2
+fresh; echo "${dep/someone/anyone}" >> pnpm-lock.yaml; commit -m w5 -m "Generated-by: HUSKY=0 pnpm install"
+check "W5 the base lockfile's second read fails, a grep that drops every line on no pattern" 1 "$id pnpm-lock.yaml: ${person/someone/anyone}" reread
+fresh; echo "$dep" >> pnpm-lock.yaml; commit -m k1 -m "Co-Authored-By: Claude <noreply@anthropic.com>"
+check "K1 a base line in a lockfile commit whose only trailer is Co-Authored-By" 1 "$id pnpm-lock.yaml: $person" scan
+fresh; echo "${dep/someone/anyone}" >> pnpm-lock.yaml; commit -m k2a; git update-ref refs/remotes/origin/main HEAD
+git checkout -q --detach HEAD~1; echo "${dep/someone/anyone}" >> pnpm-lock.yaml; commit -m k2 -m "Generated-by: HUSKY=0 pnpm install"
+check "K2 main moves on with a line, a branch from the old base adds it" 1 "$id pnpm-lock.yaml: ${person/someone/anyone}" scan
+git update-ref refs/remotes/origin/main HEAD~1
+fresh; printf '%s\r\n' "$dep" >> pnpm-lock.yaml; commit -m k3 -m "Generated-by: HUSKY=0 pnpm install"
+check "K3 a base line with a carriage return" 1 "$id pnpm-lock.yaml: $person" scan
+fresh; printf '\0\n' >> pnpm-lock.yaml; commit -m k4 -m "Generated-by: HUSKY=0 pnpm install"
+check "K4 a binary lockfile that holds a base line" 1 "$id pnpm-lock.yaml: $person" scan
 
 git init -q -b main "$t/bare" && cd "$t/bare" && commit -m only
 check "X1 scan without origin/main" 2 '*' bash "$checks/scan.sh"
