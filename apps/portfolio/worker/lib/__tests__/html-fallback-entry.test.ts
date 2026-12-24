@@ -166,9 +166,16 @@ describe('an HTML request the static assets do not answer', () => {
             expect(handleBlogPostBySlug).not.toHaveBeenCalled();
         });
 
-        it("keeps the asset redirect of /blog/ and the framework's other blog routes", async () => {
+        it("keeps the asset redirect of /blog/, and gives the framework's other blog pages Kane's 404 (K25)", async () => {
             expect((await fetch('/blog/')).status).toBe(307);
-            expect(await (await fetch('/blog/tag/x')).text()).toContain('the shell');
+            const framework = ['/tag/x', '/author/x', '/archive/2026', '/archive/2026/12', '/category/x', '/series/x'];
+            for (const path of [...framework.map((p) => `/blog${p}`), '/BLOG/Tag/x', '/vi/blog/tag/x']) {
+                const response = await fetch(path);
+                expect(response.status, path).toBe(404);
+                expect(await response.text(), path).toBe("Kane's 404");
+            }
+            expect(await (await fetch('/admin/content/blog/tags')).text()).toContain('the shell');
+            expect(await (await fetch('/login')).text()).toContain('the shell');
         });
 
         it.each(['*/*', null])('gets the blog document for a GET or a HEAD with Accept %s', async (accept) => {

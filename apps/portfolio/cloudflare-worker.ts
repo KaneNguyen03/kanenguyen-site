@@ -132,7 +132,7 @@ export default withD1Counter({
                 if (blog) {
                     if (url.pathname !== blog.canonical) return blogRedirect(blog, url);
                     if (response.status === 404) return await blogDocument(blog, request, env, ctx);
-                } else if (isAppRoute(normalizedPathname)) {
+                } else if (isAppRoute(normalizedPathname) && !/^\/blog\//i.test(normalizedPathname)) {
                     const indexUrl = new URL(request.url);
                     indexUrl.pathname = '/app';
                     response = await env.OBCF_ASSETS.fetch(createAssetRequest(request, indexUrl));
