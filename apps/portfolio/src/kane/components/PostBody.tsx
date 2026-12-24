@@ -16,6 +16,7 @@ import {
     type HeaderData,
     type RendererData,
 } from '@ottabase/ottarenderer';
+import { useTheme } from '../contexts/ThemeContext';
 
 const Header: BlockRenderer<HeaderData> = ({ data, block }) => {
     const raw = data?.level;
@@ -38,8 +39,13 @@ const SITE_IMAGE = /^\/(?!\/)[\w./-]+\.(?:avif|gif|jpe?g|png|svg|webp)$/i;
 const siteImage = (address: unknown): address is string =>
     typeof address === 'string' && SITE_IMAGE.test(address) && !/(^|\/)\.\.?(\/|$)/.test(address);
 
-const Image: BlockRenderer<AdvancedImageData> = ({ data }) =>
-    siteImage(data?.image) ? <AdvancedImageBlock data={data} /> : null;
+const Image: BlockRenderer<AdvancedImageData> = ({ data }) => {
+    const { theme } = useTheme();
+    const address = data?.image;
+    if (!siteImage(address)) return null;
+    const image = theme === 'dark' ? address.replace(/\.light\.svg$/, '.dark.svg') : address;
+    return <AdvancedImageBlock data={{ ...data, image }} />;
+};
 
 const renderers = {
     header: Header,

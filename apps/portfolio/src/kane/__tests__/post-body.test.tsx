@@ -1,12 +1,18 @@
 import type { Block } from '@ottabase/ottarenderer';
-import { render } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import PostBody from '../components/PostBody';
-import { ThemeProvider } from '../contexts/ThemeContext';
+import { ThemeProvider, useTheme } from '../contexts/ThemeContext';
+
+function Toggle() {
+    const { toggleTheme } = useTheme();
+    return <button onClick={toggleTheme}>theme</button>;
+}
 
 const show = (blocks: Block[]) =>
     render(
         <ThemeProvider>
+            <Toggle />
             <PostBody data={{ blocks }} />
         </ThemeProvider>,
     );
@@ -31,6 +37,27 @@ describe("a post's images", () => {
     ])('shows nothing for %s', (image) => {
         const { container } = show([{ type: 'image', data: { image } }]);
         expect(container.querySelector('img')).toBeNull();
+    });
+});
+
+describe("a post's diagram", () => {
+    it('shows the light file, the dark one in the dark theme, and follows a switch of theme', () => {
+        localStorage.setItem('theme', 'light');
+        const image = '/diagrams/a-post.en.light.svg';
+        const { container } = show([{ type: 'image', data: { image, alt: 'The summary. A part' } }]);
+        const img = () => container.querySelector('img');
+        expect(img()).toHaveAttribute('src', image);
+        expect(img()).toHaveAttribute('alt', 'The summary. A part');
+        fireEvent.click(screen.getByRole('button', { name: 'theme' }));
+        expect(img()).toHaveAttribute('src', '/diagrams/a-post.en.dark.svg');
+        fireEvent.click(screen.getByRole('button', { name: 'theme' }));
+        expect(img()).toHaveAttribute('src', image);
+    });
+
+    it('keeps any other image in the dark theme', () => {
+        localStorage.setItem('theme', 'dark');
+        const { container } = show([{ type: 'image', data: { image: '/og-image.jpg' } }]);
+        expect(container.querySelector('img')).toHaveAttribute('src', '/og-image.jpg');
     });
 });
 
