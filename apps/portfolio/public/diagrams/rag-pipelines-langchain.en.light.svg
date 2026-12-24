@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="348" height="368" viewBox="0 0 348 368" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="rag-pipelines-langchain-en-light-title rag-pipelines-langchain-en-light-desc" id="rag-pipelines-langchain-en-light-root">
+        <title id="rag-pipelines-langchain-en-light-title">System Architecture Overview</title>
+        <desc id="rag-pipelines-langchain-en-light-desc">A minimal RAG pipeline has three stages: ingest and embed source documents, retrieve relevant chunks for a query, then generate an answer grounded in those chunks.</desc>
+        <defs>
+      <style>#rag-pipelines-langchain-en-light-root { --color-paper:   #f8fafc;
+      --color-ink:     #0f172a;
+      --color-muted:   #475569;
+      --color-accent:  #15803d;
+      --font-sans:     'Geist', system-ui, sans-serif;
+      --font-serif:    'Instrument Serif', 'Noto Serif', serif;
+      --font-mono:     'Geist Mono', ui-monospace, monospace; }
+      #rag-pipelines-langchain-en-light-root { font-family: var(--font-sans); color: var(--color-ink); }
+      #rag-pipelines-langchain-en-light-root .diagram-container { width: 100%; overflow-x: auto; }
+      @media print {
+#rag-pipelines-langchain-en-light-root .diagram-container { overflow-x: visible; }
+}</style>
+          <marker id="rag-pipelines-langchain-en-light-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#475569"/></marker>
+          <marker id="rag-pipelines-langchain-en-light-arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#15803d"/></marker>
+          <marker id="rag-pipelines-langchain-en-light-arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#075985"/></marker>
+        </defs>
+        <rect width="100%" height="100%" fill="#f8fafc"/>
+<path d="M 176,88 V 120" fill="none" stroke="#475569" stroke-width="1.2" marker-end="url(#rag-pipelines-langchain-en-light-arrow)"/>
+<path d="M 176,168 V 200" fill="none" stroke="#475569" stroke-width="1.2" marker-end="url(#rag-pipelines-langchain-en-light-arrow)"/>
+<path d="M 176,248 V 280" fill="none" stroke="#475569" stroke-width="1.2" marker-end="url(#rag-pipelines-langchain-en-light-arrow)"/>
+
+<rect x="72.0" y="40" width="208.0" height="48" rx="6" fill="#f8fafc"/>
+<rect x="72.0" y="40" width="208.0" height="48" rx="6" fill="#475569" stroke="#5b6b80" stroke-width="1" fill-opacity="0.1"/>
+<text x="176" y="69.5" fill="#0f172a" font-size="16" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Document Ingestion</text>
+<rect x="44.0" y="120" width="264.0" height="48" rx="6" fill="#f8fafc"/>
+<rect x="44.0" y="120" width="264.0" height="48" rx="6" fill="#0f172a" stroke="#475569" stroke-width="1" fill-opacity="0.05"/>
+<text x="176" y="149.5" fill="#0f172a" font-size="16" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Embedding + Vector Store</text>
+<rect x="116.0" y="200" width="120.0" height="48" rx="6" fill="#f8fafc"/>
+<rect x="116.0" y="200" width="120.0" height="48" rx="6" fill="#22c55e" stroke="#15803d" stroke-width="1" fill-opacity="0.1"/>
+<text x="176" y="229.5" fill="#0f172a" font-size="16" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Retriever</text>
+<rect x="92.0" y="280" width="168.0" height="48" rx="6" fill="#f8fafc"/>
+<rect x="92.0" y="280" width="168.0" height="48" rx="6" fill="#ffffff" stroke="#0f172a" stroke-width="1"/>
+<text x="176" y="309.5" fill="#0f172a" font-size="16" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">LLM Generation</text>
+      </svg>

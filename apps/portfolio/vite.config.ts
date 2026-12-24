@@ -44,7 +44,7 @@ function kaneRenderer(): Plugin {
         },
         load: (id) =>
             id === '\0kane-media'
-                ? 'export const MediaPreview = () => null;\nexport const useMediaLightboxRegistration = () => {};'
+                ? 'export const MediaPreview = () => null;\nexport const useMediaLightboxRegistration = () => ({ open() {}, isEnabled: false });'
                 : null,
     };
 }

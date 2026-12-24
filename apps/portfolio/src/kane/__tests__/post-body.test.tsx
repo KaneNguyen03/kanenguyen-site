@@ -1,0 +1,90 @@
+import type { Block } from '@ottabase/ottarenderer';
+import { fireEvent, render, screen } from '@testing-library/react';
+import { describe, expect, it } from 'vitest';
+import PostBody from '../components/PostBody';
+import { ThemeProvider, useTheme } from '../contexts/ThemeContext';
+
+function Toggle() {
+    const { toggleTheme } = useTheme();
+    return <button onClick={toggleTheme}>theme</button>;
+}
+
+const show = (blocks: Block[]) =>
+    render(
+        <ThemeProvider>
+            <Toggle />
+            <PostBody data={{ blocks }} />
+        </ThemeProvider>,
+    );
+
+describe("a post's images", () => {
+    it.each(['/og-image.jpg', '/blog/a-picture.webp'])('shows %s, an address of the site', (image) => {
+        const { container } = show([{ type: 'image', data: { image, caption: 'A caption' } }]);
+        expect(container.querySelector('img')).toHaveAttribute('src', image);
+    });
+
+    it.each([
+        'https://elsewhere.example/a.png',
+        '//elsewhere.example/a.png',
+        'data:image/png;base64,iVBORw0KGgo=',
+        'javascript:alert(1)',
+        '/blog/../../a.png',
+        '/./a.png',
+        '/%2e%2e/a.png',
+        '/a.png?x=1',
+        '\\\\elsewhere.example\\a.png',
+        '/api/blog/posts',
+    ])('shows nothing for %s', (image) => {
+        const { container } = show([{ type: 'image', data: { image } }]);
+        expect(container.querySelector('img')).toBeNull();
+    });
+});
+
+describe("a post's diagram", () => {
+    it('shows the light file, the dark one in the dark theme, and follows a switch of theme', () => {
+        localStorage.setItem('theme', 'light');
+        const image = '/diagrams/a-post.en.light.svg';
+        const { container } = show([{ type: 'image', data: { image, alt: 'The summary. A part' } }]);
+        const img = () => container.querySelector('img');
+        expect(img()).toHaveAttribute('src', image);
+        expect(img()).toHaveAttribute('alt', 'The summary. A part');
+        fireEvent.click(screen.getByRole('button', { name: 'theme' }));
+        expect(img()).toHaveAttribute('src', '/diagrams/a-post.en.dark.svg');
+        fireEvent.click(screen.getByRole('button', { name: 'theme' }));
+        expect(img()).toHaveAttribute('src', image);
+    });
+
+    it('keeps any other image in the dark theme', () => {
+        localStorage.setItem('theme', 'dark');
+        const { container } = show([{ type: 'image', data: { image: '/og-image.jpg' } }]);
+        expect(container.querySelector('img')).toHaveAttribute('src', '/og-image.jpg');
+    });
+});
+
+describe("a post's links", () => {
+    it('all carry rel="ugc nofollow noopener"', () => {
+        const link = (text: string) => `<a href="https://elsewhere.example/${text}">${text}</a>`;
+        const { container } = show([
+            { type: 'paragraph', data: { text: `${link('p')} <a href="/about" target="_blank">t</a>` } },
+            { type: 'list', data: { style: 'unordered', items: [{ content: link('ul'), items: [] }] } },
+            { type: 'list', data: { style: 'checklist', items: [{ content: link('check'), meta: { checked: true } }] } },
+            { type: 'table', data: { content: [[link('td')]] } },
+            { type: 'quote', data: { text: link('q'), caption: link('cite') } },
+            { type: 'image', data: { image: '/og-image.jpg', linkUrl: 'https://elsewhere.example/img' } },
+        ]);
+        const links = Array.from(container.querySelectorAll('.kane-post a'));
+        expect(links).toHaveLength(8);
+        for (const a of links) expect(a.getAttribute('rel')?.split(' ')).toEqual(expect.arrayContaining(['ugc', 'nofollow', 'noopener']));
+    });
+
+    it("include a heading's anchor and a link in a heading", () => {
+        const { container } = show([
+            { type: 'header', data: { text: 'A section', level: 2 } },
+            { type: 'header', data: { text: 'See <a href="https://elsewhere.example/">this</a>', level: 3 } },
+        ]);
+        expect(container.querySelector('h2')).toHaveAttribute('id', 'a-section');
+        const links = Array.from(container.querySelectorAll('.kane-post a'));
+        expect(links.map((a) => a.getAttribute('href'))).toEqual(['#a-section', 'https://elsewhere.example/', '#see-this']);
+        for (const a of links) expect(a).toHaveAttribute('rel', 'ugc nofollow noopener');
+    });
+});
