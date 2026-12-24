@@ -43,9 +43,9 @@ evidence behind each is in [what the trial settled](trial-findings.md) (F and R 
 | 22   | 11  | `docs(ops): deploy and cutover runbook`                                                   | 10c, 5     | 13          |
 
 Entries that wait for Kane ([Open for Kane](decisions.md#open-for-kane)): 8c cannot merge before O17, which shows Kane
-its diagrams once they exist; 9a cannot start before O1; 10a cannot merge before O4 and O18; 10b cannot start before
-O8, nor merge before O4's thresholds; 10c cannot merge before O1 and O9; 11 cannot merge before O5, O7 and O15. O2, O3,
-O13, O14 and O16 are answered (K22 to K26), so 8d waits for none. 13 cannot
+its diagrams once they exist; 9a cannot start before O1, nor merge before O18; 10a cannot merge before O4 and O18; 10b
+cannot start before O8, nor merge before O4's thresholds; 10c cannot merge before O1 and O9; 11 cannot merge before O5,
+O7 and O15. O2, O3, O13, O14 and O16 are answered (K22 to K26), so 8d waits for none. 13 cannot
 merge before O11, which asks Kane about its pictures once they exist, as K18 says he sees them before the merge.
 
 Only the three in step 5, then 12 and 6b, then 16 and 17, then 18 and 8d, and then 13 with each of 8d to 11, run at
@@ -78,8 +78,9 @@ production before 13 is merged. The site goes live in 11; the writer's scheduled
   against `main` at `343f25e`, its `checks/`, `stills/` and `clips/`, and the harness in `tools/`. Not in this
   repository. The coordinator keeps it unchanged until 15b merges.
   - They come once the pages are ported (7b) and before 8a: each may touch `apps/portfolio/src/kane/`, as every
-    entry from 6b to 8c but 17 does, so none of them can run beside those. Placed there, 13 still starts after 8c, no entry
-    after 13 touches that folder, and the part of the order that runs side by side is as it was.
+    entry from 6b to 8c but 17 does, so none of them can run beside those. Placed there, 13 still starts after 18,
+    the last entry before it that touches that folder, no entry after 13 touches that folder, and the part of the order
+    that runs side by side is as it was.
   - Two samples, at least two entries: each lives in its own section, each can be reviewed alone, and the two patches
     are about 1,170 hand-written lines. Depth Gallery is two entries, its layout in 2D (15a) and its three.js scene
     (15b), because its patch alone is about 800 lines, and the 2D stage is also what the scene falls back to.
@@ -89,15 +90,14 @@ production before 13 is merged. The site goes live in 11; the writer's scheduled
     ([#19's first review](https://github.com/KaneNguyen03/kanenguyen-site/pull/19#pullrequestreview-6476821773), S5),
     and a daily writer (C14) passes 50 in under two months. It must land before 10c, which starts the schedule. It
     comes after 8b, which may touch the same folder, and before 8c: it touches only `apps/portfolio/src/kane/`, so 13
-    still starts after 8c, and no entry after 13 touches that folder.
+    still starts after 18, the last entry before it that touches that folder, and no entry after 13 touches that folder.
   - 17, the scan's own weak points, found by the two reviews of
     [#21](https://github.com/KaneNguyen03/kanenguyen-site/pull/21): a `docs(plan)` pull request that changes
     `site/checks/scan.sh`, as #21 was. Its paths are no other entry's, so it runs beside 16.
 - **18 is new**, from the two reviews of [#25](https://github.com/KaneNguyen03/kanenguyen-site/pull/25), which built
   16. It takes the next free number, as 16 and 17 did. It touches only `apps/portfolio/src/kane/`, so it comes after
   8c, which may touch the same folder, and before 13, which now depends on 18 instead of 8c: no entry after 13 touches
-  that folder, and where the bullets above say that 13 starts after 8c, it now starts after 18. Its paths are disjoint
-  from 8d's, so it runs beside 8d.
+  that folder. Its paths are disjoint from 8d's, so it runs beside 8d.
 
 ## The entries
 
@@ -1019,29 +1019,36 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
 ### 8c. `feat(blog): diagrams, images, and the five existing posts`
 
 - **Delivers:**
-  - **Diagrams, drawn ahead (K27).** No Mermaid, no override of the code block, and no package: a diagram is a
-    picture, drawn before it lands and served as a file. Three of the current site's posts have one,
+  - **Diagrams, drawn ahead (K27).** No Mermaid and no override of the code block: a diagram is a static picture,
+    drawn before it lands and placed in the site. Three of the current site's posts have one,
     `event-driven-aws-sqs-lambda`, `rag-pipelines-langchain` and `nestjs-grpc-microservices` (each post's
     `architecture.diagram`, a Mermaid flowchart, in `src/data/blog.en.ts` and `blog.vi.ts` at `6a54247`); the other two
     have none. The builder redraws each with the diagram-design skill from the post's own diagram text, in English and
-    in Vietnamese, each in Kane's light and dark themes: twelve SVG files under `apps/portfolio/public/`, in a folder
-    of their own outside `/blog/` and `/vi/blog/`, whose addresses are the posts'.
-    - No file holds a script, an event attribute, an address of another host or a font address. The skill's SVG
-      export adds a Google Fonts `@import` unless told not to (its `--system-fonts` switch), and a picture shown as an
-      image fetches nothing anyway, so a diagram's text is in the reader's own fonts, or drawn as outlines; the body
-      says which (K16).
-    - How a post shows one: an image block, by the image rule below (C10): `data.image` the address of its light
-      picture, among the site's own static assets, and `data.alt` a text alternative in the post's language that says
-      what the diagram shows, its parts and what passes between them. The page shows the picture of the reader's
-      theme, found from that address by one fixed rule the body states, and changes it when the theme is switched.
-      It is shown as a picture, an `<img>`, never as markup put into the page, so nothing in its file runs. On the
-      current site Mermaid draws it in the reader's browser and puts its markup into the page
-      (`src/components/MermaidDiagram.tsx` at `6a54247`).
-    - The list of parts. Each of the five posts has `architecture.components`, a name and a sentence for each part of
-      its system. The current site shows that list where the diagram goes, when the post has no diagram or its
-      diagram fails to draw (`src/pages/BlogPostPage.tsx:107-115` at `6a54247`), so the three with a diagram show it
-      only on a failure. Its sentences are in no diagram, so the converter writes the list into every post, after the
-      picture in the three that have one, and no word of a post is lost.
+    in Vietnamese, each in Kane's light and dark themes: twelve SVG files,
+    `apps/portfolio/public/diagrams/<slug>.<en|vi>.<light|dark>.svg`, served at
+    `/diagrams/<slug>.<en|vi>.<light|dark>.svg`.
+    - Three choices here are the coordinator's own, not put to Kane (K27's notes): the site gains no package for
+      diagrams; a diagram is shown as a picture, an `<img>`, never as markup put into the page, so nothing in its file
+      runs on the post; and a diagram fetches nothing from any other host. On the current site Mermaid draws it in the
+      reader's browser and puts its markup into the page (`src/components/MermaidDiagram.tsx` at `6a54247`).
+    - Its text is in fonts the reader's system has (K16). The skill's own files offer two font sources: `web`, a
+      Google Fonts link, and `system`, which ships no font link and keeps each family stack ending in a generic family
+      (its `references/style-guide.md`, "Font source"); its SVG export leaves out the `@import` and every `@font-face`
+      with `--system-fonts` (its `references/export.md`). They give no way to use the site's own served fonts, and a
+      picture shown as an image requests none. So the twelve are drawn with the font source `system` and exported with
+      `--system-fonts`.
+    - How a post shows one: an image block, by the image rule below (C10). Its `data.image` names the light file of
+      the post's language, `/diagrams/<slug>.<en|vi>.light.svg`; the page finds the dark one by replacing that
+      address's ending `.light.svg` with `.dark.svg`, shows the picture of the reader's theme, and changes it when the
+      theme is switched.
+    - Its text alternative, `data.alt`, is made from the post's own words, in the post's language: its summary line
+      (`architecture.summary`), then each part's name and sentence from its list of parts (`architecture.components`),
+      in order. No new sentence is written for it; the converter builds it from the data file.
+    - The list of parts stays where the current site shows it. There a post with a diagram shows the diagram, and its
+      list only when the diagram fails to draw (`src/components/MermaidDiagram.tsx:88-93`,
+      `src/pages/BlogPostPage.tsx:107-115` at `6a54247`); a post without one shows its list. So the two posts without
+      a diagram keep their list as a list block, and the three with one get the picture and no list: 8c adds no block
+      that a reader of the current site does not see.
   - Images: `data.image` only, from the site's static assets (C10, R2).
     8a builds the renderer with its media library stubbed (`apps/portfolio/vite.config.ts:40`, `:46-48`;
     [#19's first review](https://github.com/KaneNguyen03/kanenguyen-site/pull/19#pullrequestreview-6476821773),
@@ -1066,16 +1073,20 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
     for the anchor too.
   - A converter from the current site's `src/data/blog.en.ts` and `blog.vi.ts` to the blog's blocks, and its output as
     a generated import file: text unchanged, angle brackets escaped so `Partial<T>` survives, each diagram as the image
-    block that names its picture, where it held `mermaid` code before K27, and the list of parts (above). Each post
+    block that names its picture and carries its text alternative, where it held `mermaid` code before K27, and the
+    list of parts only in the two posts without a diagram (above). Each post
     keeps its current slug, so its `/blog/<slug>` link keeps working (K12), shows Kane as its author
     (K23), and carries the AI line (K13) in K26's words, in its language, with nothing after them: "Written by AI." in
     English, "Bài này do AI viết." in Vietnamese. Importing it into production is a runbook step (11).
 - **Waits for Kane:** cannot merge before O17: Kane has seen the twelve diagrams and said they may go on his site.
-  He sees what goes on his pages before it lands, as he chose from the samples' stills (K21) and sees the pictures 13
-  covers (K18, O11). In this order: the builder pushes and posts its verification comment; the coordinator asks O17,
-  showing him each diagram on its post; his answer goes into [decisions](decisions.md#kanes-decisions) through a
-  `docs(plan)` pull request; a change he asks for is a new commit on the same branch, then O17 again. O2, O3 and O13
-  are answered (K22, K23, K24), and so is the AI line on the five posts (K26).
+  The reason is the coordinator's: it told him it would show him the new diagrams before the merge (K27's notes). In
+  this order: the builder pushes the pictures, CI is green, and it posts its verification comment; the coordinator
+  asks O17, showing him each diagram on its post; his answer, naming that head, goes into
+  [decisions](decisions.md#kanes-decisions) through a `docs(plan)` pull request; then the review is requested. A change
+  he asks for under (b) is a new commit on the same branch, never a rewrite of pushed history, then O17 again for the
+  new head. Under (c) the entry cannot hold as written, with its twelve files, its diagram check and its captures, so
+  a `docs(plan)` change to this entry comes first. O2, O3 and O13 are answered (K22, K23, K24), and so is the AI line
+  on the five posts (K26).
 - **Depends on:** 16.
 - **May touch:** `apps/portfolio/src/kane/**`, `apps/portfolio/db/**`, `apps/portfolio/public/**`,
   `apps/portfolio/vite.config.ts`.
@@ -1083,24 +1094,34 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
   `apps/portfolio/package.json` and `pnpm-lock.yaml`, since no item of the entry adds a package.
 - **Verification:** CI; the reviewer re-runs the converter on the parent commit: identical output.
   - The diagram check: a test in `apps/portfolio/src/kane/`, which CI's `pnpm otta test portfolio` runs, over the
-    twelve files. It fails if one is missing, or if one holds `<script`; an attribute whose name starts with `on`; an
-    `http:` or `https:` address, or one that starts with `//`, other than an `xmlns` attribute's value, which names a
-    namespace and is never fetched; `@import` or `@font-face`. Its red runs, each a change to one file made locally
-    and never committed: a `<script>` element, an `onload` attribute, a Google Fonts `@import`, and an
+    twelve files named above. It matters though a picture shown as an image runs nothing: the files are also served at
+    their own addresses on the site's origin, where a direct visit would run a script in them. It fails if one is
+    missing, or if one holds `<script`; `<foreignObject`; an attribute whose name starts with `on`; a `javascript:`
+    address; an `http:` or `https:` address, or one that starts with `//`, other than the value of an `xmlns` or
+    `xmlns:xlink` attribute, which names a namespace and is never fetched; `@import` or `@font-face`. Its red runs, each
+    a change to one file made locally and never committed: a `<script>` element, a `<foreignObject>` element, an
+    `onload` attribute, an `href="javascript:…"`, a Google Fonts `@import`, and an
     `<image href="https://example.com/x.png">`; each fails the test.
-  - Live: the five posts, imported into a local database, render in both languages, each with its list of parts in
-    full. The three diagrams on their posts, in both themes and both languages, at 1440 and 390 px: 24 captures in the
-    evidence folder, the ones O17 shows Kane. In the browser, every request a post with a diagram makes goes to the
-    page's own origin. On such a post, a switch of theme changes the picture's `currentSrc` from its light file to its
-    dark one and back, with no reload.
+  - The converter's output, by a test CI runs: in each of the three posts with a diagram, the image block's
+    `data.image` is its light file in the post's language, its `data.alt` is the post's summary line and then each
+    part's name and sentence, word for word from the data file, and no list block follows; the two others hold their
+    list block, word for word.
+  - Live: the five posts, imported into a local database, render in both languages: the two without a diagram with
+    their list of parts in full, the three with one with their picture and no list. The three diagrams on their
+    posts, in both themes and both languages, at 1440 and 390 px: 24 captures in the evidence folder, the ones O17
+    shows Kane. In the browser, every request a post with a diagram makes goes to the page's own origin. On such a
+    post, a switch of theme changes the picture's `currentSrc` from its light file to its dark one and back, with no
+    reload, and the picture's `alt` is its post's summary line and list of parts.
   - A post with an image shows it with no error; at 390 px a checklist item holding an unbroken URL ends inside the
     column (the document's `scrollWidth` is its `clientWidth`); every link in a post's body, each heading's anchor
     included, carries `rel="ugc nofollow noopener"` (K24); each of the five posts names Kane as its author (K23) and
     ends with exactly K26's line, in its language, with nothing after it.
-- **Size:** about 420 (estimate: the first estimate's 450, less about 80 for the code block's override and Mermaid's
-  loading, plus about 50 for the picture of the theme and its switch, the site's heading, the list of parts and the
-  diagram test). The twelve SVG files are drawn pictures ([rules](rules.md#size)): `count.sh` counts their lines, and
-  the body gives the count without them.
+- **Size:** about 470 hand-written lines (estimate: the first estimate's 450, less about 80 for the code block's
+  override and Mermaid's loading, plus about 100: the site's image renderer that follows the theme and finds the dark
+  file, about 30; the site's heading, about 15; the text alternative and the list kept to two posts in the converter,
+  about 15; the diagram check and the converter's test, about 30; the stub, about 10). Red runs are never committed,
+  so they are not counted. The twelve SVG files are drawn pictures ([rules](rules.md#size)): `count.sh` counts their
+  lines, and the body gives the count without them, by the rules' command on `apps/portfolio/public/diagrams/`.
 
 ### 18. `fix(blog): the Blog link's mark on /vi/blog, and the list's loads`
 
@@ -1549,7 +1570,8 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
     platform mode.
 - **Depends on:** 8d.
 - **Waits for Kane:** cannot start before O1 (what the agent's author is, and its name): the two answers need different
-  code.
+  code. Cannot merge before O18 (how the writer's diagrams reach the site): two of its ways change the check of the
+  writer's blocks that this entry makes.
 - **May touch:** `apps/portfolio/worker/**`, `apps/portfolio/ottabase/**`, `apps/portfolio/db/**`.
 - **Must not change:** `packages/**`, `apps/portfolio/src/**`, `apps/portfolio/wrangler.jsonc` (the key is a secret,
   not a variable).
@@ -1612,7 +1634,7 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
   - **Open: the writer's diagrams (O18).** As the coordinator reads K27, the writer draws a post's diagrams with the
     diagram-design skill, as 8c's are drawn. But a post the writer makes is a database row, sent through 9a and 9b,
     not a file of the site; C10 says the writer sends no images; and the site has no R2 (C6). How such a picture
-    reaches the site is O18 in [Open for Kane](decisions.md#open-for-kane), asked when 10a is briefed, with the ways
+    reaches the site is O18 in [Open for Kane](decisions.md#open-for-kane), asked when 9a is briefed, with the ways
     the pages allow and what each needs. Until it is answered, C10 holds, and the candidate format has no image
     block.
 - **Depends on:** 9b.

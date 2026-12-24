@@ -255,9 +255,9 @@ What the coordinator adds (coordinator):
 His answer of 24 December 2026 to the question of which Mermaid version entry 8c takes. The question is the
 coordinator's wording, as it was put to him; the answer is Kane's, in his own words, and it is neither option.
 
-| #   | Date        | Question (the coordinator's)                           | Kane's choice                                       | English gloss                                           |
-| --- | ----------- | ------------------------------------------------------ | --------------------------------------------------- | ------------------------------------------------------- |
-| K27 | 24 Dec 2026 | "Site mới dùng Mermaid bản nào để vẽ sơ đồ trong bài?" | "Bỏ mermaid đổi qua dùng skills design diagram nhé" | Drop Mermaid, and use the diagram-design skill instead. |
+| #   | Date        | Question (the coordinator's)                           | Kane's choice                                       | English gloss                                                 |
+| --- | ----------- | ------------------------------------------------------ | --------------------------------------------------- | ------------------------------------------------------------- |
+| K27 | 24 Dec 2026 | "Site mới dùng Mermaid bản nào để vẽ sơ đồ trong bài?" | "Bỏ mermaid đổi qua dùng skills design diagram nhé" | Drop mermaid, switch over to using the design diagram skills. |
 
 The question in English: which Mermaid version does the new site use to draw the diagrams in its posts? It was asked on
 the project's tracking item because 11.16.0, the version 8c named, has five security advisories that 11.16.1 patches.
@@ -275,24 +275,27 @@ What the coordinator adds (coordinator):
   question without a version, since the site takes no Mermaid. The question had not been written as a row of Open for
   Kane first, so rule 1 of [questions for Kane](rules.md#questions-for-kane) was skipped for it, as for K17, K18, K20
   and K21.
-- "skills design diagram" is an agent skill Kane installed on his machines on 8 December 2026: the plugin
-  `diagram-design` of [`cathrynlavery/diagram-design`](https://github.com/cathrynlavery/diagram-design), MIT. By its own
-  description it draws a diagram as one self-contained HTML file with inline SVG, in a brand's palette and fonts, with
-  no script, and exports SVG or PNG. It is a tool an agent runs while it writes; nothing of it runs on the site.
+- "skills design diagram" is, as the coordinator's notes record, the agent skill installed on Kane's machines on 8
+  December 2026: the plugin `diagram-design` of
+  [`cathrynlavery/diagram-design`](https://github.com/cathrynlavery/diagram-design), MIT. By its own description it
+  draws a diagram as one self-contained HTML file with inline SVG, in a brand's palette and fonts, with no script, and
+  exports SVG or PNG. It is a tool an agent runs while it writes; nothing of it runs on the site.
 - How the coordinator reads his words. It told him this reading on the tracking item and asked him to correct it;
   until he does, the plan follows it:
-  - A diagram is a static picture, drawn ahead by an agent with the diagram-design skill and served from the site's
-    own static assets. No diagram library runs in the reader's browser, and the site gains no package for diagrams
+  - A diagram is a static picture, drawn ahead with the diagram-design skill and placed in the site; the page runs no
+    diagram library (coordinator).
+  - Three of the five old posts have a diagram, and those three are redrawn, each in light and dark, in English and in
+    Vietnamese (coordinator).
+  - The agent that writes posts later draws its diagrams with the same skill (coordinator).
+  - A diagram does not call Google Fonts, because he decided the fonts are served from the site (K16) (coordinator).
+  - A plan change comes first, then 8c again, and the coordinator shows him the three new diagrams before the merge
     (coordinator).
-  - A diagram is shown as a picture, never as markup put into the page, so nothing inside a diagram's file can run
-    (coordinator).
-  - A diagram follows the site's two themes and the post's language: the three posts of the current site that have a
-    diagram each get theirs redrawn in light and dark, in English and in Vietnamese (coordinator).
-  - A diagram fetches nothing from another host, and so no font from Google Fonts (K16) (coordinator).
-  - The writer's posts (10a to 10c) get their diagrams the same way, drawn by the writer with the skill. How such a
-    picture reaches the site is not settled here: it is O18 (coordinator).
+- Not put to him, and the coordinator's own: the site gains no package for diagrams; a diagram is shown as a picture,
+  never as markup put into the page, so nothing inside its file runs on the post; and a diagram fetches nothing from
+  any other host. Plan entry 8c holds each and says whose it is. How a picture the writer draws reaches the site is not
+  settled: it is O18 (coordinator).
 - How: plan entry 8c, which cannot merge before O17, Kane's look at its diagrams; and for the writer, O18, asked when
-  10a is briefed.
+  9a is briefed.
 
 ### The Free-plan test's records, 17 Dec 2026
 
@@ -434,8 +437,8 @@ recommendation.
 | O9 | Where does the writer's message about each run go?                                               | (a) the scheduler's own notice of the run; (b) email; (c) a chat Kane already uses.                                                                                            | (a): no new account or key.                                                                                                                                                                                                  | When 10c is briefed         | 10c cannot merge                                                      |
 | O11 | The seven pictures as entry 13 covers them, at the head of its pull request, each shown beside its source: yes as they are, with what 13 leaves uncovered on purpose? That is: an event's public branding, date, venue and organisers; a product's trademark line; a project team's credit line; his employer's name and logo; the series' title, synopsis and posters around the covered face; his own signed-in name and his bookmarks bars. And `tropical-phim.webp`, where the option he picked (K18) named no face: an actor's face under a mosaic? | (a) yes, all seven as covered, the face under the mosaic; (b) a box added, moved or dropped, named by picture; (c) for `tropical-phim.webp`, a new screenshot of his app that he supplies instead; (d) for `tropical-phim.webp`, nothing covered there. | (a): every detail the review found is covered, the app's interface stays readable, and the face is covered whole. The mosaic hides the face, not who is pictured: the series' title beside it names whose key art it is, and the hair, neck and shoulders stay. Drafted for the coordinator to confirm. | When 13's pictures are pushed: the coordinator shows him each before and after | 13 cannot merge |
 | O15 | Does the site take upstream's `e3ffde69`, which sends the home page through the Worker so that forms reached from it get the bot-check tag? | (a) no: the first update did not take it ([#22](https://github.com/KaneNguyen03/kanenguyen-site/pull/22), `Tradeoffs`); the home page has no form, and sign-up is closed (K10); (b) yes, done in 11: it costs one Worker request for every visit of the home page. It also brings upstream's test `apps/portfolio/worker/__tests__/home-turnstile.test.ts`, which is outside 11's "May touch", so a plan change adds it there first ([rules](rules.md#scope)). | (a): leave it out. | When 11 is briefed | 11 cannot merge |
-| O17 | The twelve diagrams entry 8c redraws with the diagram-design skill (K27), each of the three posts' in light and dark, in English and in Vietnamese, as that entry's head shows them on their posts at 1440 and 390 px: may they go on his site? | (a) yes, all twelve as shown; (b) a change, named by diagram, theme and language (a box, a word, a colour, the layout), made on the same branch and shown to him again; (c) none of them: the three posts show their list of parts alone, as the two posts without a diagram do. | None beyond showing them: the coordinator shows him each picture on its post, beside the current site's diagram of the same post. | When 8c's pictures are pushed: the coordinator shows him each, in both themes and both languages, at both widths | 8c cannot merge |
-| O18 | How does a diagram the writer draws with the skill (K27) reach the site? A post the writer makes through the API is a database row, not a file of the site; C10 says the writer sends no images, and the site has no R2 (C6). | (a) it does not: the writer's posts carry no diagram, and C10 stays as it is; (b) as a file of the site's static assets (`apps/portfolio/public/`), as 8c's are: each post with a diagram then waits for a pull request, its review, a merge and a production deploy before it is published, so it is not published by itself (K1), and the deploy is whoever O5 names, never an agent (his standing rule 3); (c) as a file in R2 on his account, which the Worker serves: a bucket and its binding back (C6 removed both; uploads need R2, F17), C10 changed, and 9a's check of the writer's blocks taking an image at that address. (b) and (c) also need the skill where the writing agent runs (K2), and 8c's diagram check on each picture before it is sent. | None. Until he answers, C10 holds: the writer sends no images. | When 10a is briefed | 10a cannot merge |
+| O17 | The twelve diagrams entry 8c redraws with the diagram-design skill (K27), each of the three posts' in light and dark, in English and in Vietnamese, as that entry's head shows them on their posts at 1440 and 390 px, each with a text alternative taken from the post's own summary line and list of parts: may they go on his site? | (a) yes, all twelve as shown; (b) a change, named by diagram, theme and language (a box, a word, a colour, the layout), made on the same branch and shown to him again; (c) none of them: the three posts show their list of parts alone, as the two posts without a diagram do. | None beyond showing them: the coordinator shows him each picture on its post, beside the current site's diagram of the same post. | When 8c's pictures are pushed and CI is green: the coordinator shows him each, in both themes and both languages, at both widths | 8c cannot merge |
+| O18 | How does a diagram the writer draws with the skill (the coordinator's reading of K27) reach the site? A post the writer makes through the API is a database row, not a file of the site; C10 says the writer sends no images, and the site has no R2 (C6). | (a) it does not: the writer's posts carry no diagram, and C10 stays as it is; (b) as a file of the site's static assets (`apps/portfolio/public/diagrams/`), as 8c's are: each post with a diagram then waits for a pull request, its review, a merge and a production deploy before it is published, so it is not published by itself (K1); opening that pull request for each picture is a write to GitHub, which needs his word first (his standing rule 2), and the deploy is whoever O5 names; (c) as a file in R2 on his account, which the Worker serves: a bucket and its binding back (C6 removed both; uploads need R2, F17), and C10 changed. (b) and (c) both change 9a's check of the writer's blocks, which refuses images today ([the writer study](writer-study.md), "BLOCKS the writer may emit"), so that it takes an image at that address; and both need the skill where the writing agent runs (K2), and 8c's diagram check on each picture before it is sent. | None. Until he answers, C10 holds: the writer sends no images. | When 9a is briefed, since 9a merges before 10a is briefed | 9a cannot merge; 10a cannot merge |
 
 ## The coordinator's choices (Kane may change any)
 

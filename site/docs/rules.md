@@ -28,7 +28,7 @@ What does not count, and how a reviewer tells:
 | Generated | The output of a named command: the scaffold, `otta strip`, `pnpm-lock.yaml`, a schema SQL dump. | Its own commit, nothing else in it, with the trailer `Generated-by: <the exact command>`.                | Re-runs the command on the commit's parent and diffs; the result must be empty. A `pnpm install` commit: below.   |
 | Copied    | Files taken unchanged from another repository at a fixed commit (Kane's current site, upstream). | Its own commit, nothing else in it, with one trailer line `Copied-from: <owner/repo>@<sha> <source> -> <target>` per folder or file copied, among the message's last-paragraph trailers. | Compares blob ids (below). Any edit to a copied file is a later, hand-written commit.                                |
 | Documents | Pages under `site/docs/`.                                                                       | Their path.                                                                                              | Read, not counted.                                                                                                  |
-| Drawn     | A picture its entry has an agent draw with a named tool, committed as text (an SVG file), as the tool exported it. | Its path, which its entry names.                                                                         | Looks at each as shown, and runs its entry's check of its text. `count.sh` still counts its lines, so the body gives the count without them (`git diff --numstat origin/main...HEAD -- <its path>`). The scan reads its text as any added line, but not text drawn as outlines. |
+| Drawn     | A picture at a path a plan entry names, which that entry has an agent draw with a named tool, committed as text (an SVG file), as the tool exported it. | Its path, as its entry names it. A file at any other path is not Drawn.                                  | Looks at each as shown, and runs its entry's check of its text. `count.sh` still counts its lines, so the body gives the count without them, summed per commit as `count.sh` sums: `git log --numstat --format= origin/main..HEAD -- <its path>`. The scan reads its text as any added line, but not text drawn as outlines. |
 
 A commit made by `HUSKY=0 pnpm install` or `HUSKY=0 pnpm add` cannot be held to an empty diff: on the same parent,
 pnpm can resolve a range to either of two versions the parent's lockfile already locks, and three re-runs of the
@@ -48,8 +48,9 @@ seeded cases of the reviews of entry 1, in scratch repositories, and fails on an
 request. This page says what each check must do.
 
 Everything else is hand-written, tests included. Count it on the branch before merge, with `bash site/checks/count.sh`:
-it prints `hand-written lines: <n>`, and run anywhere but a branch with `origin/main`, it stops with status 2. The count
-also names any hand-written commit that edits a file which must stay regenerable: `pnpm-lock.yaml`, the schema SQL
+it prints `hand-written lines: <n>`, with any Drawn file's lines still in it, which the body takes out as the table
+says; and run anywhere but a branch with `origin/main`, it stops with status 2. The count also names any hand-written
+commit that edits a file which must stay regenerable: `pnpm-lock.yaml`, the schema SQL
 `apps/portfolio/db/init.sql` (entry 4) and anything in `apps/portfolio/db/generated/`. Other SQL in `apps/portfolio/db/`,
 such as 9a's `agent-author.sql`, is hand-written.
 
