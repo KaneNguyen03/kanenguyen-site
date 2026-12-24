@@ -156,4 +156,15 @@ describe("a post's links", () => {
         expect(links).toHaveLength(8);
         for (const a of links) expect(a.getAttribute('rel')?.split(' ')).toEqual(expect.arrayContaining(['ugc', 'nofollow', 'noopener']));
     });
+
+    it("include a heading's anchor and a link in a heading", () => {
+        const { container } = show([
+            { type: 'header', data: { text: 'A section', level: 2 } },
+            { type: 'header', data: { text: 'See <a href="https://elsewhere.example/">this</a>', level: 3 } },
+        ]);
+        expect(container.querySelector('h2')).toHaveAttribute('id', 'a-section');
+        const links = Array.from(container.querySelectorAll('.kane-post a'));
+        expect(links.map((a) => a.getAttribute('href'))).toEqual(['#a-section', 'https://elsewhere.example/', '#see-this']);
+        for (const a of links) expect(a).toHaveAttribute('rel', 'ugc nofollow noopener');
+    });
 });
