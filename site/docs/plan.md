@@ -32,8 +32,9 @@ evidence behind each is in [what the trial settled](trial-findings.md) (F and R 
 | 14   | 16  | `feat(blog): paging on the blog lists`                                                    | 8b         | 17          |
 | 14   | 17  | `docs(plan): the scan's own weak points`                                                  | 2          | 16          |
 | 15   | 8c  | `feat(blog): diagrams, images, and the five existing posts`                               | 16         | none        |
-| 16   | 8d  | `feat(blog): sitemap, feeds and robots at the root`                                       | 8c         | 13          |
-| 16   | 13  | `fix(pictures): cover other people's details in seven project pictures`                   | 8c         | 8d to 11    |
+| 16   | 18  | `fix(blog): the Blog link's mark on /vi/blog, and the list's loads`                       | 8c         | 8d          |
+| 16   | 8d  | `feat(blog): sitemap, feeds and robots at the root`                                       | 8c         | 18, 13      |
+| 17   | 13  | `fix(pictures): cover other people's details in seven project pictures`                   | 18         | 8d to 11    |
 | 17   | 9a  | `feat(writer-api): key-authenticated drafts and publish, one post a day`                  | 8d         | 13          |
 | 18   | 9b  | `feat(writer-api): translations, tags and the kept check report`                          | 9a         | 13          |
 | 19   | 10a | `feat(writer): sources, candidate format, structural checks and a dry run`                | 9b         | 13          |
@@ -41,16 +42,17 @@ evidence behind each is in [what the trial settled](trial-findings.md) (F and R 
 | 21   | 10c | `feat(writer): the AI line, publishing, and the scheduled start`                          | 10b        | 13          |
 | 22   | 11  | `docs(ops): deploy and cutover runbook`                                                   | 10c, 5     | 13          |
 
-Entries that wait for Kane ([Open for Kane](decisions.md#open-for-kane)): 9a cannot start before O1; 10a cannot merge
-before O4; 10b cannot start before O8, nor merge before O4's thresholds; 10c cannot merge before O1 and O9; 11 cannot
-merge before O5, O7 and O15. O2, O3, O13, O14 and O16 are answered (K22 to K26), so 8c and 8d wait for none. 13 cannot
+Entries that wait for Kane ([Open for Kane](decisions.md#open-for-kane)): 8c cannot merge before O17, which shows Kane
+its diagrams once they exist; 9a cannot start before O1, nor merge before O18; 10a cannot merge before O4 and O18; 10b
+cannot start before O8, nor merge before O4's thresholds; 10c cannot merge before O1 and O9; 11 cannot merge before O5,
+O7 and O15. O2, O3, O13, O14 and O16 are answered (K22 to K26), so 8d waits for none. 13 cannot
 merge before O11, which asks Kane about its pictures once they exist, as K18 says he sees them before the merge.
 
-Only the three in step 5, then 12 and 6b, then 16 and 17, and then 13 with each of 8d to 11, run at the same time: 5
-changes no file, the "May touch" globs of 12 are disjoint from those of 6a and of 6b, those of 17 from those of 16,
-and 13's seven files are outside every glob of 8d to 11 ([the check](#checking-the-may-touch-globs)). 13 starts after
-8c because every entry from 6b to 8c but 17 may touch
-`apps/portfolio/src/kane/`, where its files are. It has until 11's first production deploy to finish, so its wait
+Only the three in step 5, then 12 and 6b, then 16 and 17, then 18 and 8d, and then 13 with each of 8d to 11, run at
+the same time: 5 changes no file, the "May touch" globs of 12 are disjoint from those of 6a and of 6b, those of 17 from
+those of 16, those of 18 from those of 8d, and 13's seven files are outside every glob of 8d to 11
+([the check](#checking-the-may-touch-globs)). 13 starts after 18 because every entry from 6b to 8c but 17, and 18, may
+touch `apps/portfolio/src/kane/`, where its files are. It has until 11's first production deploy to finish, so its wait
 for Kane holds up no other entry. That deploy is public at once, at the Worker's `workers.dev` address
 (`apps/portfolio/wrangler.jsonc` does not turn it off), so no build that holds the project pictures is deployed to
 production before 13 is merged. The site goes live in 11; the writer's scheduled runs start after it.
@@ -76,8 +78,9 @@ production before 13 is merged. The site goes live in 11; the writer's scheduled
   against `main` at `343f25e`, its `checks/`, `stills/` and `clips/`, and the harness in `tools/`. Not in this
   repository. The coordinator keeps it unchanged until 15b merges.
   - They come once the pages are ported (7b) and before 8a: each may touch `apps/portfolio/src/kane/`, as every
-    entry from 6b to 8c but 17 does, so none of them can run beside those. Placed there, 13 still starts after 8c, no entry
-    after 13 touches that folder, and the part of the order that runs side by side is as it was.
+    entry from 6b to 8c but 17 does, so none of them can run beside those. Placed there, 13 still starts after 18,
+    the last entry before it that touches that folder, no entry after 13 touches that folder, and the part of the order
+    that runs side by side is as it was.
   - Two samples, at least two entries: each lives in its own section, each can be reviewed alone, and the two patches
     are about 1,170 hand-written lines. Depth Gallery is two entries, its layout in 2D (15a) and its three.js scene
     (15b), because its patch alone is about 800 lines, and the 2D stage is also what the scene falls back to.
@@ -87,10 +90,14 @@ production before 13 is merged. The site goes live in 11; the writer's scheduled
     ([#19's first review](https://github.com/KaneNguyen03/kanenguyen-site/pull/19#pullrequestreview-6476821773), S5),
     and a daily writer (C14) passes 50 in under two months. It must land before 10c, which starts the schedule. It
     comes after 8b, which may touch the same folder, and before 8c: it touches only `apps/portfolio/src/kane/`, so 13
-    still starts after 8c, and no entry after 13 touches that folder.
+    still starts after 18, the last entry before it that touches that folder, and no entry after 13 touches that folder.
   - 17, the scan's own weak points, found by the two reviews of
     [#21](https://github.com/KaneNguyen03/kanenguyen-site/pull/21): a `docs(plan)` pull request that changes
     `site/checks/scan.sh`, as #21 was. Its paths are no other entry's, so it runs beside 16.
+- **18 is new**, from the two reviews of [#25](https://github.com/KaneNguyen03/kanenguyen-site/pull/25), which built
+  16. It takes the next free number, as 16 and 17 did. It touches only `apps/portfolio/src/kane/`, so it comes after
+  8c, which may touch the same folder, and before 13, which now depends on 18 instead of 8c: no entry after 13 touches
+  that folder. Its paths are disjoint from 8d's, so it runs beside 8d.
 
 ## The entries
 
@@ -1003,15 +1010,45 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
 - **Must not change:** `site/checks/count.sh`, `site/checks/copy-check.sh`, `.github/workflows/**`, every other path.
 - **Verification:** `bash site/checks/test.sh` passes in CI. On a scratch branch, `main`'s `scan.sh` fails each new
   case of a gap, and each widening of N1, made in the head's `scan.sh`, fails its case. The cases `main` has print
-  what they print on `main`. `bash site/checks/scan.sh` on the branch prints nothing.
+  what they print on `main`. `bash site/checks/scan.sh` on the branch prints nothing but a
+  `merge commit, not allowed: <sha>` line for each merge GitHub's update made, which the
+  [rules](rules.md#evidence) say how to read.
 - **Leaves:** what the [rules](rules.md#evidence) say the scan does not catch.
 - **Size:** about 150 (estimate: a few lines of the scan for each gap, and the cases).
 
 ### 8c. `feat(blog): diagrams, images, and the five existing posts`
 
 - **Delivers:**
-  - The site's override of the code block: `mermaid` code is drawn as a diagram in Kane's two themes, with Mermaid
-    11.16.0 (the version the current site's `package-lock.json` resolves) loaded only on a post that has one (C9).
+  - **Diagrams, drawn ahead (K27).** No Mermaid and no override of the code block: a diagram is a static picture,
+    drawn before it lands and placed in the site. Three of the current site's posts have one,
+    `event-driven-aws-sqs-lambda`, `rag-pipelines-langchain` and `nestjs-grpc-microservices` (each post's
+    `architecture.diagram`, a Mermaid flowchart, in `src/data/blog.en.ts` and `blog.vi.ts` at `6a54247`); the other two
+    have none. The builder redraws each with the diagram-design skill from the post's own diagram text, in English and
+    in Vietnamese, each in Kane's light and dark themes: twelve SVG files,
+    `apps/portfolio/public/diagrams/<slug>.<en|vi>.<light|dark>.svg`, served at
+    `/diagrams/<slug>.<en|vi>.<light|dark>.svg`.
+    - Three choices here are the coordinator's own, not put to Kane (K27's notes): the site gains no package for
+      diagrams; a diagram is shown as a picture, an `<img>`, never as markup put into the page, so nothing in its file
+      runs on the post; and a diagram fetches nothing from any other host. On the current site Mermaid draws it in the
+      reader's browser and puts its markup into the page (`src/components/MermaidDiagram.tsx` at `6a54247`).
+    - Its text is in fonts the reader's system has (K16). The skill's own files offer two font sources: `web`, a
+      Google Fonts link, and `system`, which ships no font link and keeps each family stack ending in a generic family
+      (its `references/style-guide.md`, "Font source"); its SVG export leaves out the `@import` and every `@font-face`
+      with `--system-fonts` (its `references/export.md`). They give no way to use the site's own served fonts, and a
+      picture shown as an image requests none. So the twelve are drawn with the font source `system` and exported with
+      `--system-fonts`.
+    - How a post shows one: an image block, by the image rule below (C10). Its `data.image` names the light file of
+      the post's language, `/diagrams/<slug>.<en|vi>.light.svg`; the page finds the dark one by replacing that
+      address's ending `.light.svg` with `.dark.svg`, shows the picture of the reader's theme, and changes it when the
+      theme is switched.
+    - Its text alternative, `data.alt`, is made from the post's own words, in the post's language: its summary line
+      (`architecture.summary`), then each part's name and sentence from its list of parts (`architecture.components`),
+      in order. No new sentence is written for it; the converter builds it from the data file.
+    - The list of parts stays where the current site shows it. There a post with a diagram shows the diagram, and its
+      list only when the diagram fails to draw (`src/components/MermaidDiagram.tsx:88-93`,
+      `src/pages/BlogPostPage.tsx:107-115` at `6a54247`); a post without one shows its list. So the two posts without
+      a diagram keep their list as a list block, and the three with one get the picture and no list: 8c adds no block
+      that a reader of the current site does not see.
   - Images: `data.image` only, from the site's static assets (C10, R2).
     8a builds the renderer with its media library stubbed (`apps/portfolio/vite.config.ts:40`, `:46-48`;
     [#19's first review](https://github.com/KaneNguyen03/kanenguyen-site/pull/19#pullrequestreview-6476821773),
@@ -1020,7 +1057,7 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
     (`packages/ottarenderer/src/components/AdvancedImage/AdvancedImage.tsx:43`,
     `packages/ottarenderer/src/components/MediaEmbed.tsx:38`,
     `packages/ottarenderer/src/components/MediaGallery.tsx:98`), so one of them given an image under the stub throws.
-    8c looks at the stub again before a post shows an image.
+    8c looks at the stub again before a post shows an image. The three diagrams are the first images a post shows.
   - A checklist item that holds an unbroken URL still runs past the column at 390 px, to x = 462
     ([#19's second review](https://github.com/KaneNguyen03/kanenguyen-site/pull/19#pullrequestreview-6478512275), N1).
     Its one-line remedy, in `apps/portfolio/src/kane/post-body.css`:
@@ -1029,25 +1066,112 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
     switch for content the site did not write (`ugc`, `packages/ottarenderer/src/OttaRenderer.tsx:21-25`). Today it
     does not, so a link carries `noopener noreferrer` only with `target=_blank`
     ([#19's first review](https://github.com/KaneNguyen03/kanenguyen-site/pull/19#pullrequestreview-6476821773), N8).
+    The switch does not reach a heading's anchor: the framework's `Header` draws
+    `<a className="otta-heading__anchor" href="#…">` with no `rel` (`packages/ottarenderer/src/components/Header.tsx:25`;
+    [#23's re-review](https://github.com/KaneNguyen03/kanenguyen-site/pull/23#pullrequestreview-6485949023), N3). So
+    `PostBody` uses the site's own heading, in `src/kane/`, whose anchor carries the same values, and "every link" holds
+    for the anchor too.
   - A converter from the current site's `src/data/blog.en.ts` and `blog.vi.ts` to the blog's blocks, and its output as
-    a generated import file: text unchanged, angle brackets escaped so `Partial<T>` survives, diagrams as `mermaid`
-    code. Each post keeps its current slug, so its `/blog/<slug>` link keeps working (K12), shows Kane as its author
+    a generated import file: text unchanged, angle brackets escaped so `Partial<T>` survives, each diagram as the image
+    block that names its picture and carries its text alternative, where it held `mermaid` code before K27, and the
+    list of parts only in the two posts without a diagram (above). Each post
+    keeps its current slug, so its `/blog/<slug>` link keeps working (K12), shows Kane as its author
     (K23), and carries the AI line (K13) in K26's words, in its language, with nothing after them: "Written by AI." in
     English, "Bài này do AI viết." in Vietnamese. Importing it into production is a runbook step (11).
-- **Waits for Kane:** nothing: O2, O3 and O13 are answered (K22, K23, K24), and so is the AI line on the five posts
-  (K26).
+- **Waits for Kane:** cannot merge before O17: Kane has seen the twelve diagrams and said they may go on his site.
+  The reason is the coordinator's: it told him it would show him the new diagrams before the merge (K27's notes). In
+  this order: the builder pushes the pictures, CI is green, and it posts its verification comment; the coordinator
+  asks O17, showing him each diagram on its post; his answer, naming that head, goes into
+  [decisions](decisions.md#kanes-decisions) through a `docs(plan)` pull request; then the review is requested. A change
+  he asks for under (b) is a new commit on the same branch, never a rewrite of pushed history, then O17 again for the
+  new head. Under (c) the entry cannot hold as written, with its twelve files, its diagram check and its captures, so
+  a `docs(plan)` change to this entry comes first. O2, O3 and O13 are answered (K22, K23, K24), and so is the AI line
+  on the five posts (K26).
 - **Depends on:** 16.
 - **May touch:** `apps/portfolio/src/kane/**`, `apps/portfolio/db/**`, `apps/portfolio/public/**`,
-  `apps/portfolio/package.json`, `pnpm-lock.yaml`, `apps/portfolio/vite.config.ts`.
-- **Must not change:** `packages/**`, `apps/portfolio/worker/**`, `apps/portfolio/ottabase/**`.
-- **Verification:** CI; the reviewer re-runs the converter on the parent commit: identical output. Live: the five
-  posts, imported into a local database, render in both languages with their diagrams in light and dark; Mermaid is
-  not requested on a post without one.
-  A post with an image shows it with no error; at 390 px a checklist item holding an unbroken URL ends inside the
-  column (the document's `scrollWidth` is its `clientWidth`); every link in a post's body carries
-  `rel="ugc nofollow noopener"` (K24); each of the five posts names Kane as its author (K23) and ends with exactly
-  K26's line, in its language, with nothing after it.
-- **Size:** about 450 (estimate).
+  `apps/portfolio/vite.config.ts`.
+- **Must not change:** `packages/**`, `apps/portfolio/worker/**`, `apps/portfolio/ottabase/**`;
+  `apps/portfolio/package.json` and `pnpm-lock.yaml`, since no item of the entry adds a package.
+- **Verification:** CI; the reviewer re-runs the converter on the parent commit: identical output.
+  - The diagram check: a test in `apps/portfolio/src/kane/`, which CI's `pnpm otta test portfolio` runs, over the
+    twelve files named above. It matters though a picture shown as an image runs nothing: the files are also served at
+    their own addresses on the site's origin, where a direct visit would run a script in them. It fails if one is
+    missing, or if one holds `<script`; `<foreignObject`; an attribute whose name starts with `on`; a `javascript:`
+    address; an `http:` or `https:` address, or one that starts with `//`, other than the value of an `xmlns` or
+    `xmlns:xlink` attribute, which names a namespace and is never fetched; `@import` or `@font-face`. Its red runs, each
+    a change to one file made locally and never committed: a `<script>` element, a `<foreignObject>` element, an
+    `onload` attribute, an `href="javascript:…"`, a Google Fonts `@import`, and an
+    `<image href="https://example.com/x.png">`; each fails the test.
+  - The converter's output, by a test CI runs: in each of the three posts with a diagram, the image block's
+    `data.image` is its light file in the post's language, its `data.alt` is the post's summary line and then each
+    part's name and sentence, word for word from the data file, and no list block follows; the two others hold their
+    list block, word for word.
+  - Live: the five posts, imported into a local database, render in both languages: the two without a diagram with
+    their list of parts in full, the three with one with their picture and no list. The three diagrams on their
+    posts, in both themes and both languages, at 1440 and 390 px: 24 captures in the evidence folder, the ones O17
+    shows Kane. In the browser, every request a post with a diagram makes goes to the page's own origin. On such a
+    post, a switch of theme changes the picture's `currentSrc` from its light file to its dark one and back, with no
+    reload, and the picture's `alt` is its post's summary line and list of parts.
+  - A post with an image shows it with no error; at 390 px a checklist item holding an unbroken URL ends inside the
+    column (the document's `scrollWidth` is its `clientWidth`); every link in a post's body, each heading's anchor
+    included, carries `rel="ugc nofollow noopener"` (K24); each of the five posts names Kane as its author (K23) and
+    ends with exactly K26's line, in its language, with nothing after it.
+- **Size:** about 470 hand-written lines (estimate: the first estimate's 450, less about 80 for the code block's
+  override and Mermaid's loading, plus about 100: the site's image renderer that follows the theme and finds the dark
+  file, about 30; the site's heading, about 15; the text alternative and the list kept to two posts in the converter,
+  about 15; the diagram check and the converter's test, about 30; the stub, about 10). Red runs are never committed,
+  so they are not counted. The twelve SVG files are drawn pictures ([rules](rules.md#size)): `count.sh` counts their
+  lines, and the body gives the count without them, by the rules' command on `apps/portfolio/public/diagrams/`.
+
+### 18. `fix(blog): the Blog link's mark on /vi/blog, and the list's loads`
+
+- **Delivers:** what the two reviews of [#25](https://github.com/KaneNguyen03/kanenguyen-site/pull/25), which built 16,
+  left for a later entry: Notes N1 to N4 and N7 of
+  [the first](https://github.com/KaneNguyen03/kanenguyen-site/pull/25#pullrequestreview-6488225022), R1 and R2 of
+  [the second](https://github.com/KaneNguyen03/kanenguyen-site/pull/25#pullrequestreview-6489234503). Each line names
+  its file and lines at `main` `68698784`, under `apps/portfolio/src/kane/`:
+  - The navigation's Blog entry carries the mark of the current page, `aria-current="page"` and the dot, on
+    `/vi/blog` and `/vi/blog/<slug>`, as it does on `/blog` and `/blog/<slug>`. Today `NavLink` marks
+    `isActivePath('/blog', location.pathname)` (`router-shim.tsx:16-19`) and the navigation holds only `/blog`
+    (`lib/navigation.ts:17`), so no Vietnamese address is ever current. It came with 8a, which added those addresses
+    (K12) under 6a's navigation (N7).
+  - An answer of the list API without a `data` array counts as a failed load, on the first page as on a later one.
+    Today a 200 with `{}` or `null` throws in render and blanks the whole page, its header included
+    (`pages/BlogPage.tsx:35`; N1). The first page's failure shows 8a's failure line, a later page's 16's, with the
+    button to try again.
+  - A post's entry delay follows its place in the load that added it. Today it is `(i % PER_PAGE) * 0.04`, with
+    `PER_PAGE` 50, on its place in the shown list (`pages/BlogPage.tsx:113`), so with a tag chosen, or a protected post on page 1, the first post a
+    load adds can wait about 2 s unseen while it holds focus (N3).
+  - Focus after a load goes to the first post that load added, kept by its slug. Today it goes by the count shown at
+    the press (`pages/BlogPage.tsx:56`, `:62`, `:48`), so a tag changed during the load sends it to a post the load
+    did not add (N4).
+  - The test helper `animationsEnded()` (`__tests__/blog-list.test.tsx:30-33`) waits until every `li` in the document
+    has an inline opacity of 1: it catches a list that replaces its posts only while the leaving posts' opacity
+    changes (R1), and any other list item in what the tests render makes it fail on a correct page (R2). It waits
+    instead until the list's own items stop changing in number, read inside the list only.
+- **Depends on:** 8c. **Runs beside:** 8d.
+- **May touch:** `apps/portfolio/src/kane/**`.
+- **Must not change:** `apps/portfolio/src/kane/assets/**` (13's), `apps/portfolio/*.html`,
+  `apps/portfolio/worker/**`, `apps/portfolio/cloudflare-worker.ts`, `apps/portfolio/public/**`,
+  `apps/portfolio/ottabase/**`, `packages/**`.
+- **Verification:** CI, with a test for each line, each shown failing in the comment with its fix undone locally and
+  never committed:
+  - the mark: on `/vi/blog` and `/vi/blog/<slug>` the Blog link has `aria-current="page"`, as on `/blog`; on
+    `/about` it has none;
+  - the answer: a first page and a second page each answered 200 with `{}` and with `null`: the header stays, the
+    failure line shows, nothing throws, and on the second page the button tries again;
+  - the delay: with a tag chosen, and with a protected post on page 1, the first post a load adds starts with no
+    delay;
+  - the focus: a tag changed while a load is under way, and focus lands on the first post that load added;
+  - the helper: the replacing change together with an exit that keeps opacity at 1 (R1's probe) fails the paging
+    test; a plain `<li>` added to the document (R2's probe) leaves both tests that call the helper passing.
+
+  Live, as 16's verification runs: the mark on both lists, in a browser, and each case above.
+- **Leaves:** a load that never ends (N2). It leaves the button "Loading posts…" and `aria-disabled` until the page is
+  opened again (`pages/BlogPage.tsx:58`: the request has no time limit and no abort). A Worker request ends in practice,
+  so only a stalled network meets it. What would close it: a time limit on the load, which turns into the failed state
+  so that the reader can try again. It is a named limit here, not this entry's work.
+- **Size:** about 100 (estimate: a few lines for each fix, and their tests).
 
 ### 8d. `feat(blog): sitemap, feeds and robots at the root`
 
@@ -1284,8 +1408,8 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
   pull request; then the review is requested. A box he wants added, moved or dropped, or another choice for the face,
   is a `docs(plan)` change to this entry first, then a new commit on the same branch, never a rewrite of pushed history,
   then O11 again for the new head.
-- **Depends on:** 8c: every entry from 6b to 8c but 17 may touch `apps/portfolio/src/kane/`, where its files are; the pictures
-  came with 6a. **Runs beside:** 8d, 9a, 9b, 10a, 10b, 10c and 11.
+- **Depends on:** 18: every entry from 6b to 8c but 17, and 18, may touch `apps/portfolio/src/kane/`, where its files
+  are; the pictures came with 6a. **Runs beside:** 8d, 9a, 9b, 10a, 10b, 10c and 11.
 - **May touch:** `apps/portfolio/src/kane/assets/ipa.webp`, `apps/portfolio/src/kane/assets/fams.jpg`,
   `apps/portfolio/src/kane/assets/azuno.webp`, `apps/portfolio/src/kane/assets/everytalk.png`,
   `apps/portfolio/src/kane/assets/Claritas.webp`, `apps/portfolio/src/kane/assets/bmcms.webp`,
@@ -1446,7 +1570,8 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
     platform mode.
 - **Depends on:** 8d.
 - **Waits for Kane:** cannot start before O1 (what the agent's author is, and its name): the two answers need different
-  code.
+  code. Cannot merge before O18 (how the writer's diagrams reach the site): two of its ways change the check of the
+  writer's blocks that this entry makes.
 - **May touch:** `apps/portfolio/worker/**`, `apps/portfolio/ottabase/**`, `apps/portfolio/db/**`.
 - **Must not change:** `packages/**`, `apps/portfolio/src/**`, `apps/portfolio/wrangler.jsonc` (the key is a secret,
   not a variable).
@@ -1506,8 +1631,15 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
     and N6);
   - a dry run that runs everything against a local Worker and publishes nothing; this entry has no publish code;
   - `site/docs/writer.md`, and its line in the [index](README.md).
+  - **Open: the writer's diagrams (O18).** As the coordinator reads K27, the writer draws a post's diagrams with the
+    diagram-design skill, as 8c's are drawn. But a post the writer makes is a database row, sent through 9a and 9b,
+    not a file of the site; C10 says the writer sends no images; and the site has no R2 (C6). How such a picture
+    reaches the site is O18 in [Open for Kane](decisions.md#open-for-kane), asked when 9a is briefed, with the ways
+    the pages allow and what each needs. Until it is answered, C10 holds, and the candidate format has no image
+    block.
 - **Depends on:** 9b.
-- **Waits for Kane:** cannot merge before O4 (the source list) is answered.
+- **Waits for Kane:** cannot merge before O4 (the source list) and O18 (how the writer's diagrams reach the site) are
+  answered.
 - **May touch:** `site/writer/**`, `site/docs/writer.md`, `site/docs/README.md`, `.github/workflows/site-ci.yml`.
 - **Must not change:** `apps/**`, `packages/**`.
 - **Verification:** unit tests, `site/writer/**/*.test.mjs` on Node's own runner, which this entry adds to CI as the step
@@ -1622,8 +1754,8 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
 ## Checking the "May touch" globs
 
 Two things must hold: every glob matches a path that exists now or that its own entry or an earlier one creates, and no
-path can match two entries that run at the same time (12 beside 6a, 12 beside 6b, 16 beside 17, and 13 beside each of
-8d to 11).
+path can match two entries that run at the same time (12 beside 6a, 12 beside 6b, 16 beside 17, 18 beside 8d, and 13
+beside each of 8d to 11).
 This reads the globs from this page, takes today's paths from Git, maps the template's paths to `apps/portfolio` for
 what 2 creates, and adds the paths each later entry names as new. For the overlap it compares the globs themselves: a
 path matched by two globs starts with both their literal prefixes (the text before the first `*`, `?` or `[`), so if
@@ -1633,9 +1765,9 @@ neither prefix starts with the other, no path, listed or not, can match both. Ru
 python3 -I - site/docs/plan.md <<'EOF'
 import fnmatch, re, subprocess, sys
 text = open(sys.argv[1], encoding="utf-8").read()
-order = ["1", "2", "3", "4", "12", "6a", "6b", "7a", "7b", "14", "15a", "15b", "8a", "8b", "16", "17", "8c", "8d", "13",
-         "9a", "9b", "10a", "10b", "10c", "11"]
-together = [("12", "6a"), ("12", "6b"), ("16", "17")]
+order = ["1", "2", "3", "4", "12", "6a", "6b", "7a", "7b", "14", "15a", "15b", "8a", "8b", "16", "17", "8c", "18", "8d",
+         "13", "9a", "9b", "10a", "10b", "10c", "11"]
+together = [("12", "6a"), ("12", "6b"), ("16", "17"), ("18", "8d")]
 together += [("13", e) for e in ("8d", "9a", "9b", "10a", "10b", "10c", "11")]
 git = subprocess.run(["git", "ls-files"], capture_output=True, text=True, check=True).stdout.split()
 template = [p.replace("apps/otta-web/", "apps/portfolio/", 1) for p in git if p.startswith("apps/otta-web/")]

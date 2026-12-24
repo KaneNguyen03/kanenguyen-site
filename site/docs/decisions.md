@@ -242,7 +242,8 @@ What the coordinator adds (coordinator):
 - K25 answers O14 with its option (a), which the coordinator had recommended: the framework's own blog pages answer
   Kane's 404. The question as put to him names the tag, author and archive pages; the text beside it named all five
   kinds, the category and series pages too, as O14 did, at the six addresses entry 8d lists. How: plan entry 8d.
-- K26 answers O16 with its option (a), which the coordinator had recommended. The five existing posts end with
+- K26 answers O16, open only in [#23](https://github.com/KaneNguyen03/kanenguyen-site/pull/23)'s commit `c3130c5b`,
+  with its option (a), which the coordinator had recommended. The five existing posts end with
   "Written by AI." in English and "Bài này do AI viết." in Vietnamese: his words to the letter, from the option he
   picked. Nothing follows them: no colon, no sources. How the question arose: the draft K22 took was the
   coordinator's, written for the writer's posts, and did not fit these five. It says a post was written from the
@@ -250,6 +251,51 @@ What the coordinator adds (coordinator):
   check ([the re-review of #23](https://github.com/KaneNguyen03/kanenguyen-site/pull/23#pullrequestreview-6485467088), S1). The text beside the question told him so: the draft would be untrue on
   them, under his name; it was the coordinator's mistake, found by the independent reviewer of #23; the writer's
   posts keep the draft he picked; and only 8c waits for this answer. How: plan entry 8c.
+
+His answer of 24 December 2026 to the question of which Mermaid version entry 8c takes. The question is the
+coordinator's wording, as it was put to him; the answer is Kane's, in his own words, and it is neither option.
+
+| #   | Date        | Question (the coordinator's)                           | Kane's choice                                       | English gloss                                                 |
+| --- | ----------- | ------------------------------------------------------ | --------------------------------------------------- | ------------------------------------------------------------- |
+| K27 | 24 Dec 2026 | "Site mới dùng Mermaid bản nào để vẽ sơ đồ trong bài?" | "Bỏ mermaid đổi qua dùng skills design diagram nhé" | Drop mermaid, switch over to using the design diagram skills. |
+
+The question in English: which Mermaid version does the new site use to draw the diagrams in its posts? It was asked on
+the project's tracking item because 11.16.0, the version 8c named, has five security advisories that 11.16.1 patches.
+He answered there at 09:48 on 24 December 2026, UTC+7. The options, each label and its detail quoted as the item showed
+them, with an English gloss after each; the recommendation was the coordinator's:
+
+| #   | Options shown                                                                                                                                                                                                                                                                                                                                                                                                            | Recommended |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------- |
+| K27 | (a) "11.16.1, bản đã vá" ("Bản vá của đúng dòng 11.16, cùng cách dùng. Vá cả năm cảnh báo."): 11.16.1, the patched version, the patch of the same 11.16 line, used the same way, which patches all five advisories; (b) "Giữ 11.16.0 như kế hoạch" ("Giống site hiện tại. Chỉ dựa vào lớp chặn riêng của site."): keep 11.16.0, as the plan has it, like the current site, relying only on the site's own blocking layer | (a)         |
+
+What the coordinator adds (coordinator):
+
+- K27 chose neither option shown: he typed his own words in place of a pick. They replace C9, the coordinator's choice
+  that Mermaid draws a post's diagrams in the reader's browser, which is retired; and they close the Mermaid version
+  question without a version, since the site takes no Mermaid. The question had not been written as a row of Open for
+  Kane first, so rule 1 of [questions for Kane](rules.md#questions-for-kane) was skipped for it, as for K17, K18, K20
+  and K21.
+- "skills design diagram" is, as the coordinator's notes record, the agent skill installed on Kane's machines on 8
+  December 2026: the plugin `diagram-design` of
+  [`cathrynlavery/diagram-design`](https://github.com/cathrynlavery/diagram-design), MIT. By its own description it
+  draws a diagram as one self-contained HTML file with inline SVG, in a brand's palette and fonts, with no script, and
+  exports SVG or PNG. It is a tool an agent runs while it writes; nothing of it runs on the site.
+- How the coordinator reads his words. It told him this reading on the tracking item and asked him to correct it;
+  until he does, the plan follows it:
+  - A diagram is a static picture, drawn ahead with the diagram-design skill and placed in the site; the page runs no
+    diagram library (coordinator).
+  - Three of the five old posts have a diagram, and those three are redrawn, each in light and dark, in English and in
+    Vietnamese (coordinator).
+  - The agent that writes posts later draws its diagrams with the same skill (coordinator).
+  - A diagram does not call Google Fonts, because he decided the fonts are served from the site (K16) (coordinator).
+  - A plan change comes first, then 8c again, and the coordinator shows him the three new diagrams before the merge
+    (coordinator).
+- Not put to him, and the coordinator's own: the site gains no package for diagrams; a diagram is shown as a picture,
+  never as markup put into the page, so nothing inside its file runs on the post; and a diagram fetches nothing from
+  any other host. Plan entry 8c holds each and says whose it is. How a picture the writer draws reaches the site is not
+  settled: it is O18 (coordinator).
+- How: plan entry 8c, which cannot merge before O17, Kane's look at its diagrams; and for the writer, O18, asked when
+  9a is briefed.
 
 ### The Free-plan test's records, 17 Dec 2026
 
@@ -391,13 +437,15 @@ recommendation.
 | O9 | Where does the writer's message about each run go?                                               | (a) the scheduler's own notice of the run; (b) email; (c) a chat Kane already uses.                                                                                            | (a): no new account or key.                                                                                                                                                                                                  | When 10c is briefed         | 10c cannot merge                                                      |
 | O11 | The seven pictures as entry 13 covers them, at the head of its pull request, each shown beside its source: yes as they are, with what 13 leaves uncovered on purpose? That is: an event's public branding, date, venue and organisers; a product's trademark line; a project team's credit line; his employer's name and logo; the series' title, synopsis and posters around the covered face; his own signed-in name and his bookmarks bars. And `tropical-phim.webp`, where the option he picked (K18) named no face: an actor's face under a mosaic? | (a) yes, all seven as covered, the face under the mosaic; (b) a box added, moved or dropped, named by picture; (c) for `tropical-phim.webp`, a new screenshot of his app that he supplies instead; (d) for `tropical-phim.webp`, nothing covered there. | (a): every detail the review found is covered, the app's interface stays readable, and the face is covered whole. The mosaic hides the face, not who is pictured: the series' title beside it names whose key art it is, and the hair, neck and shoulders stay. Drafted for the coordinator to confirm. | When 13's pictures are pushed: the coordinator shows him each before and after | 13 cannot merge |
 | O15 | Does the site take upstream's `e3ffde69`, which sends the home page through the Worker so that forms reached from it get the bot-check tag? | (a) no: the first update did not take it ([#22](https://github.com/KaneNguyen03/kanenguyen-site/pull/22), `Tradeoffs`); the home page has no form, and sign-up is closed (K10); (b) yes, done in 11: it costs one Worker request for every visit of the home page. It also brings upstream's test `apps/portfolio/worker/__tests__/home-turnstile.test.ts`, which is outside 11's "May touch", so a plan change adds it there first ([rules](rules.md#scope)). | (a): leave it out. | When 11 is briefed | 11 cannot merge |
+| O17 | The twelve diagrams entry 8c redraws with the diagram-design skill (K27), each of the three posts' in light and dark, in English and in Vietnamese, as that entry's head shows them on their posts at 1440 and 390 px, each with a text alternative taken from the post's own summary line and list of parts: may they go on his site? | (a) yes, all twelve as shown; (b) a change, named by diagram, theme and language (a box, a word, a colour, the layout), made on the same branch and shown to him again; (c) none of them: the three posts show their list of parts alone, as the two posts without a diagram do. | None beyond showing them: the coordinator shows him each picture on its post, beside the current site's diagram of the same post. | When 8c's pictures are pushed and CI is green: the coordinator shows him each, in both themes and both languages, at both widths | 8c cannot merge |
+| O18 | How does a diagram the writer draws with the skill (the coordinator's reading of K27) reach the site? A post the writer makes through the API is a database row, not a file of the site; C10 says the writer sends no images, and the site has no R2 (C6). | (a) it does not: the writer's posts carry no diagram, and C10 stays as it is; (b) as a file of the site's static assets (`apps/portfolio/public/diagrams/`), as 8c's are: each post with a diagram then waits for a pull request, its review, a merge and a production deploy before it is published, so it is not published by itself (K1); opening that pull request for each picture is a write to GitHub, which needs his word first (his standing rule 2), and the deploy is whoever O5 names; (c) as a file in R2 on his account, which the Worker serves: a bucket and its binding back (C6 removed both; uploads need R2, F17), and C10 changed. (b) and (c) both change 9a's check of the writer's blocks, which refuses images today ([the writer study](writer-study.md), "BLOCKS the writer may emit"), so that it takes an image at that address; and both need the skill where the writing agent runs (K2), and 8c's diagram check on each picture before it is sent. | None. Until he answers, C10 holds: the writer sends no images. | When 9a is briefed, since 9a merges before 10a is briefed | 9a cannot merge; 10a cannot merge |
 
 ## The coordinator's choices (Kane may change any)
 
 A choice stays the coordinator's only when it spends nothing of Kane's, publishes nothing under his name, sets nothing
 the public can do, removes nothing of his, and can be undone. Anything else is a question in the table above. F and R
 numbers point to the [trial findings](trial-findings.md). Numbers C4, C5, C8, C15, C16 and C17 are retired: they were
-Kane's, and became K10 to K13 and O1 to O3.
+Kane's, and became K10 to K13 and O1 to O3. C9 is retired too: Kane's answer K27 replaced it.
 
 | #   | Choice                                                                                                                                                                                                                                                                  | Why                                                                                                                                       | Used by    |
 | --- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- | ---------- |
@@ -406,7 +454,6 @@ Kane's, and became K10 to K13 and O1 to O3.
 | C3  | Site documents live in `site/docs/`; other site-owned files outside the app live under `site/` (writer, update scripts, the checks).                                                                                                                                               | The update procedure never writes there ([rules](rules.md#where-site-documents-live)).                                                    | all        |
 | C6  | Bindings kept: D1, KV, assets, version metadata, both rate limiters. Removed: queue, Durable Object, the three R2 buckets, AI, Browser, Images, Analytics Engine, the cron. `wrangler.jsonc` itself is edited; no lean copy.                                           | The set the trial ran (F17); a copy would miss bindings upstream adds later (trial report section 8).                                    | 3          |
 | C7  | The framework's page-view tracking is switched off: the app no longer calls `usePageViewTracking()`. `POST /api/analytics/track` stays and answers 503 without its binding. Kane's pages send nothing. Counting visits is a later, separate decision.                 | Without Analytics Engine every framework page sends a request that fails (F18).                                                           | 3          |
-| C9  | Diagrams are `code` blocks whose language is `mermaid`, drawn by the site's own override of the code block; Mermaid loads only on a post that has one.                                                                                                                 | The renderer has no diagram block (R1, F25), and a code block stays editable in the framework's admin.                                   | 8c, 10a    |
 | C10 | Post images use `data.image` with an address from the site's own static assets. The writer sends no images. No R2.                                                                                                                                                     | The renderer reads only `data.image` (R2, F25); uploads need R2 (F17); images from sources carry copyright.                              | 8c, 10a    |
 | C11 | One share image for every page and post: the current site's `public/og-image.jpg`.                                                                                                                                                                                      | The preset strips the `og` package (F7, F26).                                                                                             | 8b         |
 | C12 | Feeds and maps at the root: `/rss.xml` (English), `/vi/rss.xml` (Vietnamese), `/sitemap.xml` built by the site, `/robots.txt` static.                                                                                                                                  | The framework's sitemap is malformed and its feeds sit under `/api/blog/` (F27).                                                          | 8d         |
