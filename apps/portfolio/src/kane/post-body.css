@@ -233,3 +233,9 @@
 .kane-post .otta-caption {
     @apply mt-3 font-mono text-[11px] tracking-[0.14em] text-muted uppercase;
 }
+
+@media (min-width: 768px) {
+    .kane-post .otta-image__img[src^='/diagrams/'] {
+        width: min(100%, 437px);
+    }
+}
