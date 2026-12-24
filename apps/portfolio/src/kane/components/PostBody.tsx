@@ -1,16 +1,37 @@
 import {
     AdvancedImageBlock,
     Code,
-    Header,
     List,
+    nodesToText,
     OttaRenderer,
     Paragraph,
     Quote,
+    renderNodes,
     Table,
+    useHeadingId,
+    useInline,
+    useLinkRel,
     type AdvancedImageData,
     type BlockRenderer,
+    type HeaderData,
     type RendererData,
 } from '@ottabase/ottarenderer';
+
+const Header: BlockRenderer<HeaderData> = ({ data, block }) => {
+    const raw = data?.level;
+    const level = typeof raw === 'number' && Number.isFinite(raw) && raw >= 1 ? Math.min(6, Math.round(raw)) : 2;
+    const Tag = `h${level}` as 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6';
+    const nodes = useInline(data?.text);
+    const text = nodesToText(nodes);
+    const id = useHeadingId(block, text) ?? block?.id;
+    const rel = useLinkRel();
+    return (
+        <Tag id={id} className={`otta-heading otta-heading--${level}`}>
+            {renderNodes(nodes)}
+            {id && <a className="otta-heading__anchor" href={`#${id}`} rel={rel(false)} aria-label={`Link to section: ${text}`} />}
+        </Tag>
+    );
+};
 
 const SITE_IMAGE = /^\/(?!\/)[\w./-]+\.(?:avif|gif|jpe?g|png|svg|webp)$/i;
 
