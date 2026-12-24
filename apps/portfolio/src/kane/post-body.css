@@ -227,7 +227,7 @@
 }
 
 .kane-post .otta-image__img {
-    @apply h-auto max-w-full rounded-xl border border-line;
+    @apply mx-auto h-auto max-w-full rounded-xl border border-line;
 }
 
 .kane-post .otta-caption {
