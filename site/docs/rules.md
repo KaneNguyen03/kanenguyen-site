@@ -224,7 +224,8 @@ The scan, `site/checks/scan.sh`, applies that table. Run it from the branch, wit
 arguments (`bash site/checks/scan.sh body.md comment.md`), and with `SITE_SRC` set to a scratch clone of the current
 site (without it, Kane's address is reported like any other). It prints each finding, and its exit status is 0 only
 when it prints nothing. An argument it cannot read is a finding, and so is a `git` step whose failure would leave lines
-unread, as `cannot read: git <its arguments>`; run anywhere but a branch with `origin/main`, it stops with status 2.
+unread, as `cannot read: git <its arguments>`; run anywhere but a branch with `origin/main`, it stops with status 2,
+and so it does where it cannot make its temporary file: with no `mktemp`, or a TMPDIR that is missing or read-only.
 
 It reads the path of every file a commit adds or replaces as well as its content, and an added line keeps its text
 whatever it starts with. The one path it does not read is that of a file a `Generated-by` commit adds or replaces under
@@ -247,12 +248,6 @@ What the scan does not catch, so the builder and the reviewer still read what th
 - a token or address split over two lines, or encoded (base64, URL encoding);
 - secrets with no fixed format: passwords, Cloudflare API tokens, most other tokens;
 - other personal data: names, phone numbers, postal addresses, private host names;
-- the added lines of a file whose name starts with `:`, when the scan runs from the top of the work tree, since git
-  reads the name as pathspec magic, until [plan](plan.md) entry 20 closes it;
-- every finding of a file git counts as text that holds a NUL after its first 8000 bytes, before the NUL as well as
-  after it, until entry 20 closes it;
-- every added line, under a git configuration that colours diffs (`color.diff` or `color.ui` set to `always`), until
-  entry 20 closes it;
 - anything already pushed.
 
 ## Upstream files and site files
