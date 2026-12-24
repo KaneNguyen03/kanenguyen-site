@@ -294,8 +294,63 @@ What the coordinator adds (coordinator):
   never as markup put into the page, so nothing inside its file runs on the post; and a diagram fetches nothing from
   any other host. Plan entry 8c holds each and says whose it is. How a picture the writer draws reaches the site is not
   settled: it is O18 (coordinator).
-- How: plan entry 8c, which cannot merge before O17, Kane's look at its diagrams; and for the writer, O18, asked when
-  9a is briefed.
+- How: plan entry 8c, which could not merge before O17, Kane's look at its diagrams (answered: K28); and for the
+  writer, O18, asked when 9a is briefed.
+
+His answer of 24 December 2026 to O17, the question entry 8c waited on, given in two looks at its diagrams. The
+questions are the coordinator's wording, as they were put to him; the choices are Kane's.
+
+| #   | Date        | Question (the coordinator's)                                                                                                                | Kane's choice                                                                                       | English gloss                                                                     |
+| --- | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| K28 | 24 Dec 2026 | At 13:25: "Mười hai sơ đồ vẽ lại này có được lên trang của bạn không?" At 14:29: "Sơ đồ trong bài viết hiện trên máy tính theo cách nào?" | At 13:25: "Được, nhưng sửa cách hiện trên máy tính". At 14:29: "Cách 2 bây giờ, bản ngang làm sau" | Yes, but fix how they show on a computer. Then: way 2 now, the wide version later. |
+
+The questions in English: may these twelve redrawn diagrams go on your site? Which way do the diagrams in a post show
+on a computer? He answered both on the project's tracking item, at 13:25 and at 14:29 on 24 December 2026, UTC+7. The
+options, each label and its detail quoted as the item showed them, with an English gloss after each; the
+recommendation was the coordinator's:
+
+| #          | Options shown | Recommended |
+| ---------- | ------------- | ----------- |
+| K28, 13:25 | (a) "Được, nhưng sửa cách hiện trên máy tính" ("Trên màn hình lớn hình to hơn hoặc căn giữa, nội dung giữ nguyên; tôi đưa bạn xem lại trước khi review"): yes, but fix how they show on a computer, the picture larger or centred on a large screen, the content kept, and the coordinator shows it to him again before the review; (b) "Được, cả mười hai như ảnh" ("PR vào review độc lập ngay, không đổi gì"): yes, all twelve as in the pictures, the pull request going to the independent review at once, nothing changed; (c) "Cần đổi chỗ khác" ("Bạn ghi sơ đồ nào, sáng hay tối, tiếng nào, và đổi gì"): something else needs changing, and he writes which diagram, light or dark, which language, and what changes; (d) "Không dùng hình nào" ("Ba bài chỉ hiện danh sách các phần, như hai bài không có sơ đồ"): use none of the pictures, the three posts showing only their list of parts, like the two posts without a diagram | (a) |
+| K28, 14:29 | (a) "Cách 2 bây giờ, bản ngang làm sau" ("To hơn 1,25 lần ngay trong PR này; bản vẽ ngang cho máy tính thành một mục riêng của kế hoạch, không chặn việc khác"): way 2 now, the wide version later, 1.25 times larger in this very pull request, and the wide drawing for a computer an entry of its own in the plan, holding up no other work; (b) "Cách 1, giữ như đang có" ("Căn giữa, giữ kích thước; vào review ngay; không làm bản ngang"): way 1, keep it as it is, centred at its size, to the review at once, no wide version; (c) "Cách 2, không làm bản ngang" ("To hơn 1,25 lần; thêm một commit nhỏ rồi review"): way 2, no wide version, 1.25 times larger, one more small commit and then the review; (d) "Cách 3 ngay trong PR này" ("Bản vẽ ngang cho cả ba bài trước khi merge; phải sửa kế hoạch, vẽ thêm 12 hình và bạn xem lại; các bước sau của blog chờ theo"): way 3 in this very pull request, the wide drawing for all three posts before the merge, which needs a plan change, twelve more pictures and his look again, while the blog's later steps wait | (a) |
+
+What the coordinator adds (coordinator):
+
+- K28 answers O17 in two looks: the second came before the review, as the option he picked at the first said ("tôi
+  đưa bạn xem lại trước khi review"). He gave no reason for either choice. The recommendations and the words beside
+  each option were the coordinator's.
+- What he was shown at the first look: nine pictures, which held the 24 captures of
+  [#28](https://github.com/KaneNguyen03/kanenguyen-site/pull/28)'s head `ac21fcd1` (the three posts, in English and in
+  Vietnamese, light and dark, at 1440 and at 390 px), each beside the old Mermaid diagram of the same post, theme,
+  language and width. The old ones came from the first build of 8c, with Mermaid and the current site's theme values,
+  not from the running site, and he was told so.
+- What he was shown at the second look: six pictures of three ways a diagram could show on a desktop. Way 1, the
+  picture centred at its drawn size, as #28's head `acf1778c` had it: all twelve at 1440 px, and the NestJS post at 768
+  and 1024 px. Way 2, the picture centred and 1.25 times larger from 768 px up: the three posts in English, light and
+  dark, at 1440 px, from a stylesheet not yet committed. Way 3, a separate wide drawing for the desktop column: a mock
+  of the NestJS post alone, in English, light and dark, at 1440 px, never committed and not in this repository.
+- What he was not shown before he answered: way 2 in Vietnamese, and at 768 and 1024 px; way 3 for the other two
+  posts, in Vietnamese, or at any other width.
+- What followed is the coordinator's, not his (coordinator). Way 2 was committed as #28's head `a17be069`: one rule in
+  the post page's stylesheet, 437 px wide from 768 px up, centred. The six captures he saw were taken again from that
+  head and compared, hash for hash, with the ones he saw: equal. Way 2 in Vietnamese and at 768 and 1024 px the
+  coordinator looked at from that head and posted on the item for him to see, without a question. At 390 px nothing
+  changed from the first look, and the twelve drawn files are byte for byte those of the first look.
+- His answer covers the head `a17be069`. A merge of `main` into that branch made by GitHub's update that changes
+  nothing under `apps/portfolio/` or `packages/` leaves the twelve files and the page as he saw them. After any other
+  merge, the six captures he chose from are taken again from the merged head and compared with the ones he saw, hash
+  for hash, before the review counts them as seen; if one differs, 8c's "Waits for Kane" applies.
+- O17, as the row held it, had three options, not the item's four: (a) yes, all twelve as shown; (b) a change, named
+  by diagram, theme and language (a box, a word, a colour, the layout), made on the same branch and shown to him again;
+  (c) none of them: the three posts show their list of parts alone, as the two posts without a diagram do. Its
+  recommendation was none beyond showing them.
+- In the same answer as the first look he was asked "Đóng pull request cũ dựng bằng Mermaid, nay đã có bản thay thế?"
+  (close the old pull request built with Mermaid, now that it has a replacement?), with the options "Đóng" ("Tôi đóng
+  trên GitHub, không viết bình luận": close, on GitHub, with no comment), recommended, and "Để mở" ("Giữ tới khi bản mới
+  merge": leave it open until the new one merges), and he chose "Đóng", so the coordinator closed
+  [#26](https://github.com/KaneNguyen03/kanenguyen-site/pull/26) the same hour.
+- How: plan entry 8c, which shows each diagram as way 2 has it; and plan entry 19, the wide drawings, which cannot
+  merge before O19, his look at them.
 
 ### The Free-plan test's records, 17 Dec 2026
 
@@ -437,8 +492,8 @@ recommendation.
 | O9 | Where does the writer's message about each run go?                                               | (a) the scheduler's own notice of the run; (b) email; (c) a chat Kane already uses.                                                                                            | (a): no new account or key.                                                                                                                                                                                                  | When 10c is briefed         | 10c cannot merge                                                      |
 | O11 | The seven pictures as entry 13 covers them, at the head of its pull request, each shown beside its source: yes as they are, with what 13 leaves uncovered on purpose? That is: an event's public branding, date, venue and organisers; a product's trademark line; a project team's credit line; his employer's name and logo; the series' title, synopsis and posters around the covered face; his own signed-in name and his bookmarks bars. And `tropical-phim.webp`, where the option he picked (K18) named no face: an actor's face under a mosaic? | (a) yes, all seven as covered, the face under the mosaic; (b) a box added, moved or dropped, named by picture; (c) for `tropical-phim.webp`, a new screenshot of his app that he supplies instead; (d) for `tropical-phim.webp`, nothing covered there. | (a): every detail the review found is covered, the app's interface stays readable, and the face is covered whole. The mosaic hides the face, not who is pictured: the series' title beside it names whose key art it is, and the hair, neck and shoulders stay. Drafted for the coordinator to confirm. | When 13's pictures are pushed: the coordinator shows him each before and after | 13 cannot merge |
 | O15 | Does the site take upstream's `e3ffde69`, which sends the home page through the Worker so that forms reached from it get the bot-check tag? | (a) no: the first update did not take it ([#22](https://github.com/KaneNguyen03/kanenguyen-site/pull/22), `Tradeoffs`); the home page has no form, and sign-up is closed (K10); (b) yes, done in 11: it costs one Worker request for every visit of the home page. It also brings upstream's test `apps/portfolio/worker/__tests__/home-turnstile.test.ts`, which is outside 11's "May touch", so a plan change adds it there first ([rules](rules.md#scope)). | (a): leave it out. | When 11 is briefed | 11 cannot merge |
-| O17 | The twelve diagrams entry 8c redraws with the diagram-design skill (K27), each of the three posts' in light and dark, in English and in Vietnamese, as that entry's head shows them on their posts at 1440 and 390 px, each with a text alternative taken from the post's own summary line and list of parts: may they go on his site? | (a) yes, all twelve as shown; (b) a change, named by diagram, theme and language (a box, a word, a colour, the layout), made on the same branch and shown to him again; (c) none of them: the three posts show their list of parts alone, as the two posts without a diagram do. | None beyond showing them: the coordinator shows him each picture on its post, beside the current site's diagram of the same post. | When 8c's pictures are pushed and CI is green: the coordinator shows him each, in both themes and both languages, at both widths | 8c cannot merge |
 | O18 | How does a diagram the writer draws with the skill (the coordinator's reading of K27) reach the site? A post the writer makes through the API is a database row, not a file of the site; C10 says the writer sends no images, and the site has no R2 (C6). | (a) it does not: the writer's posts carry no diagram, and C10 stays as it is; (b) as a file of the site's static assets (`apps/portfolio/public/diagrams/`), as 8c's are: each post with a diagram then waits for a pull request, its review, a merge and a production deploy before it is published, so it is not published by itself (K1); opening that pull request for each picture is a write to GitHub, which needs his word first (his standing rule 2), and the deploy is whoever O5 names; (c) as a file in R2 on his account, which the Worker serves: a bucket and its binding back (C6 removed both; uploads need R2, F17), and C10 changed. (b) and (c) both change 9a's check of the writer's blocks, which refuses images today ([the writer study](writer-study.md), "BLOCKS the writer may emit"), so that it takes an image at that address; and both need the skill where the writing agent runs (K2), and 8c's diagram check on each picture before it is sent. | None. Until he answers, C10 holds: the writer sends no images. | When 9a is briefed, since 9a merges before 10a is briefed | 9a cannot merge; 10a cannot merge |
+| O19 | The twelve wide drawings entry 19 adds (K28), one beside each of 8c's diagrams, in light and dark, in English and in Vietnamese, as that entry's head shows them on their posts at 1024 and 1440 px, each beside its narrow drawing: may they go on his site? He has seen one mock, of the NestJS post, in English, at 1440 px. | (a) yes, all twelve as shown; (b) a change, named by diagram, theme and language (a box, a word, a colour, the layout, the width at which the page switches drawings included), made on the same branch and shown to him again; (c) none of them: the three posts keep the narrow drawing at every width, as 8c shows it, and 19's pull request is closed without a merge. | None beyond showing them: the coordinator shows him each wide drawing on its post, beside the narrow one. | When 19's pictures are pushed and CI is green: the coordinator shows him each, in both themes and both languages, at both widths | 19 cannot merge |
 
 ## The coordinator's choices (Kane may change any)
 

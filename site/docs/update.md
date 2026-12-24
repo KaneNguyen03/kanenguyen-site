@@ -12,8 +12,8 @@ deployed or sent to Cloudflare.
   took (`public.commit`). It is never derived from history: updates are applied file by file, not merged, so
   `git merge-base` with upstream stays at `ff3bd080` after every update.
 - **Apps map:** `"apps": {"otta-web": "portfolio"}` (F30). Upstream's changes to its template app land in
-  `apps/portfolio`, not in `apps/otta-web`. `apps/otta-web` stays as it is (C24) and goes stale; deleting it later is
-  one commit.
+  `apps/portfolio`, not in `apps/otta-web`. `apps/otta-web` stays as it is (C24) and goes stale; removing it later
+  takes an entry of its own, as C24's way out (a) describes.
 - **Ledger:** [`OTTABASE_LOCAL.md`](../../OTTABASE_LOCAL.md). Its `owned` rows are paths an update lists and never
   writes. A `patch` row is a recorded change inside an upstream file, with the marker `ottabase-local: <id>` at each
   place ([rules](rules.md#upstream-files-and-site-files)). `node site/update/check.mjs` fails when a `patch` row has no
