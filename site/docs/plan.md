@@ -1393,7 +1393,8 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
       `trap -p` does not show (`site/checks/test.sh:44`): the case reads `SigBlk` in `/proc/self/status` as well as
       `trap -p`, and fails at once with its reason (the re-review's N1);
     - `N4c` does not catch a scan that drops the caller's `GIT_CONFIG_PARAMETERS` altogether
-      (`site/checks/test.sh:290`; the re-review's N4);
+      (`site/checks/test.sh:290`; the re-review's N4). After the change, the case asserts that no caller's value,
+      global or system setting changes what the scan reads (#33's review, N3);
     - N6's case covers a missing TMPDIR only (`site/checks/test.sh:296`), where the rules also name a read-only TMPDIR
       and no `mktemp` (the first review's N3).
   - What stays and is not a blind spot (the re-review's N6), said here once so that nobody reopens it: a binary tail in
