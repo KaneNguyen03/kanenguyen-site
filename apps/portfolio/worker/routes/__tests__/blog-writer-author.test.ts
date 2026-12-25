@@ -118,8 +118,10 @@ describe('agent-author.sql', () => {
     it('creates nothing on a database with no account yet, so the owner wizard still runs', async () => {
         const empty = sqliteD1();
         await empty.exec('CREATE TABLE users (id text PRIMARY KEY, name text, email text NOT NULL UNIQUE, email_verified integer, password_hash text, created_at integer NOT NULL, updated_at integer NOT NULL)');
+        await empty.exec('CREATE TABLE ottablog_plugins (id text PRIMARY KEY, plugin_id text NOT NULL, name text NOT NULL, description text, version text, enabled integer NOT NULL, config text, app_id text, organization_id text, created_at integer NOT NULL, updated_at integer NOT NULL)');
         await empty.exec(readFileSync(`${import.meta.dirname}/../../../db/agent-author.sql`, 'utf8'));
         expect(await empty.prepare('SELECT COUNT(*) AS n FROM users').first('n')).toBe(0);
+        expect(await empty.prepare('SELECT COUNT(*) AS n FROM ottablog_plugins').first('n')).toBe(0);
     });
 });
 

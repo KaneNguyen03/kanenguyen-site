@@ -86,6 +86,7 @@ import {
     handleVerifyEmail,
     handleVerifyEmailResend,
 } from './auth';
+import { handleBlogWriterCreate, handleBlogWriterDisable, handleBlogWriterPublish } from './blog-writer';
 import { handleBrandApi } from './brand';
 import { handleCoreAnalytics } from './core-analytics';
 import { handleEmailProviders, handleEmailTest } from './email';
@@ -338,6 +339,10 @@ apiRouter.patch('/api/files/:id', (c) => handleFilesUpdate(ctxOf(c), c.params.id
 apiRouter.delete('/api/files/:id', (c) => handleFilesDelete(ctxOf(c), c.params.id));
 apiRouter.post('/api/files/:id/quarantine', (c) => handleFilesQuarantine(ctxOf(c), c.params.id));
 apiRouter.delete('/api/files/:id/quarantine', (c) => handleFilesRestore(ctxOf(c), c.params.id));
+
+apiRouter.post('/api/blog-writer/posts', h(handleBlogWriterCreate));
+apiRouter.post('/api/blog-writer/posts/:id/publish', (c) => handleBlogWriterPublish(ctxOf(c), c.params.id));
+apiRouter.post('/api/blog-writer/disable', h(handleBlogWriterDisable));
 
 // -------------------------------------------------------
 // OttaORM — generic CRUD catch-all with two excluded exacts;
