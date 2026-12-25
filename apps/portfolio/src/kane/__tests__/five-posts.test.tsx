@@ -55,12 +55,10 @@ describe("the current site's five posts", () => {
             );
             const at = blocks.findIndex((b) => b.type === 'image');
             if (a.diagram) {
-                expect(blocks[at].data).toEqual({
-                    image: `/diagrams/${slug}.${language}.light.svg`,
-                    alt: [a.summary, ...parts].join(' '),
-                });
+                const alt = [a.summary, ...a.components.map((c) => `${c.name}. ${c.description}`)].join(' ');
+                expect(blocks[at].data).toEqual({ image: `/diagrams/${slug}.${language}.light.svg`, alt });
                 expect(blocks[at + 1]).toMatchObject({ type: 'header', data: { text: headings[language].implementation } });
-                expect(container.querySelector('img')).toHaveAttribute('alt', [a.summary, ...parts].join(' '));
+                expect(container.querySelector('img')).toHaveAttribute('alt', alt);
             } else {
                 expect(at).toBe(-1);
                 expect(container.querySelectorAll('.otta-list')).toHaveLength(3);
@@ -69,11 +67,20 @@ describe("the current site's five posts", () => {
         },
     );
 
-    it('keep their slugs and angle brackets, and name Kane as their author', () => {
+    it('keep their slugs and angle brackets, name Kane as their author, and record their tags in their own order', () => {
         const sql = readFileSync(`${import.meta.dirname}/../../../db/generated/posts.sql`, 'utf8');
-        for (const post of blogPostsEn) expect(sql).toContain(`'${post.slug}', 'en'`);
-        expect(sql.match(/'\{"byline":"Kane"\}'/g)).toHaveLength(5);
+        for (const post of blogPostsEn) {
+            expect(sql).toContain(`'${post.slug}', 'en'`);
+            expect(metaOf(post.slug)).toEqual({ byline: 'Kane', tagOrder: post.tags });
+        }
+        expect(sql.match(/'\{"byline":"Kane",/g)).toHaveLength(5);
         expect(BYLINE).toBe('Kane');
         expect(sql).toContain('Partial&lt;T&gt;');
     });
 });
+
+const metaOf = (slug: string) => {
+    const sql = readFileSync(`${import.meta.dirname}/../../../db/generated/posts.sql`, 'utf8');
+    const row = sql.split('\n').find((line) => line.startsWith('INSERT INTO "posts"') && line.includes(`'${slug}', 'en'`));
+    return JSON.parse(row?.match(/'(\{"byline"[^']*\})'/)?.[1] ?? 'null');
+};
