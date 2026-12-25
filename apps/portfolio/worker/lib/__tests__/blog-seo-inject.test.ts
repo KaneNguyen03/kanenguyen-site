@@ -56,7 +56,7 @@ async function render(name: string, language: 'en' | 'vi', post?: BlogSeoPost) {
         return values(selector)[0];
     };
     const alternates = Object.fromEntries(
-        Array.from(doc.querySelectorAll('link[rel="alternate"]')).map((el) => [
+        Array.from(doc.querySelectorAll('link[rel="alternate"][hreflang]')).map((el) => [
             el.getAttribute('hreflang'),
             el.getAttribute('href'),
         ]),

@@ -545,3 +545,24 @@ describe('with more than 25 public posts', () => {
         expect(locs).toContain(`/vi/blog/${cap(2)}`);
     });
 });
+
+describe('the feed links', () => {
+    beforeAll(async () => {
+        await world();
+        await post('linked', 'linked', 'Linked', 1);
+        await translation('linked', 'Có liên kết', 1);
+    }, 60_000);
+
+    it.each([
+        ['/blog', '/rss.xml'],
+        ['/vi/blog', '/vi/rss.xml'],
+        ['/blog/linked', '/rss.xml'],
+        ['/vi/blog/linked', '/vi/rss.xml'],
+    ])('%s links once, in its first HTML, to the feed of its language', async (path, feed) => {
+        const response = await call(path, 'text/html');
+        expect(response.status).toBe(200);
+        const html = await response.text();
+        const feeds = [...html.matchAll(/<link rel="alternate" type="application\/rss\+xml" href="([^"]*)">/g)];
+        expect(feeds.map(([, href]) => href)).toEqual([SITE + feed]);
+    });
+});

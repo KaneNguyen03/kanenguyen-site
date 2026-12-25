@@ -23,6 +23,8 @@ export interface BlogSeoPost {
     availableLanguages?: { code: string }[] | null;
 }
 
+export const feedAddress = (language: BlogLanguage) => `${SITE_ORIGIN}${language === 'vi' ? '/vi' : ''}/rss.xml`;
+
 const iso = (value: number | string | null | undefined) => {
     const date = new Date(value ?? Number.NaN);
     return Number.isNaN(date.getTime()) ? undefined : date.toISOString();
@@ -66,6 +68,7 @@ function blogHead(html: string, language: BlogLanguage, post?: BlogSeoPost): str
         languages.includes('en')
             ? `<link rel="alternate" hreflang="x-default" href="${escapeHtml(address('en'))}">`
             : '',
+        `<link rel="alternate" type="application/rss+xml" href="${feedAddress(language)}">`,
         meta('og:type', post ? 'article' : 'website'),
         meta('og:title', title),
         meta('og:description', description),
