@@ -10,6 +10,7 @@ const PAGE_TAGS =
 export interface BlogSeoPost {
     slug: string;
     baseSlug?: string | null;
+    baseLanguage?: string | null;
     title: string;
     excerpt?: string | null;
     publishedAt?: number | string | null;
@@ -40,7 +41,11 @@ function blogHead(html: string, language: BlogLanguage, post?: BlogSeoPost): str
     const author = post ? authorName(post) : null;
     const image = read(/<meta property="og:image" content="([^"]*)">/);
     const languages = (['en', 'vi'] as const).filter(
-        (code) => code === language || !post || post.availableLanguages?.some((item) => item.code === code),
+        (code) =>
+            code === language ||
+            !post ||
+            code === post.baseLanguage ||
+            post.availableLanguages?.some((item) => item.code === code),
     );
     const address = (code: BlogLanguage) => SITE_ORIGIN + blogPath(code, post && (post.baseSlug || post.slug));
     const canonical = escapeHtml(address(language));

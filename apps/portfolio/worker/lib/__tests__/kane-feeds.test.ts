@@ -395,6 +395,33 @@ describe('every file', () => {
     });
 });
 
+describe('with the settings cut to en, a Vietnamese post with an English translation', () => {
+    beforeAll(async () => {
+        await world();
+        await post('viet-first', 'viet-first', 'Viết trước', 1, { language: 'vi' });
+        await translation('viet-first', 'Written first', 2, 'published', {
+            id: 'viet-first-en',
+            slug: 'viet-first-en',
+            language: 'en',
+        });
+        await env.OBCF_D1.prepare(SETTINGS).bind(languages('en')).run();
+    }, 60_000);
+
+    it('names the same languages in the sitemap as on each of its pages, and each answers 200', async () => {
+        const { urlset } = await read('/sitemap.xml', 'application/xml; charset=utf-8');
+        const own = urlset.url.filter(({ loc }: { loc: string }) => loc.endsWith('/blog/viet-first'));
+        expect(own.map(({ loc }: { loc: string }) => loc).sort()).toEqual([
+            `${SITE}/blog/viet-first`,
+            `${SITE}/vi/blog/viet-first`,
+        ]);
+        for (const url of own) {
+            const response = await call(url.loc.slice(SITE.length), 'text/html');
+            expect(response.status, url.loc).toBe(200);
+            expect(pageHead(await response.text()).alternates, url.loc).toEqual(alternates(url['xhtml:link']));
+        }
+    });
+});
+
 describe('robots.txt', () => {
     it("is the current site's, keeping crawlers out of /admin and pointing at the sitemap", () => {
         expect(readFileSync(`${import.meta.dirname}/../../../public/robots.txt`, 'utf8')).toBe(
