@@ -69,6 +69,16 @@ describe("a post's diagram", () => {
         expect(img).toBeVisible();
     });
 
+    it('shows the picture again when the other file fails to load', () => {
+        localStorage.setItem('theme', 'light');
+        const { container } = show([{ type: 'image', data: { image: '/diagrams/a-post.en.light.svg' } }]);
+        const img = container.querySelector('img')!;
+        fireEvent.click(screen.getByRole('button', { name: 'theme' }));
+        expect(img).not.toBeVisible();
+        fireEvent.error(img);
+        expect(img).toBeVisible();
+    });
+
     it.each(['/og-image.jpg', '/blog/a-picture.light.svg', '/a.light.svg', '/blog/diagrams/a.light.svg'])(
         'keeps %s, not a diagram, at its address in the dark theme',
         (image) => {
