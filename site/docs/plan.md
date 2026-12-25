@@ -1788,6 +1788,85 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
   about 5; the check's list and the test, about 30; the hostile cases, about 100, one or two lines each), and the
   twelve drawn files, which `count.sh` counts and the body takes out ([rules](rules.md#size)).
 
+### 22. `fix(blog): the sitemap, noindex, the shell, feed links and the five posts' tags`
+
+- **Delivers:** what
+  [the independent review of #32](https://github.com/KaneNguyen03/kanenguyen-site/pull/32#pullrequestreview-6502583932),
+  which built 8d, left for later entries on the Worker's side, which 18 must not change: its Notes N2 to N6 and its S2's
+  text. Each depends on 8d, as that review found it at `6b526c15`. And two Notes of
+  [#28's first review](https://github.com/KaneNguyen03/kanenguyen-site/pull/28#pullrequestreview-6499230278), which
+  built 8c, that need the converter, outside 18's paths (N4, N5). Each line names its file and line at `main`
+  `6ddfd09f`. The coordinator's reading of the reviews (coordinator):
+  - **A listed address answers 200.** A post whose slug ends in a dot and letters or digits is listed in the sitemap and
+    the feed, but its page answers an empty 404: the Worker takes the address for a file before any blog lookup
+    (`apps/portfolio/cloudflare-worker.ts:129`; `:133` at `6b526c15`; N2). The post editor already refuses such a slug
+    (`apps/portfolio/src/pages/admin/content/blog/AdminBlogEditorPage.tsx:1045-1046`), and so does the translation
+    model (`packages/ottablog/src/ottaorm-models/PostTranslation.ts:183`); but the post model has no slug rule
+    (`packages/ottablog/src/ottaorm-models/Post.ts`, and `validatePostWrite` in `packages/ottablog/src/types.ts`), so
+    the API and the import still write one. This entry closes it on the page's side: a blog address whose static asset
+    answers 404 is looked up as a post whatever its last segment ends in, so the page answers, as K12 gives each post
+    its address. A request for a missing file under `/blog/` then costs one post lookup, as an unknown slug does today.
+  - **The sitemap and the page's alternates agree.** The sitemap lists a post in its own language even when the blog's
+    settings no longer support that language, while the page's alternates keep only the languages they support
+    (`packages/ottablog/src/router/handlers.ts:631-635`, then `apps/portfolio/worker/lib/blog-seo-inject.ts:41-43`).
+    With the settings cut to `en`, a Vietnamese post with an English translation lists `vi` in the sitemap but not on
+    `/blog/<slug>`, and `/vi/blog/<slug>` answers 200 (N3). Kane's settings support both languages, so nothing shows
+    today. For each post, the sitemap and the page's alternates name the same languages, each an address that answers
+    200.
+  - **The editor's switch "Hide from search engines (noindex)" does what it says.** The editor stores
+    `seoMeta.noIndex` (`AdminBlogEditorPage.tsx:730`, `:1739`), and today the switch has no effect: the post's first
+    HTML says `index, follow` (`apps/portfolio/worker/lib/blog-seo-inject.ts:57`), and the sitemap lists the post (N4,
+    there since 8b). With the switch on, the post's page says `noindex` in its first HTML, in each language, and the
+    sitemap and both feeds leave the post out. In the browser the page keeps its first HTML's robots tag (`KeepHead`,
+    `apps/portfolio/src/kane/lib/blog.ts:57-72`), so no file in 18's paths changes for it.
+  - **The framework's shell is not indexed.** At `/admin` and `/login` it is titled "Ottabase Template App" and carries
+    no robots tag (`apps/portfolio/app.html:16`; the review's S2). Its first HTML names the site, in words Kane's pages
+    already use, such as the name his home page's title starts with (`apps/portfolio/index.html:8`), and says
+    `noindex`. `robots.txt` is not changed for `/login`: C12 takes the file from the current site.
+  - **The feeds are linked.** No page links to them (N6). The four blog addresses, `/blog`, `/vi/blog`, `/blog/<slug>`
+    and `/vi/blog/<slug>`, carry in their first HTML a `<link rel="alternate" type="application/rss+xml">` to the feed
+    of their language: `/blog` from `apps/portfolio/blog.html`, which the static assets serve before the Worker runs
+    (8b), and the other three from the injector. The browser keeps it (`KeepHead` keeps every `link[rel="alternate"]`),
+    so no file in 18's paths changes for it.
+  - **The five posts' tags, in their own order** (#28's first review, N5). A post's header shows its tags in name order
+    (`#architecture #aws #nodejs`), where the current site shows the post's own order (`#aws #nodejs #architecture`).
+    The order comes from the framework's tag links, which keep none (`apps/portfolio/db/init.sql:263-268`). So the
+    converter records each post's order, and the post page shows its tags in it
+    (`apps/portfolio/src/kane/pages/BlogPostPage.tsx:102`).
+  - **A text alternative that does not run a name into its sentence** (#28's first review, N4). The converter joins a
+    part's name and its sentence with a space only (`apps/portfolio/db/posts.ts:43`), as in "Retriever On a query,
+    embeds the query text…". It joins them with ". ", which is not a new sentence. The rest of the text alternative
+    stays 8c's.
+  - The import file is made again by its command, in a `Generated-by` commit of its own ([rules](rules.md#size)).
+- **Depends on:** 18 and 8d: 8d may touch `apps/portfolio/worker/**` and `apps/portfolio/cloudflare-worker.ts`, where
+  most of its work is, and 18 `apps/portfolio/src/kane/`, where the post page is. **Runs beside:** 13, 19 and 21.
+- **May touch:** `apps/portfolio/worker/**`, `apps/portfolio/cloudflare-worker.ts`, `apps/portfolio/app.html`,
+  `apps/portfolio/blog.html`, `apps/portfolio/blog-post.html`, `apps/portfolio/db/posts.ts`,
+  `apps/portfolio/db/generated/**`, `apps/portfolio/src/kane/pages/BlogPostPage.tsx`,
+  `apps/portfolio/src/kane/__tests__/five-posts.test.tsx`.
+- **Must not change:** `apps/portfolio/src/kane/assets/**` (13's), the rest of `apps/portfolio/src/**`,
+  `apps/portfolio/public/**` (`robots.txt` and the drawn files included), `apps/portfolio/ottabase/**`,
+  `apps/portfolio/wrangler.jsonc`, `apps/portfolio/package.json`, `pnpm-lock.yaml`, `packages/**`.
+- **Verification:** CI, with a test for each line, each shown failing in the comment with its fix undone locally and
+  never committed; the reviewer re-runs the converter on the parent of its generated commit: identical output.
+  - the address: a post with a slug that ends in `.1` answers 200 at `/blog/<slug>` and is listed; a missing file under
+    `/blog/` still answers 404;
+  - the languages: with the settings cut to `en`, the languages the sitemap names for a Vietnamese post with an English
+    translation equal its page's alternates, and each answers 200;
+  - the switch: with it on, the post's first HTML says `noindex` in each language, and neither feed nor the sitemap
+    lists the post; with it off, all is as before;
+  - the shell: the first HTML of `/admin` and `/login` holds the site's name as its title and
+    `<meta name="robots" content="noindex">`;
+  - the feeds: each of the four blog addresses holds one `<link rel="alternate" type="application/rss+xml">`, to the
+    feed of its language;
+  - the import: each of the five posts shows its tags in its data file's order, and each of the three text
+    alternatives has ". " between a part's name and its sentence and is otherwise 8c's, word for word.
+
+  Live, on a local database with 8c's five posts: each case above, the first HTML by `curl`, the tags and the robots
+  tag in a browser.
+- **Size:** about 200 (estimate: the address, about 10; the languages, about 10; the switch in the injector and the
+  lists, about 20; the shell, 2; the feed links, about 10; the converter and the page, about 20; the tests, about 130).
+
 ### 9a. `feat(writer-api): key-authenticated drafts and publish, one post a day`
 
 - **Delivers:** the trial's route as the start (`trial:patches/03-item6-blog-writer-route.patch`, F28): a key from a Worker secret of at least 32
@@ -2024,12 +2103,12 @@ python3 -I - site/docs/plan.md <<'EOF'
 import fnmatch, re, subprocess, sys
 text = open(sys.argv[1], encoding="utf-8").read()
 order = ["1", "2", "3", "4", "12", "6a", "6b", "7a", "7b", "14", "15a", "15b", "8a", "8b", "16", "17", "8c", "20", "18",
-         "8d", "21", "13", "19", "9a", "9b", "10a", "10b", "10c", "11"]
+         "8d", "21", "13", "19", "22", "9a", "9b", "10a", "10b", "10c", "11"]
 together = [("12", "6a"), ("12", "6b"), ("16", "17"), ("18", "8d")]
-together += [("13", e) for e in ("8d", "9a", "9b", "10a", "10b", "10c", "11")]
-together += [("19", e) for e in ("13", "9a", "9b", "10a", "10b", "10c", "11")]
+together += [("13", e) for e in ("8d", "22", "9a", "9b", "10a", "10b", "10c", "11")]
+together += [("19", e) for e in ("13", "22", "9a", "9b", "10a", "10b", "10c", "11")]
 together += [("20", e) for e in ("8c", "18", "8d", "13", "19", "9a", "9b", "10a", "10b", "10c", "11")]
-together += [("21", e) for e in ("18", "8d", "13", "19", "9a", "9b", "10a", "10b", "10c", "11")]
+together += [("21", e) for e in ("18", "8d", "13", "19", "22", "9a", "9b", "10a", "10b", "10c", "11")]
 git = subprocess.run(["git", "ls-files"], capture_output=True, text=True, check=True).stdout.split()
 template = [p.replace("apps/otta-web/", "apps/portfolio/", 1) for p in git if p.startswith("apps/otta-web/")]
 created = {
