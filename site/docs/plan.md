@@ -1162,6 +1162,22 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
     column (the document's `scrollWidth` is its `clientWidth`); every link in a post's body, each heading's anchor
     included, carries `rel="ugc nofollow noopener"` (K24); each of the five posts names Kane as its author (K23) and
     ends with exactly K26's line, in its language, with nothing after it.
+- **Leaves:** what the diagram check does not catch, in the words of
+  [#28's last review](https://github.com/KaneNguyen03/kanenguyen-site/pull/28#pullrequestreview-6500757317), "Limits
+  for the plan to name", for 19's builder and for the writer's entries (O18) to read:
+  1. A drawn file is a still picture. 8c's diagram check refuses every SMIL animation element and every `base`
+     attribute (`apps/portfolio/src/kane/__tests__/diagrams.test.ts:37` and `:45`), so motion in a later drawing can
+     come only from CSS (`@keyframes`, transitions), which the check reads only for addresses.
+  2. What the check lets through, inert in Chromium 143: elements of older SVG or SVG Tiny (`animation`, `handler`,
+     `audio`, `video`, `tref`, `cursor`, `font-face-uri`), an element named `iframe` in the SVG namespace, `<a target>`
+     and `<a ping>`, CSS `attr()`, `cross-fade()` with strings. None ran or loaded anything there. The check was tried
+     against Chromium only; a browser that implements any of them is untested.
+  3. The red runs are not committed. CI meets the check only on the twelve good files, so an edit that weakens it
+     stays green until a review repeats the runs. Entry 19 repeats 8c's red runs on its wide files.
+  4. It refuses some harmless content. A later drawing holding any of these must be drawn without it: a label such as
+     `HTTPS:443` or `a // b`; `<foreignObject>` text (3 of the skill's 249 examples); an embedded `data:` image, or a
+     link to a page of the site; a DOCTYPE, or metadata in another namespace; a CSS escape, or a CSS comment naming an
+     address.
 - **Size:** about 480 hand-written lines (estimate: the first estimate's 450, less about 80 for the code block's
   override and Mermaid's loading, plus about 110: the site's image renderer that follows the theme and finds the dark
   file, about 30; the site's heading, about 15; the text alternative and the list kept to two posts in the converter,
