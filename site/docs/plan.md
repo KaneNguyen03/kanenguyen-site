@@ -32,17 +32,19 @@ evidence behind each is in [what the trial settled](trial-findings.md) (F and R 
 | 14   | 16  | `feat(blog): paging on the blog lists`                                                    | 8b         | 17          |
 | 14   | 17  | `docs(plan): the scan's own weak points`                                                  | 2          | 16          |
 | 15   | 8c  | `feat(blog): diagrams, images, and the five existing posts`                               | 16         | 20          |
-| 15   | 20  | `docs(plan): the scan's remaining weak points`                                            | 17         | 8c to 11    |
-| 16   | 18  | `fix(blog): the Blog link's mark on /vi/blog, and the list's loads`                       | 8c         | 8d, 20      |
-| 16   | 8d  | `feat(blog): sitemap, feeds and robots at the root`                                       | 8c         | 18, 13, 20  |
+| 15   | 20  | `docs(plan): the scan's remaining weak points`                                            | 17         | 8c, 18, 8d, 13, 19, 9a to 11 |
+| 16   | 18  | `fix(blog): the Blog link's mark on /vi/blog, and the list's loads`                       | 8c         | 8d, 20, 21  |
+| 16   | 8d  | `feat(blog): sitemap, feeds and robots at the root`                                       | 8c         | 18, 13, 20, 21 |
+| 16   | 21  | `docs(plan): the scan reads the same on every runner`                                     | 20         | 18, 8d, 13, 19, 22, 9a to 11 |
 | 17   | 13  | `fix(pictures): cover other people's details in seven project pictures`                   | 18         | 8d to 11, 20 |
-| 17   | 19  | `feat(blog): a wide drawing of each diagram for a desktop`                                | 18, 8d     | 13, 9a to 11, 20 |
-| 17   | 9a  | `feat(writer-api): key-authenticated drafts and publish, one post a day`                  | 8d         | 13, 19, 20  |
-| 18   | 9b  | `feat(writer-api): translations, tags and the kept check report`                          | 9a         | 13, 19, 20  |
-| 19   | 10a | `feat(writer): sources, candidate format, structural checks and a dry run`                | 9b         | 13, 19, 20  |
-| 20   | 10b | `feat(writer): content checks against the sources, in both languages`                     | 10a        | 13, 19, 20  |
-| 21   | 10c | `feat(writer): the AI line, publishing, and the scheduled start`                          | 10b        | 13, 19, 20  |
-| 22   | 11  | `docs(ops): deploy and cutover runbook`                                                   | 10c, 5     | 13, 19, 20  |
+| 17   | 19  | `feat(blog): a wide drawing of each diagram for a desktop`                                | 18, 8d     | 13, 22, 9a to 11, 20, 21 |
+| 17   | 22  | `fix(blog): the sitemap, noindex, the shell, feed links and the five posts' tags`         | 18, 8d     | 13, 19, 21  |
+| 18   | 9a  | `feat(writer-api): key-authenticated drafts and publish, one post a day`                  | 22         | 13, 19, 20, 21 |
+| 19   | 9b  | `feat(writer-api): translations, tags and the kept check report`                          | 9a         | 13, 19, 20, 21 |
+| 20   | 10a | `feat(writer): sources, candidate format, structural checks and a dry run`                | 9b         | 13, 19, 20, 21 |
+| 21   | 10b | `feat(writer): content checks against the sources, in both languages`                     | 10a        | 13, 19, 20, 21 |
+| 22   | 10c | `feat(writer): the AI line, publishing, and the scheduled start`                          | 10b        | 13, 19, 20, 21 |
+| 23   | 11  | `docs(ops): deploy and cutover runbook`                                                   | 10c, 5     | 13, 19, 20, 21 |
 
 Entries that wait for Kane ([Open for Kane](decisions.md#open-for-kane)): 9a cannot start before O1, nor merge before
 O18; 10a cannot merge before O4 and O18; 10b cannot start before O8, nor merge before O4's thresholds; 10c cannot merge
@@ -51,11 +53,14 @@ once they exist. O2, O3, O13, O14, O16 and O17 are answered (K22 to K26, and K28
 none at `a17be069`; a later commit to 8c that changes how a diagram looks waits for his look again (8c). 13
 cannot merge before O11, which asks Kane about its pictures once they exist, as K18 says he sees them before the merge.
 
-Only the three in step 5, then 12 and 6b, then 16 and 17, then 18 and 8d, then 13 with each of 8d to 11, 19 with 13
-and with each of 9a to 11, and 20 with each of 8c to 11, run at the same time: 5 changes no file, the "May touch" globs
+Only the three in step 5, then 12 and 6b, then 16 and 17, then 18 and 8d, then 13 with each of 8d to 11, 19 with 13,
+with 22 and with each of 9a to 11, 22 with 13 and 19, 20 with each of 8c, 18, 8d, 13, 19 and 9a to 11, and 21 with each
+of 18, 8d, 13, 19, 22 and 9a to 11, run at the same time: 5 changes no file, the "May touch" globs
 of 12 are disjoint from those of 6a and of 6b, those of 17 from those of 16, those of 18 from those of 8d, 13's seven
-files are outside every glob of 8d to 11, 19's files outside every glob of 13 and of 9a to 11, and 20's three outside
-every glob of 8c to 11 ([the check](#checking-the-may-touch-globs)).
+files are outside every glob of 8d to 11, 19's files outside every glob of 13, of 22 and of 9a to 11, 20's three outside
+every glob of 8c, 18, 8d, 13, 19 and 9a to 11, and 21's, the same three, outside every glob of 18, 8d, 13, 19, 22 and
+9a to 11 ([the check](#checking-the-may-touch-globs)). 21 starts after 20, whose paths are its own; 22 starts after 18
+and 8d, and 9a after 22, since both may touch `apps/portfolio/worker/`.
 13 starts after 18 because every entry from 6b to 8c but 17, and 18, may
 touch `apps/portfolio/src/kane/`, where its files are. It has until 11's first production deploy to finish, so its wait
 for Kane holds up no other entry. That deploy is public at once, at the Worker's `workers.dev` address
@@ -118,6 +123,19 @@ production before 13 is merged. The site goes live in 11; the writer's scheduled
     Its paths are disjoint from those of 9a to 11 and of 20, so it runs beside them too.
   - 20, the scan's remaining weak points: a `docs(plan)` pull request that changes `site/checks/scan.sh`, as 17 was.
     Its paths are no other entry's, so it runs beside each entry from 8c to 11.
+- **21 and 22 are new**, from the reviews of [#31](https://github.com/KaneNguyen03/kanenguyen-site/pull/31), which
+  built 20, of [#32](https://github.com/KaneNguyen03/kanenguyen-site/pull/32), which built 8d, and of
+  [#28](https://github.com/KaneNguyen03/kanenguyen-site/pull/28), which built 8c. They take the next free numbers, as
+  16 to 20 did.
+  - 21, the scan reads the same on every runner: a `docs(plan)` pull request that changes `site/checks/scan.sh`, as 17
+    and 20 were. It starts after 20, whose three paths are its own; they are no other entry's, so it runs beside each
+    entry from 18 to 11.
+  - 22, the blog's leftovers on the Worker's side, and two of 8c's in its import: it comes after 18 and 8d, which may
+    touch `apps/portfolio/src/kane/` and `apps/portfolio/worker/`, where its files are, and before 9a, which may touch
+    `apps/portfolio/worker/` too, so 9a now depends on 22 and each step after it moves down by one. In
+    `apps/portfolio/src/kane/` it touches two named files, neither of them a picture, and
+    `apps/portfolio/src/kane/assets/**` is under its "Must not change", so it runs beside 13; its paths are disjoint
+    from 19's and from 21's, so it runs beside them too.
 
 ## The entries
 
@@ -1271,7 +1289,7 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
   - A test fails when the 437 px rule is widened to every image of a post, or when the checklist rule is removed
     (`post-body.css:237-241` and `:116-119`). Today both changes leave every test green; only the live checks see them
     (N10).
-- **Depends on:** 8c. **Runs beside:** 8d, 20.
+- **Depends on:** 8c. **Runs beside:** 8d, 20, 21.
 - **May touch:** `apps/portfolio/src/kane/**`.
 - **Must not change:** `apps/portfolio/src/kane/assets/**` (13's), `apps/portfolio/*.html`,
   `apps/portfolio/worker/**`, `apps/portfolio/cloudflare-worker.ts`, `apps/portfolio/public/**`,
@@ -1601,7 +1619,7 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
   is a `docs(plan)` change to this entry first, then a new commit on the same branch, never a rewrite of pushed history,
   then O11 again for the new head.
 - **Depends on:** 18: every entry from 6b to 8c but 17, and 18, may touch `apps/portfolio/src/kane/`, where its files
-  are; the pictures came with 6a. **Runs beside:** 8d, 19, 20, 9a, 9b, 10a, 10b, 10c and 11.
+  are; the pictures came with 6a. **Runs beside:** 8d, 19, 20, 21, 22, 9a, 9b, 10a, 10b, 10c and 11.
 - **May touch:** `apps/portfolio/src/kane/assets/ipa.webp`, `apps/portfolio/src/kane/assets/fams.jpg`,
   `apps/portfolio/src/kane/assets/azuno.webp`, `apps/portfolio/src/kane/assets/everytalk.png`,
   `apps/portfolio/src/kane/assets/Claritas.webp`, `apps/portfolio/src/kane/assets/bmcms.webp`,
@@ -1761,7 +1779,7 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
   he asks for under (b) is a new commit on the same branch, never a rewrite of pushed history, then O19 again for the
   new head. Under (c), its pull request is closed without a merge.
 - **Depends on:** 18 and 8d, which may touch `apps/portfolio/src/kane/` and `apps/portfolio/public/`, where its files
-  are. **Runs beside:** 13, 20, 9a, 9b, 10a, 10b, 10c and 11. No entry depends on it.
+  are. **Runs beside:** 13, 20, 21, 22, 9a, 9b, 10a, 10b, 10c and 11. No entry depends on it.
 - **May touch:** `apps/portfolio/public/diagrams/*.wide.svg`, `apps/portfolio/src/kane/components/PostBody.tsx`,
   `apps/portfolio/src/kane/post-body.css`, `apps/portfolio/src/kane/__tests__/diagrams.test.ts`,
   `apps/portfolio/src/kane/__tests__/post-body.test.tsx`.
@@ -1897,7 +1915,7 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
     ([#22's files comment](https://github.com/KaneNguyen03/kanenguyen-site/pull/22#issuecomment-7996034583), "What
     later entries will meet"). So the key's publish, or the caller it publishes as, must be able to put a post live in
     platform mode.
-- **Depends on:** 8d.
+- **Depends on:** 22, which may touch `apps/portfolio/worker/**` too.
 - **Waits for Kane:** cannot start before O1 (what the agent's author is, and its name): the two answers need different
   code. Cannot merge before O18 (how the writer's diagrams reach the site): two of its ways change the check of the
   writer's blocks that this entry makes.
@@ -2082,7 +2100,7 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
     pairs the database's rollback with the deploy's
     ([#28's re-review](https://github.com/KaneNguyen03/kanenguyen-site/pull/28#pullrequestreview-6499989340), N15).
 - **Depends on:** 10c, and 5's result. **Runs beside:** 13, which must be merged before the first production deploy;
-  19 and 20.
+  19, 20 and 21.
 - **Waits for Kane:** cannot merge before O5 (who deploys), O7 (when the old hosting goes) and O15 (upstream's
   `e3ffde69`). O6 is answered: the Free plan (K15).
 - **May touch:** `site/docs/runbook.md`, `site/docs/README.md`, `apps/portfolio/wrangler.jsonc`.
@@ -2098,7 +2116,8 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
 
 Two things must hold: every glob matches a path that exists now or that its own entry or an earlier one creates, and no
 path can match two entries that run at the same time (12 beside 6a, 12 beside 6b, 16 beside 17, 18 beside 8d, 13
-beside each of 8d to 11, 19 beside 13 and each of 9a to 11, and 20 beside each of 8c to 11).
+beside each of 8d to 11, 19 beside 13, 22 and each of 9a to 11, 20 beside each of 8c, 18, 8d, 13, 19 and 9a to 11, and
+21 beside each of 18, 8d, 13, 19, 22 and 9a to 11).
 This reads the globs from this page, takes today's paths from Git, maps the template's paths to `apps/portfolio` for
 what 2 creates, and adds the paths each later entry names as new. For the overlap it compares the globs themselves: a
 path matched by two globs starts with both their literal prefixes (the text before the first `*`, `?` or `[`), so if
