@@ -1788,6 +1788,12 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
     the red runs are logs, not tests: in CI the check meets only the twelve good files, so an edit that weakens it
     stays green
     ([#28's re-review](https://github.com/KaneNguyen03/kanenguyen-site/pull/28#pullrequestreview-6499989340), N13).
+    As strings they reach no reader and no bundle, but Tailwind scans `apps/portfolio/src/kane/__tests__/` for class
+    names: only `.claude` and `public/diagrams` are left out of its scan (`apps/portfolio/src/kane/index.css:2-3`). So
+    the builder compares the built pages with and without the cases; excluding the folder would need
+    `apps/portfolio/src/kane/index.css`, outside this entry's paths. If the pages differ, the builder stops and tells
+    the coordinator ([#33's review](https://github.com/KaneNguyen03/kanenguyen-site/pull/33#pullrequestreview-6503532653),
+    N9).
   - Way 2's enlargement stays for the narrow drawing between 768 and 1023 px, as 8c has it from 768 px up (K28). O19
     shows him 1024 and 1440 px, where the wide drawing takes over; under its (b) he may change the layout, the width at
     which the page switches drawings included.
@@ -1808,7 +1814,8 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
   `apps/portfolio/package.json`, `pnpm-lock.yaml`, `packages/**`.
 - **Verification:** CI; the size count, without the drawn files ([rules](rules.md#size)).
   - The diagram check over the 24 files, with 8c's red runs each made on a wide file.
-  - The hostile cases: each is refused, in the test CI runs.
+  - The hostile cases: each is refused, in the test CI runs. A build of the head and a build of the head with the cases
+    taken out give the same `dist`, file for file (`diff -r` prints nothing).
   - A test that the page names the wide file from 1024 px and the narrow one below it, in each theme. Its red run, made
     locally and never committed: the width the page switches at changed, so the test fails.
   - Live: the three posts, in both themes and both languages, at 390, 767, 768, 1023, 1024 and 1440 px: the file the
