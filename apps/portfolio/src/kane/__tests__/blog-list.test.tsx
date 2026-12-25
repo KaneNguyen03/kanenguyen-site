@@ -137,6 +137,24 @@ describe("the blog list's pages", () => {
         expect(screen.queryByRole('alert')).toBeNull();
     });
 
+    const lab = { tags: [{ name: 'lab' }] };
+
+    it.each([
+        ['a protected post on page 1', [post(1, { isProtected: true }), ...posts(2, 50)], null],
+        ['a tag chosen', [...posts(1, 49).map((p) => ({ ...p, ...lab })), post(50)], '#lab'],
+    ])('starts the first post a load adds at once, with %s', async (_, data, tag) => {
+        vi.mocked(fetch)
+            .mockResolvedValueOnce(page(data, 1, 2))
+            .mockResolvedValueOnce(page([post(51, lab), post(52, lab)], 2, 2));
+        renderList();
+        const more = await screen.findByRole('button', { name: 'More posts' });
+        if (tag) fireEvent.click(screen.getByRole('button', { name: tag }));
+
+        fireEvent.click(more);
+        const added = (await screen.findByText('Post 51', { selector: 'h2' })).closest('li')!;
+        await waitFor(() => expect(Number(added.style.opacity)).toBeGreaterThan(0), { timeout: 1000 });
+    });
+
     it('shows each post once, keeps protected posts out, and offers the tags of every page loaded', async () => {
         vi.mocked(fetch)
             .mockResolvedValueOnce(page([...posts(1, 49), post(50, { tags: [{ name: 'first' }] })], 1, 2))

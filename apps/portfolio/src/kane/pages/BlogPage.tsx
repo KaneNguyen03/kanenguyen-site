@@ -31,10 +31,17 @@ const BlogPage = () => {
 	const listRef = useRef<HTMLUListElement>(null);
 	const moreRef = useRef<HTMLButtonElement>(null);
 	const pages = useMemo(() => (list && list !== "failed" ? [list, ...more] : []), [list, more]);
-	const blogPosts = useMemo(() => {
+	const [blogPosts, loadOf] = useMemo(() => {
 		const bySlug = new Map<string, BlogPost>();
-		for (const post of pages.flatMap((page) => page.data)) if (!post.isProtected && !bySlug.has(post.slug)) bySlug.set(post.slug, post);
-		return [...bySlug.values()];
+		const loadOf = new Map<string, number>();
+		pages.forEach((page, load) => {
+			for (const post of page.data) {
+				if (post.isProtected || bySlug.has(post.slug)) continue;
+				bySlug.set(post.slug, post);
+				loadOf.set(post.slug, load);
+			}
+		});
+		return [[...bySlug.values()], loadOf] as const;
 	}, [pages]);
 	const last = pages.at(-1)?.pagination;
 	const next = last && last.page < last.totalPages ? last.page + 1 : null;
@@ -43,6 +50,13 @@ const BlogPage = () => {
 	const allTags = useMemo(() => [...new Set(blogPosts.flatMap(tagsOf))].sort(), [blogPosts]);
 	const [activeTag, setActiveTag] = useState<string | null>(null);
 	const filtered = activeTag ? blogPosts.filter((p) => tagsOf(p).includes(activeTag)) : blogPosts;
+	const shownOfLoad = new Map<number | undefined, number>();
+	const places = filtered.map((post) => {
+		const load = loadOf.get(post.slug);
+		const place = shownOfLoad.get(load) ?? 0;
+		shownOfLoad.set(load, place + 1);
+		return place;
+	});
 
 	useEffect(() => {
 		if (focusAt.current === null) return;
@@ -112,7 +126,12 @@ const BlogPage = () => {
 								initial={{ opacity: 0, y: 16 }}
 								animate={{ opacity: 1, y: 0 }}
 								exit={{ opacity: 0, transition: { duration: 0.15 } }}
-								transition={{ duration: 0.6, ease: EASING, delay: (i % PER_PAGE) * 0.04 }}
+								transition={{
+									duration: 0.6,
+									ease: EASING,
+									delay: places[i] * 0.04,
+									layout: { duration: 0.6, ease: EASING, delay: (i % PER_PAGE) * 0.04 },
+								}}
 								className="border-b border-line"
 							>
 								<Link to={blogPath(post.language === "vi" ? "vi" : "en", post.baseSlug ?? post.slug)} className="group grid gap-3 py-8 md:grid-cols-12 md:items-baseline md:gap-6">
