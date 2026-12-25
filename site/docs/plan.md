@@ -47,11 +47,11 @@ evidence behind each is in [what the trial settled](trial-findings.md) (F and R 
 | 22   | 10c | `feat(writer): the AI line, publishing, and the scheduled start`                          | 10b        | 13, 19, 20, 21 |
 | 23   | 11  | `docs(ops): deploy and cutover runbook`                                                   | 10c, 5     | 13, 19, 20, 21 |
 
-Entries that wait for Kane ([Open for Kane](decisions.md#open-for-kane)): 9a cannot start before O1, nor merge before
-O18; 10a cannot merge before O4 and O18; 10b cannot start before O8, nor merge before O4's thresholds; 10c cannot merge
-before O1 and O9; 11 cannot merge before O5, O7 and O15; 19 cannot merge before O19, which shows Kane its wide drawings
-once they exist. O2, O3, O13, O14, O16 and O17 are answered (K22 to K26, and K28), so 8d waits for none, and 8c for
-none at `a17be069`; a later commit to 8c that changes how a diagram looks waits for his look again (8c). 13
+Entries that wait for Kane ([Open for Kane](decisions.md#open-for-kane)): 10a cannot merge before O4; 10b cannot start
+before O8, nor merge before O4's thresholds; 10c cannot merge before O9; 11 cannot merge before O5, O7 and O15; 19
+cannot merge before O19, which shows Kane its wide drawings once they exist. O1, O2, O3, O13, O14, O16, O17 and O18 are
+answered (K22 to K26, and K28 to K32), so 8d and 9a wait for none, and 8c for none at `a17be069`; a later commit to 8c
+that changes how a diagram looks waits for his look again (8c). 13
 cannot merge before O11, which asks Kane about its pictures once they exist, as K18 says he sees them before the merge.
 
 Only the three in step 5, then 12 and 6b, then 16 and 17, then 18 and 8d, then 13 with each of 8d to 11, 19 with 13,
@@ -974,7 +974,8 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
   restyled by a stylesheet scoped to the post body, without the framework's global styles (F19). The Worker serves the
   two documents at `/blog`, `/vi/blog`, `/blog/<slug>` and `/vi/blog/<slug>` (K12); an unknown or unpublished slug, or
   a Vietnamese address for a post with no translation, gets `404.html` with status 404. The post page shows the author's
-  name from the post's author record, or from its `meta.byline` when it has none, so it works under either answer to O1.
+  name from the post's author record, or from its `meta.byline` when it has none. A writer post's author is the agent's
+  user record (K29, 9a), so it shows that record's name.
 - **Depends on:** 15b.
 - **May touch:** `apps/portfolio/src/kane/**`, `apps/portfolio/blog.html`, `apps/portfolio/blog-post.html`,
   `apps/portfolio/worker/**`, `apps/portfolio/cloudflare-worker.ts`, `apps/portfolio/vite.config.ts`,
@@ -1188,7 +1189,8 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
     ends with exactly K26's line, in its language, with nothing after it.
 - **Leaves:** what the diagram check does not catch, in the words of
   [#28's last review](https://github.com/KaneNguyen03/kanenguyen-site/pull/28#pullrequestreview-6500757317), "Limits
-  for the plan to name", for 19's builder and for the writer's entries (O18) to read:
+  for the plan to name", for 19's builder to read, and for an entry that brings the writer's diagrams to the site, if
+  Kane asks for one (K30):
   1. A drawn file is a still picture. 8c's diagram check refuses every SMIL animation element and every `base`
      attribute (`apps/portfolio/src/kane/__tests__/diagrams.test.ts:37` and `:45`), so motion in a later drawing can
      come only from CSS (`@keyframes`, transitions), which the check reads only for addresses.
@@ -1833,9 +1835,9 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
   - The twelve wide drawings on their posts, in both themes and both languages, at 1024 and 1440 px: 24 captures in
     the evidence folder, the ones O19 shows Kane, each beside the narrow drawing as `main` shows it at that width.
   - Under another system's font: 8c's check, its fonts and its pass mark, on the twelve wide files.
-- **Leaves:** the writer's diagrams (O18): the page asks for a wide file from 1024 px, and a `<picture>` source whose
-  file is missing shows a broken picture, not the narrow one. So a writer's diagram that reaches the site needs a wide
-  file too, unless O18 or a later entry names the fallback.
+- **Leaves:** for an entry that brings the writer's diagrams to the site, if Kane asks for one (K30): the page asks for
+  a wide file from 1024 px, and a `<picture>` source whose file is missing shows a broken picture, not the narrow one.
+  So a writer's diagram that reaches the site needs a wide file too, unless that entry names the fallback.
 - **Size:** about 160 hand-written lines (estimate: the `<picture>` and the choice by width, about 25; the stylesheet,
   about 5; the check's list and the test, about 30; the hostile cases, about 100, one or two lines each), and the
   twelve drawn files, which `count.sh` counts and the body takes out ([rules](rules.md#size)).
@@ -1951,11 +1953,10 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
   and shapes the writer may send; drafts created through the `Post` model; publish with a version snapshot; at most
   one writer post published per UTC day (C14), a second refused; the app's rate limiter in front; posts under the
   agent's own author, never Kane's account (K14).
-  - **The author, as O1 is answered:** (a) a user record: 9a adds `apps/portfolio/db/agent-author.sql`, which creates a
-    user with the agent's name and no password and no other way to sign in, so Kane stays the only one who can (K10).
-    9a's tests apply it locally; 11's runbook applies it to production through 4's route. (b) a byline: no record;
-    writer posts have no author (`authorId` may be empty, `packages/ottablog/src/ottaorm-models/Post.ts:68`) and carry
-    the byline, a setting in `apps/portfolio/ottabase/`, in their `meta`. Either way the name is a setting.
+  - **The author (K29):** a user record: 9a adds `apps/portfolio/db/agent-author.sql`, which creates a user with the
+    agent's name and no password and no other way to sign in, so Kane stays the only one who can (K10). 9a's tests
+    apply it locally; 11's runbook applies it to production through 4's route. The name is a setting, read from one
+    place: `Kane's AI Writer` (K31, K32).
   - **The AI line, checked here too:** publish refuses a writer post unless, in each language it has, its last block
     is a paragraph that starts with the AI line's wording for that language (K22, kept as a setting) and links at least
     one source. The checking script's own check (10c) is the first; this one holds if that script is wrong or the key
@@ -1975,9 +1976,9 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
     later entries will meet"). So the key's publish, or the caller it publishes as, must be able to put a post live in
     platform mode.
 - **Depends on:** 22a and 22b, which may touch `apps/portfolio/worker/**` and `apps/portfolio/db/**` too.
-- **Waits for Kane:** cannot start before O1 (what the agent's author is, and its name): the two answers need different
-  code. Cannot merge before O18 (how the writer's diagrams reach the site): two of its ways change the check of the
-  writer's blocks that this entry makes.
+- **Waits for Kane:** nothing: O1 is answered (K29; the name, K31 and K32), and so is O18 (K30). The writer's posts
+  carry no diagram, so the check of the writer's blocks that this entry makes takes no image, as C10 and
+  [the writer study](writer-study.md) ("BLOCKS the writer may emit") have it.
 - **May touch:** `apps/portfolio/worker/**`, `apps/portfolio/ottabase/**`, `apps/portfolio/db/**`.
 - **Must not change:** `packages/**`, `apps/portfolio/src/**`, `apps/portfolio/wrangler.jsonc` (the key is a secret,
   not a variable).
@@ -2037,15 +2038,12 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
     and N6);
   - a dry run that runs everything against a local Worker and publishes nothing; this entry has no publish code;
   - `site/docs/writer.md`, and its line in the [index](README.md).
-  - **Open: the writer's diagrams (O18).** As the coordinator reads K27, the writer draws a post's diagrams with the
-    diagram-design skill, as 8c's are drawn. But a post the writer makes is a database row, sent through 9a and 9b,
-    not a file of the site; C10 says the writer sends no images; and the site has no R2 (C6). How such a picture
-    reaches the site is O18 in [Open for Kane](decisions.md#open-for-kane), asked when 9a is briefed, with the ways
-    the pages allow and what each needs. Until it is answered, C10 holds, and the candidate format has no image
-    block.
+  - **The writer's diagrams (K30):** the writer's posts carry no diagram. Kane's answer to O18 is
+    "Chưa có hình, tính sau" (no pictures yet; to be worked out later), so C10 stays as it is: the writer sends no
+    images, and the candidate format has no image block. No entry plans a way for the writer's diagrams to reach the
+    site; if Kane asks for one, it is a new entry.
 - **Depends on:** 9b.
-- **Waits for Kane:** cannot merge before O4 (the source list) and O18 (how the writer's diagrams reach the site) are
-  answered.
+- **Waits for Kane:** cannot merge before O4 (the source list) is answered. O18 is answered: no diagrams (K30).
 - **May touch:** `site/writer/**`, `site/docs/writer.md`, `site/docs/README.md`, `.github/workflows/site-ci.yml`.
 - **Must not change:** `apps/**`, `packages/**`.
 - **Verification:** unit tests, `site/writer/**/*.test.mjs` on Node's own runner, which this entry adds to CI as the step
@@ -2101,8 +2099,8 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
     ([the writer study](writer-study.md)'s two-user split). Creating those users is a root action on the build server: Kane's, asked
     first. The scheduler entry is created switched off; 11 switches it on after the cutover.
 - **Depends on:** 10b.
-- **Waits for Kane:** cannot merge before O1 (the agent's name) and O9 (the message's channel). O2 is answered: the
-  draft (K22).
+- **Waits for Kane:** cannot merge before O9 (the message's channel). O1 is answered: the agent's name is
+  `Kane's AI Writer` (K31, K32). O2 is answered: the draft (K22).
 - **May touch:** `site/writer/**`, `site/docs/writer.md`.
 - **Must not change:** `apps/**`, `packages/**`.
 - **Verification:** CI, with the unit tests run by the step 10a adds. Live, against a local Worker: a passing run publishes one post with the AI line
@@ -2113,7 +2111,7 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
 ### 11. `docs(ops): deploy and cutover runbook`
 
 - **Delivers:** `site/docs/runbook.md`, and its line in the [index](README.md): the resources (D1, KV, the
-  rate-limiter ids, the Worker), the secrets and build variables, first setup through 4's SQL, the five posts' import, the agent's author record if O1's answer is (a) (`apps/portfolio/db/agent-author.sql` from 9a),
+  rate-limiter ids, the Worker), the secrets and build variables, first setup through 4's SQL, the five posts' import, the agent's author record (`apps/portfolio/db/agent-author.sql` from 9a, K29),
   the deploy command, the custom domain in `apps/portfolio/wrangler.jsonc`, moving `kanenguyen.com`'s name servers to
   Cloudflare (only Kane can, at the registrar), switching the writer's schedule on, retiring the old hosting once the
   new site has served as long as O7 says, and rollback for each step (the previous Worker version; the old name servers
