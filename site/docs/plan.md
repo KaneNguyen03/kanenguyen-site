@@ -1367,8 +1367,10 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
     [#33's review](https://github.com/KaneNguyen03/kanenguyen-site/pull/33#pullrequestreview-6503532653), N1). If that
     brings more noise than the bar below allows, the rules keep it named instead.
   - The rule 17 and 20 were built under holds, and gains a half: after the change the scan reports every line it
-    reports today, on every case of `site/checks/test.sh` and on the repository's whole history; and every line it
-    newly reports there is listed and classed, a finding or noise, with the rate of noise named. A scan that newly
+    reports today. It is shown on every case of `test.sh`, on the every-kind branch and on the whole history. The
+    every-kind branch holds each kind with a non-ASCII letter, and with a byte that is not valid UTF-8, right before it
+    and right after it. And every line the scan newly reports there is listed and classed, a finding or noise, with the
+    rate of noise named. A scan that newly
     speaks on a branch with nothing wrong stops every pull request. So one line of noise newly reported on a branch
     that `main`'s scan passes, such as each open pull request's, is too much; so is noise from more than 1 in 100 of
     the binary files in the history, the rate at which a pull request that adds a binary file would meet it. Then the
@@ -1398,7 +1400,8 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
 - **Must not change:** `site/checks/count.sh`, `site/checks/copy-check.sh`, `.github/workflows/**`, every other path.
 - **Verification:** `bash site/checks/test.sh` passes in CI. On a scratch branch, `main`'s `scan.sh` fails each new
   case of a closed blind spot. The cases `main` has print what they print on `main`. The every-kind comparison: a
-  scratch branch with a line of every kind the scan matches, scanned with `main`'s `scan.sh` and the head's under `C`,
+  scratch branch with a line of every kind the scan matches, each also with a non-ASCII letter and with a byte that is
+  not valid UTF-8 right before it and right after it, scanned with `main`'s `scan.sh` and the head's under `C`,
   `C.UTF-8` and `en_US.UTF-8` and under each git setting above; no line of `main`'s output is missing from the head's,
   and each new line is listed and classed. The whole history: the same comparison, with the rate of noise. The sweep:
   its command and its counts, in the comment. The signal cases, run by a caller that blocks SIGHUP and SIGTERM, fail at
