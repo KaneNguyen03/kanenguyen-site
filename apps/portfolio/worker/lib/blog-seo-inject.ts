@@ -18,6 +18,7 @@ export interface BlogSeoPost {
     tags?: { name?: unknown }[] | null;
     author?: { name?: string | null } | null;
     meta?: { byline?: unknown } | null;
+    seoMeta?: { noIndex?: unknown } | null;
     availableLanguages?: { code: string }[] | null;
 }
 
@@ -54,7 +55,7 @@ function blogHead(html: string, language: BlogLanguage, post?: BlogSeoPost): str
                 ? meta('author', escapeHtml(author))
                 : ''
             : meta('author', read(/<meta name="author" content="([^"]*)">/)),
-        meta('robots', 'index, follow'),
+        meta('robots', post?.seoMeta?.noIndex === true ? 'noindex' : 'index, follow'),
         `<link rel="canonical" href="${canonical}">`,
         ...languages.map((code) => `<link rel="alternate" hreflang="${code}" href="${escapeHtml(address(code))}">`),
         languages.includes('en')

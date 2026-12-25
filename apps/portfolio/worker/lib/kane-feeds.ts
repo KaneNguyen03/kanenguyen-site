@@ -45,7 +45,7 @@ async function publicPosts(env: CloudflareEnv): Promise<PublicPost[]> {
         OttablogSettings.forScopeOrPlatform({ appId }),
         Post.where(
             { status: 'published', appId, contentType: { $ne: 'changelog' } },
-            { select: ['id', 'slug', 'language', 'title', 'excerpt', 'publishedAt', 'isProtected'] },
+            { select: ['id', 'slug', 'language', 'title', 'excerpt', 'publishedAt', 'isProtected', 'seoMeta'] },
         ),
         PostTranslation.where(
             { status: 'published', appId },
@@ -59,7 +59,9 @@ async function publicPosts(env: CloudflareEnv): Promise<PublicPost[]> {
             .map((row) => [`${row.get('postId')} ${row.get('language')}`, row]),
     );
     return posts
-        .filter((post) => !post.get('isProtected'))
+        .filter(
+            (post) => !post.get('isProtected') && (post.get('seoMeta') as { noIndex?: unknown } | null)?.noIndex !== true,
+        )
         .map((post) => {
             const base = post.get('language') ?? 'en';
             const versions = new Map<BlogLanguage, Version>();

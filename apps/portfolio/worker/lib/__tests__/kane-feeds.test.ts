@@ -292,6 +292,23 @@ describe('a post whose "Hide from search engines (noindex)" switch is on', () =>
         }
     });
 
+    it('says noindex in its first HTML in each language, and the sitemap names neither address', async () => {
+        for (const path of HIDDEN) expect(await robots(path), path).toBe('noindex');
+        const locs = await sitemapLocs();
+        for (const path of HIDDEN) expect(locs, path).not.toContain(SITE + path);
+    });
+
+    it('leaves another post as it was, and with the switch off is as any post', async () => {
+        for (const path of SHOWN) expect(await robots(path), path).toBe('index, follow');
+        expect(await sitemapLocs()).toEqual(expect.arrayContaining(SHOWN.map((path) => SITE + path)));
+        await switchOn(false);
+        try {
+            for (const path of HIDDEN) expect(await robots(path), path).toBe('index, follow');
+            expect(await sitemapLocs()).toEqual(expect.arrayContaining(HIDDEN.map((path) => SITE + path)));
+        } finally {
+            await switchOn(true);
+        }
+    });
 });
 
 describe('every file', () => {
