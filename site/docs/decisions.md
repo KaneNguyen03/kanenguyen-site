@@ -47,7 +47,7 @@ What the coordinator adds to these (coordinator):
   builders and reviewers never merge.
 - K10: no public registration, and no sign-in through an outside provider (Google, GitHub and the like).
 - K11: the framework's `comments` package is stripped from the app.
-- K14: he did not choose the name then; that, and what the author is, were O1, which K29 answers.
+- K14: he did not choose the name then; that, and what the author is, were O1, which K29, K31 and K32 answer.
 - K12: one slug per post, the language taken from the path; the lists are at `/blog` and `/vi/blog`. Each language
   version has its own `<html lang>`, its own tags and reciprocal `hreflang`, with English as `x-default` (F26). The five
   existing posts keep their current slugs.
@@ -387,13 +387,14 @@ What the coordinator adds (coordinator):
 - K29 answers O1 with its option (a), which O1's row recommended, and the item too: "câu 1 chọn tài khoản riêng, theo
   kế hoạch" (question 1: the account of its own, as the plan has it). How: plan entry 9a, which writes the record as
   `apps/portfolio/db/agent-author.sql` with the name as a setting, and 11's runbook, which creates it in production.
-- `Kane Nguyen` is the display name of the agent's own user record: a second record, not Kane's account, with no
-  password and no other way to sign in, so K10 holds. It is also Kane's own name, where K14's words were
-  "Một tên riêng cho agent" (a name of its own for the agent). K29 is his later word on the name, and these pages
-  follow it. The coordinator did not remind him of K14 when it asked, and has asked him on the tracking item whether
-  the name stands; a different name would be a new K row (coordinator).
-- A writer post is shown under that name, and each still ends with the AI line the decisions already require of writer
-  posts: K6, in K22's words (coordinator).
+- `Kane Nguyen` was Kane's answer at 00:03 to the question of the name (K29). At 00:26, with K14's words in front of
+  him, he chose a name of its own for the agent (K31), and at 00:29 he gave it: `Kane's AI Writer` (K32). So the
+  agent's author is its own user record, named `Kane's AI Writer`, a second record with no password and no other way to
+  sign in: K14 stands as he worded it, and K10 holds. `Kane Nguyen` is not the agent's name. The coordinator did not
+  remind him of K14 when it first asked, and offered `Kane's AI Writer` as one of three suggestions, none checked
+  against names in use (coordinator).
+- A writer post is shown under the agent's name, and each still ends with the AI line the decisions already require of
+  writer posts: K6, in K22's words (coordinator).
 - K30 answers O18 with its option (a). O18's row recommended none: "None. Until he answers, C10 holds: the writer sends
   no images." On the item the coordinator recommended (a), as its own: "Câu 3 chọn "chưa có hình, tính sau": đó là cách
   duy nhất không đụng tài khoản của bạn và không chặn việc tự đăng, và đổi sau được." (question 3: no pictures yet,
@@ -403,6 +404,49 @@ What the coordinator adds (coordinator):
   later, it is a new entry, and first a new question for him, about his account or his GitHub, as O18's (b) and (c)
   were. Until then C10 stays as it is, the writer sends no images, and K27's reading that the writer draws its
   diagrams with the same skill has nothing to apply to (coordinator).
+
+His answers of 26 December 2026 to two more questions on the agent's name, asked after K29 because the first question
+on the name had not reminded him of K14. The questions are the coordinator's wording, as they were put to him; the
+choices are Kane's.
+
+| #   | Date        | Question (the coordinator's)                                                                        | Kane's choice                 | English gloss                     |
+| --- | ----------- | --------------------------------------------------------------------------------------------------- | ----------------------------- | --------------------------------- |
+| K31 | 26 Dec 2026 | "Bài do AI viết hiện tác giả là "Kane Nguyen", tức tên của chính bạn, hay một tên riêng cho agent?" | "Đặt một tên riêng cho agent" | Give the agent a name of its own. |
+| K32 | 26 Dec 2026 | "Tên riêng của agent, hiện làm tác giả các bài do AI viết trên blog, là gì?"                        | "Kane's AI Writer"            | Kane's AI Writer.                 |
+
+The questions in English: do the posts AI writes show "Kane Nguyen" as their author, that is, your own name, or a name
+of its own for the agent? What is the agent's own name, shown as the author of the posts AI writes on the blog? Both
+were asked on the project's tracking item, K31 at 00:22 and K32 at 00:28 on 26 December 2026, UTC+7, and he answered
+there at 00:26 and at 00:29. Above K31's question the text said "Một câu cần bạn xác nhận lại, vì lúc hỏi tôi đã quên
+nhắc một lựa chọn cũ của bạn." (one question needs you to confirm it again, because when I asked I forgot to remind you
+of an old choice of yours), recalled K14's words, "Một tên riêng cho agent, kèm dòng AI cuối bài", said that
+"Kane Nguyen" is his own name, and said "Hai lựa chọn này không khớp nhau, và lỗi là ở cách tôi hỏi: tôi không nhắc lại
+lựa chọn cũ." (these two choices do not match, and the fault is in how I asked: I did not repeat the old choice). It
+also said "Tên là một cài đặt, đổi bằng một dòng. Và chưa có gì công khai cho tới khi site deploy và bộ viết bài
+chạy." (the name is a setting, changed with one line; and nothing is public until the site deploys and the writer
+runs). Above K32's question it said "Tôi đã nhận: agent có một tên riêng, không dùng tên "Kane Nguyen"." (received: the
+agent has a name of its own, not "Kane Nguyen"), that his old choice stands, and "Nó hiện công khai làm tác giả của mọi
+bài do AI viết trên blog, cả trang tiếng Anh lẫn tiếng Việt, nên tên bằng tiếng Anh sẽ đọc được ở cả hai." (it shows
+publicly as the author of every post AI writes on the blog, on the English and the Vietnamese pages alike, so a name in
+English reads in both); "Ba nút bên dưới chỉ là gợi ý của tôi để bạn bấm cho nhanh; bạn gõ tên khác vào ô trả lời cũng
+được. Tôi chưa tra xem các tên này có trùng với tên hay thương hiệu nào đang dùng không." (the three buttons below are
+only my suggestions, for a quick click; you may type another name into the answer box; I have not checked whether these
+names match a name or brand in use); and "Trong lúc chờ: mục 9a vẫn bắt đầu được, vì tên chỉ là một cài đặt. Nó chỉ
+không merge được khi chưa có tên." (meanwhile entry 9a can still start, because the name is only a setting; it only
+cannot merge without the name). The options, each label and its detail quoted as the item showed them, with an English
+gloss after each; neither question carried a recommendation:
+
+| #   | Options shown | Recommended |
+| --- | ------------- | ----------- |
+| K31 | (a) "Giữ "Kane Nguyen"" ("bài AI viết hiện dưới tên bạn. Cuối mỗi bài vẫn có dòng ghi rõ là AI viết. Tài khoản vẫn là một tài khoản thứ hai, không đăng nhập được, tách khỏi tài khoản của bạn."): keep "Kane Nguyen", the posts AI writes showing under his name, each still ending with a line that says plainly AI wrote it, and the account still a second account that cannot sign in, apart from his; (b) "Đặt một tên riêng cho agent" (the text's line for it, under the label "Một tên riêng cho agent": "đúng như lựa chọn cũ. Bài AI viết hiện dưới tên đó, không phải tên bạn. Bạn gõ thẳng tên vào ô trả lời."): give the agent a name of its own, just as the old choice, the posts AI writes showing under that name, not his; he types the name straight into the answer box | none |
+| K32 | (a) "Kane's AI Writer"; (b) "AI Writer"; (c) "Trợ lý viết AI": an AI writing assistant; each the coordinator's suggestion, not checked against names in use; and, as the text said, another name typed into the answer box | none |
+
+What the coordinator adds (coordinator):
+
+- What holds now is the note on `Kane Nguyen` under K29 and K30: the agent's author is its own user record, named
+  `Kane's AI Writer`. How: plan entry 9a, where the name is a setting read from one place, and 10c.
+- Neither question had been written as a row of Open for Kane first, so rule 1 of
+  [questions for Kane](rules.md#questions-for-kane) was skipped for them, as for K17, K18, K20, K21 and K27.
 
 ### The Free-plan test's records, 17 Dec 2026
 
