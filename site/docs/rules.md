@@ -254,6 +254,7 @@ What the scan does not catch, so the builder and the reviewer still read what th
   letter (`é`, `ü` and the like);
 - a 32-hex id with a letter, a digit or `_` right before or right after it, and an IPv6 address's `fc`, `fd` or `fe80`
   prefix with one right before it, where under a UTF-8 locale `é` and the like count as letters;
+- a 32-hex id or an IPv6 address's `fc`, `fd` or `fe80` prefix written in capitals, under every locale;
 - a detail written as UTF-16BE text in a binary file, when the byte after its last character is not a NUL (as at the end
   of the file): `strings` drops that character, so the detail is missed when what is left no longer matches (a 32-hex
   id, an address whose last part has one digit) and reported cut short otherwise;
