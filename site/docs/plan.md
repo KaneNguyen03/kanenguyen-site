@@ -1744,6 +1744,12 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
     picture and never markup put into the page. C10 stays: `data.image` still names the narrow light file, and the
     wide file's name follows from it by rule, so the import file does not change.
   - 8c's diagram check covers the twelve wide files as it covers the twelve narrow ones.
+  - The hostile drawings the reviewer of #28 made to try the check are committed as cases of the check, in
+    `apps/portfolio/src/kane/__tests__/diagrams.test.ts`, as strings and never as files under `apps/portfolio/public/`,
+    which the site serves: each one the three reviews of #28 list as refused is a case the check must refuse. Today
+    the red runs are logs, not tests: in CI the check meets only the twelve good files, so an edit that weakens it
+    stays green
+    ([#28's re-review](https://github.com/KaneNguyen03/kanenguyen-site/pull/28#pullrequestreview-6499989340), N13).
   - Way 2's enlargement stays for the narrow drawing between 768 and 1023 px, as 8c has it from 768 px up (K28). O19
     shows him 1024 and 1440 px, where the wide drawing takes over; under its (b) he may change the layout, the width at
     which the page switches drawings included.
@@ -1764,6 +1770,7 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
   `apps/portfolio/package.json`, `pnpm-lock.yaml`, `packages/**`.
 - **Verification:** CI; the size count, without the drawn files ([rules](rules.md#size)).
   - The diagram check over the 24 files, with 8c's red runs each made on a wide file.
+  - The hostile cases: each is refused, in the test CI runs.
   - A test that the page names the wide file from 1024 px and the narrow one below it, in each theme. Its red run, made
     locally and never committed: the width the page switches at changed, so the test fails.
   - Live: the three posts, in both themes and both languages, at 390, 767, 768, 1023, 1024 and 1440 px: the file the
@@ -1777,9 +1784,9 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
 - **Leaves:** the writer's diagrams (O18): the page asks for a wide file from 1024 px, and a `<picture>` source whose
   file is missing shows a broken picture, not the narrow one. So a writer's diagram that reaches the site needs a wide
   file too, unless O18 or a later entry names the fallback.
-- **Size:** about 60 hand-written lines (estimate: the `<picture>` and the choice by width, about 25; the stylesheet,
-  about 5; the check's list and the test, about 30), and the twelve drawn files, which `count.sh` counts and the body
-  takes out ([rules](rules.md#size)).
+- **Size:** about 160 hand-written lines (estimate: the `<picture>` and the choice by width, about 25; the stylesheet,
+  about 5; the check's list and the test, about 30; the hostile cases, about 100, one or two lines each), and the
+  twelve drawn files, which `count.sh` counts and the body takes out ([rules](rules.md#size)).
 
 ### 9a. `feat(writer-api): key-authenticated drafts and publish, one post a day`
 
