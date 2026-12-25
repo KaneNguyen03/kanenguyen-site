@@ -1,7 +1,7 @@
 import { OttablogSettings, Post, PostTranslation } from '@ottabase/ottablog';
 import { getOttabaseConfig } from '../../ottabase/config.loader';
 import { blogPath, type BlogLanguage } from '../../src/kane/lib/blog-address';
-import { SITE_ORIGIN, VI_LIST_DESCRIPTION } from './blog-seo-inject';
+import { feedAddress, hiddenFromSearch, SITE_ORIGIN, VI_LIST_DESCRIPTION } from './blog-seo-inject';
 import { ensureDbConnection } from './db-utils';
 
 const PAGES = ['/', '/about', '/projects', '/experience', '/education', '/contact'];
@@ -45,7 +45,7 @@ async function publicPosts(env: CloudflareEnv): Promise<PublicPost[]> {
         OttablogSettings.forScopeOrPlatform({ appId }),
         Post.where(
             { status: 'published', appId, contentType: { $ne: 'changelog' } },
-            { select: ['id', 'slug', 'language', 'title', 'excerpt', 'publishedAt', 'isProtected'] },
+            { select: ['id', 'slug', 'language', 'title', 'excerpt', 'publishedAt', 'isProtected', 'seoMeta'] },
         ),
         PostTranslation.where(
             { status: 'published', appId },
@@ -59,7 +59,7 @@ async function publicPosts(env: CloudflareEnv): Promise<PublicPost[]> {
             .map((row) => [`${row.get('postId')} ${row.get('language')}`, row]),
     );
     return posts
-        .filter((post) => !post.get('isProtected'))
+        .filter((post) => !post.get('isProtected') && !hiddenFromSearch(post.get('seoMeta')))
         .map((post) => {
             const base = post.get('language') ?? 'en';
             const versions = new Map<BlogLanguage, Version>();
@@ -138,7 +138,6 @@ function feed(language: BlogLanguage, candidates: FeedItem[]): string {
             const description = excerpt ? `<description>${xml(excerpt)}</description>` : '';
             return `<item><title>${xml(title)}</title><link>${link}</link><guid isPermaLink="true">${link}</guid>${pubDate}${description}</item>`;
         });
-    const self = `${SITE_ORIGIN}${language === 'vi' ? '/vi' : ''}/rss.xml`;
     return [
         '<?xml version="1.0" encoding="UTF-8"?>',
         '<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">',
@@ -147,7 +146,7 @@ function feed(language: BlogLanguage, candidates: FeedItem[]): string {
         `<link>${xml(address(language))}</link>`,
         `<description>${xml(FEED_DESCRIPTION[language])}</description>`,
         `<language>${language}</language>`,
-        `<atom:link href="${xml(self)}" rel="self" type="application/rss+xml"/>`,
+        `<atom:link href="${xml(feedAddress(language))}" rel="self" type="application/rss+xml"/>`,
         ...items,
         '</channel>',
         '</rss>\n',
