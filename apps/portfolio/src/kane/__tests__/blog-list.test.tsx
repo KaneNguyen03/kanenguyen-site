@@ -155,6 +155,26 @@ describe("the blog list's pages", () => {
         await waitFor(() => expect(Number(added.style.opacity)).toBeGreaterThan(0), { timeout: 1000 });
     });
 
+    it.each([
+        ['#lab', 'All'],
+        ['All', '#lab'],
+    ])('focuses the first post a load added, with the tag changed from %s to %s during the load', async (from, to) => {
+        let answer: (page: Response) => void = () => {};
+        vi.mocked(fetch)
+            .mockResolvedValueOnce(page([post(1, lab), post(2, lab), ...posts(3, 50)], 1, 2))
+            .mockReturnValueOnce(new Promise((resolve) => (answer = resolve)));
+        renderList();
+        const more = await screen.findByRole('button', { name: 'More posts' });
+        fireEvent.click(screen.getByRole('button', { name: from }));
+
+        fireEvent.click(more);
+        fireEvent.click(screen.getByRole('button', { name: to }));
+        const shown = to === 'All' ? 50 : 2;
+        await waitFor(() => expect(document.querySelectorAll('li h2')).toHaveLength(shown));
+        answer(page([post(51, lab), post(52)], 2, 2));
+        await waitFor(() => expect(document.activeElement).toBe(screen.getByText('Post 51').closest('a')));
+    });
+
     it('shows each post once, keeps protected posts out, and offers the tags of every page loaded', async () => {
         vi.mocked(fetch)
             .mockResolvedValueOnce(page([...posts(1, 49), post(50, { tags: [{ name: 'first' }] })], 1, 2))

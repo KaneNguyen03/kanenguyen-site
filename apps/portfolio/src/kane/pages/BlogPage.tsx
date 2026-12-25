@@ -11,6 +11,8 @@ import { cn } from "../lib/utils";
 
 const tagsOf = (post: BlogPost) => (post.tags ?? []).map((tag) => tag.name);
 
+const postPath = (post: BlogPost) => blogPath(post.language === "vi" ? "vi" : "en", post.baseSlug ?? post.slug);
+
 type ListPage = { data: BlogPost[]; pagination?: { page: number; totalPages: number } };
 
 const PER_PAGE = 50;
@@ -27,7 +29,7 @@ const BlogPage = () => {
 	const [more, setMore] = useState<ListPage[]>([]);
 	const [load, setLoad] = useState<"idle" | "loading" | "failed">("idle");
 	const pending = useRef(false);
-	const focusAt = useRef<number | null>(null);
+	const focusLoad = useRef<number | null>(null);
 	const listRef = useRef<HTMLUListElement>(null);
 	const moreRef = useRef<HTMLButtonElement>(null);
 	const pages = useMemo(() => (list && list !== "failed" ? [list, ...more] : []), [list, more]);
@@ -59,23 +61,25 @@ const BlogPage = () => {
 	});
 
 	useEffect(() => {
-		if (focusAt.current === null) return;
-		(listRef.current?.querySelectorAll("a")[focusAt.current] ?? moreRef.current ?? listRef.current)?.focus();
-		focusAt.current = null;
+		if (focusLoad.current === null) return;
+		const post = filtered.find((p) => loadOf.get(p.slug) === focusLoad.current);
+		const link = post && Array.from(listRef.current?.querySelectorAll("a") ?? []).find((a) => a.getAttribute("href") === postPath(post));
+		(link ?? moreRef.current ?? listRef.current)?.focus();
+		focusLoad.current = null;
 	});
 
 	const loadMore = () => {
 		if (!next || pending.current) return;
 		pending.current = true;
 		setLoad("loading");
-		const shown = filtered.length;
+		const load = pages.length;
 		// eslint-disable-next-line no-restricted-globals -- Kane's pages run without the framework's client (F19)
 		fetch(`${listPath}&page=${next}`, { headers: { Accept: "application/json" } })
 			.then((res) => (res.ok ? (res.json() as Promise<ListPage | null>) : Promise.reject(new Error(`status ${res.status}`))))
 			.then((page) => (Array.isArray(page?.data) ? page : Promise.reject(new Error("no data array"))))
 			.then(
 				(page) => {
-					focusAt.current = shown;
+					focusLoad.current = load;
 					setMore((loaded) => [...loaded, page]);
 					setLoad("idle");
 				},
@@ -134,7 +138,7 @@ const BlogPage = () => {
 								}}
 								className="border-b border-line"
 							>
-								<Link to={blogPath(post.language === "vi" ? "vi" : "en", post.baseSlug ?? post.slug)} className="group grid gap-3 py-8 md:grid-cols-12 md:items-baseline md:gap-6">
+								<Link to={postPath(post)} className="group grid gap-3 py-8 md:grid-cols-12 md:items-baseline md:gap-6">
 									<span className="font-mono text-[11px] tracking-wide text-muted md:col-span-2">{postDate(post)}</span>
 									<div className="md:col-span-7">
 										<h2 className="display text-2xl leading-snug text-ink transition-colors duration-300 group-hover:text-accent md:text-3xl">{post.title}</h2>
