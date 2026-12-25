@@ -227,6 +227,18 @@ when it prints nothing. An argument it cannot read is a finding, and so is a `gi
 unread, as `cannot read: git <its arguments>`; run anywhere but a branch with `origin/main`, it stops with status 2,
 and so it does where it cannot make its temporary file: with no `mktemp`, or a TMPDIR that is missing or read-only.
 
+It reads the same whatever runs it. Its text tools run under the locale `C`, and again under `C.UTF-8`, and it reports
+what either finds; it matches an IPv6 prefix with capital letters in it as well. It also reads an email address with
+every byte beyond ASCII in its name and its domain, so it reports the address whole whatever letters, accents or other
+characters beyond ASCII it holds. The allow-list is checked on the address with the bytes beyond ASCII at its two ends
+set aside, so an address that is allowed stays allowed whatever is glued to it, and a byte beyond ASCII inside it is
+part of what is checked. Whatever the caller's locale, a character beyond ASCII next to a match is part of what it
+reports only in an email address. Its `git` reads neither the caller's `GIT_CONFIG_PARAMETERS` and `GIT_CONFIG_COUNT`
+nor the global and system configuration, and it sets `diff.relative`, the `i18n` output encoding and textconv itself, so
+the repository's own configuration cannot change those either. For the same reason it stops with status 2 in a
+repository git takes for another user's: the `safe.directory` that would let git read it lives where the scan does not
+look.
+
 It reads the path of every file a commit adds or replaces as well as its content, and an added line keeps its text
 whatever it starts with. The one path it does not read is that of a file a `Generated-by` commit adds or replaces under
 `apps/portfolio/` when the template has the same path under `apps/otta-web/` at the base commit: the scaffold keeps the
@@ -236,10 +248,10 @@ GitHub's update makes, and the reviewer checks each instead, its author, committ
 `merge commit, not allowed: <sha>`, still makes the exit status 1; for GitHub's merge it is not a finding to remove,
 and every other line still is. A commit with a `Copied-from` trailer is not read, because the copy check proves its
 files are their public sources: so the reviewer runs the copy check on every such commit. Binary files are read with
-`strings`, as 8-bit
-and as UTF-16 text, in every commit of the branch, because a blob a later commit fixes is still pushed with the earlier
-one. A finding is removed from every unpushed commit that holds it, by rewriting that unpushed history, before the first
-push. Commits on a public branch are public for good: once pushed, the coordinator is told at once.
+`strings`, as 8-bit text and as UTF-16 and UTF-32 text in both byte orders, from five characters on, in every commit
+of the branch, because a blob a later commit fixes is still pushed with the earlier one. A finding is removed from
+every unpushed commit that holds it, by rewriting that unpushed history, before the first push. Commits on a public
+branch are public for good: once pushed, the coordinator is told at once.
 
 What the scan does not catch, so the builder and the reviewer still read what they publish:
 
@@ -248,27 +260,17 @@ What the scan does not catch, so the builder and the reviewer still read what th
 - a token or address split over two lines, or encoded (base64, URL encoding);
 - secrets with no fixed format: passwords, Cloudflare API tokens, most other tokens;
 - other personal data: names, phone numbers, postal addresses, private host names;
-- under a UTF-8 locale such as the `C.UTF-8` of CI and the build server, in an added line of a file git counts as text,
-  a path or an argument file: a 10/8 address right after a byte that is not valid UTF-8; a 32-hex id right before or
-  right after, and an IPv6 address's `fc`, `fd` or `fe80` prefix right after, such a byte that ISO-8859-1 reads as a
-  letter (`é`, `ü` and the like);
-- a 32-hex id with a letter, a digit or `_` right before or right after it, and an IPv6 address's `fc`, `fd` or `fe80`
-  prefix with one right before it, where under a UTF-8 locale `é` and the like count as letters;
-- a 32-hex id or an IPv6 address's `fc`, `fd` or `fe80` prefix with a capital letter in it, under every locale;
-- an email address with a letter that is not ASCII in it, wherever the letter is: missed or reported cut short, under
-  every locale;
-- a detail written as UTF-16BE text in a binary file, when the byte after its last character is not a NUL (as at the end
-  of the file): `strings` drops that character, so the detail is missed when what is left no longer matches (a 32-hex
-  id, an address whose last part has one digit) and reported cut short otherwise;
-- in a binary file, text in UTF-32 and a detail shorter than six characters standing alone;
-- the added lines of every file outside the folder the scan runs from, under a git configuration that sets
-  `diff.relative` to `true`;
-- every added line of a file that a `diff` attribute hands to a textconv driver of the git configuration
-  (`diff.<driver>.textconv`);
-- what the message, author and committer lines hold, under a git configuration whose `i18n.logOutputEncoding` (or, when
-  that is unset, `i18n.commitEncoding`) does not keep ASCII as it is: every detail under UTF-16, UTF-32 or EBCDIC; under
-  UTF-7, an email address, a `gh…_` or `github_pat_` token, and an `sk-` key with a `_` among the first 20 characters
-  after `sk-`; one with a `_` later is reported cut short;
+- a 32-hex id with an ASCII letter, a digit or `_` right before or right after it, and an IPv6 address's `fc`, `fd` or
+  `fe80` prefix with one right before it;
+- a 32-hex id with a capital letter in it: matching one would report the twelve fixed permission ids of the schema SQL
+  `apps/portfolio/db/init.sql` each time it is made again with another `--at`;
+- in a file read with `strings` (a binary file, or one that git's attributes or `core.bigFileThreshold` mark as binary):
+  an email address with a character beyond ASCII in it, missed or reported cut short, since `strings` stops at that
+  character; and text in an encoding that does not keep ASCII as it is: EBCDIC, or an email address in UTF-7;
+- what a commit holds when a `trailer.<token>.key` of the repository's own git configuration turns another trailer into
+  `Copied-from` or `Generated-by`: the scan then skips the commit's files, or drops from them what the template or the
+  base lockfile holds. Git reads that key from any configuration; the scan drops the caller's, the global and the
+  system one, but no setting can clear a key whose token it does not know;
 - anything already pushed.
 
 ## Upstream files and site files
