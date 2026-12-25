@@ -248,15 +248,20 @@ What the scan does not catch, so the builder and the reviewer still read what th
 - a token or address split over two lines, or encoded (base64, URL encoding);
 - secrets with no fixed format: passwords, Cloudflare API tokens, most other tokens;
 - other personal data: names, phone numbers, postal addresses, private host names;
-- a 10/8 address, a 32-hex id, or an IPv6 address's `fc`, `fd` or `fe80` prefix right after a byte that is not valid
-  UTF-8, in a file git counts as text, under a UTF-8 locale such as the `C.UTF-8` of CI and the build server;
-- a detail that ends a binary file as UTF-16BE text, since `strings` loses its last character;
+- under a UTF-8 locale such as the `C.UTF-8` of CI and the build server, in an added line of a file git counts as text,
+  a path or an argument file: a 10/8 address right after a byte that is not valid UTF-8; a 32-hex id right before or
+  right after, and an IPv6 address's `fc`, `fd` or `fe80` prefix right after, such a byte that ISO-8859-1 reads as a
+  letter (`é`, `ü` and the like);
+- a detail written as UTF-16BE text in a binary file, when the byte after its last character is not a NUL (as at the end
+  of the file): `strings` drops that character, so the detail is missed when what is left no longer matches (a 32-hex
+  id, an address whose last part has one digit) and reported cut short otherwise;
 - the added lines of every file outside the folder the scan runs from, under a git configuration that sets
   `diff.relative` to `true`;
 - every added line of a file that a `diff` attribute hands to a textconv driver of the git configuration
   (`diff.<driver>.textconv`);
-- the message, author and committer lines, under a git configuration whose `i18n.logOutputEncoding` does not keep
-  ASCII as it is, such as UTF-16;
+- what the message, author and committer lines hold, under a git configuration whose `i18n.logOutputEncoding` (or, when
+  that is unset, `i18n.commitEncoding`) does not keep ASCII as it is: every detail under UTF-16, UTF-32 or EBCDIC, an
+  email address under UTF-7;
 - anything already pushed.
 
 ## Upstream files and site files
