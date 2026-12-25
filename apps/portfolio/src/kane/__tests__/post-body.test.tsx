@@ -79,6 +79,16 @@ describe("a post's diagram", () => {
         expect(img).toBeVisible();
     });
 
+    it('keeps the waiting picture in its place and in the accessibility tree', () => {
+        localStorage.setItem('theme', 'light');
+        const { container } = show([{ type: 'image', data: { image: '/diagrams/a-post.en.light.svg', alt: 'The summary. A part' } }]);
+        const img = container.querySelector('img')!;
+        fireEvent.click(screen.getByRole('button', { name: 'theme' }));
+        expect(img).not.toBeVisible();
+        for (let box: HTMLElement | null = img; box; box = box.parentElement) expect(getComputedStyle(box).display).not.toBe('none');
+        expect(screen.getByRole('img', { name: 'The summary. A part' })).toBe(img);
+    });
+
     it.each(['/og-image.jpg', '/blog/a-picture.light.svg', '/a.light.svg', '/blog/diagrams/a.light.svg'])(
         'keeps %s, not a diagram, at its address in the dark theme',
         (image) => {
