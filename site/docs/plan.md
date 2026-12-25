@@ -1372,6 +1372,11 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
     misses under every locale today: the pattern is lowercase and runs without `-i` (`site/checks/scan.sh:2` and `:4`;
     [#33's review](https://github.com/KaneNguyen03/kanenguyen-site/pull/33#pullrequestreview-6503532653), N1). If that
     brings more noise than the bar below allows, the rules keep it named instead.
+  - It matches an email address with a letter that is not ASCII in its domain, which it misses under every locale
+    today, and one with such a letter in its local part, which it reports cut short: the pattern's classes are ASCII
+    (`site/checks/scan.sh:2`;
+    [#33's re-review](https://github.com/KaneNguyen03/kanenguyen-site/pull/33#pullrequestreview-6503740732), N2). If
+    that brings more noise than the bar below allows, the rules keep it named instead.
   - The rule 17 and 20 were built under holds, and gains a half: after the change the scan reports every line it
     reports today. It is shown on every case of `test.sh`, on the every-kind branch and on the whole history. The
     every-kind branch holds each kind with a non-ASCII letter, and with a byte that is not valid UTF-8, right before it
@@ -1394,7 +1399,8 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
     coordinator by commit and kind, and does nothing to the history. What is then done is the coordinator's and Kane's:
     removing something from public refs removes something of his and cannot be undone.
   - Each blind spot the entry closes leaves the rules' list of what the scan does not catch in the same pull request;
-    each it cannot close stays there, named.
+    each it cannot close stays there, named. A blind spot its builder or reviewer finds on the way is named in the
+    rules' list in that same pull request (coordinator).
   - The tests' own limits that the reviews found:
     - the signal cases still wait for ever when the caller blocks the signal with a mask, which `exec` keeps and
       `trap -p` does not show (`site/checks/test.sh:44`): the case reads `SigBlk` in `/proc/self/status` as well as
