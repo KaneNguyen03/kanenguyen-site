@@ -264,7 +264,8 @@ What the scan does not catch, so the builder and the reviewer still read what th
   (`diff.<driver>.textconv`);
 - what the message, author and committer lines hold, under a git configuration whose `i18n.logOutputEncoding` (or, when
   that is unset, `i18n.commitEncoding`) does not keep ASCII as it is: every detail under UTF-16, UTF-32 or EBCDIC; under
-  UTF-7, one that holds `@` or `_`: an email address, a `gh…_` or `github_pat_` token;
+  UTF-7, an email address, a `gh…_` or `github_pat_` token, and an `sk-` key with a `_` among the first 20 characters
+  after `sk-`; one with a `_` later is reported cut short;
 - anything already pushed.
 
 ## Upstream files and site files
