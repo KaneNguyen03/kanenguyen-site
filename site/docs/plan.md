@@ -1368,8 +1368,8 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
   - It reads a binary file's text in the encodings and at the lengths the rules now name as missed: UTF-16BE to its
     last character, UTF-32, and a detail shorter than six characters standing alone (`site/checks/scan.sh:30`, which
     runs `strings -n 6` and `strings -n 6 -el`; the re-review's S2 and N3). What it cannot read, the rules name.
-  - It matches a 32-hex id and an IPv6 address's `fc`, `fd` or `fe80` prefix written in capitals, which it misses
-    under every locale today: the pattern is lowercase and runs without `-i` (`site/checks/scan.sh:2` and `:4`;
+  - It matches a 32-hex id and an IPv6 address's `fc`, `fd` or `fe80` prefix with a capital letter in it, which it
+    misses under every locale today: the pattern is lowercase and runs without `-i` (`site/checks/scan.sh:2` and `:4`;
     [#33's review](https://github.com/KaneNguyen03/kanenguyen-site/pull/33#pullrequestreview-6503532653), N1). If that
     brings more noise than the bar below allows, the rules keep it named instead.
   - The rule 17 and 20 were built under holds, and gains a half: after the change the scan reports every line it
