@@ -247,6 +247,53 @@ describe('the feeds', () => {
     });
 });
 
+describe('a post whose "Hide from search engines (noindex)" switch is on', () => {
+    const HIDDEN = ['/blog/hidden', '/vi/blog/hidden'];
+    const SHOWN = ['/blog/shown', '/vi/blog/shown'];
+    const robots = async (path: string) => {
+        const response = await call(path, 'text/html');
+        expect(response.status, path).toBe(200);
+        return /<meta name="robots" content="([^"]*)">/.exec(await response.text())?.[1];
+    };
+    const sitemapLocs = async () =>
+        (await read('/sitemap.xml', 'application/xml; charset=utf-8')).urlset.url.flatMap(
+            (url: { loc: string; 'xhtml:link'?: { href: string }[] }) => [
+                url.loc,
+                ...(url['xhtml:link'] ?? []).map(({ href }) => href),
+            ],
+        );
+    const switchOn = (on: boolean) =>
+        env.OBCF_D1.prepare('UPDATE posts SET seo_meta = ? WHERE id = ?')
+            .bind(JSON.stringify({ noIndex: on }), 'hidden')
+            .run();
+
+    beforeAll(async () => {
+        const shared = env;
+        await world();
+        await post('hidden', 'hidden', 'Hidden from search', 2, { seo_meta: JSON.stringify({ noIndex: true }) });
+        await translation('hidden', 'Ẩn khỏi tìm kiếm', 2);
+        await post('shown', 'shown', 'Shown to search', 1);
+        await translation('shown', 'Hiện với tìm kiếm', 1);
+        return () => {
+            env = shared;
+        };
+    }, 60_000);
+
+    it('is still listed by both feeds: a feed is not a search engine', async () => {
+        for (const [path, links] of [
+            ['/rss.xml', ['/blog/hidden', '/blog/shown']],
+            ['/vi/rss.xml', ['/vi/blog/hidden', '/vi/blog/shown']],
+        ] as const) {
+            const { rss } = await read(path, 'application/rss+xml; charset=utf-8');
+            expect(
+                rss.channel.item.map(({ link }: { link: string }) => link),
+                path,
+            ).toEqual(links.map((link) => SITE + link));
+        }
+    });
+
+});
+
 describe('every file', () => {
     it('is sent with Cache-Control: public, max-age=3600 for GET and HEAD, and a failure is not', async () => {
         for (const [path] of FILES) {
