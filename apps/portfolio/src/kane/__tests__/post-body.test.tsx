@@ -54,6 +54,21 @@ describe("a post's diagram", () => {
         expect(img()).toHaveAttribute('src', image);
     });
 
+    it.each([
+        ['light', '/diagrams/a-post.en.dark.svg'],
+        ['dark', '/diagrams/a-post.en.light.svg'],
+    ])('on the first switch from %s, shows no picture until the other file has loaded', (theme, other) => {
+        localStorage.setItem('theme', theme);
+        const { container } = show([{ type: 'image', data: { image: '/diagrams/a-post.en.light.svg' } }]);
+        const img = container.querySelector('img')!;
+        expect(img).toBeVisible();
+        fireEvent.click(screen.getByRole('button', { name: 'theme' }));
+        expect(img).toHaveAttribute('src', other);
+        expect(img).not.toBeVisible();
+        fireEvent.load(img);
+        expect(img).toBeVisible();
+    });
+
     it('keeps any other image in the dark theme', () => {
         localStorage.setItem('theme', 'dark');
         const { container } = show([{ type: 'image', data: { image: '/og-image.jpg' } }]);
