@@ -1372,9 +1372,9 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
     misses under every locale today: the pattern is lowercase and runs without `-i` (`site/checks/scan.sh:2` and `:4`;
     [#33's review](https://github.com/KaneNguyen03/kanenguyen-site/pull/33#pullrequestreview-6503532653), N1). If that
     brings more noise than the bar below allows, the rules keep it named instead.
-  - It matches an email address with a letter that is not ASCII in its domain, which it misses under every locale
-    today, and one with such a letter in its local part, which it reports cut short: the pattern's classes are ASCII
-    (`site/checks/scan.sh:2`;
+  - It matches an email address with a letter that is not ASCII in it, which today it misses when the letter is in
+    its domain, and misses or reports cut short when it is in its local part, under every locale: the pattern's
+    classes are ASCII (`site/checks/scan.sh:2`;
     [#33's re-review](https://github.com/KaneNguyen03/kanenguyen-site/pull/33#pullrequestreview-6503740732), N2). If
     that brings more noise than the bar below allows, the rules keep it named instead.
   - The rule 17 and 20 were built under holds, and gains a half: after the change the scan reports every line it
