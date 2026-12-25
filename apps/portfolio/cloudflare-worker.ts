@@ -14,6 +14,7 @@ import {
 import { injectBlogThemeCss } from './worker/lib/blog-theme-inject'; // otta:only ottablog
 import { isAppRoute } from './worker/lib/app-routes';
 import { blogDocument, blogRedirect, notFoundPage, readBlogAddress } from './worker/lib/kane-blog';
+import { siteFile } from './worker/lib/kane-feeds';
 import { injectBrandCriticalCSS } from './worker/lib/brand-html-inject';
 import { injectTurnstileSiteKey } from './worker/lib/turnstile';
 import { withD1Counter } from './worker/lib/d1-counter';
@@ -111,6 +112,9 @@ export default withD1Counter({
             }
 
 
+            const file = request.method === 'GET' || request.method === 'HEAD' ? await siteFile(url.pathname, env) : null;
+            if (file) return file;
+
             // API routes (core routes, then every package's) — null falls through
             const apiResponse = await handleApiRequest(request, env, ctx);
 
@@ -132,7 +136,7 @@ export default withD1Counter({
                 if (blog) {
                     if (url.pathname !== blog.canonical) return blogRedirect(blog, url);
                     if (response.status === 404) return await blogDocument(blog, request, env, ctx);
-                } else if (isAppRoute(normalizedPathname)) {
+                } else if (isAppRoute(normalizedPathname) && !/^\/blog\//i.test(normalizedPathname)) {
                     const indexUrl = new URL(request.url);
                     indexUrl.pathname = '/app';
                     response = await env.OBCF_ASSETS.fetch(createAssetRequest(request, indexUrl));

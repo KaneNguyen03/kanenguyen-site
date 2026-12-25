@@ -1,9 +1,9 @@
 import { escapeHtml, jsonForScriptTag } from '@ottabase/ottablog/seo';
 import { authorName, blogPath, type BlogLanguage } from '../../src/kane/lib/blog-address';
 
-const SITE_ORIGIN = 'https://kanenguyen.com';
+export const SITE_ORIGIN = 'https://kanenguyen.com';
 const LOCALES: Record<BlogLanguage, string> = { en: 'en_US', vi: 'vi_VN' };
-const VI_LIST_DESCRIPTION = 'Ghi chú, phân tích chuyên sâu và các quyết định kiến trúc của Kha (Kane) Nguyen.';
+export const VI_LIST_DESCRIPTION = 'Ghi chú, phân tích chuyên sâu và các quyết định kiến trúc của Kha (Kane) Nguyen.';
 const PAGE_TAGS =
     /\s*(?:<title>[^<]*<\/title>|<meta (?:name|property)="(?:title|description|author|robots|og:(?:type|title|description|url|locale|locale:alternate)|twitter:(?:title|description|url))" content="[^"]*">|<link rel="(?:canonical|alternate)"[^>]*>)/g;
 
