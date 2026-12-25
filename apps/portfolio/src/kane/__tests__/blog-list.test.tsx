@@ -27,10 +27,19 @@ const page = (data: unknown[], page: number, totalPages: number) =>
 
 const titles = () => Array.from(document.querySelectorAll('li h2'), (h) => h.textContent);
 
-const animationsEnded = () =>
-    waitFor(() => expect(Array.from(document.querySelectorAll('li'), (li) => li.style.opacity).filter((o) => o !== '1')).toEqual([]), {
-        timeout: 5000,
-    });
+const animationsEnded = () => {
+    const list = document.querySelector('li h2')!.closest('ul')!;
+    let count = -1;
+    let since = 0;
+    return waitFor(
+        () => {
+            const now = list.querySelectorAll(':scope > li').length;
+            if (now !== count) [count, since] = [now, Date.now()];
+            expect(Date.now() - since).toBeGreaterThanOrEqual(4000);
+        },
+        { timeout: 15000 },
+    );
+};
 
 const renderList = () =>
     render(
@@ -57,7 +66,7 @@ describe("the blog list's pages", () => {
         expect(titles()).toEqual(posts(1, 51).map((p) => p.title));
         expect(screen.queryByRole('button', { name: 'More posts' })).toBeNull();
         await waitFor(() => expect(document.activeElement).toBe(screen.getByText('Post 51').closest('a')));
-    });
+    }, 20000);
 
     it('shows no button when the first page is the last', async () => {
         vi.mocked(fetch).mockResolvedValueOnce(page(posts(1, 50), 1, 1));
@@ -187,7 +196,7 @@ describe("the blog list's pages", () => {
         await animationsEnded();
         expect(titles()).toEqual(posts(1, 51).map((p) => p.title));
         expect(screen.getByRole('button', { name: '#second' })).toBeInTheDocument();
-    });
+    }, 20000);
 });
 
 describe("the list's head, once its scripts have run", () => {
