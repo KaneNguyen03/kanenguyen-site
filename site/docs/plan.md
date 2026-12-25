@@ -1868,9 +1868,11 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
     so no file in 18's paths changes for it.
   - **The five posts' tags, in their own order** (#28's first review, N5). A post's header shows its tags in name order
     (`#architecture #aws #nodejs`), where the current site shows the post's own order (`#aws #nodejs #architecture`).
-    The order comes from the framework's tag links, which keep none (`apps/portfolio/db/init.sql:263-268`). So the
-    converter records each post's order, and the post page shows its tags in it
-    (`apps/portfolio/src/kane/pages/BlogPostPage.tsx:102`).
+    The order comes from the framework's tag links, which keep none (`apps/portfolio/db/init.sql:263-268`), and
+    `init.sql` and `packages/**` are outside this entry's paths. So the converter records each post's order in its
+    `posts.meta`, the one column within reach, beside the byline it already holds there (`apps/portfolio/db/posts.ts:96`),
+    and the post page shows its tags in that order (`apps/portfolio/src/kane/pages/BlogPostPage.tsx:102`). If the post
+    API does not return `meta` to the page, the builder stops and tells the coordinator.
   - **A text alternative that does not run a name into its sentence** (#28's first review, N4). The converter joins a
     part's name and its sentence with a space only (`apps/portfolio/db/posts.ts:43`), as in "Retriever On a query,
     embeds the query text…". It joins them with ". ", which is not a new sentence. The rest of the text alternative
@@ -1900,8 +1902,8 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
   - the import: each of the five posts shows its tags in its data file's order, and each of the three text
     alternatives has ". " between a part's name and its sentence and is otherwise 8c's, word for word.
 
-  Live, on a local database with 8c's five posts: each case above, the first HTML by `curl`, the tags and the robots
-  tag in a browser.
+  Live, on a fresh local database with this entry's import, since a second import fails (11): each case above, the
+  first HTML by `curl`, the tags and the robots tag in a browser.
 - **Size:** about 200 (estimate: the address, about 10; the languages, about 10; the switch in the injector and the
   lists, about 20; the shell, 2; the feed links, about 10; the converter and the page, about 20; the tests, about 130).
 
