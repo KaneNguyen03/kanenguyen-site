@@ -33,6 +33,8 @@ const iso = (value: number | string | null | undefined) => {
 const meta = (key: string, content: string) =>
     `<meta ${/^(og|article):/.test(key) ? 'property' : 'name'}="${key}" content="${content}">`;
 
+export const hiddenFromSearch = (seoMeta: unknown) => (seoMeta as { noIndex?: unknown } | null)?.noIndex === true;
+
 function blogHead(html: string, language: BlogLanguage, post?: BlogSeoPost): string {
     const read = (pattern: RegExp) => pattern.exec(html)?.[1] ?? '';
     const listTitle = read(/<title>([^<]*)<\/title>/);
@@ -62,7 +64,7 @@ function blogHead(html: string, language: BlogLanguage, post?: BlogSeoPost): str
                 ? meta('author', escapeHtml(author))
                 : ''
             : meta('author', read(/<meta name="author" content="([^"]*)">/)),
-        meta('robots', post?.seoMeta?.noIndex === true ? 'noindex' : 'index, follow'),
+        meta('robots', post && hiddenFromSearch(post.seoMeta) ? 'noindex' : 'index, follow'),
         `<link rel="canonical" href="${canonical}">`,
         ...languages.map((code) => `<link rel="alternate" hreflang="${code}" href="${escapeHtml(address(code))}">`),
         languages.includes('en')

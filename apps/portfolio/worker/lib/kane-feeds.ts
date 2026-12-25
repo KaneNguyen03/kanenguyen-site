@@ -1,7 +1,7 @@
 import { OttablogSettings, Post, PostTranslation } from '@ottabase/ottablog';
 import { getOttabaseConfig } from '../../ottabase/config.loader';
 import { blogPath, type BlogLanguage } from '../../src/kane/lib/blog-address';
-import { feedAddress, SITE_ORIGIN, VI_LIST_DESCRIPTION } from './blog-seo-inject';
+import { feedAddress, hiddenFromSearch, SITE_ORIGIN, VI_LIST_DESCRIPTION } from './blog-seo-inject';
 import { ensureDbConnection } from './db-utils';
 
 const PAGES = ['/', '/about', '/projects', '/experience', '/education', '/contact'];
@@ -59,9 +59,7 @@ async function publicPosts(env: CloudflareEnv): Promise<PublicPost[]> {
             .map((row) => [`${row.get('postId')} ${row.get('language')}`, row]),
     );
     return posts
-        .filter(
-            (post) => !post.get('isProtected') && (post.get('seoMeta') as { noIndex?: unknown } | null)?.noIndex !== true,
-        )
+        .filter((post) => !post.get('isProtected') && !hiddenFromSearch(post.get('seoMeta')))
         .map((post) => {
             const base = post.get('language') ?? 'en';
             const versions = new Map<BlogLanguage, Version>();

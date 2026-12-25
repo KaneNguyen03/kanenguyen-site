@@ -179,6 +179,70 @@ beforeAll(async () => {
     await translation('other-app', 'OTHERAPP bài', 8, 'published', { app_id: 'otta-web' });
 }, 60_000);
 
+describe("a post's own switch, whatever its translation's seoMeta says", () => {
+    const pages = (slug: string) => [`/blog/${slug}`, `/vi/blog/${slug}`];
+    const robots = async (path: string) => {
+        const response = await call(path, 'text/html');
+        expect(response.status, path).toBe(200);
+        return /<meta name="robots" content="([^"]*)">/.exec(await response.text())?.[1];
+    };
+    const named = async () =>
+        (await read('/sitemap.xml', 'application/xml; charset=utf-8')).urlset.url.flatMap(
+            (url: { loc: string; 'xhtml:link'?: { href: string }[] }) => [
+                url.loc,
+                ...(url['xhtml:link'] ?? []).map(({ href }) => href),
+            ],
+        );
+
+    beforeAll(async () => {
+        const shared = env;
+        await world();
+        const editorSwitch = JSON.stringify({ noIndex: true, ogType: 'article', twitterCard: 'summary_large_image' });
+        await post('on-empty', 'on-empty', 'Switch on, translation {}', 3, { seo_meta: editorSwitch });
+        await translation('on-empty', 'Bật, bản dịch {}', 3, 'published', { seo_meta: '{}' });
+        await post('on-title', 'on-title', 'Switch on, translation title', 2, { seo_meta: editorSwitch });
+        await translation('on-title', 'Bật, bản dịch có tiêu đề', 2, 'published', {
+            seo_meta: JSON.stringify({ title: 'Tiêu đề SEO riêng' }),
+        });
+        await post('off-tr-on', 'off-tr-on', 'Switch off, translation noIndex', 1);
+        await translation('off-tr-on', 'Tắt, bản dịch noIndex', 1, 'published', {
+            seo_meta: JSON.stringify({ noIndex: true }),
+        });
+        return () => {
+            env = shared;
+        };
+    }, 60_000);
+
+    it('says noindex on both pages of a post whose switch is on, and the sitemap names neither', async () => {
+        const locs = await named();
+        for (const path of [...pages('on-empty'), ...pages('on-title')]) {
+            expect(await robots(path), path).toBe('noindex');
+            expect(locs, path).not.toContain(SITE + path);
+        }
+    });
+
+    it('says index, follow on both pages of a post whose switch is off, and the sitemap names both', async () => {
+        const locs = await named();
+        for (const path of pages('off-tr-on')) {
+            expect(await robots(path), path).toBe('index, follow');
+            expect(locs, path).toContain(SITE + path);
+        }
+    });
+
+    it('leaves every one of them in both feeds', async () => {
+        for (const [path, prefix] of [
+            ['/rss.xml', '/blog/'],
+            ['/vi/rss.xml', '/vi/blog/'],
+        ]) {
+            const { rss } = await read(path, 'application/rss+xml; charset=utf-8');
+            expect(
+                rss.channel.item.map(({ link }: { link: string }) => link),
+                path,
+            ).toEqual(['on-empty', 'on-title', 'off-tr-on'].map((slug) => SITE + prefix + slug));
+        }
+    });
+});
+
 describe('the sitemap', () => {
     it('lists every public page and published post in each of its languages, and nothing else', async () => {
         const { urlset } = await read('/sitemap.xml', 'application/xml; charset=utf-8');

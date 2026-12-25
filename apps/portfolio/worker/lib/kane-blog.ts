@@ -1,6 +1,8 @@
+import { Post } from '@ottabase/ottablog';
 import { decodeSlug, type BlogAddress, type BlogLanguage } from '../../src/kane/lib/blog-address';
 import { handleBlogPostBySlug } from '../routes/blog';
 import { injectBlogSeo, type BlogSeoPost } from './blog-seo-inject';
+import { ensureDbConnection } from './db-utils';
 import { handleUnhandledRequestError } from './http-error-boundary';
 
 export { readBlogAddress } from '../../src/kane/lib/blog-address';
@@ -25,8 +27,12 @@ async function publishedPost(
     const response = await handleBlogPostBySlug({ request: new Request(url), env, url }, slug);
     if (response.status === 404) return null;
     if (!response.ok) throw new Error(`the blog post lookup answered ${response.status}`);
-    const post = (await response.json()) as BlogSeoPost & { language?: unknown; isProtected?: unknown };
-    return post.language === language && !post.isProtected ? post : null;
+    const post = (await response.json()) as BlogSeoPost & { id?: unknown; language?: unknown; isProtected?: unknown };
+    if (post.language !== language || post.isProtected) return null;
+    if (!post.translationId) return post;
+    ensureDbConnection(env);
+    const [own] = await Post.where({ id: String(post.id) }, { select: ['seoMeta'] });
+    return { ...post, seoMeta: own?.get('seoMeta') as BlogSeoPost['seoMeta'] };
 }
 
 export async function blogDocument(
