@@ -50,7 +50,7 @@ evidence behind each is in [what the trial settled](trial-findings.md) (F and R 
 Entries that wait for Kane ([Open for Kane](decisions.md#open-for-kane)): 10a cannot merge before O4; 10b cannot start
 before O8, nor merge before O4's thresholds; 10c cannot merge before O9; 11 cannot merge before O5, O7 and O15; 19
 cannot merge before O19, which shows Kane its wide drawings once they exist. O1, O2, O3, O13, O14, O16, O17 and O18 are
-answered (K22 to K26, and K28 to K30), so 8d and 9a wait for none, and 8c for none at `a17be069`; a later commit to 8c
+answered (K22 to K26, and K28 to K32), so 8d and 9a wait for none, and 8c for none at `a17be069`; a later commit to 8c
 that changes how a diagram looks waits for his look again (8c). 13
 cannot merge before O11, which asks Kane about its pictures once they exist, as K18 says he sees them before the merge.
 
@@ -1955,7 +1955,8 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
   agent's own author, never Kane's account (K14).
   - **The author (K29):** a user record: 9a adds `apps/portfolio/db/agent-author.sql`, which creates a user with the
     agent's name and no password and no other way to sign in, so Kane stays the only one who can (K10). 9a's tests
-    apply it locally; 11's runbook applies it to production through 4's route. The name is a setting: `Kane Nguyen`.
+    apply it locally; 11's runbook applies it to production through 4's route. The name is a setting, read from one
+    place: `Kane's AI Writer` (K31, K32).
   - **The AI line, checked here too:** publish refuses a writer post unless, in each language it has, its last block
     is a paragraph that starts with the AI line's wording for that language (K22, kept as a setting) and links at least
     one source. The checking script's own check (10c) is the first; this one holds if that script is wrong or the key
@@ -1975,8 +1976,8 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
     later entries will meet"). So the key's publish, or the caller it publishes as, must be able to put a post live in
     platform mode.
 - **Depends on:** 22a and 22b, which may touch `apps/portfolio/worker/**` and `apps/portfolio/db/**` too.
-- **Waits for Kane:** nothing: O1 is answered (K29), and so is O18 (K30). The writer's posts carry no diagram, so the
-  check of the writer's blocks that this entry makes takes no image, as C10 and
+- **Waits for Kane:** nothing: O1 is answered (K29; the name, K31 and K32), and so is O18 (K30). The writer's posts
+  carry no diagram, so the check of the writer's blocks that this entry makes takes no image, as C10 and
   [the writer study](writer-study.md) ("BLOCKS the writer may emit") have it.
 - **May touch:** `apps/portfolio/worker/**`, `apps/portfolio/ottabase/**`, `apps/portfolio/db/**`.
 - **Must not change:** `packages/**`, `apps/portfolio/src/**`, `apps/portfolio/wrangler.jsonc` (the key is a secret,
@@ -2098,8 +2099,8 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
     ([the writer study](writer-study.md)'s two-user split). Creating those users is a root action on the build server: Kane's, asked
     first. The scheduler entry is created switched off; 11 switches it on after the cutover.
 - **Depends on:** 10b.
-- **Waits for Kane:** cannot merge before O9 (the message's channel). O1 is answered: the agent's name is `Kane Nguyen`
-  (K29). O2 is answered: the draft (K22).
+- **Waits for Kane:** cannot merge before O9 (the message's channel). O1 is answered: the agent's name is
+  `Kane's AI Writer` (K31, K32). O2 is answered: the draft (K22).
 - **May touch:** `site/writer/**`, `site/docs/writer.md`.
 - **Must not change:** `apps/**`, `packages/**`.
 - **Verification:** CI, with the unit tests run by the step 10a adds. Live, against a local Worker: a passing run publishes one post with the AI line
