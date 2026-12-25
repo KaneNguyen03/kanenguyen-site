@@ -1289,6 +1289,68 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
   `/blog/category/<slug>` and `/blog/series/<slug>` each answer 404 with Kane's page (K25).
 - **Size:** about 400 (estimate).
 
+### 21. `docs(plan): the scan reads the same on every runner`
+
+- **Delivers:** what the three reviews of [#31](https://github.com/KaneNguyen03/kanenguyen-site/pull/31), which built
+  20, left: [the first](https://github.com/KaneNguyen03/kanenguyen-site/pull/31#pullrequestreview-6502040590),
+  [the re-review](https://github.com/KaneNguyen03/kanenguyen-site/pull/31#pullrequestreview-6502939064) and
+  [the confirmation](https://github.com/KaneNguyen03/kanenguyen-site/pull/31#pullrequestreview-6503032560). Today what
+  the scan reads depends on the runner's locale and git configuration, and on how `strings` reads a binary; the
+  [rules](rules.md#evidence) name each such way as a blind spot. This entry closes the ones that can be closed. Each
+  line names the file and line at `main` `6ddfd09f`. The coordinator's reading of the reviews (coordinator):
+  - The scan runs its text tools under a locale of its own choosing, and git under a configuration of its own, so that
+    none of these decides what it sees: an invalid byte, or a letter that is not ASCII, next to a match
+    (`site/checks/scan.sh:4`, where `grep -aoE` runs under the caller's locale; the first review's S1, the re-review's
+    S1 and N2); `diff.relative`, a textconv driver, `i18n.logOutputEncoding` and `i18n.commitEncoding`
+    (`site/checks/scan.sh:6` and `:21`, where `git show` and `git log` read the caller's configuration, to which `:8`
+    adds only `color.diff=never`; the first review's S2, the re-review's S3, the confirmation's N1).
+  - It reads a binary file's text in the encodings and at the lengths the rules now name as missed: UTF-16BE to its
+    last character, UTF-32, and a detail shorter than six characters standing alone (`site/checks/scan.sh:30`, which
+    runs `strings -n 6` and `strings -n 6 -el`; the re-review's S2 and N3). What it cannot read, the rules name.
+  - The rule 17 and 20 were built under holds, and gains a half: after the change the scan reports every line it
+    reports today, on every case of `site/checks/test.sh` and on the repository's whole history; and every line it
+    newly reports there is listed and classed, a finding or noise, with the rate of noise named. A scan that newly
+    speaks on a branch with nothing wrong stops every pull request. So a new line on a branch that `main`'s scan
+    passes, such as each open pull request's, is too much; so is noise from more than 1 in 100 of the binary files in
+    the history, the rate at which a pull request that adds a binary file would meet it. Then the reading that brings
+    the noise is left out, and its blind spot stays named in the rules.
+  - One sweep, with the new scan, of every ref the remote shows a reader: `refs/heads/*`, `refs/tags/*` and
+    `refs/pull/*/head`, each commit they reach read as the scan reads a commit of a branch, since each blind spot may
+    have hidden something. Its result goes in the pull request as paths, commits and counts only, never a match's text.
+    If a match is not Kane's public contact email, the builder stops and tells the coordinator before anything is
+    posted.
+  - Each blind spot the entry closes leaves the rules' list of what the scan does not catch in the same pull request;
+    each it cannot close stays there, named.
+  - The tests' own limits that the reviews found:
+    - the signal cases still wait for ever when the caller blocks the signal with a mask, which `exec` keeps and
+      `trap -p` does not show (`site/checks/test.sh:44`): the case reads `SigBlk` in `/proc/self/status` as well as
+      `trap -p`, and fails at once with its reason (the re-review's N1);
+    - `N4c` does not catch a scan that drops the caller's `GIT_CONFIG_PARAMETERS` altogether
+      (`site/checks/test.sh:290`; the re-review's N4);
+    - N6's case covers a missing TMPDIR only (`site/checks/test.sh:296`), where the rules also name a read-only TMPDIR
+      and no `mktemp` (the first review's N3).
+  - What stays and is not a blind spot (the re-review's N6), said here once so that nobody reopens it: a binary tail in
+    a file git counts as text is read with `grep -a` and can yield email-shaped noise, at the rate `strings` yields it
+    from a binary (the first review's N1); and run from outside the work tree with `GIT_DIR` and `GIT_WORK_TREE`, every
+    `git show` fails, loudly (`cannot read`, exit 1), which the rules' sentence on a failed `git` step covers (the first
+    review's N4).
+- **Depends on:** 20. **Runs beside:** 18, 8d, 13, 19, 22, 9a, 9b, 10a, 10b, 10c and 11.
+- **May touch:** `site/checks/scan.sh`, `site/checks/test.sh`, `site/docs/rules.md`.
+- **Must not change:** `site/checks/count.sh`, `site/checks/copy-check.sh`, `.github/workflows/**`, every other path.
+- **Verification:** `bash site/checks/test.sh` passes in CI. On a scratch branch, `main`'s `scan.sh` fails each new
+  case of a closed blind spot. The cases `main` has print what they print on `main`. The every-kind comparison: a
+  scratch branch with a line of every kind the scan matches, scanned with `main`'s `scan.sh` and the head's under `C`,
+  `C.UTF-8` and `en_US.UTF-8` and under each git setting above; no line of `main`'s output is missing from the head's,
+  and each new line is listed and classed. The whole history: the same comparison, with the rate of noise. The sweep:
+  its command and its counts, in the comment. The signal cases, run by a caller that blocks SIGHUP and SIGTERM, fail at
+  once and name the reason. `bash site/checks/scan.sh` on the branch prints nothing but a
+  `merge commit, not allowed: <sha>` line for each merge GitHub's update made, which the [rules](rules.md#evidence) say
+  how to read.
+- **Leaves:** what the [rules](rules.md#evidence) say the scan does not catch, with each blind spot this entry cannot
+  close named there.
+- **Size:** about 150 (estimate: a few lines of the scan for the locale, the configuration and the binary reading, and
+  a case for each blind spot closed and for each limit of the tests).
+
 ### 13. `fix(pictures): cover other people's details in seven project pictures`
 
 - **Delivers:** one hand-written commit that replaces seven pictures in `apps/portfolio/src/kane/assets/` with the same
@@ -1911,11 +1973,12 @@ python3 -I - site/docs/plan.md <<'EOF'
 import fnmatch, re, subprocess, sys
 text = open(sys.argv[1], encoding="utf-8").read()
 order = ["1", "2", "3", "4", "12", "6a", "6b", "7a", "7b", "14", "15a", "15b", "8a", "8b", "16", "17", "8c", "20", "18",
-         "8d", "13", "19", "9a", "9b", "10a", "10b", "10c", "11"]
+         "8d", "21", "13", "19", "9a", "9b", "10a", "10b", "10c", "11"]
 together = [("12", "6a"), ("12", "6b"), ("16", "17"), ("18", "8d")]
 together += [("13", e) for e in ("8d", "9a", "9b", "10a", "10b", "10c", "11")]
 together += [("19", e) for e in ("13", "9a", "9b", "10a", "10b", "10c", "11")]
 together += [("20", e) for e in ("8c", "18", "8d", "13", "19", "9a", "9b", "10a", "10b", "10c", "11")]
+together += [("21", e) for e in ("18", "8d", "13", "19", "9a", "9b", "10a", "10b", "10c", "11")]
 git = subprocess.run(["git", "ls-files"], capture_output=True, text=True, check=True).stdout.split()
 template = [p.replace("apps/otta-web/", "apps/portfolio/", 1) for p in git if p.startswith("apps/otta-web/")]
 created = {
