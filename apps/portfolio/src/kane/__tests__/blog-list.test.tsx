@@ -108,6 +108,35 @@ describe("the blog list's pages", () => {
         expect(screen.queryByRole('alert')).toBeNull();
     });
 
+    const answered = (body: string) => new Response(body, { status: 200, headers: { 'Content-Type': 'application/json' } });
+
+    it.each(['{}', 'null'])('counts a first page answered 200 with %s as failed, under the header', async (body) => {
+        vi.mocked(fetch).mockResolvedValueOnce(answered(body));
+        renderList();
+        expect(await screen.findByText('The posts could not be loaded. Please try again later.')).toBeInTheDocument();
+        expect(screen.getByRole('heading', { level: 1 })).toBeInTheDocument();
+        expect(screen.queryByRole('button', { name: 'More posts' })).toBeNull();
+    });
+
+    it.each(['{}', 'null'])('counts a next page answered 200 with %s as failed, and asks again on the next press', async (body) => {
+        vi.mocked(fetch)
+            .mockResolvedValueOnce(page(posts(1, 50), 1, 2))
+            .mockResolvedValueOnce(answered(body))
+            .mockResolvedValueOnce(page([post(51)], 2, 2));
+        renderList();
+        const more = await screen.findByRole('button', { name: 'More posts' });
+
+        fireEvent.click(more);
+        expect(await screen.findByRole('alert')).toHaveTextContent(/next posts could not be loaded/i);
+        expect(screen.getByRole('heading', { level: 1 })).toBeInTheDocument();
+        expect(screen.getByText('Post 50', { selector: 'h2' })).toBeInTheDocument();
+
+        fireEvent.click(more);
+        expect(await screen.findByText('Post 51', { selector: 'h2' })).toBeInTheDocument();
+        expect(vi.mocked(fetch).mock.calls.map(([path]) => path)).toEqual([first, `${first}&page=2`, `${first}&page=2`]);
+        expect(screen.queryByRole('alert')).toBeNull();
+    });
+
     it('shows each post once, keeps protected posts out, and offers the tags of every page loaded', async () => {
         vi.mocked(fetch)
             .mockResolvedValueOnce(page([...posts(1, 49), post(50, { tags: [{ name: 'first' }] })], 1, 2))

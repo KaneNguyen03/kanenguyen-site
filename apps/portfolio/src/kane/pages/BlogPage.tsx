@@ -22,7 +22,8 @@ const moreWords = {
 };
 
 const BlogPage = () => {
-	const list = useBlogApi<ListPage>(listPath);
+	const answer = useBlogApi<ListPage>(listPath);
+	const list = answer === undefined || answer === "failed" || Array.isArray(answer?.data) ? answer : "failed";
 	const [more, setMore] = useState<ListPage[]>([]);
 	const [load, setLoad] = useState<"idle" | "loading" | "failed">("idle");
 	const pending = useRef(false);
@@ -56,7 +57,8 @@ const BlogPage = () => {
 		const shown = filtered.length;
 		// eslint-disable-next-line no-restricted-globals -- Kane's pages run without the framework's client (F19)
 		fetch(`${listPath}&page=${next}`, { headers: { Accept: "application/json" } })
-			.then((res) => (res.ok ? (res.json() as Promise<ListPage>) : Promise.reject(new Error(`status ${res.status}`))))
+			.then((res) => (res.ok ? (res.json() as Promise<ListPage | null>) : Promise.reject(new Error(`status ${res.status}`))))
+			.then((page) => (Array.isArray(page?.data) ? page : Promise.reject(new Error("no data array"))))
 			.then(
 				(page) => {
 					focusAt.current = shown;
