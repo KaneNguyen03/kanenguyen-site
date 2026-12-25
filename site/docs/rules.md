@@ -252,16 +252,18 @@ What the scan does not catch, so the builder and the reviewer still read what th
   a path or an argument file: a 10/8 address right after a byte that is not valid UTF-8; a 32-hex id right before or
   right after, and an IPv6 address's `fc`, `fd` or `fe80` prefix right after, such a byte that ISO-8859-1 reads as a
   letter (`é`, `ü` and the like);
+- a 32-hex id or an IPv6 prefix glued to a letter, where under a UTF-8 locale `é` and the like count as letters;
 - a detail written as UTF-16BE text in a binary file, when the byte after its last character is not a NUL (as at the end
   of the file): `strings` drops that character, so the detail is missed when what is left no longer matches (a 32-hex
   id, an address whose last part has one digit) and reported cut short otherwise;
+- in a binary file, text in UTF-32 and a detail shorter than six characters standing alone;
 - the added lines of every file outside the folder the scan runs from, under a git configuration that sets
   `diff.relative` to `true`;
 - every added line of a file that a `diff` attribute hands to a textconv driver of the git configuration
   (`diff.<driver>.textconv`);
 - what the message, author and committer lines hold, under a git configuration whose `i18n.logOutputEncoding` (or, when
-  that is unset, `i18n.commitEncoding`) does not keep ASCII as it is: every detail under UTF-16, UTF-32 or EBCDIC, an
-  email address under UTF-7;
+  that is unset, `i18n.commitEncoding`) does not keep ASCII as it is: every detail under UTF-16, UTF-32 or EBCDIC; under
+  UTF-7, one that holds `@` or `_`: an email address, a `gh…_` or `github_pat_` token;
 - anything already pushed.
 
 ## Upstream files and site files
