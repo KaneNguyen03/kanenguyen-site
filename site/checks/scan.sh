@@ -27,7 +27,7 @@ up=$(git rev-parse --show-cdup) || exit 2
 d=$(mktemp -d) || exit 2
 trap 'rm -rf "$d"' EXIT
 bl=$d/b
-pub=
+pub= o=
 [ -n "${SITE_SRC:-}" ] && pub=$(git -C "$SITE_SRC" show 6a54247:index.html | grep -oE 'mailto:[^"?]+' | head -n 1 | sed 's/^mailto://')
 out=$(
   exec 3>&1
@@ -44,7 +44,7 @@ out=$(
       [ -n "$gen" ] && case $f in apps/portfolio/*) tp=apps/otta-web/${f#apps/portfolio/} ;; pnpm-lock.yaml) lk=1 ;; esac
       [ -n "$tp" ] && git cat-file -e "$base:$tp" 2>/dev/null || printf '%s\n' "$f" | hits | sed "s|^|$id path: |"
       if [ "$added" = - ] && ! git ls-tree --full-tree "$c" -- ":(literal)$f" | grep -q '^160000 '; then
-        { { b; b -el; } | hits; for k in b L B; do echo; strings -n 5 -e$k "$d/x" | hits; done; } | u
+        { { b; b -el; } | hits; for y in b L B; do echo; strings -n 5 -e$y "$d/x" | hits; done; } | u
       elif [ -n "$lk" ] && git show "$base:$f" > "$bl" 2>/dev/null && grep -q . "$bl"; then
         { lines | grep -avxFf "$bl" || [ $? = 1 ] || lines; } | hits
       else

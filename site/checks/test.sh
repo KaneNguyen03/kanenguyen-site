@@ -60,6 +60,11 @@ callers() {
   (cd sub && env -u GIT_CONFIG_GLOBAL -u GIT_CONFIG_NOSYSTEM GIT_CONFIG_SYSTEM="$t/.gitconfig" GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=trailer.cf.key \
     GIT_CONFIG_VALUE_0=Copied-from GIT_CONFIG_PARAMETERS="'diff.relative=true' 'i18n.logOutputEncoding=UTF-16' 'trailer.cf.key=Copied-from'" bash "$checks/scan.sh")
 }
+callers_names() {
+  (hits() { :; }; rd() { :; }; new() { :; }; lines() { :; }; b() { :; }; u() { :; }; export -f hits rd new lines b u
+   env p=. ok=. x=. h=. e=. k=. o=-n0 c=HEAD f=README.md id=XXXXXXXX gen=1 tp=README.md lk=1 added=- m=x d="$t/no-such-dir" \
+     bl="$t/no-such-dir" pub="$person" base=HEAD up=../ out=x y=b bash "$checks/scan.sh")
+}
 locales() { local l; for l in C C.UTF-8 $us; do LC_ALL=$l bash "$checks/scan.sh"; done; }
 read_only() { mkdir "$t/ro" && chmod 555 "$t/ro" || return; [ -w "$t/ro" ] && { echo "$t/ro stays writable for this user, so the case cannot make a read-only TMPDIR"; return 1; }; TMPDIR=$t/ro bash "$checks/scan.sh"; }
 g=$(command -v grep) gt=$(command -v git)
@@ -373,6 +378,11 @@ check "R8 an allowed address with bytes outside ASCII glued to it stays allowed;
 $id r8.txt: 1+t$ea${at}users.noreply.github.com
 $id r8.txt: c${at}sub$ea.example.com
 $id r8.txt: $lq$person$rq" scan
+fresh; echo "host $a10" > a.txt; mkdir -p apps/portfolio/src/kane; echo "$person" > apps/portfolio/src/kane/refs.ts; commit -m r11
+r11="$id a.txt: $a10
+$id apps/portfolio/src/kane/refs.ts: $person"
+check "R11 the caller's o=-n0 changes nothing" 1 "$r11" env o=-n0 bash "$checks/scan.sh"
+check "R11b every name the scan uses, exported by the caller with a value that would change a command, changes nothing" 1 "$r11" callers_names
 us=en_US.UTF-8 rt="C, C.UTF-8 and en_US.UTF-8"
 [ "$(printf '%s\n' "$ea" | LC_ALL=$us grep -c '^[[:alpha:]]$')" = 1 ] || us= rt="C and C.UTF-8 (no en_US.UTF-8 on this runner: not checked there)"
 fresh; printf 'a %s%s\n' "$tok" "$ea" > r7.txt; commit -m r7
