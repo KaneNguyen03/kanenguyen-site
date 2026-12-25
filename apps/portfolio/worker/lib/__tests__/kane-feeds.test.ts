@@ -1,0 +1,366 @@
+// @vitest-environment node
+/// <reference path="../../../ottabase/__tests__/node-sqlite.d.ts" />
+import { createD1Driver } from '@ottabase/db/drizzle-d1';
+import { autoInit } from '@ottabase/ottaorm';
+import { XMLParser, XMLValidator } from 'fast-xml-parser';
+import { readFileSync } from 'node:fs';
+import { beforeAll, describe, expect, it } from 'vitest';
+import workerHandler from '../../../cloudflare-worker';
+import { memoryKv, sqliteD1 } from '../../../ottabase/__tests__/sqlite-d1';
+import { getAllSchemas } from '../../../ottabase/db/schemas-helper';
+import { buildAppMigrations } from '../../../ottabase/migrations';
+import { packages } from '../../../ottabase/packages';
+import { invalidatePlatformStateCache, KV_PLATFORM_STATE_KEY } from '../../bootstrap';
+
+const SITE = 'https://kanenguyen.com';
+const D = Date.UTC(2026, 11, 1);
+const DAY = 86_400_000;
+const HOSTILE = 'Tom & "Jerry" <3> \u0000it\'s';
+const PAGES: Record<string, string> = {
+    '/': 'index.html',
+    '/about': 'about.html',
+    '/projects': 'projects.html',
+    '/experience': 'experience.html',
+    '/education': 'education.html',
+    '/contact': 'contact.html',
+    '/blog': 'blog.html',
+    '/blog-post': 'blog-post.html',
+    '/404': '404.html',
+};
+
+let env: CloudflareEnv;
+const parser = new XMLParser({
+    ignoreAttributes: false,
+    attributeNamePrefix: '',
+    isArray: (name) => ['url', 'xhtml:link', 'item'].includes(name),
+});
+
+const assets = {
+    fetch: async (input: Request | URL) => {
+        const file = PAGES[new URL(input instanceof Request ? input.url : input).pathname];
+        if (!file) return new Response(null, { status: 404 });
+        const html = readFileSync(`${import.meta.dirname}/../../../${file}`, 'utf8');
+        return new Response(html, { headers: { 'Content-Type': 'text/html; charset=utf-8' } });
+    },
+};
+
+const call = (path: string, accept = '*/*', origin = SITE, method = 'GET') =>
+    workerHandler.fetch!(
+        new Request(`${origin}${path}`, { method, headers: { Accept: accept } }),
+        env,
+        { waitUntil: () => undefined, passThroughOnException: () => undefined } as unknown as ExecutionContext,
+    );
+
+const insert = (table: string, row: Record<string, unknown>) =>
+    env.OBCF_D1.prepare(
+        `INSERT INTO ${table} (${Object.keys(row).join(', ')}) VALUES (${Object.keys(row).map(() => '?').join(', ')})`,
+    )
+        .bind(...Object.values(row))
+        .run();
+
+const post = (id: string, slug: string, title: string, day: number, extra: Record<string, unknown> = {}) =>
+    insert('posts', {
+        id,
+        slug,
+        title,
+        excerpt: `${title}, in short.`,
+        content: JSON.stringify({ blocks: [{ type: 'paragraph', data: { text: `BODY of ${id}` } }] }),
+        language: 'en',
+        content_type: 'blog',
+        status: 'published',
+        app_id: 'portfolio',
+        published_at: D + day * DAY,
+        is_protected: 0,
+        created_at: D,
+        updated_at: D,
+        ...extra,
+    });
+
+const translation = (
+    postId: string,
+    title: string,
+    day: number,
+    status = 'published',
+    extra: Record<string, unknown> = {},
+) =>
+    insert('post_translations', {
+        id: `${postId}-vi`,
+        post_id: postId,
+        language: 'vi',
+        slug: `${postId}-vi`,
+        title,
+        excerpt: `${title}, tóm tắt.`,
+        content: JSON.stringify({ blocks: [{ type: 'paragraph', data: { text: `BODY of ${postId}-vi` } }] }),
+        status,
+        app_id: 'portfolio',
+        published_at: D + day * DAY,
+        created_at: D,
+        updated_at: D,
+        ...extra,
+    });
+
+const SETTINGS = 'UPDATE ottablog_settings SET supported_languages = ?';
+const languages = (...codes: string[]) => JSON.stringify(codes.map((code) => ({ code, name: code })));
+const FILES = [
+    ['/sitemap.xml', 'application/xml; charset=utf-8'],
+    ['/rss.xml', 'application/rss+xml; charset=utf-8'],
+    ['/vi/rss.xml', 'application/rss+xml; charset=utf-8'],
+];
+
+async function read(path: string, type: string) {
+    const response = await call(path);
+    expect(response.status, path).toBe(200);
+    expect(response.headers.get('Content-Type'), path).toBe(type);
+    const text = await response.text();
+    expect(XMLValidator.validate(text), path).toBe(true);
+    return parser.parse(text);
+}
+
+const alternates = (links: { hreflang: string; href: string }[] = []) =>
+    Object.fromEntries(links.map(({ hreflang, href }) => [hreflang, href]));
+
+const pageHead = (html: string) => ({
+    lang: /<html lang="([^"]*)"/.exec(html)?.[1],
+    canonical: /<link rel="canonical" href="([^"]*)">/.exec(html)?.[1],
+    alternates: Object.fromEntries(
+        [...html.matchAll(/<link rel="alternate" hreflang="([^"]*)" href="([^"]*)">/g)].map(([, code, href]) => [
+            code,
+            href,
+        ]),
+    ),
+});
+
+async function world() {
+    const d1 = sqliteD1();
+    const kv = memoryKv();
+    await kv.put(KV_PLATFORM_STATE_KEY, 'READY');
+    invalidatePlatformStateCache();
+    env = { OBCF_D1: d1, OBCF_KV: kv, OBCF_ASSETS: assets, ENVIRONMENT: 'production' } as unknown as CloudflareEnv;
+    const result = await autoInit({
+        driver: createD1Driver(d1),
+        schema: getAllSchemas(),
+        customMigrations: buildAppMigrations(),
+        suppressIndexes: packages.suppressIndexes(),
+        verbose: false,
+    });
+    expect(result.details.errors).toEqual([]);
+    await insert('ottablog_settings', {
+        id: 'settings',
+        app_id: 'portfolio',
+        default_language: 'en',
+        supported_languages: languages('en', 'vi'),
+        fallback_to_default: 1,
+        created_at: D,
+        updated_at: D,
+    });
+}
+
+beforeAll(async () => {
+    await world();
+    await post('both', 'both', 'Both languages', 5);
+    await translation('both', 'Cả hai ngôn ngữ', 6);
+    await post('english', 'english', 'English only', 4);
+    await post('vi-draft', 'vi-draft', 'Vietnamese still a draft', 3);
+    await translation('vi-draft', 'Bản nháp', 3, 'draft');
+    await post('locked', 'locked', 'LOCKED post', 2, { is_protected: 1, password_hint: 'LOCKED hint' });
+    await translation('locked', 'LOCKED bài', 2);
+    await post('draft', 'draft', 'DRAFT post', 1, { status: 'draft', published_at: null });
+    await post('changelog', 'changelog', 'CHANGELOG entry', 1, { content_type: 'changelog' });
+    await post('viet', 'viet', 'Chỉ tiếng Việt', 1, { language: 'vi', excerpt: 'Chỉ tiếng Việt, tóm tắt.' });
+    await post('hostile', 'hostile', HOSTILE, 7);
+    await post('undated', 'viet-undated', 'Không ngày', 0, {
+        language: 'vi',
+        excerpt: 'Không ngày, tóm tắt.',
+        published_at: null,
+    });
+    await post('other-app', 'other-app', 'OTHERAPP post', 8, { app_id: 'otta-web' });
+    await translation('other-app', 'OTHERAPP bài', 8, 'published', { app_id: 'otta-web' });
+}, 60_000);
+
+describe('the sitemap', () => {
+    it('lists every public page and published post in each of its languages, and nothing else', async () => {
+        const { urlset } = await read('/sitemap.xml', 'application/xml; charset=utf-8');
+        expect(urlset.url.map(({ loc }: { loc: string }) => loc.slice(SITE.length)).sort()).toEqual(
+            [
+                ...['/', '/about', '/projects', '/experience', '/education', '/contact', '/blog', '/vi/blog'],
+                ...['/blog/both', '/vi/blog/both', '/blog/english', '/blog/vi-draft', '/vi/blog/viet', '/blog/hostile'],
+                '/vi/blog/viet-undated',
+            ].sort(),
+        );
+    });
+
+    it('has every alternate returned by its partner, with x-default on the English address', async () => {
+        const { urlset } = await read('/sitemap.xml', 'application/xml; charset=utf-8');
+        const byLoc = new Map(urlset.url.map((url: { loc: string }) => [url.loc, url]));
+        for (const url of urlset.url) {
+            const own = alternates(url['xhtml:link']);
+            for (const [code, href] of Object.entries(own)) {
+                if (code === 'x-default') continue;
+                expect(byLoc.has(href), `${url.loc} names ${href}`).toBe(true);
+                expect(alternates((byLoc.get(href) as typeof url)['xhtml:link']), `${href} names ${url.loc}`).toEqual(own);
+            }
+            if (own.en) expect(own['x-default'], url.loc).toBe(own.en);
+        }
+    });
+
+    it('agrees with each page: it answers 200 in the language it claims, with the same canonical and alternates', async () => {
+        const { urlset } = await read('/sitemap.xml', 'application/xml; charset=utf-8');
+        for (const url of urlset.url) {
+            const response = await call(url.loc.slice(SITE.length), 'text/html');
+            expect(response.status, url.loc).toBe(200);
+            const head = pageHead(await response.text());
+            const own = alternates(url['xhtml:link']);
+            expect(head.canonical, url.loc).toBe(url.loc);
+            expect(head.alternates, url.loc).toEqual(own);
+            const claimed = Object.keys(own).find((code) => code !== 'x-default' && own[code] === url.loc);
+            expect(head.lang, url.loc).toBe(claimed ?? 'en');
+        }
+    });
+});
+
+describe('the feeds', () => {
+    it.each([
+        ['/rss.xml', 'en', ['/blog/hostile', '/blog/both', '/blog/english', '/blog/vi-draft']],
+        ['/vi/rss.xml', 'vi', ['/vi/blog/both', '/vi/blog/viet', '/vi/blog/viet-undated']],
+    ])('%s lists the posts published in %s, newest first, undated last, each with its own address', async (path, language, links) => {
+        const { rss } = await read(path, 'application/rss+xml; charset=utf-8');
+        expect(rss.channel.language).toBe(language);
+        expect(rss.channel['atom:link'].href).toBe(`${SITE}${path}`);
+        expect(rss.channel.item.map(({ link }: { link: string }) => link)).toEqual(links.map((link) => SITE + link));
+        for (const item of rss.channel.item) {
+            expect(item.guid['#text']).toBe(item.link);
+            expect(item.description).toBe(`${item.title}, ${language === 'vi' ? 'tóm tắt' : 'in short'}.`);
+            const dated = item.link !== `${SITE}/vi/blog/viet-undated`;
+            if (dated) expect(new Date(item.pubDate).getTime()).toBeGreaterThan(D);
+            expect(Object.keys(item).sort()).toEqual(['description', 'guid', 'link', ...(dated ? ['pubDate'] : []), 'title']);
+        }
+    });
+
+    it("keeps a title's text, less what XML cannot hold, and no body", async () => {
+        const response = await call('/rss.xml');
+        const text = await response.text();
+        expect(parser.parse(text).rss.channel.item[0].title).toBe(HOSTILE.replace('\u0000', ''));
+        expect(text).not.toContain('BODY');
+        expect((await read('/vi/rss.xml', 'application/rss+xml; charset=utf-8')).rss.channel.item[0].title).toBe(
+            'Cả hai ngôn ngữ',
+        );
+    });
+});
+
+describe('every file', () => {
+    it('is sent with Cache-Control: public, max-age=3600 for GET and HEAD, and a failure is not', async () => {
+        for (const [path] of FILES) {
+            for (const method of ['GET', 'HEAD']) {
+                const response = await call(path, '*/*', SITE, method);
+                expect(response.status, `${method} ${path}`).toBe(200);
+                expect(response.headers.get('Cache-Control'), `${method} ${path}`).toBe('public, max-age=3600');
+            }
+        }
+        await env.OBCF_D1.exec('ALTER TABLE posts RENAME TO posts_off');
+        try {
+            for (const [path] of FILES) {
+                const response = await call(path);
+                expect(response.status, path).toBe(500);
+                expect(response.headers.get('Cache-Control'), path).toBe('no-store');
+            }
+        } finally {
+            await env.OBCF_D1.exec('ALTER TABLE posts_off RENAME TO posts');
+        }
+    });
+
+    it('names https://kanenguyen.com, whatever host the request came to', async () => {
+        for (const [path] of FILES) {
+            const text = await (await call(path, '*/*', 'https://preview.example.workers.dev')).text();
+            const origins = new Set(text.match(/https?:\/\/[^/"<]+/g));
+            for (const namespace of ['http://www.sitemaps.org', 'http://www.w3.org']) origins.delete(namespace);
+            expect([...origins], path).toEqual([SITE]);
+        }
+    });
+
+    it('lists no translation in a language the settings do not support', async () => {
+        await env.OBCF_D1.prepare(SETTINGS).bind(languages('en')).run();
+        try {
+            const { urlset } = await read('/sitemap.xml', 'application/xml; charset=utf-8');
+            const locs = urlset.url.map(({ loc }: { loc: string }) => loc.slice(SITE.length));
+            expect(locs).not.toContain('/vi/blog/both');
+            expect(locs).toContain('/vi/blog/viet');
+            const { rss } = await read('/vi/rss.xml', 'application/rss+xml; charset=utf-8');
+            expect(rss.channel.item.map(({ link }: { link: string }) => link.slice(SITE.length))).toEqual([
+                '/vi/blog/viet',
+                '/vi/blog/viet-undated',
+            ]);
+        } finally {
+            await env.OBCF_D1.prepare(SETTINGS).bind(languages('en', 'vi')).run();
+        }
+    });
+});
+
+describe('robots.txt', () => {
+    it("is the current site's, keeping crawlers out of /admin and pointing at the sitemap", () => {
+        expect(readFileSync(`${import.meta.dirname}/../../../public/robots.txt`, 'utf8')).toBe(
+            'User-agent: *\nAllow: /\n\nDisallow: /admin\nDisallow: /private\nDisallow: /api/\n\n' +
+                'Sitemap: https://kanenguyen.com/sitemap.xml\n',
+        );
+    });
+});
+
+describe('with more than 25 public posts', () => {
+    const cap = (i: number) => `cap-${String(i).padStart(2, '0')}`;
+    const links = (prefix: string, numbers: number[]) => numbers.map((i) => `${prefix}${cap(i)}`);
+    const odd = Array.from({ length: 13 }, (_, k) => 27 - 2 * k).filter((i) => i !== 5);
+
+    beforeAll(async () => {
+        await world();
+        for (let i = 1; i <= 27; i++) await post(cap(i), cap(i), `Capped ${i}`, i);
+        for (const i of odd) await translation(cap(i), `Giới hạn ${i}`, i + 0.5);
+        await translation(cap(5), 'Giới hạn 5, dịch sau', 28.5);
+        await translation(cap(2), 'Giới hạn 2', 2.5);
+        await translation(cap(1), 'Giới hạn 1, dịch hôm nay', 60);
+        await translation(cap(4), 'Plafonné 4, traduction française', 4.5, 'published', {
+            id: 'cap-04-fr',
+            slug: 'cap-04-fr',
+            language: 'fr',
+        });
+        await post('cap-undated', 'cap-undated', 'Capped undated', 0, { published_at: null });
+        await post('cap-locked', 'cap-locked', 'LOCKED capped', 40, { is_protected: 1 });
+        await post('cap-draft', 'cap-draft', 'DRAFT capped', 41, { status: 'draft' });
+        await post('cap-log', 'cap-log', 'CHANGELOG capped', 42, { content_type: 'changelog' });
+        for (const [id, day] of [['cap-locked', 50], ['cap-draft', 51], ['cap-log', 52]] as const) {
+            await translation(id, `NOT PUBLIC ${id}`, day);
+        }
+    }, 60_000);
+
+    const items = async (path: string) =>
+        (await read(path, 'application/rss+xml; charset=utf-8')).rss.channel.item.map(({ link }: { link: string }) =>
+            link.slice(SITE.length),
+        );
+
+    it('/rss.xml holds the 25 newest public posts in order, not the 26th; a protected post, a draft and a changelog entry take no place', async () => {
+        expect(await items('/rss.xml')).toEqual(links('/blog/', Array.from({ length: 25 }, (_, k) => 27 - k)));
+    });
+
+    it('/vi/rss.xml lists, of the 25 newest public posts, only those translated, by the translation date: fewer than 25, though older translated posts exist (chosen)', async () => {
+        expect(await items('/vi/rss.xml')).toEqual(links('/vi/blog/', [5, ...odd]));
+    });
+
+    it('a translation published today for a post older than the 25 newest is in no feed (chosen)', async () => {
+        expect(await items('/vi/rss.xml')).not.toContain(`/vi/blog/${cap(1)}`);
+        expect(await items('/rss.xml')).not.toContain(`/blog/${cap(1)}`);
+    });
+
+    it('a post among the 25 newest whose only translation is in a third language is in neither feed at that title', async () => {
+        expect(await items('/vi/rss.xml')).not.toContain(`/vi/blog/${cap(4)}`);
+        for (const path of ['/rss.xml', '/vi/rss.xml']) {
+            expect(await (await call(path)).text(), path).not.toContain('traduction française');
+        }
+    });
+
+    it('keeps every published post in each of its languages in the sitemap', async () => {
+        const { urlset } = await read('/sitemap.xml', 'application/xml; charset=utf-8');
+        const locs = urlset.url.map(({ loc }: { loc: string }) => loc.slice(SITE.length));
+        expect(locs.filter((loc: string) => loc.startsWith('/blog/')).length).toBe(28);
+        expect(locs.filter((loc: string) => loc.startsWith('/vi/blog/')).length).toBe(15);
+        expect(locs).toContain(`/vi/blog/${cap(1)}`);
+        expect(locs).toContain(`/vi/blog/${cap(2)}`);
+    });
+});
