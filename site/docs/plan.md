@@ -1377,8 +1377,9 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
     every-kind branch holds each kind with a non-ASCII letter, and with a byte that is not valid UTF-8, right before it
     and right after it. And every line the scan newly reports there is listed and classed, a finding or noise, with the
     rate of noise named. A scan that newly speaks on a branch with nothing wrong stops every pull request. Noise is a
-    newly reported line of a shape `main`'s scan reports nowhere; a line of a shape it reports elsewhere is a finding.
-    The clean branches are `main` and each open pull request's head at the review, named by commit, where `main`'s
+    newly reported line that holds no private detail: a match made of a binary's bytes that are not text, or a value of
+    a matched kind that is no one's detail, such as a hash that is no account id. A finding is a line that holds one.
+    The builder classes each new line and the reviewer checks each class. The clean branches are `main` and each open pull request's head at the review, named by commit, where `main`'s
     scan prints nothing but merge lines. One line of noise on a clean branch is too much; so is noise from more than 1
     in 100 of the binary files, counted in distinct binary blobs of the refs the sweep reads, with the count given: the
     rate at which a pull request that adds a binary file would meet it (coordinator). A reading that brings too much
