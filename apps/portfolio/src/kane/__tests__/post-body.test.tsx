@@ -69,11 +69,14 @@ describe("a post's diagram", () => {
         expect(img).toBeVisible();
     });
 
-    it('keeps any other image in the dark theme', () => {
-        localStorage.setItem('theme', 'dark');
-        const { container } = show([{ type: 'image', data: { image: '/og-image.jpg' } }]);
-        expect(container.querySelector('img')).toHaveAttribute('src', '/og-image.jpg');
-    });
+    it.each(['/og-image.jpg', '/blog/a-picture.light.svg', '/a.light.svg', '/blog/diagrams/a.light.svg'])(
+        'keeps %s, not a diagram, at its address in the dark theme',
+        (image) => {
+            localStorage.setItem('theme', 'dark');
+            const { container } = show([{ type: 'image', data: { image } }]);
+            expect(container.querySelector('img')).toHaveAttribute('src', image);
+        },
+    );
 });
 
 describe("a post's links", () => {

@@ -65,7 +65,7 @@ const Image: BlockRenderer<AdvancedImageData> = ({ data }) => {
     const { theme } = useTheme();
     const address = data?.image;
     if (!siteImage(address)) return null;
-    const image = theme === 'dark' ? address.replace(/\.light\.svg$/, '.dark.svg') : address;
+    const image = theme === 'dark' ? address.replace(/^(\/diagrams\/.+)\.light\.svg$/, '$1.dark.svg') : address;
     return (
         <Swapped image={image}>
             <AdvancedImageBlock data={{ ...data, image }} />
