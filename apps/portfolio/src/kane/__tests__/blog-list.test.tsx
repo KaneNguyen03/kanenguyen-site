@@ -184,6 +184,22 @@ describe("the blog list's pages", () => {
         await waitFor(() => expect(document.activeElement).toBe(screen.getByText('Post 51').closest('a')));
     });
 
+    const firstHidden = () =>
+        vi.mocked(fetch)
+            .mockResolvedValueOnce(page([post(1, lab), ...posts(2, 50)], 1, 2))
+            .mockResolvedValueOnce(page([...posts(51, 85), post(86, lab), post(87, lab)], 2, 2));
+
+    it('starts at once the first shown post of a load whose first post the tag hides', async () => {
+        firstHidden();
+        renderList();
+        const more = await screen.findByRole('button', { name: 'More posts' });
+        fireEvent.click(screen.getByRole('button', { name: '#lab' }));
+
+        fireEvent.click(more);
+        const added = (await screen.findByText('Post 86', { selector: 'h2' })).closest('li')!;
+        await waitFor(() => expect(Number(added.style.opacity)).toBeGreaterThan(0), { timeout: 1000 });
+    });
+
     it('shows each post once, keeps protected posts out, and offers the tags of every page loaded', async () => {
         vi.mocked(fetch)
             .mockResolvedValueOnce(page([...posts(1, 49), post(50, { tags: [{ name: 'first' }] })], 1, 2))
