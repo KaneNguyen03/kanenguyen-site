@@ -1378,10 +1378,14 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
     rate at which a pull request that adds a binary file would meet it (coordinator). A reading that brings too much
     noise is left out only after the coordinator has seen the count, and its blind spot then stays named in the rules.
   - One sweep, with the new scan, of every ref the remote shows a reader: `refs/heads/*`, `refs/tags/*` and
-    `refs/pull/*/head`, each commit they reach read as the scan reads a commit of a branch, since each blind spot may
-    have hidden something. Its result goes in the pull request as paths, commits and counts only, never a match's text.
-    If a match is not Kane's public contact email, the builder stops and tells the coordinator before anything is
-    posted.
+    `refs/pull/*/head`, since each blind spot may have hidden something. It reads the commits each ref adds to
+    upstream's (`^ff3bd080`), each as the scan reads a commit of a branch; upstream's own history holds matches the
+    sweep is not for. The lines expected there are named: the `merge commit, not allowed` line of each merge GitHub
+    made, the files of `Copied-from` commits, matches the template holds at the base commit, and Kane's public contact
+    email in his own pages. Its result goes in the pull request as commits and counts, and a path only when the path
+    itself holds no match; never a match's text. On any other match the builder posts nothing about it, tells the
+    coordinator by commit and kind, and does nothing to the history. What is then done is the coordinator's and Kane's:
+    removing something from public refs removes something of his and cannot be undone.
   - Each blind spot the entry closes leaves the rules' list of what the scan does not catch in the same pull request;
     each it cannot close stays there, named.
   - The tests' own limits that the reviews found:
