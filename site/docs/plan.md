@@ -1375,8 +1375,8 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
   - The rule 17 and 20 were built under holds, and gains a half: after the change the scan reports every line it
     reports today. It is shown on every case of `test.sh`, on the every-kind branch and on the whole history. The
     every-kind branch holds each kind with a non-ASCII letter, and with a byte that is not valid UTF-8, right before it
-    and right after it. And every line the scan newly reports there is listed and classed, a finding or noise, with the
-    rate of noise named. A scan that newly speaks on a branch with nothing wrong stops every pull request. Noise is a
+    and right after it. And every line the scan newly reports there is listed by commit and kind, and classed, a
+    finding or noise, with the rate of noise named. A scan that newly speaks on a branch with nothing wrong stops every pull request. Noise is a
     newly reported line that holds no private detail: a match made of a binary's bytes that are not text, or a value of
     a matched kind that is no one's detail, such as a hash that is no account id. A finding is a line that holds one.
     The builder classes each new line and the reviewer checks each class. The clean branches are `main` and each open pull request's head at the review, named by commit, where `main`'s
@@ -1417,8 +1417,9 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
   scratch branch with a line of every kind the scan matches, each also with a non-ASCII letter and with a byte that is
   not valid UTF-8 right before it and right after it, scanned with `main`'s `scan.sh` and the head's under `C`,
   `C.UTF-8` and `en_US.UTF-8` and under each git setting above; no line of `main`'s output is missing from the head's,
-  and each new line is listed and classed. The whole history: the same comparison, with the rate of noise. The sweep:
-  its command and its counts, in the comment. The signal cases, run by a caller that blocks SIGHUP and SIGTERM, fail at
+  and each new line is listed and classed. The whole history: the same comparison, posted as counts by kind and class,
+  each new line named by commit and kind only, never its text; a new line that is a finding goes to the coordinator as
+  the sweep says. The sweep: its command and its counts, in the comment. The signal cases, run by a caller that blocks SIGHUP and SIGTERM, fail at
   once and name the reason. `bash site/checks/scan.sh` on the branch prints nothing but a
   `merge commit, not allowed: <sha>` line for each merge GitHub's update made, which the [rules](rules.md#evidence) say
   how to read.
