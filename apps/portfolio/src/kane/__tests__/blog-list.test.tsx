@@ -200,6 +200,16 @@ describe("the blog list's pages", () => {
         await waitFor(() => expect(Number(added.style.opacity)).toBeGreaterThan(0), { timeout: 1000 });
     });
 
+    it('focuses the first shown post of a load whose first post the tag hides', async () => {
+        firstHidden();
+        renderList();
+        const more = await screen.findByRole('button', { name: 'More posts' });
+        fireEvent.click(screen.getByRole('button', { name: '#lab' }));
+
+        fireEvent.click(more);
+        await waitFor(() => expect(document.activeElement).toBe(screen.getByText('Post 86').closest('a')));
+    });
+
     it('shows each post once, keeps protected posts out, and offers the tags of every page loaded', async () => {
         vi.mocked(fetch)
             .mockResolvedValueOnce(page([...posts(1, 49), post(50, { tags: [{ name: 'first' }] })], 1, 2))
