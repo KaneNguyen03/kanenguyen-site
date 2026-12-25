@@ -218,6 +218,42 @@ describe('the sitemap', () => {
     });
 });
 
+describe('a post whose slug ends in a dot and digits', () => {
+    const ADDRESSES = ['/blog/qa-node-24.1', '/vi/blog/qa-node-24.1'];
+
+    beforeAll(async () => {
+        const shared = env;
+        await world();
+        await post('dotted', 'qa-node-24.1', 'Node 24.1 notes', 1);
+        await translation('dotted', 'Ghi chú Node 24.1', 1);
+        return () => {
+            env = shared;
+        };
+    }, 60_000);
+
+    it('is listed, and answers 200 at both its addresses, to a browser and to any other client', async () => {
+        const { urlset } = await read('/sitemap.xml', 'application/xml; charset=utf-8');
+        const locs = urlset.url.map(({ loc }: { loc: string }) => loc);
+        for (const path of ADDRESSES) {
+            expect(locs, path).toContain(SITE + path);
+            for (const accept of ['text/html', '*/*']) {
+                const response = await call(path, accept);
+                expect(response.status, `${path} ${accept}`).toBe(200);
+                expect(pageHead(await response.text()).canonical, `${path} ${accept}`).toBe(SITE + path);
+            }
+        }
+    });
+
+    it("answers Kane's 404 for a missing file under /blog/ or /vi/blog/", async () => {
+        const notFound = readFileSync(`${import.meta.dirname}/../../../404.html`, 'utf8');
+        for (const path of ['/blog/missing.png', '/vi/blog/missing.js', '/blog/qa-node-24.2']) {
+            const response = await call(path);
+            expect(response.status, path).toBe(404);
+            expect(await response.text(), path).toBe(notFound);
+        }
+    });
+});
+
 describe('the feeds', () => {
     it.each([
         ['/rss.xml', 'en', ['/blog/hostile', '/blog/both', '/blog/english', '/blog/vi-draft']],
