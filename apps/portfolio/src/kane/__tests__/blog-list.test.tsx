@@ -119,7 +119,7 @@ describe("the blog list's pages", () => {
 
     const answered = (body: string) => new Response(body, { status: 200, headers: { 'Content-Type': 'application/json' } });
 
-    it.each(['{}', 'null'])('counts a first page answered 200 with %s as failed, under the header', async (body) => {
+    it.each(['{}', 'null', '{"data":null}', '{"data":{}}'])('counts a first page answered 200 with %s as failed, under the header', async (body) => {
         vi.mocked(fetch).mockResolvedValueOnce(answered(body));
         renderList();
         expect(await screen.findByText('The posts could not be loaded. Please try again later.')).toBeInTheDocument();
@@ -127,7 +127,7 @@ describe("the blog list's pages", () => {
         expect(screen.queryByRole('button', { name: 'More posts' })).toBeNull();
     });
 
-    it.each(['{}', 'null'])('counts a next page answered 200 with %s as failed, and asks again on the next press', async (body) => {
+    it.each(['{}', 'null', '{"data":null}', '{"data":{}}'])('counts a next page answered 200 with %s as failed, and asks again on the next press', async (body) => {
         vi.mocked(fetch)
             .mockResolvedValueOnce(page(posts(1, 50), 1, 2))
             .mockResolvedValueOnce(answered(body))
