@@ -1149,9 +1149,11 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
   - Under another system's font (the font choice above), with the browser the live checks use and nothing installed
     for it. Measured: each `<text>` of the twelve files, its width as drawn (`getComputedTextLength()`) against the
     width of the box it sits in, the smallest `<rect>` that holds its anchor point, as the space left on each side.
-    Fonts: first the files' own lists as the browser resolves them, which in the builders' container
-    (`node:24-bookworm`, where #28's captures were taken; it has DejaVu Sans, DejaVu Sans Mono and DejaVu Serif only)
-    is DejaVu Sans Bold for a box's name and DejaVu Sans Mono for an arrow's label; then, in a scratch copy never
+    Fonts: first the files' own lists as the browser resolves them, which in the container where #28's captures were
+    taken (`node:24-bookworm`, with the fonts its builder installed) is Noto Sans Bold for a box's name and DejaVu Sans
+    Mono for an arrow's label: the pictures Kane saw (K28) were drawn with Noto Sans Bold
+    ([#28's first review](https://github.com/KaneNguyen03/kanenguyen-site/pull/28#pullrequestreview-6499230278), N7);
+    then, in a scratch copy never
     committed, every `<text>` set in turn to each other sans and monospace family `fc-list` shows on the machine. A
     wider font, which a machine with only its own cannot show, is stood in for by the margin: it passes when every
     label has at least 4 px of its box on each side under every font measured, which leaves a name 160 px long room
