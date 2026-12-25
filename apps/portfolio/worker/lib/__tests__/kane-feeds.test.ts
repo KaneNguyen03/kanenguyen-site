@@ -316,6 +316,11 @@ describe('with more than 25 public posts', () => {
         await translation(cap(5), 'Giới hạn 5, dịch sau', 28.5);
         await translation(cap(2), 'Giới hạn 2', 2.5);
         await translation(cap(1), 'Giới hạn 1, dịch hôm nay', 60);
+        await translation(cap(4), 'Plafonné 4, traduction française', 4.5, 'published', {
+            id: 'cap-04-fr',
+            slug: 'cap-04-fr',
+            language: 'fr',
+        });
         await post('cap-undated', 'cap-undated', 'Capped undated', 0, { published_at: null });
         await post('cap-locked', 'cap-locked', 'LOCKED capped', 40, { is_protected: 1 });
         await post('cap-draft', 'cap-draft', 'DRAFT capped', 41, { status: 'draft' });
@@ -341,6 +346,13 @@ describe('with more than 25 public posts', () => {
     it('a translation published today for a post older than the 25 newest is in no feed (chosen)', async () => {
         expect(await items('/vi/rss.xml')).not.toContain(`/vi/blog/${cap(1)}`);
         expect(await items('/rss.xml')).not.toContain(`/blog/${cap(1)}`);
+    });
+
+    it('a post among the 25 newest whose only translation is in a third language is in neither feed at that title', async () => {
+        expect(await items('/vi/rss.xml')).not.toContain(`/vi/blog/${cap(4)}`);
+        for (const path of ['/rss.xml', '/vi/rss.xml']) {
+            expect(await (await call(path)).text(), path).not.toContain('traduction française');
+        }
     });
 
     it('keeps every published post in each of its languages in the sitemap', async () => {
