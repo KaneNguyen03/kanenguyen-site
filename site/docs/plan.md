@@ -1258,6 +1258,19 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
     has an inline opacity of 1: it catches a list that replaces its posts only while the leaving posts' opacity
     changes (R1), and any other list item in what the tests render makes it fail on a correct page (R2). It waits
     instead until the list's own items stop changing in number, read inside the list only.
+
+  And three Notes of [#28's first review](https://github.com/KaneNguyen03/kanenguyen-site/pull/28#pullrequestreview-6499230278),
+  which built 8c, each at `main` `6ddfd09f`, under `apps/portfolio/src/kane/`:
+  - The first switch to dark shows the dark picture of a diagram at once. Today the light picture stays on the dark page
+    until the dark file arrives, its `currentSrc` empty meanwhile: one or two frames unthrottled, and 2 s with the dark
+    file held 2 s (`components/PostBody.tsx:42-48`; N2). First paint in either theme is right, and fetches only that
+    theme's file. The fix changes neither picture nor its size.
+  - The dark swap applies to a diagram's address only, under `/diagrams/`. Today it applies to any address ending
+    `.light.svg` (`components/PostBody.tsx:46`), so a later image so named without a dark twin would break in the dark
+    theme (N9). Nothing on the site is so named.
+  - A test fails when the 437 px rule is widened to every image of a post, or when the checklist rule is removed
+    (`post-body.css:237-241` and `:116-119`). Today both changes leave every test green; only the live checks see them
+    (N10).
 - **Depends on:** 8c. **Runs beside:** 8d, 20.
 - **May touch:** `apps/portfolio/src/kane/**`.
 - **Must not change:** `apps/portfolio/src/kane/assets/**` (13's), `apps/portfolio/*.html`,
@@ -1273,14 +1286,20 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
     delay;
   - the focus: a tag changed while a load is under way, and focus lands on the first post that load added;
   - the helper: the replacing change together with an exit that keeps opacity at 1 (R1's probe) fails the paging
-    test; a plain `<li>` added to the document (R2's probe) leaves both tests that call the helper passing.
+    test; a plain `<li>` added to the document (R2's probe) leaves both tests that call the helper passing;
+  - the first switch to dark: with the dark file held 2 s, the light picture is not shown on the dark page;
+  - the swap: an image at an address ending `.light.svg` outside `/diagrams/` keeps its address in the dark theme;
+  - the two rules: the 437 px rule applied to every image of a post fails a test, and so does the checklist rule
+    removed.
 
   Live, as 16's verification runs: the mark on both lists, in a browser, and each case above.
 - **Leaves:** a load that never ends (N2). It leaves the button "Loading posts…" and `aria-disabled` until the page is
   opened again (`pages/BlogPage.tsx:58`: the request has no time limit and no abort). A Worker request ends in practice,
   so only a stalled network meets it. What would close it: a time limit on the load, which turns into the failed state
-  so that the reader can try again. It is a named limit here, not this entry's work.
-- **Size:** about 100 (estimate: a few lines for each fix, and their tests).
+  so that the reader can try again. It is a named limit here, not this entry's work. Two more Notes of #28's first
+  review need the converter and its import file, in `apps/portfolio/db/`, outside this entry's paths: a post's tags in
+  its own order (N5), and a text alternative that runs a part's name into its sentence (N4). Entry 22 takes both.
+- **Size:** about 150 (estimate: a few lines for each fix, and their tests).
 
 ### 8d. `feat(blog): sitemap, feeds and robots at the root`
 
