@@ -24,6 +24,14 @@ const PostBody = lazy(() => import("../components/PostBody"));
 
 const slug = decodeSlug(blogAddress?.segment ?? "") ?? "";
 
+type Post = BlogPost & { meta?: { tagOrder?: unknown } | null };
+
+const tagsInOrder = ({ tags = [], meta }: Post) => {
+	const order: unknown[] = Array.isArray(meta?.tagOrder) ? meta.tagOrder : [];
+	const rank = (name: string) => (order.includes(name) ? order.indexOf(name) : order.length);
+	return [...tags].sort((a, b) => rank(a.name) - rank(b.name));
+};
+
 class BodyBoundary extends Component<{ message: string; children: ReactNode }, { failed: boolean }> {
 	state = { failed: false };
 
@@ -62,7 +70,7 @@ const NotFoundState = ({ failed = false }: { failed?: boolean }) => {
 };
 
 const BlogPostPage = () => {
-	const answer = useBlogApi<BlogPost>(`/api/blog/posts/by-slug/${encodeURIComponent(slug)}?lang=${blogLanguage}`);
+	const answer = useBlogApi<Post>(`/api/blog/posts/by-slug/${encodeURIComponent(slug)}?lang=${blogLanguage}`);
 	const post = answer && answer !== "failed" ? answer : null;
 	const { t, language } = useTranslation();
 	useLanguageAddress((language) =>
@@ -99,7 +107,7 @@ const BlogPostPage = () => {
 						{post.tags?.length ? (
 							<>
 								<span className="kane-post-sep text-faint">/</span>
-								{post.tags.map((tag) => `#${tag.name}`).join("  ")}
+								{tagsInOrder(post).map((tag) => `#${tag.name}`).join("  ")}
 							</>
 						) : null}
 					</p>

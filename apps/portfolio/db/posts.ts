@@ -40,7 +40,7 @@ export function postBlocks(post: BlogPost, headings: Headings, language: Languag
                   type: 'image',
                   data: {
                       image: `/diagrams/${post.slug}.${language}.light.svg`,
-                      alt: [architecture.summary, ...architecture.components.flatMap((c) => [c.name, c.description])].join(' '),
+                      alt: [architecture.summary, ...architecture.components.map((c) => `${c.name}. ${c.description}`)].join(' '),
                   },
               }
             : list(
@@ -93,7 +93,7 @@ export function postsSql(posts: Record<Language, BlogPost[]>, headings: Record<L
                 content: content(post, 'en'),
                 content_type: 'blog',
                 status: 'published',
-                meta: JSON.stringify({ byline: BYLINE }),
+                meta: JSON.stringify({ byline: BYLINE, tagOrder: post.tags }),
                 author_id: null,
                 organization_id: null,
                 user_id: null,
