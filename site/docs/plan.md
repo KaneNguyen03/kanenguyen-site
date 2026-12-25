@@ -1855,8 +1855,12 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
   - **The framework's shell is not indexed.** At `/admin` and `/login` it is titled "Ottabase Template App" and carries
     no robots tag (`apps/portfolio/app.html:16`; the review's S2). Its first HTML's title is `Kha (Kane) Nguyen`, the
     name the title of `apps/portfolio/index.html:8` starts with, character for character, and nothing else, so no new
-    words go out under his name; and it says `noindex`. `robots.txt` is not changed for `/login`: C12 takes the file
-    from the current site.
+    words go out under his name; and it says `noindex`. That `noindex` reaches every route the Worker gives the shell,
+    not only `/admin` and `/login`: the 70 routes `apps/portfolio/worker/lib/app-routes.json` lists, `/legal/$`,
+    `/changelog`, `/profile` and `/studio` among them, but for `/`, `/blog` and `/blog/$slug`, which Kane's pages answer
+    first, and the six addresses 8d gives his 404
+    ([#33's review](https://github.com/KaneNguyen03/kanenguyen-site/pull/33#pullrequestreview-6503532653), N4).
+    `robots.txt` is not changed for `/login`: C12 takes the file from the current site.
   - **The feeds are linked.** No page links to them (N6). The four blog addresses, `/blog`, `/vi/blog`, `/blog/<slug>`
     and `/vi/blog/<slug>`, carry in their first HTML a `<link rel="alternate" type="application/rss+xml">` to the feed
     of their language: `/blog` from `apps/portfolio/blog.html`, which the static assets serve before the Worker runs
