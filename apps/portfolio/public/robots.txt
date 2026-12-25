@@ -1,7 +1,7 @@
 User-agent: *
 Allow: /
 
-Disallow: /admin/
+Disallow: /admin
 Disallow: /private
 Disallow: /api/
 
