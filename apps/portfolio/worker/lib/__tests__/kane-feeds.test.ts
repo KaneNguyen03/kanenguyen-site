@@ -198,6 +198,13 @@ describe("a post's own switch, whatever its translation's seoMeta says", () => {
         const shared = env;
         await world();
         const editorSwitch = JSON.stringify({ noIndex: true, ogType: 'article', twitterCard: 'summary_large_image' });
+        await post('vi-on-empty', 'vi-on-empty', 'Bật, bài tiếng Việt', 4, { language: 'vi', seo_meta: editorSwitch });
+        await translation('vi-on-empty', 'Switch on, Vietnamese post, translation {}', 4, 'published', {
+            id: 'vi-on-empty-en',
+            slug: 'vi-on-empty-en',
+            language: 'en',
+            seo_meta: '{}',
+        });
         await post('on-empty', 'on-empty', 'Switch on, translation {}', 3, { seo_meta: editorSwitch });
         await translation('on-empty', 'Bật, bản dịch {}', 3, 'published', { seo_meta: '{}' });
         await post('on-title', 'on-title', 'Switch on, translation title', 2, { seo_meta: editorSwitch });
@@ -215,7 +222,7 @@ describe("a post's own switch, whatever its translation's seoMeta says", () => {
 
     it('says noindex on both pages of a post whose switch is on, and the sitemap names neither', async () => {
         const locs = await named();
-        for (const path of [...pages('on-empty'), ...pages('on-title')]) {
+        for (const path of [...pages('on-empty'), ...pages('on-title'), ...pages('vi-on-empty')]) {
             expect(await robots(path), path).toBe('noindex');
             expect(locs, path).not.toContain(SITE + path);
         }
@@ -238,7 +245,7 @@ describe("a post's own switch, whatever its translation's seoMeta says", () => {
             expect(
                 rss.channel.item.map(({ link }: { link: string }) => link),
                 path,
-            ).toEqual(['on-empty', 'on-title', 'off-tr-on'].map((slug) => SITE + prefix + slug));
+            ).toEqual(['vi-on-empty', 'on-empty', 'on-title', 'off-tr-on'].map((slug) => SITE + prefix + slug));
         }
     });
 });
