@@ -1989,6 +1989,13 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
     not needed ([#22's review](https://github.com/KaneNguyen03/kanenguyen-site/pull/22#pullrequestreview-6482628068),
     N4).
   - Create no password-protected post (C27).
+  - The posts' import, 8c's `apps/portfolio/db/generated/posts.sql`, runs once, into a fresh database: a second import
+    fails, exits 1, and leaves the rows and the settings as they were
+    ([#28's first review](https://github.com/KaneNguyen03/kanenguyen-site/pull/28#pullrequestreview-6499230278), N6).
+  - A rollback of the Worker to a build before 8c, once the posts are imported, leaves the three posts with a diagram
+    holding image blocks the old renderer skips, so each loses both its diagram and its text alternative: the runbook
+    pairs the database's rollback with the deploy's
+    ([#28's re-review](https://github.com/KaneNguyen03/kanenguyen-site/pull/28#pullrequestreview-6499989340), N15).
 - **Depends on:** 10c, and 5's result. **Runs beside:** 13, which must be merged before the first production deploy;
   19 and 20.
 - **Waits for Kane:** cannot merge before O5 (who deploys), O7 (when the old hosting goes) and O15 (upstream's
