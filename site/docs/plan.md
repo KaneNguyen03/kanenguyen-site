@@ -1849,7 +1849,8 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
     `seoMeta.noIndex` (`AdminBlogEditorPage.tsx:730`, `:1739`), and today the switch has no effect: the post's first
     HTML says `index, follow` (`apps/portfolio/worker/lib/blog-seo-inject.ts:57`), and the sitemap lists the post (N4,
     there since 8b). With the switch on, the post's page says `noindex` in its first HTML, in each language, and the
-    sitemap and both feeds leave the post out. In the browser the page keeps its first HTML's robots tag (`KeepHead`,
+    sitemap leaves the post out. That is what the label says, and no more: a feed is not a search engine, so the feeds
+    keep the post. In the browser the page keeps its first HTML's robots tag (`KeepHead`,
     `apps/portfolio/src/kane/lib/blog.ts:57-74`), so no file in 18's paths changes for it.
   - **The framework's shell is not indexed.** At `/admin` and `/login` it is titled "Ottabase Template App" and carries
     no robots tag (`apps/portfolio/app.html:16`; the review's S2). Its first HTML names the site, in words Kane's pages
@@ -1885,8 +1886,8 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
     `/blog/` still answers 404;
   - the languages: with the settings cut to `en`, the languages the sitemap names for a Vietnamese post with an English
     translation equal its page's alternates, and each answers 200;
-  - the switch: with it on, the post's first HTML says `noindex` in each language, and neither feed nor the sitemap
-    lists the post; with it off, all is as before;
+  - the switch: with it on, the post's first HTML says `noindex` in each language, and the sitemap does not list the
+    post; with it off, all is as before;
   - the shell: the first HTML of `/admin` and `/login` holds the site's name as its title and
     `<meta name="robots" content="noindex">`;
   - the feeds: each of the four blog addresses holds one `<link rel="alternate" type="application/rss+xml">`, to the
