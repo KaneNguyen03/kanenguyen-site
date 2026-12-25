@@ -40,8 +40,11 @@ from_sub() { (cd sub && bash "$checks/scan.sh"); }
 reread() { rm -f "$t/once"; PATH=$t/bb:$t/reread:$PATH bash "$checks/scan.sh"; }
 coloured() { GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=color.$1 GIT_CONFIG_VALUE_0=always bash "$checks/scan.sh"; }
 killed() {
-  local p l
+  local p l m
   case $(trap -p "$1") in "trap -- '' "*) echo "SIG$1 is ignored in this shell, so the case cannot stop the scan with it"; return 1 ;; esac
+  m=$(sed -n 's/^SigBlk:[[:space:]]*//p' /proc/self/status)
+  [ -n "$m" ] || { echo "no SigBlk in /proc/self/status, so the case cannot tell whether SIG$1 is blocked"; return 1; }
+  (( 0x$m >> ($(kill -l "$1") - 1) & 1 )) && { echo "SIG$1 is blocked in this shell, so the case cannot stop the scan with it"; return 1; }
   rm -rf "$t/held" "$t/tmp" && mkdir "$t/tmp" || return
   HOLD=$2 TMPDIR=$t/tmp PATH=$t/hold:$PATH SITE_SRC=$t/site-src bash "$checks/scan.sh" > /dev/null 2> "$t/tree" & p=$!
   exec 5< "$t/tree"
@@ -58,15 +61,17 @@ callers() {
     GIT_CONFIG_VALUE_0=Copied-from GIT_CONFIG_PARAMETERS="'diff.relative=true' 'i18n.logOutputEncoding=UTF-16' 'trailer.cf.key=Copied-from'" bash "$checks/scan.sh")
 }
 locales() { local l; for l in C C.UTF-8 $us; do LC_ALL=$l bash "$checks/scan.sh"; done; }
+read_only() { mkdir "$t/ro" && chmod 555 "$t/ro" || return; [ -w "$t/ro" ] && { echo "$t/ro stays writable for this user, so the case cannot make a read-only TMPDIR"; return 1; }; TMPDIR=$t/ro bash "$checks/scan.sh"; }
 g=$(command -v grep) gt=$(command -v git)
-mkdir "$t/fail" "$t/die" "$t/bb" "$t/git" "$t/reread" "$t/hold" && mkfifo "$t/go" "$t/tree"
+mkdir "$t/fail" "$t/die" "$t/bb" "$t/git" "$t/reread" "$t/hold" "$t/nomk" && mkfifo "$t/go" "$t/tree"
+printf '#!/bin/sh\nexit 127\n' > "$t/nomk/mktemp"
 printf '#!/bin/sh\n[ "$1" = -avxFf ] && { cat "$2" - > /dev/null; exit 2; }\nexec %s "$@"\n' "$g" > "$t/fail/grep"
 printf '#!/bin/sh\n[ "$1" = -avxFf ] && exit 2\nexec %s "$@"\n' "$g" > "$t/die/grep"
 printf '#!/bin/sh\n[ "$1" = -avxFf ] || exec %s "$@"\np=$(cat "$2")\n[ -n "$p" ] || exit 1\nexec %s -avxF -e "$p"\n' "$g" "$g" > "$t/bb/grep"
 printf '#!/bin/sh\n[ "$1" = "$STEP" ] && exit 128\nexec %s "$@"\n' "$gt" > "$t/git/git"
 printf '#!/bin/sh\ncase "$1 $2" in "show "*:pnpm-lock.yaml) [ -e %s/once ] && exit 128; : > %s/once ;; esac\nexec %s "$@"\n' "$t" "$t" "$gt" > "$t/reread/git"
 printf '#!/bin/sh\ncase "$1 $2" in $HOLD) [ -e %s/held ] || { : > %s/held; echo held > %s/tree; read x < %s/go; } ;; esac\nexec %s "$@"\n' "$t" "$t" "$t" "$t" "$gt" > "$t/hold/git"
-chmod +x "$t/fail/grep" "$t/die/grep" "$t/bb/grep" "$t/git/git" "$t/reread/git" "$t/hold/git"
+chmod +x "$t/fail/grep" "$t/die/grep" "$t/bb/grep" "$t/git/git" "$t/reread/git" "$t/hold/git" "$t/nomk/mktemp"
 
 git init -q -b main "$t/src" && cd "$t/src" || exit 2
 mkdir -p "lib/sub dir"
@@ -300,6 +305,8 @@ check "N5 SIGTERM to the scan's shell alone while it reads: no temporary file le
 check "N5b SIGHUP to the scan's shell alone while it reads: no temporary file left" 0 "" killed HUP 'show *:pnpm-lock.yaml'
 check "N5c SIGTERM to the scan's shell before it reads: no temporary file left" 0 "" killed TERM '-C *'
 check "N6 scan without a writable TMPDIR" 2 '*' env TMPDIR="$t/no-such-dir" bash "$checks/scan.sh"
+check "N6b scan with a read-only TMPDIR" 2 '*' read_only
+check "N6c scan without mktemp (a stand-in that exits 127, as for a missing command)" 2 '*' env PATH="$t/nomk:$PATH" bash "$checks/scan.sh"
 h=0123456789abcdef fd=fd12 fe=fe80 v=var F1=FD12 F2=fE80 F3=Fc00 ea=$(printf '\303\251') oe=$(printf '\303\266') ac=$(printf '\314\201') sq=$(printf '\302\262')
 hex=$h$h
 fresh; printf 'a \377%s\nb \351%s\nc %s\351\nd \351%s:3456::1\ne \351%s::1\nf caf%s%s\ng caf%s%s\nh \377%sx%s\n' \
@@ -359,6 +366,13 @@ $id r6.txt: someone${at}c${oe}rp-mail.dev
 $id r6.txt: someone${at}co${ac}rp-mail.dev
 $id r6.txt: someone$sq${at}corp-mail.dev
 $id r6.txt: someone${at}corp-mail.d${ea}v" scan
+lq=$(printf '\342\200\234') rq=$(printf '\342\200\235') dash=$(printf '\342\200\224')
+fresh; printf '%s\n' "${lq}1+t${at}users.noreply.github.com$rq" "${dash}noreply${at}anthropic.com$ea" "${ea}c${at}example.com$dash" \
+  "1+t$ea${at}users.noreply.github.com" "c${at}sub$ea.example.com" "$lq$person$rq" > r8.txt; commit -m r8
+check "R8 an allowed address with bytes outside ASCII glued to it stays allowed; inside it, or glued to another, it is reported whole" 1 "$id r8.txt: $person
+$id r8.txt: 1+t$ea${at}users.noreply.github.com
+$id r8.txt: c${at}sub$ea.example.com
+$id r8.txt: $lq$person$rq" scan
 us=en_US.UTF-8 rt="C, C.UTF-8 and en_US.UTF-8"
 [ "$(printf '%s\n' "$ea" | LC_ALL=$us grep -c '^[[:alpha:]]$')" = 1 ] || us= rt="C and C.UTF-8 (no en_US.UTF-8 on this runner: not checked there)"
 fresh; printf 'a %s%s\n' "$tok" "$ea" > r7.txt; commit -m r7
