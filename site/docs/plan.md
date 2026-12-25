@@ -1370,11 +1370,13 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
     reports today. It is shown on every case of `test.sh`, on the every-kind branch and on the whole history. The
     every-kind branch holds each kind with a non-ASCII letter, and with a byte that is not valid UTF-8, right before it
     and right after it. And every line the scan newly reports there is listed and classed, a finding or noise, with the
-    rate of noise named. A scan that newly
-    speaks on a branch with nothing wrong stops every pull request. So one line of noise newly reported on a branch
-    that `main`'s scan passes, such as each open pull request's, is too much; so is noise from more than 1 in 100 of
-    the binary files in the history, the rate at which a pull request that adds a binary file would meet it. Then the
-    reading that brings the noise is left out, and its blind spot stays named in the rules.
+    rate of noise named. A scan that newly speaks on a branch with nothing wrong stops every pull request. Noise is a
+    newly reported line of a shape `main`'s scan reports nowhere; a line of a shape it reports elsewhere is a finding.
+    The clean branches are `main` and each open pull request's head at the review, named by commit, where `main`'s
+    scan prints nothing but merge lines. One line of noise on a clean branch is too much; so is noise from more than 1
+    in 100 of the binary files, counted in distinct binary blobs of the refs the sweep reads, with the count given: the
+    rate at which a pull request that adds a binary file would meet it (coordinator). A reading that brings too much
+    noise is left out only after the coordinator has seen the count, and its blind spot then stays named in the rules.
   - One sweep, with the new scan, of every ref the remote shows a reader: `refs/heads/*`, `refs/tags/*` and
     `refs/pull/*/head`, each commit they reach read as the scan reads a commit of a branch, since each blind spot may
     have hidden something. Its result goes in the pull request as paths, commits and counts only, never a match's text.
