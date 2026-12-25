@@ -1,6 +1,6 @@
 import type { Block } from '@ottabase/ottarenderer';
-import { fireEvent, render, screen } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { act, fireEvent, render, screen } from '@testing-library/react';
+import { describe, expect, it, vi } from 'vitest';
 import PostBody from '../components/PostBody';
 import { ThemeProvider, useTheme } from '../contexts/ThemeContext';
 
@@ -67,6 +67,35 @@ describe("a post's diagram", () => {
         expect(img).not.toBeVisible();
         fireEvent.load(img);
         expect(img).toBeVisible();
+    });
+
+    it('shows the waiting picture again after 3 s with neither load nor error, at once on load, and leaves no timer', () => {
+        vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+        try {
+            localStorage.setItem('theme', 'light');
+            const { container } = show([{ type: 'image', data: { image: '/diagrams/a-post.en.light.svg' } }]);
+            const img = container.querySelector('img')!;
+            const theme = screen.getByRole('button', { name: 'theme' });
+            fireEvent.click(theme);
+            act(() => vi.advanceTimersByTime(2999));
+            expect(img).not.toBeVisible();
+            act(() => vi.advanceTimersByTime(1));
+            expect(img).toBeVisible();
+            expect(img).toHaveAttribute('src', '/diagrams/a-post.en.dark.svg');
+
+            for (let i = 0; i < 5; i++) {
+                fireEvent.click(theme);
+                act(() => vi.advanceTimersByTime(500));
+            }
+            expect(img).toHaveAttribute('src', '/diagrams/a-post.en.light.svg');
+            expect(img).not.toBeVisible();
+            expect(vi.getTimerCount()).toBe(1);
+            fireEvent.load(img);
+            expect(img).toBeVisible();
+            expect(vi.getTimerCount()).toBe(0);
+        } finally {
+            vi.useRealTimers();
+        }
     });
 
     it('shows the picture again when the other file fails to load', () => {
