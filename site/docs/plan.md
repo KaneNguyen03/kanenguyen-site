@@ -2124,7 +2124,9 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
     ([#32's review](https://github.com/KaneNguyen03/kanenguyen-site/pull/32#pullrequestreview-6502583932), N5).
   - 8d's sitemap reads every published post on each request. The Worker's own cache, the Cache API, which works on the
     custom domain only and not on the `workers.dev` address, is the place to bound that
-    ([#32's review](https://github.com/KaneNguyen03/kanenguyen-site/pull/32#pullrequestreview-6502583932), S1).
+    ([#32's review](https://github.com/KaneNguyen03/kanenguyen-site/pull/32#pullrequestreview-6502583932), S1). It is
+    a named limit: no entry may yet change the Worker for it, and this one may not touch `apps/portfolio/worker/**`
+    ([#33's review](https://github.com/KaneNguyen03/kanenguyen-site/pull/33#pullrequestreview-6503532653), N8).
   - The dependency audit (`pnpm audit --prod`): 143 advisories in the workspace, 13 low, 72 moderate, 52 high and 6
     critical, the same before and after the first update. The six critical are not in what the site ships: four, in
     `next`, are in an upstream app the site does not build (`apps/otta-landing`); two, in `seroval`, are tree-shaken
