@@ -1365,10 +1365,10 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
   - The rule 17 and 20 were built under holds, and gains a half: after the change the scan reports every line it
     reports today, on every case of `site/checks/test.sh` and on the repository's whole history; and every line it
     newly reports there is listed and classed, a finding or noise, with the rate of noise named. A scan that newly
-    speaks on a branch with nothing wrong stops every pull request. So a new line on a branch that `main`'s scan
-    passes, such as each open pull request's, is too much; so is noise from more than 1 in 100 of the binary files in
-    the history, the rate at which a pull request that adds a binary file would meet it. Then the reading that brings
-    the noise is left out, and its blind spot stays named in the rules.
+    speaks on a branch with nothing wrong stops every pull request. So one line of noise newly reported on a branch
+    that `main`'s scan passes, such as each open pull request's, is too much; so is noise from more than 1 in 100 of
+    the binary files in the history, the rate at which a pull request that adds a binary file would meet it. Then the
+    reading that brings the noise is left out, and its blind spot stays named in the rules.
   - One sweep, with the new scan, of every ref the remote shows a reader: `refs/heads/*`, `refs/tags/*` and
     `refs/pull/*/head`, each commit they reach read as the scan reads a commit of a branch, since each blind spot may
     have hidden something. Its result goes in the pull request as paths, commits and counts only, never a match's text.
