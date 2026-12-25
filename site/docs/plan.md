@@ -1892,8 +1892,8 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
     `/blog/` still answers 404;
   - the languages: with the settings cut to `en`, the languages the sitemap names for a Vietnamese post with an English
     translation equal its page's alternates, and each answers 200;
-  - the switch: with it on, the post's first HTML says `noindex` in each language, and the sitemap does not list the
-    post; with it off, all is as before;
+  - the switch: with it on, the post's first HTML says `noindex` in each language, the sitemap does not list the post,
+    and both feeds still do; with it off, all is as before;
   - the shell: the first HTML of `/admin` and `/login` holds `<meta name="robots" content="noindex">`, and its title
     equals, character for character, the name the title of `apps/portfolio/index.html` starts with, `Kha (Kane) Nguyen`;
   - the feeds: each of the four blog addresses holds one `<link rel="alternate" type="application/rss+xml">`, to the
