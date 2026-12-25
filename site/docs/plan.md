@@ -125,7 +125,8 @@ production before 13 is merged. The site goes live in 11; the writer's scheduled
     four named files, none of them a picture, and `apps/portfolio/src/kane/assets/**` is under its "Must not change".
     Its paths are disjoint from those of 9a to 11 and of 20, so it runs beside them too.
   - 20, the scan's remaining weak points: a `docs(plan)` pull request that changes `site/checks/scan.sh`, as 17 was.
-    Its paths are no other entry's, so it runs beside each entry from 8c to 11.
+    Its paths are no other entry's but 21's, which comes after it, so it runs beside 8c, 18, 8d, 13, 19 and each of 9a
+    to 11.
 - **21, 22a and 22b are new**, from the reviews of [#31](https://github.com/KaneNguyen03/kanenguyen-site/pull/31),
   which built 20, of [#32](https://github.com/KaneNguyen03/kanenguyen-site/pull/32), which built 8d, and of
   [#28](https://github.com/KaneNguyen03/kanenguyen-site/pull/28), which built 8c. They take the next free numbers, as
