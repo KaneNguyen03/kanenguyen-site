@@ -251,15 +251,16 @@ It reads the path of every file a commit adds or replaces as well as its content
 whatever it starts with. The one path it does not read is that of a file a `Generated-by` commit adds or replaces under
 `apps/portfolio/` when the template has the same path under `apps/otta-web/` at the base commit: the scaffold keeps the
 template's home page folder, `src/pages/home`. A merge commit is reported, not read: a branch may hold only those
-GitHub's update makes, and the reviewer checks each instead, its author, committer and message included
-([a branch behind `main`](#a-branch-behind-main)). Its line,
-`merge commit, not allowed: <sha>`, still makes the exit status 1; for GitHub's merge it is not a finding to remove,
-and every other line still is. A commit with a `Copied-from` trailer is not read, because the copy check proves its
-files are their public sources: so the reviewer runs the copy check on every such commit. Binary files are read with
-`strings`, as 8-bit text and as UTF-16 and UTF-32 text in both byte orders, from five characters on, in every commit
-of the branch, because a blob a later commit fixes is still pushed with the earlier one. A finding is removed from
-every unpushed commit that holds it, by rewriting that unpushed history, before the first push. Commits on a public
-branch are public for good: once pushed, the coordinator is told at once.
+GitHub's update makes, and the reviewer checks each instead, its author, committer and message included ([a branch
+behind `main`](#a-branch-behind-main)). Its line, `merge commit, not allowed: <sha>`, still makes the exit status 1; for
+GitHub's merge it is not a finding to remove, and every other line still is. A commit with a `Copied-from` trailer is
+not read, because the copy check proves its files are their public sources: so the reviewer runs the copy check on every
+such commit. Binary files are read with `strings`, as ASCII text and as UTF-16 and UTF-32 text in both byte orders, from
+five characters on, in every commit of the branch, because a blob a later commit fixes is still pushed with the earlier
+one. Read so, a UTF-16LE file that begins with a byte-order mark also gives its first string without its first
+character, so an allowed address at its start can be reported cut short, though the file holds no detail. A finding is
+removed from every unpushed commit that holds it, by rewriting that unpushed history, before the first push. Commits on
+a public branch are public for good: once pushed, the coordinator is told at once.
 
 What the scan does not catch, so the builder and the reviewer still read what they publish:
 
@@ -274,8 +275,11 @@ What the scan does not catch, so the builder and the reviewer still read what th
   `apps/portfolio/db/init.sql` each time it is made again with another `--at`;
 - in a file read with `strings` (a binary file, or one that the work tree's `.gitattributes`, the repository's
   `.git/info/attributes` or its `core.bigFileThreshold` marks as binary): an email address with a character beyond ASCII
-  in it, missed or reported cut short, since `strings` stops at that character; and text in an encoding that does not
-  keep ASCII as it is: EBCDIC, or an email address in UTF-7;
+  in it, missed or reported cut short, since `strings` stops at that character;
+- in any file, text in an encoding that does not keep ASCII as it is: EBCDIC, or an email address in UTF-7;
+- the message, author and committer lines of a commit whose `encoding` header names an encoding that does not keep ASCII
+  (EBCDIC, or UTF-16 and UTF-32 whenever git can convert from it): git converts them from that encoding, and the scan
+  reads what the conversion leaves;
 - what a commit holds when a `trailer.<token>.key` of the repository's own git configuration turns another trailer into
   `Copied-from` or `Generated-by`: the scan then skips the commit's files, or drops from them what the template or the
   base lockfile holds. Git reads that key from any configuration; the scan drops the caller's, the global and the
