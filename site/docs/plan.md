@@ -1836,7 +1836,7 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
     HTML says `index, follow` (`apps/portfolio/worker/lib/blog-seo-inject.ts:57`), and the sitemap lists the post (N4,
     there since 8b). With the switch on, the post's page says `noindex` in its first HTML, in each language, and the
     sitemap and both feeds leave the post out. In the browser the page keeps its first HTML's robots tag (`KeepHead`,
-    `apps/portfolio/src/kane/lib/blog.ts:57-72`), so no file in 18's paths changes for it.
+    `apps/portfolio/src/kane/lib/blog.ts:57-74`), so no file in 18's paths changes for it.
   - **The framework's shell is not indexed.** At `/admin` and `/login` it is titled "Ottabase Template App" and carries
     no robots tag (`apps/portfolio/app.html:16`; the review's S2). Its first HTML names the site, in words Kane's pages
     already use, such as the name his home page's title starts with (`apps/portfolio/index.html:8`), and says
