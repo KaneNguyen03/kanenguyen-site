@@ -10,6 +10,7 @@ import { memoryKv, sqliteD1 } from '../../../ottabase/__tests__/sqlite-d1';
 import { getAllSchemas } from '../../../ottabase/db/schemas-helper';
 import { buildAppMigrations } from '../../../ottabase/migrations';
 import { packages } from '../../../ottabase/packages';
+import appRoutes from '../app-routes.json';
 import { invalidatePlatformStateCache, KV_PLATFORM_STATE_KEY } from '../../bootstrap';
 
 const SITE = 'https://kanenguyen.com';
@@ -26,6 +27,7 @@ const PAGES: Record<string, string> = {
     '/blog': 'blog.html',
     '/blog-post': 'blog-post.html',
     '/404': '404.html',
+    '/app': 'app.html',
 };
 
 let env: CloudflareEnv;
@@ -429,6 +431,58 @@ describe('robots.txt', () => {
                 'Sitemap: https://kanenguyen.com/sitemap.xml\n',
         );
     });
+});
+
+describe('the first HTML of every route', () => {
+    const head = (html: string) => ({
+        title: /<title>([^<]*)<\/title>/.exec(html)?.[1],
+        robots: /<meta name="robots" content="([^"]*)">/.exec(html)?.[1],
+    });
+    const file = (name: string) => readFileSync(`${import.meta.dirname}/../../../${name}`, 'utf8');
+    const html = async (path: string, status = 200) => {
+        const response = await call(path, 'text/html');
+        expect(response.status, path).toBe(status);
+        return head(await response.text());
+    };
+    const KANE = ['/', '/blog', '/blog/$slug'];
+    const K25 = [
+        '/blog/archive/$year',
+        '/blog/archive/$year/$month',
+        '/blog/author/$authorId',
+        '/blog/category/$slug',
+        '/blog/series/$slug',
+        '/blog/tag/$slug',
+    ];
+
+    beforeAll(async () => {
+        await world();
+        await post('page', 'page', 'A page', 1);
+        await translation('page', 'Một trang', 1);
+    }, 60_000);
+
+    it('of the shell is titled with the name the home page is titled with first, and says noindex', () => {
+        const shell = head(file('app.html'));
+        expect(shell.title).toBe('Kha (Kane) Nguyen');
+        expect(head(file('index.html')).title?.startsWith(`${shell.title} — `)).toBe(true);
+        expect(shell.robots).toBe('noindex');
+        expect(file('app.html')).toContain('<meta name="robots" content="noindex">');
+    });
+
+    it("says the shell's noindex on every route the Worker gives the shell, and on none of Kane's pages", async () => {
+        const shell = { title: 'Kha (Kane) Nguyen', robots: 'noindex' };
+        for (const route of appRoutes) {
+            const path = route.replace(/\$[^/]*/g, 'page');
+            if (KANE.includes(route)) expect(await html(path), path).toMatchObject({ robots: 'index, follow' });
+            else if (K25.includes(route)) expect(await html(path, 404), path).toEqual(head(file('404.html')));
+            else expect(await html(path), path).toEqual(shell);
+        }
+        for (const path of ['/about', '/projects', '/experience', '/education', '/contact', '/vi/blog', '/vi/blog/page']) {
+            expect(await html(path), path).toMatchObject({ robots: 'index, follow' });
+        }
+        expect(await html('/no-such-page', 404)).toEqual(head(file('404.html')));
+        expect(head(file('404.html')).title).not.toBe(shell.title);
+    });
+
 });
 
 describe('with more than 25 public posts', () => {
