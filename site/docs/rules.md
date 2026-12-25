@@ -224,7 +224,8 @@ The scan, `site/checks/scan.sh`, applies that table. Run it from the branch, wit
 arguments (`bash site/checks/scan.sh body.md comment.md`), and with `SITE_SRC` set to a scratch clone of the current
 site (without it, Kane's address is reported like any other). It prints each finding, and its exit status is 0 only
 when it prints nothing. An argument it cannot read is a finding, and so is a `git` step whose failure would leave lines
-unread, as `cannot read: git <its arguments>`; run anywhere but a branch with `origin/main`, it stops with status 2.
+unread, as `cannot read: git <its arguments>`; run anywhere but a branch with `origin/main`, it stops with status 2,
+and so it does where it cannot make its temporary file: with no `mktemp`, or a TMPDIR that is missing or read-only.
 
 It reads the path of every file a commit adds or replaces as well as its content, and an added line keeps its text
 whatever it starts with. The one path it does not read is that of a file a `Generated-by` commit adds or replaces under
@@ -247,12 +248,20 @@ What the scan does not catch, so the builder and the reviewer still read what th
 - a token or address split over two lines, or encoded (base64, URL encoding);
 - secrets with no fixed format: passwords, Cloudflare API tokens, most other tokens;
 - other personal data: names, phone numbers, postal addresses, private host names;
-- the added lines of a file whose name starts with `:`, when the scan runs from the top of the work tree, since git
-  reads the name as pathspec magic, until [plan](plan.md) entry 20 closes it;
-- every finding of a file git counts as text that holds a NUL after its first 8000 bytes, before the NUL as well as
-  after it, until entry 20 closes it;
-- every added line, under a git configuration that colours diffs (`color.diff` or `color.ui` set to `always`), until
-  entry 20 closes it;
+- under a UTF-8 locale such as the `C.UTF-8` of CI and the build server, in an added line of a file git counts as text,
+  a path or an argument file: a 10/8 address right after a byte that is not valid UTF-8; a 32-hex id right before or
+  right after, and an IPv6 address's `fc`, `fd` or `fe80` prefix right after, such a byte that ISO-8859-1 reads as a
+  letter (`é`, `ü` and the like);
+- a detail written as UTF-16BE text in a binary file, when the byte after its last character is not a NUL (as at the end
+  of the file): `strings` drops that character, so the detail is missed when what is left no longer matches (a 32-hex
+  id, an address whose last part has one digit) and reported cut short otherwise;
+- the added lines of every file outside the folder the scan runs from, under a git configuration that sets
+  `diff.relative` to `true`;
+- every added line of a file that a `diff` attribute hands to a textconv driver of the git configuration
+  (`diff.<driver>.textconv`);
+- what the message, author and committer lines hold, under a git configuration whose `i18n.logOutputEncoding` (or, when
+  that is unset, `i18n.commitEncoding`) does not keep ASCII as it is: every detail under UTF-16, UTF-32 or EBCDIC, an
+  email address under UTF-7;
 - anything already pushed.
 
 ## Upstream files and site files
