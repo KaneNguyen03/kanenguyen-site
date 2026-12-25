@@ -233,14 +233,15 @@ lockfile; the scan removes it when it ends, but a SIGKILL to its process group l
 It reads the same whatever runs it. Its text tools run under the locale `C`, and again under `C.UTF-8`, and it reports
 what either finds; it matches an IPv6 prefix with capital letters in it as well. It also reads an email address with
 every byte beyond ASCII in its name and its domain, so it reports the address whole whatever letters, accents or other
-characters beyond ASCII it holds. The allow-list is checked on the address with the bytes beyond ASCII at its two ends
-set aside, so an address that is allowed stays allowed whatever is glued to it, and a byte beyond ASCII inside it is
-part of what is checked. Whatever the caller's locale, a character beyond ASCII next to a match is part of what it
-reports only in an email address. Its `git` reads neither the caller's `GIT_CONFIG_PARAMETERS` and `GIT_CONFIG_COUNT`
-nor the global and system configuration, and it sets `diff.relative`, the `i18n` output encoding and textconv itself, so
-the repository's own configuration cannot change those either. For the same reason it stops with status 2 in a
-repository git takes for another user's: the `safe.directory` that would let git read it lives where the scan does not
-look.
+characters beyond ASCII it holds. A match of that reading is not reported when every address that the ASCII pattern
+finds inside it is allowed, and there is at least one; in Kane's own pages, when every such address is his public one.
+So an allowed address stays allowed when characters beyond ASCII stand next to it, whatever lies beyond them, and an
+address with characters beyond ASCII in it is reported whole unless the ASCII pattern finds only allowed addresses
+inside it. Whatever the caller's locale, a character beyond ASCII next to a match is part of what it reports only in an
+email address. Its `git` reads neither the caller's `GIT_CONFIG_PARAMETERS` and `GIT_CONFIG_COUNT` nor the global and
+system configuration, and it sets `diff.relative`, the `i18n` output encoding and textconv itself, so the repository's
+own configuration cannot change those either. For the same reason it stops with status 2 in a repository git takes for
+another user's: the `safe.directory` that would let git read it lives where the scan does not look.
 
 It reads the path of every file a commit adds or replaces as well as its content, and an added line keeps its text
 whatever it starts with. The one path it does not read is that of a file a `Generated-by` commit adds or replaces under

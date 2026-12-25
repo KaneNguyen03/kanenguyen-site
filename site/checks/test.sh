@@ -61,9 +61,9 @@ callers() {
     GIT_CONFIG_VALUE_0=Copied-from GIT_CONFIG_PARAMETERS="'diff.relative=true' 'i18n.logOutputEncoding=UTF-16' 'trailer.cf.key=Copied-from'" bash "$checks/scan.sh")
 }
 callers_names() {
-  (hits() { :; }; rd() { :; }; new() { :; }; lines() { :; }; b() { :; }; u() { :; }; export -f hits rd new lines b u
+  (hits() { :; }; rd() { :; }; new() { :; }; lines() { :; }; b() { :; }; u() { :; }; all() { :; }; export -f hits rd new lines b u all
    env p=. ok=. x=. h=. e=. k=. o=-n0 c=HEAD f=README.md id=XXXXXXXX gen=1 tp=README.md lk=1 added=- m=x d="$t/no-such-dir" \
-     bl="$t/no-such-dir" pub="$person" base=HEAD up=../ out=x y=b bash "$checks/scan.sh")
+     bl="$t/no-such-dir" pub="$person" base=HEAD up=../ out=x y=b a=. v=x w=x bash "$checks/scan.sh")
 }
 limited() { (ulimit -f 4; bash "$checks/scan.sh" 2> /dev/null); }
 unwritable() {
@@ -389,6 +389,19 @@ r11="$id a.txt: $a10
 $id apps/portfolio/src/kane/refs.ts: $person"
 check "R11 the caller's o=-n0 changes nothing" 1 "$r11" env o=-n0 bash "$checks/scan.sh"
 check "R11b every name the scan uses, exported by the caller with a value that would change a command, changes nothing" 1 "$r11" callers_names
+ap=$(printf '\342\200\231')
+fresh; printf '%s\n' "c${at}example.com${ap}s" "noreply${at}anthropic.com${dash}and" "1+t${at}users.noreply.github.com${ap}s" "d${at}x.test${ea}x" \
+  "l${ap}noreply${at}anthropic.com" "l${ap}1+t${at}users.noreply.github.com" "c${at}example.com$ap${ap}s" "x${ap}c${at}example.com" \
+  "c${at}example.com$ap and" "c${at}example.com${ap}1" "(${ap}noreply${at}anthropic.com)" > r9.txt; commit -m r9
+check "R9 allowed addresses with letters and characters outside ASCII glued to them: nothing" 0 "" scan
+fresh; mkdir -p apps/portfolio/src/kane; printf '%s\n' "$owner$ap" "l$ap$owner" "$person${ap}s" > apps/portfolio/src/kane/r9.ts; commit -m r9b
+check "R9b in his pages, the owner's address with characters glued to it is his; another's is reported whole" 1 "$id apps/portfolio/src/kane/r9.ts: $person
+$id apps/portfolio/src/kane/r9.ts: $person${ap}s" with_site
+fresh; printf 'a s%smeone%s\nb s%smeone%s\n' "$ea" "${at}corp-mail.dev" "$ea" "${at}corp-mail.dev" > r13.txt; commit -m r13
+check "R13 one address outside ASCII written twice: each copy, cut and whole" 1 "$id r13.txt: meone${at}corp-mail.dev
+$id r13.txt: meone${at}corp-mail.dev
+$id r13.txt: s${ea}meone${at}corp-mail.dev
+$id r13.txt: s${ea}meone${at}corp-mail.dev" scan
 cr="cannot read: its temporary copy"
 fresh; { echo "host $a10"; seq 1500; echo "host $a192"; } > big.txt; commit -m r10
 check "R10 a copy cut by a file-size limit: the detail before it, then the stop" 1 "$cr

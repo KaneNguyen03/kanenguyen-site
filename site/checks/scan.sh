@@ -3,7 +3,8 @@ p='(^|[^0-9.])10\.[0-9]+\.[0-9]+\.[0-9]+|192\.168\.[0-9]+\.[0-9]+|172\.(1[6-9]|2
 ok='^[0-9]+\+[A-Za-z0-9-]+@users\.noreply\.github\.com$|^noreply@anthropic\.com$|@([a-z0-9-]+\.)*(example(\.(com|org|net))?|invalid|test|localhost)$'
 x='\b[fF][cdCD][0-9a-fA-F]{2}:|\b[fF][eE]80:'
 h=$(printf '\200-\377') e="[A-Za-z0-9._%+$h-]+@[A-Za-z0-9.$h-]+\.[A-Za-z$h]{2,}"
-k=${ok//^/^[$h]*} k=${k//\$/[$h]*\$}
+a='[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}'
+all() { local w; w=$(printf '%s\n' "$1" | grep -aoE "$a") && ! printf '%s\n' "$w" | grep -aqv "${@:2}"; }
 u() {
   awk 'function f(i, k) { for (i = 1; i <= m; i++) { k = o[i]; while (c[k] > n[k]) { print k; n[k]++ } delete c[k] } m = 0 }
     $0 == "" { f(); s = 1; next } !s { n[$0]++; print; next } !c[$0]++ { o[++m] = $0 } END { f() }'
@@ -13,7 +14,7 @@ hits() {
   { grep -aoE "$p" "$d/i" | sed -E 's/^[^0-9]?(10\.)/\1/'; echo
     LC_ALL=C.UTF-8 grep -aoE "$p" "$d/i" | LC_ALL=C.UTF-8 sed -E 's/^[^0-9]?(10\.)/\1/'
     grep -aoE "$x" "$d/i" | grep -a '[A-F]'
-    grep -aoE "$e" "$d/i" | grep -a '[^ -~]' | grep -aviE "$k"; } | u | grep -aviE "$ok"
+    grep -aoE "$e" "$d/i" | grep -a '[^ -~]' | while IFS= read -r v; do all "$v" -iE "$ok" || printf '%s\n' "$v"; done; } | u | grep -aviE "$ok"
 }
 rd() { git "$1" ${o-} "${@:2}" || echo "cannot read: git $*" >&3; }
 new() { o=--no-textconv rd show --format= -U0 --output-indicator-new='>' "$c" -- "$1" | sed -n 's/^>//p'; }
@@ -52,7 +53,7 @@ out=$(
       fi |
       while IFS= read -r m; do
         [ -n "$tp" ] && git show "$base:$tp" 2>/dev/null | grep -qF -- "$m" && continue
-        case $f in apps/portfolio/*.html | apps/portfolio/src/kane/*) [ -n "$pub" ] && [ "$m" = "$pub" ] && continue ;; esac
+        case $f in apps/portfolio/*.html | apps/portfolio/src/kane/*) [ -n "$pub" ] && all "$m" -xF -- "$pub" && continue ;; esac
         echo "$id $f: $m"
       done
     done
