@@ -13,7 +13,8 @@ interface NavLinkProps extends Omit<AnchorHTMLAttributes<HTMLAnchorElement>, 'hr
     children?: ReactNode | ((state: NavState) => ReactNode);
 }
 
-export function isActivePath(to: string, path: string): boolean {
+export function isActivePath(to: string, address: string): boolean {
+    const path = address.replace(/^\/vi(?=\/blog(\/|$))/, '');
     if (to === '/') return path === '/';
     return path === to || path.startsWith(`${to}/`);
 }
