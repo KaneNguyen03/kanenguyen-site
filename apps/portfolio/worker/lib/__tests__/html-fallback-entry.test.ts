@@ -21,6 +21,7 @@ describe('an HTML request the static assets do not answer', () => {
         if (pathname === '/404') return new Response("Kane's 404", { headers: { 'Content-Type': 'text/html' } });
         if (pathname === '/about/') return new Response(null, { status: 307, headers: { Location: '/about' } });
         if (pathname === '/blog/') return new Response(null, { status: 307, headers: { Location: '/blog' } });
+        if (pathname === '/blog/real.png') return new Response('a real file', { headers: { 'Content-Type': 'image/png' } });
         if (pathname === '/blog') return new Response(blogList, { headers: { 'Content-Type': 'text/html' } });
         if (pathname === '/blog-post')
             return new Response('the post page', { headers: { 'Content-Type': 'text/html' } });
@@ -191,7 +192,7 @@ describe('an HTML request the static assets do not answer', () => {
 
         it.each(['*/*', null])('leaves every other request with Accept %s as it was', async (accept) => {
             post(200, 'en');
-            for (const path of ['/no-such-page', '/admin/access/users', '/blog/tag/x', '/blog/a-post.png']) {
+            for (const path of ['/no-such-page', '/admin/access/users', '/blog/tag/x', '/a-post.png']) {
                 const response = await fetch(path, accept);
                 expect(response.status, path).toBe(404);
                 expect(await response.text(), path).toBe('');
@@ -199,5 +200,28 @@ describe('an HTML request the static assets do not answer', () => {
             expect((await fetch('/blog/a-post', accept, 'POST')).status).toBe(404);
             expect(handleBlogPostBySlug).not.toHaveBeenCalled();
         });
+
+        it.each(['text/html', '*/*', null])(
+            'looks up a blog address whose last segment ends in a dot and letters or digits, with Accept %s',
+            async (accept) => {
+                post(200, 'en');
+                expect((await fetch('/blog/qa-node-24.1', accept)).status).toBe(200);
+                post(200, 'vi');
+                expect((await fetch('/vi/blog/qa-node-24.1', accept)).status).toBe(200);
+                post(404);
+                const missing = await fetch('/blog/missing.png', accept);
+                expect(missing.status).toBe(404);
+                expect(await missing.text()).toBe("Kane's 404");
+                expect(vi.mocked(handleBlogPostBySlug).mock.calls.map(([, slug]) => slug)).toEqual([
+                    'qa-node-24.1',
+                    'qa-node-24.1',
+                    'missing.png',
+                ]);
+                const file = await fetch('/blog/real.png', accept);
+                expect(file.status).toBe(200);
+                expect(await file.text()).toBe('a real file');
+                expect(handleBlogPostBySlug).toHaveBeenCalledTimes(3);
+            },
+        );
     });
 });

@@ -130,7 +130,7 @@ export default withD1Counter({
 
             let response = await env.OBCF_ASSETS.fetch(createAssetRequest(request));
 
-            const blog = /\.[a-zA-Z0-9]+$/.test(url.pathname) ? null : readBlogAddress(url.pathname);
+            const blog = readBlogAddress(url.pathname);
             const page = isHtmlRequest(request) || (blog && (request.method === 'GET' || request.method === 'HEAD'));
             if (page && (response.status === 404 || SPA_REDIRECT_STATUSES.has(response.status))) {
                 if (blog) {

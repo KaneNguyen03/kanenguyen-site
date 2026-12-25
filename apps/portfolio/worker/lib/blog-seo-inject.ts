@@ -10,6 +10,7 @@ const PAGE_TAGS =
 export interface BlogSeoPost {
     slug: string;
     baseSlug?: string | null;
+    baseLanguage?: string | null;
     title: string;
     excerpt?: string | null;
     publishedAt?: number | string | null;
@@ -18,8 +19,11 @@ export interface BlogSeoPost {
     tags?: { name?: unknown }[] | null;
     author?: { name?: string | null } | null;
     meta?: { byline?: unknown } | null;
+    seoMeta?: { noIndex?: unknown } | null;
     availableLanguages?: { code: string }[] | null;
 }
+
+export const feedAddress = (language: BlogLanguage) => `${SITE_ORIGIN}${language === 'vi' ? '/vi' : ''}/rss.xml`;
 
 const iso = (value: number | string | null | undefined) => {
     const date = new Date(value ?? Number.NaN);
@@ -28,6 +32,8 @@ const iso = (value: number | string | null | undefined) => {
 
 const meta = (key: string, content: string) =>
     `<meta ${/^(og|article):/.test(key) ? 'property' : 'name'}="${key}" content="${content}">`;
+
+export const hiddenFromSearch = (seoMeta: unknown) => (seoMeta as { noIndex?: unknown } | null)?.noIndex === true;
 
 function blogHead(html: string, language: BlogLanguage, post?: BlogSeoPost): string {
     const read = (pattern: RegExp) => pattern.exec(html)?.[1] ?? '';
@@ -39,7 +45,11 @@ function blogHead(html: string, language: BlogLanguage, post?: BlogSeoPost): str
     const author = post ? authorName(post) : null;
     const image = read(/<meta property="og:image" content="([^"]*)">/);
     const languages = (['en', 'vi'] as const).filter(
-        (code) => code === language || !post || post.availableLanguages?.some((item) => item.code === code),
+        (code) =>
+            code === language ||
+            !post ||
+            code === post.baseLanguage ||
+            post.availableLanguages?.some((item) => item.code === code),
     );
     const address = (code: BlogLanguage) => SITE_ORIGIN + blogPath(code, post && (post.baseSlug || post.slug));
     const canonical = escapeHtml(address(language));
@@ -54,12 +64,13 @@ function blogHead(html: string, language: BlogLanguage, post?: BlogSeoPost): str
                 ? meta('author', escapeHtml(author))
                 : ''
             : meta('author', read(/<meta name="author" content="([^"]*)">/)),
-        meta('robots', 'index, follow'),
+        meta('robots', post && hiddenFromSearch(post.seoMeta) ? 'noindex' : 'index, follow'),
         `<link rel="canonical" href="${canonical}">`,
         ...languages.map((code) => `<link rel="alternate" hreflang="${code}" href="${escapeHtml(address(code))}">`),
         languages.includes('en')
             ? `<link rel="alternate" hreflang="x-default" href="${escapeHtml(address('en'))}">`
             : '',
+        `<link rel="alternate" type="application/rss+xml" href="${feedAddress(language)}">`,
         meta('og:type', post ? 'article' : 'website'),
         meta('og:title', title),
         meta('og:description', description),

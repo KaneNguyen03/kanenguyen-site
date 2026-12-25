@@ -10,6 +10,7 @@ import { memoryKv, sqliteD1 } from '../../../ottabase/__tests__/sqlite-d1';
 import { getAllSchemas } from '../../../ottabase/db/schemas-helper';
 import { buildAppMigrations } from '../../../ottabase/migrations';
 import { packages } from '../../../ottabase/packages';
+import appRoutes from '../app-routes.json';
 import { invalidatePlatformStateCache, KV_PLATFORM_STATE_KEY } from '../../bootstrap';
 
 const SITE = 'https://kanenguyen.com';
@@ -26,6 +27,7 @@ const PAGES: Record<string, string> = {
     '/blog': 'blog.html',
     '/blog-post': 'blog-post.html',
     '/404': '404.html',
+    '/app': 'app.html',
 };
 
 let env: CloudflareEnv;
@@ -177,6 +179,77 @@ beforeAll(async () => {
     await translation('other-app', 'OTHERAPP bài', 8, 'published', { app_id: 'otta-web' });
 }, 60_000);
 
+describe("a post's own switch, whatever its translation's seoMeta says", () => {
+    const pages = (slug: string) => [`/blog/${slug}`, `/vi/blog/${slug}`];
+    const robots = async (path: string) => {
+        const response = await call(path, 'text/html');
+        expect(response.status, path).toBe(200);
+        return /<meta name="robots" content="([^"]*)">/.exec(await response.text())?.[1];
+    };
+    const named = async () =>
+        (await read('/sitemap.xml', 'application/xml; charset=utf-8')).urlset.url.flatMap(
+            (url: { loc: string; 'xhtml:link'?: { href: string }[] }) => [
+                url.loc,
+                ...(url['xhtml:link'] ?? []).map(({ href }) => href),
+            ],
+        );
+
+    beforeAll(async () => {
+        const shared = env;
+        await world();
+        const editorSwitch = JSON.stringify({ noIndex: true, ogType: 'article', twitterCard: 'summary_large_image' });
+        await post('vi-on-empty', 'vi-on-empty', 'Bật, bài tiếng Việt', 4, { language: 'vi', seo_meta: editorSwitch });
+        await translation('vi-on-empty', 'Switch on, Vietnamese post, translation {}', 4, 'published', {
+            id: 'vi-on-empty-en',
+            slug: 'vi-on-empty-en',
+            language: 'en',
+            seo_meta: '{}',
+        });
+        await post('on-empty', 'on-empty', 'Switch on, translation {}', 3, { seo_meta: editorSwitch });
+        await translation('on-empty', 'Bật, bản dịch {}', 3, 'published', { seo_meta: '{}' });
+        await post('on-title', 'on-title', 'Switch on, translation title', 2, { seo_meta: editorSwitch });
+        await translation('on-title', 'Bật, bản dịch có tiêu đề', 2, 'published', {
+            seo_meta: JSON.stringify({ title: 'Tiêu đề SEO riêng' }),
+        });
+        await post('off-tr-on', 'off-tr-on', 'Switch off, translation noIndex', 1);
+        await translation('off-tr-on', 'Tắt, bản dịch noIndex', 1, 'published', {
+            seo_meta: JSON.stringify({ noIndex: true }),
+        });
+        return () => {
+            env = shared;
+        };
+    }, 60_000);
+
+    it('says noindex on both pages of a post whose switch is on, and the sitemap names neither', async () => {
+        const locs = await named();
+        for (const path of [...pages('on-empty'), ...pages('on-title'), ...pages('vi-on-empty')]) {
+            expect(await robots(path), path).toBe('noindex');
+            expect(locs, path).not.toContain(SITE + path);
+        }
+    });
+
+    it('says index, follow on both pages of a post whose switch is off, and the sitemap names both', async () => {
+        const locs = await named();
+        for (const path of pages('off-tr-on')) {
+            expect(await robots(path), path).toBe('index, follow');
+            expect(locs, path).toContain(SITE + path);
+        }
+    });
+
+    it('leaves every one of them in both feeds', async () => {
+        for (const [path, prefix] of [
+            ['/rss.xml', '/blog/'],
+            ['/vi/rss.xml', '/vi/blog/'],
+        ]) {
+            const { rss } = await read(path, 'application/rss+xml; charset=utf-8');
+            expect(
+                rss.channel.item.map(({ link }: { link: string }) => link),
+                path,
+            ).toEqual(['vi-on-empty', 'on-empty', 'on-title', 'off-tr-on'].map((slug) => SITE + prefix + slug));
+        }
+    });
+});
+
 describe('the sitemap', () => {
     it('lists every public page and published post in each of its languages, and nothing else', async () => {
         const { urlset } = await read('/sitemap.xml', 'application/xml; charset=utf-8');
@@ -218,6 +291,42 @@ describe('the sitemap', () => {
     });
 });
 
+describe('a post whose slug ends in a dot and digits', () => {
+    const ADDRESSES = ['/blog/qa-node-24.1', '/vi/blog/qa-node-24.1'];
+
+    beforeAll(async () => {
+        const shared = env;
+        await world();
+        await post('dotted', 'qa-node-24.1', 'Node 24.1 notes', 1);
+        await translation('dotted', 'Ghi chú Node 24.1', 1);
+        return () => {
+            env = shared;
+        };
+    }, 60_000);
+
+    it('is listed, and answers 200 at both its addresses, to a browser and to any other client', async () => {
+        const { urlset } = await read('/sitemap.xml', 'application/xml; charset=utf-8');
+        const locs = urlset.url.map(({ loc }: { loc: string }) => loc);
+        for (const path of ADDRESSES) {
+            expect(locs, path).toContain(SITE + path);
+            for (const accept of ['text/html', '*/*']) {
+                const response = await call(path, accept);
+                expect(response.status, `${path} ${accept}`).toBe(200);
+                expect(pageHead(await response.text()).canonical, `${path} ${accept}`).toBe(SITE + path);
+            }
+        }
+    });
+
+    it("answers Kane's 404 for a missing file under /blog/ or /vi/blog/", async () => {
+        const notFound = readFileSync(`${import.meta.dirname}/../../../404.html`, 'utf8');
+        for (const path of ['/blog/missing.png', '/vi/blog/missing.js', '/blog/qa-node-24.2']) {
+            const response = await call(path);
+            expect(response.status, path).toBe(404);
+            expect(await response.text(), path).toBe(notFound);
+        }
+    });
+});
+
 describe('the feeds', () => {
     it.each([
         ['/rss.xml', 'en', ['/blog/hostile', '/blog/both', '/blog/english', '/blog/vi-draft']],
@@ -244,6 +353,70 @@ describe('the feeds', () => {
         expect((await read('/vi/rss.xml', 'application/rss+xml; charset=utf-8')).rss.channel.item[0].title).toBe(
             'Cả hai ngôn ngữ',
         );
+    });
+});
+
+describe('a post whose "Hide from search engines (noindex)" switch is on', () => {
+    const HIDDEN = ['/blog/hidden', '/vi/blog/hidden'];
+    const SHOWN = ['/blog/shown', '/vi/blog/shown'];
+    const robots = async (path: string) => {
+        const response = await call(path, 'text/html');
+        expect(response.status, path).toBe(200);
+        return /<meta name="robots" content="([^"]*)">/.exec(await response.text())?.[1];
+    };
+    const sitemapLocs = async () =>
+        (await read('/sitemap.xml', 'application/xml; charset=utf-8')).urlset.url.flatMap(
+            (url: { loc: string; 'xhtml:link'?: { href: string }[] }) => [
+                url.loc,
+                ...(url['xhtml:link'] ?? []).map(({ href }) => href),
+            ],
+        );
+    const switchOn = (on: boolean) =>
+        env.OBCF_D1.prepare('UPDATE posts SET seo_meta = ? WHERE id = ?')
+            .bind(JSON.stringify({ noIndex: on }), 'hidden')
+            .run();
+
+    beforeAll(async () => {
+        const shared = env;
+        await world();
+        await post('hidden', 'hidden', 'Hidden from search', 2, { seo_meta: JSON.stringify({ noIndex: true }) });
+        await translation('hidden', 'Ẩn khỏi tìm kiếm', 2);
+        await post('shown', 'shown', 'Shown to search', 1);
+        await translation('shown', 'Hiện với tìm kiếm', 1);
+        return () => {
+            env = shared;
+        };
+    }, 60_000);
+
+    it('is still listed by both feeds: a feed is not a search engine', async () => {
+        for (const [path, links] of [
+            ['/rss.xml', ['/blog/hidden', '/blog/shown']],
+            ['/vi/rss.xml', ['/vi/blog/hidden', '/vi/blog/shown']],
+        ] as const) {
+            const { rss } = await read(path, 'application/rss+xml; charset=utf-8');
+            expect(
+                rss.channel.item.map(({ link }: { link: string }) => link),
+                path,
+            ).toEqual(links.map((link) => SITE + link));
+        }
+    });
+
+    it('says noindex in its first HTML in each language, and the sitemap names neither address', async () => {
+        for (const path of HIDDEN) expect(await robots(path), path).toBe('noindex');
+        const locs = await sitemapLocs();
+        for (const path of HIDDEN) expect(locs, path).not.toContain(SITE + path);
+    });
+
+    it('leaves another post as it was, and with the switch off is as any post', async () => {
+        for (const path of SHOWN) expect(await robots(path), path).toBe('index, follow');
+        expect(await sitemapLocs()).toEqual(expect.arrayContaining(SHOWN.map((path) => SITE + path)));
+        await switchOn(false);
+        try {
+            for (const path of HIDDEN) expect(await robots(path), path).toBe('index, follow');
+            expect(await sitemapLocs()).toEqual(expect.arrayContaining(HIDDEN.map((path) => SITE + path)));
+        } finally {
+            await switchOn(true);
+        }
     });
 });
 
@@ -295,6 +468,33 @@ describe('every file', () => {
     });
 });
 
+describe('with the settings cut to en, a Vietnamese post with an English translation', () => {
+    beforeAll(async () => {
+        await world();
+        await post('viet-first', 'viet-first', 'Viết trước', 1, { language: 'vi' });
+        await translation('viet-first', 'Written first', 2, 'published', {
+            id: 'viet-first-en',
+            slug: 'viet-first-en',
+            language: 'en',
+        });
+        await env.OBCF_D1.prepare(SETTINGS).bind(languages('en')).run();
+    }, 60_000);
+
+    it('names the same languages in the sitemap as on each of its pages, and each answers 200', async () => {
+        const { urlset } = await read('/sitemap.xml', 'application/xml; charset=utf-8');
+        const own = urlset.url.filter(({ loc }: { loc: string }) => loc.endsWith('/blog/viet-first'));
+        expect(own.map(({ loc }: { loc: string }) => loc).sort()).toEqual([
+            `${SITE}/blog/viet-first`,
+            `${SITE}/vi/blog/viet-first`,
+        ]);
+        for (const url of own) {
+            const response = await call(url.loc.slice(SITE.length), 'text/html');
+            expect(response.status, url.loc).toBe(200);
+            expect(pageHead(await response.text()).alternates, url.loc).toEqual(alternates(url['xhtml:link']));
+        }
+    });
+});
+
 describe('robots.txt', () => {
     it("is the current site's, keeping crawlers out of /admin and pointing at the sitemap", () => {
         expect(readFileSync(`${import.meta.dirname}/../../../public/robots.txt`, 'utf8')).toBe(
@@ -302,6 +502,58 @@ describe('robots.txt', () => {
                 'Sitemap: https://kanenguyen.com/sitemap.xml\n',
         );
     });
+});
+
+describe('the first HTML of every route', () => {
+    const head = (html: string) => ({
+        title: /<title>([^<]*)<\/title>/.exec(html)?.[1],
+        robots: /<meta name="robots" content="([^"]*)">/.exec(html)?.[1],
+    });
+    const file = (name: string) => readFileSync(`${import.meta.dirname}/../../../${name}`, 'utf8');
+    const html = async (path: string, status = 200) => {
+        const response = await call(path, 'text/html');
+        expect(response.status, path).toBe(status);
+        return head(await response.text());
+    };
+    const KANE = ['/', '/blog', '/blog/$slug'];
+    const K25 = [
+        '/blog/archive/$year',
+        '/blog/archive/$year/$month',
+        '/blog/author/$authorId',
+        '/blog/category/$slug',
+        '/blog/series/$slug',
+        '/blog/tag/$slug',
+    ];
+
+    beforeAll(async () => {
+        await world();
+        await post('page', 'page', 'A page', 1);
+        await translation('page', 'Một trang', 1);
+    }, 60_000);
+
+    it('of the shell is titled with the name the home page is titled with first, and says noindex', () => {
+        const shell = head(file('app.html'));
+        expect(shell.title).toBe('Kha (Kane) Nguyen');
+        expect(head(file('index.html')).title?.startsWith(`${shell.title} — `)).toBe(true);
+        expect(shell.robots).toBe('noindex');
+        expect(file('app.html')).toContain('<meta name="robots" content="noindex">');
+    });
+
+    it("says the shell's noindex on every route the Worker gives the shell, and on none of Kane's pages", async () => {
+        const shell = { title: 'Kha (Kane) Nguyen', robots: 'noindex' };
+        for (const route of appRoutes) {
+            const path = route.replace(/\$[^/]*/g, 'page');
+            if (KANE.includes(route)) expect(await html(path), path).toMatchObject({ robots: 'index, follow' });
+            else if (K25.includes(route)) expect(await html(path, 404), path).toEqual(head(file('404.html')));
+            else expect(await html(path), path).toEqual(shell);
+        }
+        for (const path of ['/about', '/projects', '/experience', '/education', '/contact', '/vi/blog', '/vi/blog/page']) {
+            expect(await html(path), path).toMatchObject({ robots: 'index, follow' });
+        }
+        expect(await html('/no-such-page', 404)).toEqual(head(file('404.html')));
+        expect(head(file('404.html')).title).not.toBe(shell.title);
+    });
+
 });
 
 describe('with more than 25 public posts', () => {
@@ -362,5 +614,28 @@ describe('with more than 25 public posts', () => {
         expect(locs.filter((loc: string) => loc.startsWith('/vi/blog/')).length).toBe(15);
         expect(locs).toContain(`/vi/blog/${cap(1)}`);
         expect(locs).toContain(`/vi/blog/${cap(2)}`);
+    });
+});
+
+describe('the feed links', () => {
+    beforeAll(async () => {
+        await world();
+        await post('linked', 'linked', 'Linked', 1);
+        await translation('linked', 'Có liên kết', 1);
+    }, 60_000);
+
+    it.each([
+        ['/blog', '/rss.xml'],
+        ['/vi/blog', '/vi/rss.xml'],
+        ['/blog/linked', '/rss.xml'],
+        ['/vi/blog/linked', '/vi/rss.xml'],
+    ])('%s links once, in its first HTML, to the feed of its language', async (path, feed) => {
+        const response = await call(path, 'text/html');
+        expect(response.status).toBe(200);
+        const html = await response.text();
+        const feeds = [...html.matchAll(/<link\b[^>]*>/gi)]
+            .map(([tag]) => tag)
+            .filter((tag) => /\stype\s*=\s*["']?application\/rss\+xml["'\s>]/i.test(tag));
+        expect(feeds.map((tag) => /\shref\s*=\s*["']?([^"'\s>]+)/i.exec(tag)?.[1])).toEqual([SITE + feed]);
     });
 });
