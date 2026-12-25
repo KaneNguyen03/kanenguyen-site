@@ -65,18 +65,24 @@ callers_names() {
    env p=. ok=. x=. h=. e=. k=. o=-n0 c=HEAD f=README.md id=XXXXXXXX gen=1 tp=README.md lk=1 added=- m=x d="$t/no-such-dir" \
      bl="$t/no-such-dir" pub="$person" base=HEAD up=../ out=x y=b bash "$checks/scan.sh")
 }
+limited() { (ulimit -f 4; bash "$checks/scan.sh" 2> /dev/null); }
+unwritable() {
+  mkdir "$t/uw" && chmod 500 "$t/uw" || return; [ -w "$t/uw" ] && { echo "$t/uw stays writable for this user, so the case cannot make one"; return 1; }
+  PATH=$t/romk:$PATH bash "$checks/scan.sh" 2> /dev/null
+}
 locales() { local l; for l in C C.UTF-8 $us; do LC_ALL=$l bash "$checks/scan.sh"; done; }
 read_only() { mkdir "$t/ro" && chmod 555 "$t/ro" || return; [ -w "$t/ro" ] && { echo "$t/ro stays writable for this user, so the case cannot make a read-only TMPDIR"; return 1; }; TMPDIR=$t/ro bash "$checks/scan.sh"; }
 g=$(command -v grep) gt=$(command -v git)
-mkdir "$t/fail" "$t/die" "$t/bb" "$t/git" "$t/reread" "$t/hold" "$t/nomk" && mkfifo "$t/go" "$t/tree"
+mkdir "$t/fail" "$t/die" "$t/bb" "$t/git" "$t/reread" "$t/hold" "$t/nomk" "$t/romk" && mkfifo "$t/go" "$t/tree"
 printf '#!/bin/sh\nexit 127\n' > "$t/nomk/mktemp"
+printf '#!/bin/sh\nd=$(%s "$@") || exit\nchmod 500 "$d" && echo "$d"\n' "$(command -v mktemp)" > "$t/romk/mktemp"
 printf '#!/bin/sh\n[ "$1" = -avxFf ] && { cat "$2" - > /dev/null; exit 2; }\nexec %s "$@"\n' "$g" > "$t/fail/grep"
 printf '#!/bin/sh\n[ "$1" = -avxFf ] && exit 2\nexec %s "$@"\n' "$g" > "$t/die/grep"
 printf '#!/bin/sh\n[ "$1" = -avxFf ] || exec %s "$@"\np=$(cat "$2")\n[ -n "$p" ] || exit 1\nexec %s -avxF -e "$p"\n' "$g" "$g" > "$t/bb/grep"
 printf '#!/bin/sh\n[ "$1" = "$STEP" ] && exit 128\nexec %s "$@"\n' "$gt" > "$t/git/git"
 printf '#!/bin/sh\ncase "$1 $2" in "show "*:pnpm-lock.yaml) [ -e %s/once ] && exit 128; : > %s/once ;; esac\nexec %s "$@"\n' "$t" "$t" "$gt" > "$t/reread/git"
 printf '#!/bin/sh\ncase "$1 $2" in $HOLD) [ -e %s/held ] || { : > %s/held; echo held > %s/tree; read x < %s/go; } ;; esac\nexec %s "$@"\n' "$t" "$t" "$t" "$t" "$gt" > "$t/hold/git"
-chmod +x "$t/fail/grep" "$t/die/grep" "$t/bb/grep" "$t/git/git" "$t/reread/git" "$t/hold/git" "$t/nomk/mktemp"
+chmod +x "$t/fail/grep" "$t/die/grep" "$t/bb/grep" "$t/git/git" "$t/reread/git" "$t/hold/git" "$t/nomk/mktemp" "$t/romk/mktemp"
 
 git init -q -b main "$t/src" && cd "$t/src" || exit 2
 mkdir -p "lib/sub dir"
@@ -383,6 +389,19 @@ r11="$id a.txt: $a10
 $id apps/portfolio/src/kane/refs.ts: $person"
 check "R11 the caller's o=-n0 changes nothing" 1 "$r11" env o=-n0 bash "$checks/scan.sh"
 check "R11b every name the scan uses, exported by the caller with a value that would change a command, changes nothing" 1 "$r11" callers_names
+cr="cannot read: its temporary copy"
+fresh; { echo "host $a10"; seq 1500; echo "host $a192"; } > big.txt; commit -m r10
+check "R10 a copy cut by a file-size limit: the detail before it, then the stop" 1 "$cr
+$id big.txt: $a10" limited
+fresh; { seq 1500; echo "host $a10"; } > big.txt; commit -m r10b
+check "R10b a detail alone after a file-size limit: the stop" 1 "$cr" limited
+fresh; { printf '\211PNG\0\0'; seq 1500; printf '\0\0'; printf 'host %s' "$a192" | iconv -t UTF-32LE; } > big.bin; commit -m r10c
+check "R10c a binary copy cut by a file-size limit, UTF-32 after it: the stop, once for each read" 1 "$cr
+$cr" limited
+fresh; echo "host $a10" > a.txt; commit -m r10d
+check "R10d a temporary folder that cannot be written after it is made: the stop for each copy" 1 "$cr
+$cr
+$cr" unwritable
 us=en_US.UTF-8 rt="C, C.UTF-8 and en_US.UTF-8"
 [ "$(printf '%s\n' "$ea" | LC_ALL=$us grep -c '^[[:alpha:]]$')" = 1 ] || us= rt="C and C.UTF-8 (no en_US.UTF-8 on this runner: not checked there)"
 fresh; printf 'a %s%s\n' "$tok" "$ea" > r7.txt; commit -m r7

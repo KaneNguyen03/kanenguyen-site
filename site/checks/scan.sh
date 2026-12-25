@@ -9,7 +9,7 @@ u() {
     $0 == "" { f(); s = 1; next } !s { n[$0]++; print; next } !c[$0]++ { o[++m] = $0 } END { f() }'
 }
 hits() {
-  cat > "$d/i"
+  cat > "$d/i" || echo "cannot read: its temporary copy" >&3
   { grep -aoE "$p" "$d/i" | sed -E 's/^[^0-9]?(10\.)/\1/'; echo
     LC_ALL=C.UTF-8 grep -aoE "$p" "$d/i" | LC_ALL=C.UTF-8 sed -E 's/^[^0-9]?(10\.)/\1/'
     grep -aoE "$x" "$d/i" | grep -a '[A-F]'
@@ -18,7 +18,7 @@ hits() {
 rd() { git "$1" ${o-} "${@:2}" || echo "cannot read: git $*" >&3; }
 new() { o=--no-textconv rd show --format= -U0 --output-indicator-new='>' "$c" -- "$1" | sed -n 's/^>//p'; }
 lines() { new "$up$f"; case $up$f in :*) new "./$f" ;; esac; }
-b() { rd cat-file blob "$c:$f" | tee "$d/x" | strings -n 5 "$@"; }
+b() { rd cat-file blob "$c:$f" | tee "$d/x" | strings -n 5 "$@"; [ "${PIPESTATUS[1]}" = 0 ] || echo "cannot read: its temporary copy" >&3; }
 export LC_ALL=C GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null
 export GIT_CONFIG_PARAMETERS="'color.diff=never' 'diff.relative=false' 'i18n.logOutputEncoding=UTF-8'"
 unset GIT_CONFIG_COUNT

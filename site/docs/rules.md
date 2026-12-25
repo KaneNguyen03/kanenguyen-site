@@ -222,10 +222,13 @@ Until the repository has a log store of its own:
 
 The scan, `site/checks/scan.sh`, applies that table. Run it from the branch, with the files about to be posted as its
 arguments (`bash site/checks/scan.sh body.md comment.md`), and with `SITE_SRC` set to a scratch clone of the current
-site (without it, Kane's address is reported like any other). It prints each finding, and its exit status is 0 only
-when it prints nothing. An argument it cannot read is a finding, and so is a `git` step whose failure would leave lines
-unread, as `cannot read: git <its arguments>`; run anywhere but a branch with `origin/main`, it stops with status 2,
-and so it does where it cannot make its temporary file: with no `mktemp`, or a TMPDIR that is missing or read-only.
+site (without it, Kane's address is reported like any other). It prints each finding, and its exit status is 0 only when
+it prints nothing. An argument it cannot read is a finding, and so is a `git` step whose failure would leave lines
+unread, as `cannot read: git <its arguments>`; run anywhere but a branch with `origin/main`, it stops with status 2, and
+so it does where it cannot make its temporary folder: with no `mktemp`, or a TMPDIR that is missing or read-only. A copy
+it cannot write whole in that folder, because a file-size limit cuts it or the folder cannot be written, is a finding
+too, as `cannot read: its temporary copy`. The folder holds the last text it copied, the last binary file and the base
+lockfile; the scan removes it when it ends, but a SIGKILL to its process group leaves it, with them.
 
 It reads the same whatever runs it. Its text tools run under the locale `C`, and again under `C.UTF-8`, and it reports
 what either finds; it matches an IPv6 prefix with capital letters in it as well. It also reads an email address with
