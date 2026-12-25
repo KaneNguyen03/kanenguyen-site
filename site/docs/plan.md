@@ -1853,9 +1853,10 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
     keep the post. In the browser the page keeps its first HTML's robots tag (`KeepHead`,
     `apps/portfolio/src/kane/lib/blog.ts:57-74`), so no file in 18's paths changes for it.
   - **The framework's shell is not indexed.** At `/admin` and `/login` it is titled "Ottabase Template App" and carries
-    no robots tag (`apps/portfolio/app.html:16`; the review's S2). Its first HTML names the site, in words Kane's pages
-    already use, such as the name his home page's title starts with (`apps/portfolio/index.html:8`), and says
-    `noindex`. `robots.txt` is not changed for `/login`: C12 takes the file from the current site.
+    no robots tag (`apps/portfolio/app.html:16`; the review's S2). Its first HTML's title is `Kha (Kane) Nguyen`, the
+    name the title of `apps/portfolio/index.html:8` starts with, character for character, and nothing else, so no new
+    words go out under his name; and it says `noindex`. `robots.txt` is not changed for `/login`: C12 takes the file
+    from the current site.
   - **The feeds are linked.** No page links to them (N6). The four blog addresses, `/blog`, `/vi/blog`, `/blog/<slug>`
     and `/vi/blog/<slug>`, carry in their first HTML a `<link rel="alternate" type="application/rss+xml">` to the feed
     of their language: `/blog` from `apps/portfolio/blog.html`, which the static assets serve before the Worker runs
@@ -1888,8 +1889,8 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
     translation equal its page's alternates, and each answers 200;
   - the switch: with it on, the post's first HTML says `noindex` in each language, and the sitemap does not list the
     post; with it off, all is as before;
-  - the shell: the first HTML of `/admin` and `/login` holds the site's name as its title and
-    `<meta name="robots" content="noindex">`;
+  - the shell: the first HTML of `/admin` and `/login` holds `<meta name="robots" content="noindex">`, and its title
+    equals, character for character, the name the title of `apps/portfolio/index.html` starts with, `Kha (Kane) Nguyen`;
   - the feeds: each of the four blog addresses holds one `<link rel="alternate" type="application/rss+xml">`, to the
     feed of its language;
   - the import: each of the five posts shows its tags in its data file's order, and each of the three text
