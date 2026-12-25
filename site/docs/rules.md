@@ -230,16 +230,20 @@ it cannot write whole in that folder, because a file-size limit cuts it or the f
 too, as `cannot read: its temporary copy`. The folder holds the last text it copied, the last binary file and the base
 lockfile; the scan removes it when it ends, but a SIGKILL to its process group leaves it, with them.
 
-It reads the same whatever runs it. Its text tools run under the locale `C`, and again under `C.UTF-8`, and it reports
-what either finds; it matches an IPv6 prefix with capital letters in it as well. It also reads an email address with
-every byte beyond ASCII in its name and its domain, so it reports the address whole whatever letters, accents or other
-characters beyond ASCII it holds. A match of that reading is not reported when every address that the ASCII pattern
-finds inside it is allowed, and there is at least one; in Kane's own pages, when every such address is his public one.
-So an allowed address stays allowed when characters beyond ASCII stand next to it, whatever lies beyond them, and an
-address with characters beyond ASCII in it is reported whole unless the ASCII pattern finds only allowed addresses
-inside it. Whatever the caller's locale, a character beyond ASCII next to a match is part of what it reports only in an
-email address. Its `git` reads neither the caller's `GIT_CONFIG_PARAMETERS` and `GIT_CONFIG_COUNT` nor the global and
-system configuration, and it sets `diff.relative`, the `i18n` output encoding and textconv itself, so the repository's
+It reads the same whatever runs it, but for what bash takes from the caller before the scan's first line runs
+(`BASH_ENV`, exported functions, and the options in `SHELLOPTS` and `BASHOPTS`), the tools found through `PATH`, and
+`GIT_DIR` and `GIT_WORK_TREE`, which point git at another repository. Of the shell variables it uses, it takes only
+`SITE_SRC` and `TMPDIR` from the caller. Its text tools run under the locale `C`, and again under `C.UTF-8`, and it
+reports what either finds; it matches an IPv6 prefix with capital letters in it as well. It also reads an email address
+with every byte beyond ASCII in its name and its domain, so it reports the address whole whatever letters, accents or
+other characters beyond ASCII it holds. A match of that reading is not reported when every address that the ASCII
+pattern finds inside it is allowed, and there is at least one; in Kane's own pages, when every such address is his
+public one. So an allowed address stays allowed when characters beyond ASCII stand next to it, whatever lies beyond
+them, and an address with characters beyond ASCII in it is reported whole unless the ASCII pattern finds only allowed
+addresses inside it. Whatever the caller's locale, a character beyond ASCII next to a match is part of what it reports
+only in an email address. Its `git` reads neither the caller's `GIT_CONFIG_PARAMETERS` and `GIT_CONFIG_COUNT` nor the
+global and system configuration, follows no replace ref, and reads neither the caller's `GIT_ATTR_SOURCE` nor a global
+or system attributes file; it sets `diff.relative`, the `i18n` output encoding and textconv itself, so the repository's
 own configuration cannot change those either. For the same reason it stops with status 2 in a repository git takes for
 another user's: the `safe.directory` that would let git read it lives where the scan does not look.
 
@@ -268,9 +272,10 @@ What the scan does not catch, so the builder and the reviewer still read what th
   `fe80` prefix with one right before it;
 - a 32-hex id with a capital letter in it: matching one would report the twelve fixed permission ids of the schema SQL
   `apps/portfolio/db/init.sql` each time it is made again with another `--at`;
-- in a file read with `strings` (a binary file, or one that git's attributes or `core.bigFileThreshold` mark as binary):
-  an email address with a character beyond ASCII in it, missed or reported cut short, since `strings` stops at that
-  character; and text in an encoding that does not keep ASCII as it is: EBCDIC, or an email address in UTF-7;
+- in a file read with `strings` (a binary file, or one that the work tree's `.gitattributes`, the repository's
+  `.git/info/attributes` or its `core.bigFileThreshold` marks as binary): an email address with a character beyond ASCII
+  in it, missed or reported cut short, since `strings` stops at that character; and text in an encoding that does not
+  keep ASCII as it is: EBCDIC, or an email address in UTF-7;
 - what a commit holds when a `trailer.<token>.key` of the repository's own git configuration turns another trailer into
   `Copied-from` or `Generated-by`: the scan then skips the commit's files, or drops from them what the template or the
   base lockfile holds. Git reads that key from any configuration; the scan drops the caller's, the global and the

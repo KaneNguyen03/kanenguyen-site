@@ -65,6 +65,10 @@ callers_names() {
    env p=. ok=. x=. h=. e=. k=. o=-n0 c=HEAD f=README.md id=XXXXXXXX gen=1 tp=README.md lk=1 added=- m=x d="$t/no-such-dir" \
      bl="$t/no-such-dir" pub="$person" base=HEAD up=../ out=x y=b a=. v=x w=x bash "$checks/scan.sh")
 }
+replaced() {
+  local x r; x=$(git rev-parse HEAD) r=$(git commit-tree -m alt -p origin/main "origin/main^{tree}") && git update-ref "$1$x" "$r" || return
+  env ${2:+GIT_REPLACE_REF_BASE=$1} bash "$checks/scan.sh"; r=$?; git update-ref -d "$1$x"; return $r
+}
 limited() { (ulimit -f 4; bash "$checks/scan.sh" 2> /dev/null); }
 unwritable() {
   mkdir "$t/uw" && chmod 500 "$t/uw" || return; [ -w "$t/uw" ] && { echo "$t/uw stays writable for this user, so the case cannot make one"; return 1; }
@@ -402,6 +406,16 @@ check "R13 one address outside ASCII written twice: each copy, cut and whole" 1 
 $id r13.txt: meone${at}corp-mail.dev
 $id r13.txt: s${ea}meone${at}corp-mail.dev
 $id r13.txt: s${ea}meone${at}corp-mail.dev" scan
+fresh; printf 'host %s\nmail s%smeone%s\n' "$a10" "$ea" "${at}corp-mail.dev" > r12.txt; commit -m r12
+r12="$id r12.txt: $a10
+$id r12.txt: meone${at}corp-mail.dev
+$id r12.txt: s${ea}meone${at}corp-mail.dev"
+check "R12 a replace ref in the repository" 1 "$r12" replaced refs/replace/
+check "R12b the caller's GIT_REPLACE_REF_BASE" 1 "$r12" replaced refs/other/ caller
+mkdir -p "$t/xdg/git" && echo '* binary' > "$t/xdg/git/attributes"
+check "R12c the caller's own attributes file marks the file binary" 1 "$r12" env XDG_CONFIG_HOME="$t/xdg" bash "$checks/scan.sh"
+rm -r "$t/xdg"
+check "R12d the caller's GIT_ATTR_SOURCE marks the file binary" 1 "$r12" env GIT_ATTR_SOURCE="$(printf '100644 blob %s\t.gitattributes\n' "$(echo '* binary' | git hash-object -w --stdin)" | git mktree)" bash "$checks/scan.sh"
 cr="cannot read: its temporary copy"
 fresh; { echo "host $a10"; seq 1500; echo "host $a192"; } > big.txt; commit -m r10
 check "R10 a copy cut by a file-size limit: the detail before it, then the stop" 1 "$cr

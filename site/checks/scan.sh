@@ -20,9 +20,9 @@ rd() { git "$1" ${o-} "${@:2}" || echo "cannot read: git $*" >&3; }
 new() { o=--no-textconv rd show --format= -U0 --output-indicator-new='>' "$c" -- "$1" | sed -n 's/^>//p'; }
 lines() { new "$up$f"; case $up$f in :*) new "./$f" ;; esac; }
 b() { rd cat-file blob "$c:$f" | tee "$d/x" | strings -n 5 "$@"; [ "${PIPESTATUS[1]}" = 0 ] || echo "cannot read: its temporary copy" >&3; }
-export LC_ALL=C GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null
-export GIT_CONFIG_PARAMETERS="'color.diff=never' 'diff.relative=false' 'i18n.logOutputEncoding=UTF-8'"
-unset GIT_CONFIG_COUNT
+export LC_ALL=C GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null GIT_NO_REPLACE_OBJECTS=1 GIT_ATTR_NOSYSTEM=1
+export GIT_CONFIG_PARAMETERS="'color.diff=never' 'diff.relative=false' 'i18n.logOutputEncoding=UTF-8' 'core.attributesFile=/dev/null'"
+unset GIT_CONFIG_COUNT GIT_ATTR_SOURCE
 base=$(git merge-base origin/main HEAD) || exit 2
 up=$(git rev-parse --show-cdup) || exit 2
 d=$(mktemp -d) || exit 2
