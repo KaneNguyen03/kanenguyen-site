@@ -387,8 +387,11 @@ What the coordinator adds (coordinator):
 - K29 answers O1 with its option (a), which O1's row recommended, and the item too: "câu 1 chọn tài khoản riêng, theo
   kế hoạch" (question 1: the account of its own, as the plan has it). How: plan entry 9a, which writes the record as
   `apps/portfolio/db/agent-author.sql` with the name as a setting, and 11's runbook, which creates it in production.
-- `Kane Nguyen` is the display name of the agent's own user record. It is a second record, not Kane's account, so K14
-  holds; it has no password and no other way to sign in, so K10 holds (coordinator).
+- `Kane Nguyen` is the display name of the agent's own user record: a second record, not Kane's account, with no
+  password and no other way to sign in, so K10 holds. It is also Kane's own name, where K14's words were
+  "Một tên riêng cho agent" (a name of its own for the agent). K29 is his later word on the name, and these pages
+  follow it. The coordinator did not remind him of K14 when it asked, and has asked him on the tracking item whether
+  the name stands; a different name would be a new K row (coordinator).
 - A writer post is shown under that name, and each still ends with the AI line the decisions already require of writer
   posts: K6, in K22's words (coordinator).
 - K30 answers O18 with its option (a). O18's row recommended none: "None. Until he answers, C10 holds: the writer sends
