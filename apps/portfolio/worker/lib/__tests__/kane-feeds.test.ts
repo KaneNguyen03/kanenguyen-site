@@ -626,7 +626,9 @@ describe('the feed links', () => {
         const response = await call(path, 'text/html');
         expect(response.status).toBe(200);
         const html = await response.text();
-        const feeds = [...html.matchAll(/<link rel="alternate" type="application\/rss\+xml" href="([^"]*)">/g)];
-        expect(feeds.map(([, href]) => href)).toEqual([SITE + feed]);
+        const feeds = [...html.matchAll(/<link\b[^>]*>/gi)]
+            .map(([tag]) => tag)
+            .filter((tag) => /\stype\s*=\s*["']?application\/rss\+xml["'\s>]/i.test(tag));
+        expect(feeds.map((tag) => /\shref\s*=\s*["']?([^"'\s>]+)/i.exec(tag)?.[1])).toEqual([SITE + feed]);
     });
 });
