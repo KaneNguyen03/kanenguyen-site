@@ -16,6 +16,7 @@ import {
     type HeaderData,
     type RendererData,
 } from '@ottabase/ottarenderer';
+import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { useTheme } from '../contexts/ThemeContext';
 
 const Header: BlockRenderer<HeaderData> = ({ data, block }) => {
@@ -39,12 +40,45 @@ const SITE_IMAGE = /^\/(?!\/)[\w./-]+\.(?:avif|gif|jpe?g|png|svg|webp)$/i;
 const siteImage = (address: unknown): address is string =>
     typeof address === 'string' && SITE_IMAGE.test(address) && !/(^|\/)\.\.?(\/|$)/.test(address);
 
+const SWAP_WAIT_MS = 3000;
+
+function Swapped({ image, children }: { image: string; children: ReactNode }) {
+    const box = useRef<HTMLDivElement>(null);
+    const [loaded, setLoaded] = useState(image);
+    useLayoutEffect(() => {
+        const img = box.current?.querySelector('img');
+        let wait: ReturnType<typeof setTimeout> | undefined;
+        const show = () => {
+            clearTimeout(wait);
+            setLoaded(image);
+        };
+        if (!img || img.complete) return show();
+        wait = setTimeout(show, SWAP_WAIT_MS);
+        img.addEventListener('load', show);
+        img.addEventListener('error', show);
+        return () => {
+            clearTimeout(wait);
+            img.removeEventListener('load', show);
+            img.removeEventListener('error', show);
+        };
+    }, [image]);
+    return (
+        <div ref={box} style={loaded === image ? undefined : { opacity: 0 }}>
+            {children}
+        </div>
+    );
+}
+
 const Image: BlockRenderer<AdvancedImageData> = ({ data }) => {
     const { theme } = useTheme();
     const address = data?.image;
     if (!siteImage(address)) return null;
-    const image = theme === 'dark' ? address.replace(/\.light\.svg$/, '.dark.svg') : address;
-    return <AdvancedImageBlock data={{ ...data, image }} />;
+    const image = theme === 'dark' ? address.replace(/^(\/diagrams\/.+)\.light\.svg$/, '$1.dark.svg') : address;
+    return (
+        <Swapped image={image}>
+            <AdvancedImageBlock data={{ ...data, image }} />
+        </Swapped>
+    );
 };
 
 const renderers = {

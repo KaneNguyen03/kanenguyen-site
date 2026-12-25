@@ -1,6 +1,6 @@
 import type { Block } from '@ottabase/ottarenderer';
-import { fireEvent, render, screen } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { act, fireEvent, render, screen } from '@testing-library/react';
+import { describe, expect, it, vi } from 'vitest';
 import PostBody from '../components/PostBody';
 import { ThemeProvider, useTheme } from '../contexts/ThemeContext';
 
@@ -54,11 +54,78 @@ describe("a post's diagram", () => {
         expect(img()).toHaveAttribute('src', image);
     });
 
-    it('keeps any other image in the dark theme', () => {
-        localStorage.setItem('theme', 'dark');
-        const { container } = show([{ type: 'image', data: { image: '/og-image.jpg' } }]);
-        expect(container.querySelector('img')).toHaveAttribute('src', '/og-image.jpg');
+    it.each([
+        ['light', '/diagrams/a-post.en.dark.svg'],
+        ['dark', '/diagrams/a-post.en.light.svg'],
+    ])('on the first switch from %s, shows no picture until the other file has loaded', (theme, other) => {
+        localStorage.setItem('theme', theme);
+        const { container } = show([{ type: 'image', data: { image: '/diagrams/a-post.en.light.svg' } }]);
+        const img = container.querySelector('img')!;
+        expect(img).toBeVisible();
+        fireEvent.click(screen.getByRole('button', { name: 'theme' }));
+        expect(img).toHaveAttribute('src', other);
+        expect(img).not.toBeVisible();
+        fireEvent.load(img);
+        expect(img).toBeVisible();
     });
+
+    it('shows the waiting picture again after 3 s with neither load nor error, at once on load, and leaves no timer', () => {
+        vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+        try {
+            localStorage.setItem('theme', 'light');
+            const { container } = show([{ type: 'image', data: { image: '/diagrams/a-post.en.light.svg' } }]);
+            const img = container.querySelector('img')!;
+            const theme = screen.getByRole('button', { name: 'theme' });
+            fireEvent.click(theme);
+            act(() => vi.advanceTimersByTime(2999));
+            expect(img).not.toBeVisible();
+            act(() => vi.advanceTimersByTime(1));
+            expect(img).toBeVisible();
+            expect(img).toHaveAttribute('src', '/diagrams/a-post.en.dark.svg');
+
+            for (let i = 0; i < 5; i++) {
+                fireEvent.click(theme);
+                act(() => vi.advanceTimersByTime(500));
+            }
+            expect(img).toHaveAttribute('src', '/diagrams/a-post.en.light.svg');
+            expect(img).not.toBeVisible();
+            expect(vi.getTimerCount()).toBe(1);
+            fireEvent.load(img);
+            expect(img).toBeVisible();
+            expect(vi.getTimerCount()).toBe(0);
+        } finally {
+            vi.useRealTimers();
+        }
+    });
+
+    it('shows the picture again when the other file fails to load', () => {
+        localStorage.setItem('theme', 'light');
+        const { container } = show([{ type: 'image', data: { image: '/diagrams/a-post.en.light.svg' } }]);
+        const img = container.querySelector('img')!;
+        fireEvent.click(screen.getByRole('button', { name: 'theme' }));
+        expect(img).not.toBeVisible();
+        fireEvent.error(img);
+        expect(img).toBeVisible();
+    });
+
+    it('keeps the waiting picture in its place and in the accessibility tree', () => {
+        localStorage.setItem('theme', 'light');
+        const { container } = show([{ type: 'image', data: { image: '/diagrams/a-post.en.light.svg', alt: 'The summary. A part' } }]);
+        const img = container.querySelector('img')!;
+        fireEvent.click(screen.getByRole('button', { name: 'theme' }));
+        expect(img).not.toBeVisible();
+        for (let box: HTMLElement | null = img; box; box = box.parentElement) expect(getComputedStyle(box).display).not.toBe('none');
+        expect(screen.getByRole('img', { name: 'The summary. A part' })).toBe(img);
+    });
+
+    it.each(['/og-image.jpg', '/blog/a-picture.light.svg', '/a.light.svg', '/blog/diagrams/a.light.svg'])(
+        'keeps %s, not a diagram, at its address in the dark theme',
+        (image) => {
+            localStorage.setItem('theme', 'dark');
+            const { container } = show([{ type: 'image', data: { image } }]);
+            expect(container.querySelector('img')).toHaveAttribute('src', image);
+        },
+    );
 });
 
 describe("a post's links", () => {

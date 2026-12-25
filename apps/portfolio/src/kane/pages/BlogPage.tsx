@@ -11,6 +11,8 @@ import { cn } from "../lib/utils";
 
 const tagsOf = (post: BlogPost) => (post.tags ?? []).map((tag) => tag.name);
 
+const postPath = (post: BlogPost) => blogPath(post.language === "vi" ? "vi" : "en", post.baseSlug ?? post.slug);
+
 type ListPage = { data: BlogPost[]; pagination?: { page: number; totalPages: number } };
 
 const PER_PAGE = 50;
@@ -22,18 +24,26 @@ const moreWords = {
 };
 
 const BlogPage = () => {
-	const list = useBlogApi<ListPage>(listPath);
+	const answer = useBlogApi<ListPage>(listPath);
+	const list = answer === undefined || answer === "failed" || Array.isArray(answer?.data) ? answer : "failed";
 	const [more, setMore] = useState<ListPage[]>([]);
 	const [load, setLoad] = useState<"idle" | "loading" | "failed">("idle");
 	const pending = useRef(false);
-	const focusAt = useRef<number | null>(null);
+	const focusLoad = useRef<number | null>(null);
 	const listRef = useRef<HTMLUListElement>(null);
 	const moreRef = useRef<HTMLButtonElement>(null);
 	const pages = useMemo(() => (list && list !== "failed" ? [list, ...more] : []), [list, more]);
-	const blogPosts = useMemo(() => {
+	const [blogPosts, loadOf] = useMemo(() => {
 		const bySlug = new Map<string, BlogPost>();
-		for (const post of pages.flatMap((page) => page.data)) if (!post.isProtected && !bySlug.has(post.slug)) bySlug.set(post.slug, post);
-		return [...bySlug.values()];
+		const loadOf = new Map<string, number>();
+		pages.forEach((page, load) => {
+			for (const post of page.data) {
+				if (post.isProtected || bySlug.has(post.slug)) continue;
+				bySlug.set(post.slug, post);
+				loadOf.set(post.slug, load);
+			}
+		});
+		return [[...bySlug.values()], loadOf] as const;
 	}, [pages]);
 	const last = pages.at(-1)?.pagination;
 	const next = last && last.page < last.totalPages ? last.page + 1 : null;
@@ -42,24 +52,34 @@ const BlogPage = () => {
 	const allTags = useMemo(() => [...new Set(blogPosts.flatMap(tagsOf))].sort(), [blogPosts]);
 	const [activeTag, setActiveTag] = useState<string | null>(null);
 	const filtered = activeTag ? blogPosts.filter((p) => tagsOf(p).includes(activeTag)) : blogPosts;
+	const shownOfLoad = new Map<number | undefined, number>();
+	const places = filtered.map((post) => {
+		const load = loadOf.get(post.slug);
+		const place = shownOfLoad.get(load) ?? 0;
+		shownOfLoad.set(load, place + 1);
+		return place;
+	});
 
 	useEffect(() => {
-		if (focusAt.current === null) return;
-		(listRef.current?.querySelectorAll("a")[focusAt.current] ?? moreRef.current ?? listRef.current)?.focus();
-		focusAt.current = null;
+		if (focusLoad.current === null) return;
+		const post = filtered.find((p) => loadOf.get(p.slug) === focusLoad.current);
+		const link = post && Array.from(listRef.current?.querySelectorAll("a") ?? []).find((a) => a.getAttribute("href") === postPath(post));
+		(link ?? moreRef.current ?? listRef.current)?.focus();
+		focusLoad.current = null;
 	});
 
 	const loadMore = () => {
 		if (!next || pending.current) return;
 		pending.current = true;
 		setLoad("loading");
-		const shown = filtered.length;
+		const load = pages.length;
 		// eslint-disable-next-line no-restricted-globals -- Kane's pages run without the framework's client (F19)
 		fetch(`${listPath}&page=${next}`, { headers: { Accept: "application/json" } })
-			.then((res) => (res.ok ? (res.json() as Promise<ListPage>) : Promise.reject(new Error(`status ${res.status}`))))
+			.then((res) => (res.ok ? (res.json() as Promise<ListPage | null>) : Promise.reject(new Error(`status ${res.status}`))))
+			.then((page) => (Array.isArray(page?.data) ? page : Promise.reject(new Error("no data array"))))
 			.then(
 				(page) => {
-					focusAt.current = shown;
+					focusLoad.current = load;
 					setMore((loaded) => [...loaded, page]);
 					setLoad("idle");
 				},
@@ -110,10 +130,15 @@ const BlogPage = () => {
 								initial={{ opacity: 0, y: 16 }}
 								animate={{ opacity: 1, y: 0 }}
 								exit={{ opacity: 0, transition: { duration: 0.15 } }}
-								transition={{ duration: 0.6, ease: EASING, delay: (i % PER_PAGE) * 0.04 }}
+								transition={{
+									duration: 0.6,
+									ease: EASING,
+									delay: places[i] * 0.04,
+									layout: { duration: 0.6, ease: EASING, delay: (i % PER_PAGE) * 0.04 },
+								}}
 								className="border-b border-line"
 							>
-								<Link to={blogPath(post.language === "vi" ? "vi" : "en", post.baseSlug ?? post.slug)} className="group grid gap-3 py-8 md:grid-cols-12 md:items-baseline md:gap-6">
+								<Link to={postPath(post)} className="group grid gap-3 py-8 md:grid-cols-12 md:items-baseline md:gap-6">
 									<span className="font-mono text-[11px] tracking-wide text-muted md:col-span-2">{postDate(post)}</span>
 									<div className="md:col-span-7">
 										<h2 className="display text-2xl leading-snug text-ink transition-colors duration-300 group-hover:text-accent md:text-3xl">{post.title}</h2>
