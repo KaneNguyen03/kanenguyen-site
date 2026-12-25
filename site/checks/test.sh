@@ -52,6 +52,12 @@ killed() {
   [ "$l" = held ] || echo "never held"
   ls -A "$t/tmp"
 }
+setting() { local r; git config --file "$t/site/.git/config" "$1" "$2"; "${@:3}"; r=$?; git config --file "$t/site/.git/config" --unset "$1"; return $r; }
+callers() {
+  (cd sub && env -u GIT_CONFIG_GLOBAL -u GIT_CONFIG_NOSYSTEM GIT_CONFIG_SYSTEM="$t/.gitconfig" GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=trailer.cf.key \
+    GIT_CONFIG_VALUE_0=Copied-from GIT_CONFIG_PARAMETERS="'diff.relative=true' 'i18n.logOutputEncoding=UTF-16' 'trailer.cf.key=Copied-from'" bash "$checks/scan.sh")
+}
+locales() { local l; for l in C C.UTF-8 $us; do LC_ALL=$l bash "$checks/scan.sh"; done; }
 g=$(command -v grep) gt=$(command -v git)
 mkdir "$t/fail" "$t/die" "$t/bb" "$t/git" "$t/reread" "$t/hold" && mkfifo "$t/go" "$t/tree"
 printf '#!/bin/sh\n[ "$1" = -avxFf ] && { cat "$2" - > /dev/null; exit 2; }\nexec %s "$@"\n' "$g" > "$t/fail/grep"
@@ -294,6 +300,69 @@ check "N5 SIGTERM to the scan's shell alone while it reads: no temporary file le
 check "N5b SIGHUP to the scan's shell alone while it reads: no temporary file left" 0 "" killed HUP 'show *:pnpm-lock.yaml'
 check "N5c SIGTERM to the scan's shell before it reads: no temporary file left" 0 "" killed TERM '-C *'
 check "N6 scan without a writable TMPDIR" 2 '*' env TMPDIR="$t/no-such-dir" bash "$checks/scan.sh"
+h=0123456789abcdef fd=fd12 fe=fe80 v=var F1=FD12 F2=fE80 F3=Fc00 ea=$(printf '\303\251') oe=$(printf '\303\266') ac=$(printf '\314\201') sq=$(printf '\302\262')
+hex=$h$h
+fresh; printf 'a \377%s\nb \351%s\nc %s\351\nd \351%s:3456::1\ne \351%s::1\nf caf%s%s\ng caf%s%s\nh \377%sx%s\n' \
+  "$a10" "$hex" "$hex" "$fd" "$fe" "$ea" "$hex" "$ea" "$a10" "$a10" "${at}corp-mail.dev" > r1.txt
+touch "$(printf 'x\377%s.txt' "$a10")"; commit -m r1; printf 'x\377%s\n' "$a10" > "$t/r1.md"
+r1="$id r1.txt: $a10
+$id r1.txt: $hex
+$id r1.txt: $hex
+$id r1.txt: $fd:
+$id r1.txt: $fe:
+$id r1.txt: $hex
+$id r1.txt: $a10
+$id r1.txt: $a10
+$id r1.txt: x${at}corp-mail.dev
+$id r1.txt: ${a10}x${at}corp-mail.dev
+$id r1.txt: $(printf '\377')${a10}x${at}corp-mail.dev
+$id path: $a10
+../r1.md: $a10"
+check "R1 details beside a byte not valid UTF-8 or a letter outside ASCII: a file, a path, an argument (needs C.UTF-8)" 1 "$r1" scan ../r1.md
+check "R1b the same, the caller under LC_ALL=C" 1 "$r1" env LC_ALL=C bash "$checks/scan.sh" ../r1.md
+fresh; echo "host $a10" > a.txt; commit -m "seen at $a172"
+r2="$id message: $a172
+$id a.txt: $a10"
+check "R2 diff.relative=true in the repository's configuration, run from a subfolder" 1 "$r2" setting diff.relative true from_sub
+echo 'a.txt diff=x' > .git/info/attributes
+check "R2b a textconv driver in the repository's configuration" 1 "$r2" setting diff.x.textconv 'sh -c :' scan
+rm .git/info/attributes
+check "R2c i18n.logOutputEncoding=UTF-16 in the repository's configuration" 1 "$r2" setting i18n.logOutputEncoding UTF-16 scan
+check "R2d i18n.commitEncoding=UTF-16 in the repository's configuration" 1 "$r2" setting i18n.commitEncoding UTF-16 scan
+fresh; echo "host $a10" > a.txt; commit -m "seen at $a172" -m "Cf: me/src@$sha lib -> vendor/lib"
+printf '[diff]\n\trelative = true\n[diff "x"]\n\ttextconv = sh -c :\n[core]\n\tattributesFile = %s/attributes\n' "$t" > "$t/.gitconfig"
+printf '[i18n]\n\tlogOutputEncoding = UTF-16\n[trailer "cf"]\n\tkey = Copied-from\n' >> "$t/.gitconfig"; echo '* diff=x' > "$t/attributes"
+check "R3 no caller's GIT_CONFIG_PARAMETERS or GIT_CONFIG_COUNT, global or system setting changes what the scan reads" 1 "$id message: $a172
+$id a.txt: $a10" callers
+rm "$t/.gitconfig" "$t/attributes"
+fresh; { printf '\0\0'; printf 'host %s' "$a192" | iconv -t UTF-16BE; } > r4.bin; commit -m r4
+check "R4 private address, UTF-16BE at the end of a binary" 1 "$id r4.bin: $a192" scan
+fresh; { printf '\0\0'; printf 'host %s' "$a10" | iconv -t UTF-32LE; printf '\0\0\0\0'; printf 'host %s' "$a172" | iconv -t UTF-32BE; } > r4b.bin; commit -m r4b
+check "R4b private addresses, UTF-32LE and UTF-32BE in a binary" 1 "$id r4b.bin: $a10
+$id r4b.bin: $a172" scan
+fresh; { printf '\0\0%s:\0\0/%s/\0\0' "$fe" "$v"; printf '%s:' "$fd" | iconv -t UTF-16LE; printf '\0\0'; } > r4c.bin; commit -m r4c
+check "R4c details of five characters standing alone in a binary, 8-bit and UTF-16LE" 1 "$id r4c.bin: $fe:
+$id r4c.bin: /$v/
+$id r4c.bin: $fd:" scan
+fresh; printf 'a %s:3456::1\nb %s::1\nc %s:1::2\n' "$F1" "$F2" "$F3" > r5.txt; commit -m r5
+check "R5 fc, fd and fe80 prefixes, each with one capital letter" 1 "$id r5.txt: $F1:
+$id r5.txt: $F2:
+$id r5.txt: $F3:" scan
+fresh; printf 'a s%smeone%s\nb someone%s%s\nc %s%s\nd someone%sc%srp-mail.dev\ne someone%sco%srp-mail.dev\nf someone%s%s\ng someone%scorp-mail.d%sv\n' \
+  "$ea" "${at}corp-mail.dev" "$ea" "${at}corp-mail.dev" "$ea" "$person" "$at" "$oe" "$at" "$ac" "$sq" "${at}corp-mail.dev" "$at" "$ea" > r6.txt; commit -m r6
+check "R6 an email address with characters outside ASCII in seven places: main's lines, then each whole" 1 "$id r6.txt: meone${at}corp-mail.dev
+$id r6.txt: $person
+$id r6.txt: s${ea}meone${at}corp-mail.dev
+$id r6.txt: someone$ea${at}corp-mail.dev
+$id r6.txt: $ea$person
+$id r6.txt: someone${at}c${oe}rp-mail.dev
+$id r6.txt: someone${at}co${ac}rp-mail.dev
+$id r6.txt: someone$sq${at}corp-mail.dev
+$id r6.txt: someone${at}corp-mail.d${ea}v" scan
+us=en_US.UTF-8 rt="C, C.UTF-8 and en_US.UTF-8"
+[ "$(printf '%s\n' "$ea" | LC_ALL=$us grep -c '^[[:alpha:]]$')" = 1 ] || us= rt="C and C.UTF-8 (no en_US.UTF-8 on this runner: not checked there)"
+fresh; printf 'a %s%s\n' "$tok" "$ea" > r7.txt; commit -m r7
+check "R7 a token with a letter outside ASCII right after it: the token alone, under $rt" 1 "$(for l in C C.UTF-8 $us; do echo "$id r7.txt: $tok"; done)" locales
 
 git init -q -b main "$t/bare" && cd "$t/bare" && commit -m only
 check "X1 scan without origin/main" 2 '*' bash "$checks/scan.sh"
