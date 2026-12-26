@@ -2287,6 +2287,16 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
     holding image blocks the old renderer skips, so each loses both its diagram and its text alternative: the runbook
     pairs the database's rollback with the deploy's
     ([#28's re-review](https://github.com/KaneNguyen03/kanenguyen-site/pull/28#pullrequestreview-6499989340), N15).
+  - It applies 9a's `apps/portfolio/db/agent-author.sql` once Kane's own account exists, since the file creates
+    nothing in a database with no user (`apps/portfolio/db/agent-author.sql:3`), and leaves the writer's switch off,
+    as the file creates it (`:6`, `enabled` 0).
+  - It changes the agent's name with one `UPDATE` of the record's name: `users.name` of the record whose `id` is
+    `ai-writer` (`apps/portfolio/db/agent-author.sql:1-2`).
+  - It takes a writer post down by deleting or archiving it, never by setting it back to a draft. The day counts
+    writer posts live now (`apps/portfolio/worker/routes/blog-writer.ts:33`), so a post set back to a draft no longer
+    counts, and the key can publish it again, that day or a later one (`:31`)
+    ([the first review of #39](https://github.com/KaneNguyen03/kanenguyen-site/pull/39#pullrequestreview-6511098749),
+    N9).
 - **Depends on:** 10c, and 5's result. **Runs beside:** 13, which must be merged before the first production deploy;
   19, 20 and 21.
 - **Waits for Kane:** cannot merge before O5 (who deploys), O7 (when the old hosting goes) and O15 (upstream's
