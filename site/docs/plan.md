@@ -67,7 +67,7 @@ to 11, 22a's outside every glob of 18 and of 22b, 22b's outside every glob of 8d
 are its own; 22a starts after 8d and 22b after 18, and 9a after both, since it may touch `apps/portfolio/worker/` and
 `apps/portfolio/db/` too. 9c starts after 9a, whose boundary refuses the three blocks 9c's page shows; 9b and 19 start
 after 9c, since 9b takes those blocks again once the page shows them, and 19 may touch `PostBody.tsx`,
-`post-body.css` and `post-body.test.tsx` too. 23's fix starts after 9b, since both may touch `apps/portfolio/worker/`,
+`post-body.css`, `diagrams.test.ts` and `post-body.test.tsx` too. 23's fix starts after 9b, since both may touch `apps/portfolio/worker/`,
 `apps/portfolio/ottabase/` and `apps/portfolio/db/`; its first step changes no file and may start at any time. 10c
 starts after 23.
 13 starts after 18 because every entry from 6b to 8c but 17, and 18, may
@@ -153,9 +153,10 @@ production before 13 is merged. The site goes live in 11; the writer's scheduled
   which built 9a. 9c, a part of 9's work, takes the letter after 9b; 23 takes the next free number, as 16 to 22 did.
   - 9c, the post page shows the three block types 9a refuses (S1): its paths are two named files in
     `apps/portfolio/src/kane/` and its `__tests__/` folder, none of them in `apps/portfolio/src/kane/assets/`, so it
-    runs beside 13, and beside 20 and 21, whose paths are no other entry's. 19 may touch three files 9c may touch too,
-    so 19 now depends on 9c, and no longer runs beside 9c, nor beside 22a, 22b and 9a, which are merged. 9b depends on 9c, since its boundary takes
-    the three blocks again once the page shows them.
+    runs beside 13, and beside 20 and 21, whose paths are no other entry's. 19 may touch four paths 9c may touch too,
+    `PostBody.tsx`, `post-body.css`, and `diagrams.test.ts` and `post-body.test.tsx` in `__tests__/`, so 19 now
+    depends on 9c, and so no longer runs beside 22a, 22b and 9a, which come before 9c and are merged. 9b depends on
+    9c, since its boundary takes the three blocks again once the page shows them.
   - 23, the admin and the site's posts (N1): its fix may touch `apps/portfolio/worker/`, `apps/portfolio/ottabase/`
     and `apps/portfolio/db/`, as 9b may, so it comes after 9b, and runs beside 10a and 10b, whose paths are disjoint
     from its. Its first step changes no file and opens no pull request, so it may start at any time. 10c depends on
@@ -1832,8 +1833,8 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
   he asks for under (b) is a new commit on the same branch, never a rewrite of pushed history, then O19 again for the
   new head. Under (c), its pull request is closed without a merge.
 - **Depends on:** 18 and 8d, which may touch `apps/portfolio/src/kane/` and `apps/portfolio/public/`, where its files
-  are, and 9c, which may touch `PostBody.tsx`, `post-body.css` and `post-body.test.tsx` too. **Runs beside:** 13, 20,
-  21, 9b, 23, 10a, 10b, 10c and 11. No entry depends on it.
+  are, and 9c, which may touch `PostBody.tsx`, `post-body.css`, `diagrams.test.ts` and `post-body.test.tsx` too.
+  **Runs beside:** 13, 20, 21, 9b, 23, 10a, 10b, 10c and 11. No entry depends on it.
 - **May touch:** `apps/portfolio/public/diagrams/*.wide.svg`, `apps/portfolio/src/kane/components/PostBody.tsx`,
   `apps/portfolio/src/kane/post-body.css`, `apps/portfolio/src/kane/__tests__/diagrams.test.ts`,
   `apps/portfolio/src/kane/__tests__/post-body.test.tsx`.
@@ -2042,8 +2043,8 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
     item. His answer is not a condition of the merge, since no public page shows them until a writer post does
     (coordinator).
 - **Depends on:** 9a, whose boundary refuses the three. **Runs beside:** 13, 20 and 21. 9b and 19 start after it: 9b
-  takes the three again once the page shows them, and 19 may touch `PostBody.tsx`, `post-body.css` and
-  `post-body.test.tsx` too.
+  takes the three again once the page shows them, and 19 may touch `PostBody.tsx`, `post-body.css`,
+  `diagrams.test.ts` and `post-body.test.tsx` too.
 - **Waits for Kane:** nothing.
 - **May touch:** `apps/portfolio/src/kane/components/PostBody.tsx`, `apps/portfolio/src/kane/post-body.css`,
   `apps/portfolio/src/kane/__tests__/**`.
@@ -2078,9 +2079,9 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
     ([the first review of #39](https://github.com/KaneNguyen03/kanenguyen-site/pull/39#pullrequestreview-6511098749),
     S1; C28).
   - **A limit on drafts:** nothing caps them today, and one address can write about 145 MB an hour, against the Free
-    plan's 500 MB a database (the first review of #39, N2). At most 10 drafts by the writer in one UTC day; the next
-    is refused, counted in the same way as the day's publish. The limit and its number are the coordinator's choice,
-    of 26 December 2026 (coordinator;
+    plan's 500 MB a database (the first review of #39, N2). At most 10 drafts created by the writer in one UTC day,
+    the day the publish limit uses (`apps/portfolio/worker/routes/blog-writer.ts:155-156`); the next is refused. The
+    limit and its number are the coordinator's choice, of 26 December 2026 (coordinator;
     [decisions](decisions.md#the-coordinators-choices-kane-may-change-any), C29).
   - **Slugs:** a slug's uniqueness is also checked against translation slugs, and a slug the routes reserve, `index`
     at least, is refused. Today the route checks posts only (`apps/portfolio/worker/routes/blog-writer.ts:100`,
@@ -2111,7 +2112,8 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
 - **Depends on:** 9a, and 9c, after which its boundary takes the three blocks again.
 - **May touch:** `apps/portfolio/worker/**`, `apps/portfolio/ottabase/**`, `apps/portfolio/db/**`.
 - **Must not change:** `packages/**`, `apps/portfolio/src/**`.
-- **Verification:** CI. Live: create, translate, tag, store a passing report, publish; the post and its translation
+- **Verification:** CI, with a test per case: the eleventh draft of a UTC day, a translation's slug and `index`, the
+  feeds' author, `noIndex`, and the words test. Live: create, translate, tag, store a passing report, publish; the post and its translation
   are public at both addresses; the report is in no public response; a failing report blocks publish; a draft edited
   after its report passed, in either language, is refused at publish until a new report covers it. The migration
   file applies to a local copy of 4's schema (this is where F13's open point, a migration that changes the schema, is
@@ -2126,7 +2128,7 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
   found (N1): on `main` the admin's blog list shows none of the site's posts, Kane's five included, and the owner's
   `PATCH` and `DELETE` of one answer 404. The reviewer of #35 could not open the five posts in the local editor
   either: "`GET /api/ottaorm/posts/kane-post-typescript-utility-types` answered 404 to the signed-in owner, and so did
-  the translations route"
+  the translations route, while posts made by the import opened"
   ([#35's first review](https://github.com/KaneNguyen03/kanenguyen-site/pull/35#pullrequestreview-6507902869)). Seen
   on local builds; not checked on a deployed site. In two steps:
   1. The cause, found on a local build, and whether the app's own code or setup can close it without a change under
@@ -2314,7 +2316,8 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
     `ai-writer` (`apps/portfolio/db/agent-author.sql:1-2`).
   - It takes a writer post down by deleting or archiving it, never by setting it back to a draft. The day counts
     writer posts live now (`apps/portfolio/worker/routes/blog-writer.ts:33`), so a post set back to a draft no longer
-    counts, and the key can publish it again, that day or a later one (`:31`)
+    counts: another writer post can go live that day, and the key can publish this one again, that day or a later one
+    (`:31`)
     ([the first review of #39](https://github.com/KaneNguyen03/kanenguyen-site/pull/39#pullrequestreview-6511098749),
     N9).
 - **Depends on:** 10c, and 5's result. **Runs beside:** 13, which must be merged before the first production deploy;
