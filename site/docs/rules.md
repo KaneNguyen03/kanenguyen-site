@@ -231,13 +231,16 @@ too, as `cannot read: its temporary copy`. The folder holds the last text it cop
 lockfile; the scan removes it when it ends, but a SIGKILL to its process group leaves it, with them.
 
 It reads the same whatever runs it, but for what bash takes from the caller before the scan's first line runs
-(`BASH_ENV`, exported functions, and the options in `SHELLOPTS` and `BASHOPTS`), the tools found through `PATH`, and
-`GIT_DIR` and `GIT_WORK_TREE`, which point git at another repository. Of the shell variables it uses, it takes only
-`SITE_SRC` and `TMPDIR` from the caller. Its text tools run under the locale `C`, and again under `C.UTF-8`, and it
-reports what either finds; it matches an IPv6 prefix with capital letters in it as well. It also reads an email address
-with every byte beyond ASCII in its name and its domain, so it reports the address whole whatever letters, accents or
-other characters beyond ASCII it holds. A match of that reading is not reported when every address that the ASCII
-pattern finds inside it is allowed, and there is at least one; in Kane's own pages, when every such address is his
+(`BASH_ENV`, exported functions, the options in `SHELLOPTS` and `BASHOPTS`, and bash's own variables such as `FUNCNEST`,
+which at 2 or less makes it read nothing), the tools found through `PATH`, and git's own variables: `GIT_DIR`,
+`GIT_WORK_TREE`, `GIT_COMMON_DIR` and `GIT_OBJECT_DIRECTORY`, which point git at another repository or object store;
+`GIT_GRAFT_FILE`, which can put a commit's lines under another commit's id; and `GIT_ICASE_PATHSPECS` and
+`GIT_LITERAL_PATHSPECS`, which can make it read a file's added lines a second time. Of the shell variables it uses, it
+takes only `SITE_SRC` and `TMPDIR` from the caller. Its text tools run under the locale `C`, and again under `C.UTF-8`,
+and it reports what either finds; it matches an IPv6 prefix with capital letters in it as well. It also reads an email
+address with every byte beyond ASCII in its name and its domain, so it reports the address whole whatever letters,
+accents or other characters beyond ASCII it holds. A match of that reading is not reported when every address that the
+ASCII pattern finds inside it is allowed, and there is at least one; in Kane's own pages, when every such address is his
 public one. So an allowed address stays allowed when characters beyond ASCII stand next to it, whatever lies beyond
 them, and an address with characters beyond ASCII in it is reported whole unless the ASCII pattern finds only allowed
 addresses inside it. Whatever the caller's locale, a character beyond ASCII next to a match is part of what it reports
@@ -257,10 +260,11 @@ GitHub's merge it is not a finding to remove, and every other line still is. A c
 not read, because the copy check proves its files are their public sources: so the reviewer runs the copy check on every
 such commit. Binary files are read with `strings`, as ASCII text and as UTF-16 and UTF-32 text in both byte orders, from
 five characters on, in every commit of the branch, because a blob a later commit fixes is still pushed with the earlier
-one. Read so, a UTF-16LE file that begins with a byte-order mark also gives its first string without its first
-character, so an allowed address at its start can be reported cut short, though the file holds no detail. A finding is
-removed from every unpushed commit that holds it, by rewriting that unpushed history, before the first push. Commits on
-a public branch are public for good: once pushed, the coordinator is told at once.
+one. Read so, UTF-16LE text at the start of a file, or right after a character beyond U+00FF (a byte-order mark among
+them), also gives its first string without its first character, so an allowed address there can be reported cut short,
+though the file holds no detail. A finding is removed from every unpushed commit that holds it, by rewriting that
+unpushed history, before the first push. Commits on a public branch are public for good: once pushed, the coordinator is
+told at once.
 
 What the scan does not catch, so the builder and the reviewer still read what they publish:
 
@@ -276,6 +280,11 @@ What the scan does not catch, so the builder and the reviewer still read what th
 - in a file read with `strings` (a binary file, or one that the work tree's `.gitattributes`, the repository's
   `.git/info/attributes` or its `core.bigFileThreshold` marks as binary): an email address with a character beyond ASCII
   in it, missed or reported cut short, since `strings` stops at that character;
+- an email address with characters beyond ASCII in it whose ASCII part around the `@` is an allowed address: a domain
+  whose ASCII labels before the first label beyond ASCII end in an allowed name (`<E>@dev.test.<IDN>.vn`,
+  `<E>@example.coméevil.dev`), a local part whose characters beyond ASCII stand right before `noreply` at Anthropic or
+  `<id>+<login>` at GitHub's noreply domain, and, in Kane's pages, his public address with characters beyond ASCII right
+  before it, or right after it with more labels; `main` does not report them either;
 - in any file, text in an encoding that does not keep ASCII as it is: EBCDIC, or an email address in UTF-7;
 - the message, author and committer lines of a commit whose `encoding` header names an encoding that does not keep ASCII
   (EBCDIC, or UTF-16 and UTF-32 whenever git can convert from it): git converts them from that encoding, and the scan
@@ -284,6 +293,8 @@ What the scan does not catch, so the builder and the reviewer still read what th
   `Copied-from` or `Generated-by`: the scan then skips the commit's files, or drops from them what the template or the
   base lockfile holds. Git reads that key from any configuration; the scan drops the caller's, the global and the
   system one, but no setting can clear a key whose token it does not know;
+- a TMPDIR whose path starts with `-` makes every read of its copies fail, and the scan prints nothing: give TMPDIR as
+  an absolute path;
 - anything already pushed.
 
 ## Upstream files and site files
