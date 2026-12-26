@@ -151,10 +151,10 @@ production before 13 is merged. The site goes live in 11; the writer's scheduled
 - **9c and 23 are new**, from
   [the first review of #39](https://github.com/KaneNguyen03/kanenguyen-site/pull/39#pullrequestreview-6511098749),
   which built 9a. 9c, a part of 9's work, takes the letter after 9b; 23 takes the next free number, as 16 to 22 did.
-  - 9c, the post page shows the three block types 9a refuses (S1): it touches three named paths in
-    `apps/portfolio/src/kane/`, none of them in `apps/portfolio/src/kane/assets/`, so it runs beside 13, and beside 20
-    and 21, whose paths are no other entry's. 19 may touch the same three files, so 19 now depends on 9c, and no
-    longer runs beside 9c, nor beside 22a, 22b and 9a, which are merged. 9b depends on 9c, since its boundary takes
+  - 9c, the post page shows the three block types 9a refuses (S1): its paths are two named files in
+    `apps/portfolio/src/kane/` and its `__tests__/` folder, none of them in `apps/portfolio/src/kane/assets/`, so it
+    runs beside 13, and beside 20 and 21, whose paths are no other entry's. 19 may touch three files 9c may touch too,
+    so 19 now depends on 9c, and no longer runs beside 9c, nor beside 22a, 22b and 9a, which are merged. 9b depends on 9c, since its boundary takes
     the three blocks again once the page shows them.
   - 23, the admin and the site's posts (N1): its fix may touch `apps/portfolio/worker/`, `apps/portfolio/ottabase/`
     and `apps/portfolio/db/`, as 9b may, so it comes after 9b, and runs beside 10a and 10b, whose paths are disjoint
@@ -1856,7 +1856,8 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
   - Under another system's font: 8c's check, its fonts and its pass mark, on the twelve wide files.
 - **Leaves:** for an entry that brings the writer's diagrams to the site, if one is planned later (K30: "tính sau"):
   the page asks for a wide file from 1024 px, and a `<picture>` source whose file is missing shows a broken picture,
-  not the narrow one. So a writer's diagram that reaches the site needs a wide file too, unless that entry names the fallback.
+  not the narrow one. So a writer's diagram that reaches the site needs a wide file too, unless that entry names the
+  fallback.
 - **Size:** about 160 hand-written lines (estimate: the `<picture>` and the choice by width, about 25; the stylesheet,
   about 5; the check's list and the test, about 30; the hostile cases, about 100, one or two lines each), and the
   twelve drawn files, which `count.sh` counts and the body takes out ([rules](rules.md#size)).
@@ -2095,7 +2096,7 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
   - **`noIndex` only as a boolean:** the writer stores a post's or a translation's `seoMeta.noIndex` only as `true` or
     `false`. The page and the sitemap take only `true` as on (`apps/portfolio/worker/lib/blog-seo-inject.ts:36`,
     `:67`; `apps/portfolio/worker/lib/kane-feeds.ts:62`), while the editor shows any other truthy value as on, such as
-    `"true"`, `1` and `"false"` (`apps/portfolio/src/pages/admin/content/blog/AdminBlogEditorPage.tsx:455`;
+    `"true"`, `1` and `"false"` (`apps/portfolio/src/pages/admin/content/blog/AdminBlogEditorPage.tsx:455`, `:1735`;
     [#35's first review](https://github.com/KaneNguyen03/kanenguyen-site/pull/35#pullrequestreview-6507902869), N1).
     9a's route takes no `seoMeta` at all (`apps/portfolio/worker/lib/blog-writer.ts:211-222`).
   - **9a's words test:** its pattern for K32's row takes a re-aligned table, and its read of the config names the
@@ -2106,7 +2107,7 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
     N10 and N11).
   - **A named limit, not work:** the route's own "only a draft" check
     (`apps/portfolio/worker/routes/blog-writer.ts:138`) has no test of its own: removed alone, the guard inside the
-    batch (`:31`, `:178`) gives the same 409 and writes no version (the confirmation review of #39, N12).
+    batch (`:31`, read back at `:178`) gives the same 409 and writes no version (the confirmation review of #39, N12).
 - **Depends on:** 9a, and 9c, after which its boundary takes the three blocks again.
 - **May touch:** `apps/portfolio/worker/**`, `apps/portfolio/ottabase/**`, `apps/portfolio/db/**`.
 - **Must not change:** `packages/**`, `apps/portfolio/src/**`.
@@ -2133,8 +2134,8 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
      beside any entry. Its report goes to the coordinator.
   2. The fix, if the app can make it: the pull request, which waits for 9b. If it cannot, the entry ends with the
      report, and the coordinator takes it to Kane.
-- **Depends on:** 9b, for the fix, which may touch `apps/portfolio/worker/**`, `apps/portfolio/ottabase/**` and
-  `apps/portfolio/db/**`, as 9b may; the first step depends on nothing. **Runs beside:** 10a, 10b, 13, 19, 20 and 21.
+- **Depends on:** for the fix, 9b, since the fix may touch `apps/portfolio/worker/**`, `apps/portfolio/ottabase/**`
+  and `apps/portfolio/db/**`, as 9b may; the first step depends on nothing. **Runs beside:** 10a, 10b, 13, 19, 20 and 21.
   10c depends on it, since 10c's "for Kane to read or delete in the admin" rests on this entry.
 - **Waits for Kane:** nothing. If the app cannot close it, the report goes to him through the coordinator.
 - **May touch:** `apps/portfolio/worker/**`, `apps/portfolio/ottabase/**`, `apps/portfolio/db/**`,
