@@ -285,6 +285,31 @@ describe('publish', () => {
     });
 });
 
+describe('only a draft', () => {
+    it('refuses a writer post in any other state on a free day, and writes no version', async () => {
+        for (const state of ['published', 'archived', 'scheduled', 'pending', 'trash']) {
+            nextDay();
+            const id = await newDraft();
+            await d1.prepare('UPDATE posts SET status = ?, posted_at = ? WHERE id = ?').bind(state, day - 2 * DAY, id).run();
+            const res = await publish(id);
+            expect([state, res.status, res.body.code, await versions(id)]).toEqual([state, 409, 'NOT_A_DRAFT', 0]);
+        }
+    });
+
+    it('refuses a draft that leaves draft between the check and the publish, and writes no version', async () => {
+        const id = await newDraft();
+        const read = PostTranslation.where.bind(PostTranslation);
+        const spy = vi.spyOn(PostTranslation, 'where').mockImplementationOnce(async (...args) => {
+            const rows = await read(...args);
+            await d1.prepare("UPDATE posts SET status = 'archived' WHERE id = ?").bind(id).run();
+            return rows;
+        });
+        const res = await publish(id);
+        spy.mockRestore();
+        expect([res.status, res.body.code, await versions(id)]).toEqual([409, 'NOT_A_DRAFT', 0]);
+    });
+});
+
 describe('the AI line', () => {
     const cases: Array<[string, () => unknown[], RegExp]> = [
         ['missing', () => [para('Body text.')], /does not start with the AI line/],
