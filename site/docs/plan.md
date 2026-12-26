@@ -2052,14 +2052,51 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
     later entries will meet"). So the key, or its caller, must be able to link a tag to a writer post, and a new tag
     needs a caller who may create one, which only a platform administrator is: 9b says whether the key creates tags or
     uses only those that exist. A translation goes live only through a caller that may publish, as 9a's post does.
-- **Depends on:** 9a.
+  - **The three blocks again, after 9c:** once 9c is merged, the boundary takes `warning`, `delimiter` and
+    `references` again, with the checks commit `994be60c` removed from `apps/portfolio/worker/lib/blog-writer.ts`,
+    which 9a's first head had for them
+    ([the first review of #39](https://github.com/KaneNguyen03/kanenguyen-site/pull/39#pullrequestreview-6511098749),
+    S1; C28).
+  - **A limit on drafts:** nothing caps them today, and one address can write about 145 MB an hour, against the Free
+    plan's 500 MB a database (the first review of #39, N2). At most 10 drafts by the writer in one UTC day; the next
+    is refused, counted in the same way as the day's publish. The limit and its number are the coordinator's choice,
+    of 26 December 2026 (coordinator;
+    [decisions](decisions.md#the-coordinators-choices-kane-may-change-any), C29).
+  - **Slugs:** a slug's uniqueness is also checked against translation slugs, and a slug the routes reserve, `index`
+    at least, is refused. Today the route checks posts only (`apps/portfolio/worker/routes/blog-writer.ts:100`,
+    `packages/ottablog/src/slug-utils.ts:35-54`). In the first review of #39 (N3) a draft took the slug of Kane's
+    Vietnamese translation, and a translation whose slug a post holds is not saved
+    (`packages/ottablog/src/ottaorm-models/PostTranslation.ts:615-630`, `:716`); and `/blog/index` answered 307 to
+    `/blog` while the sitemap and the feed listed it.
+  - **The feeds name the agent:** a writer post's item in the feeds names the agent as its author (K14); Kane's own
+    items stay as they are. Today an item carries a title, a link and its guid, a date and an excerpt, and no author
+    (`apps/portfolio/worker/lib/kane-feeds.ts:137-139`), so a reader cannot tell a writer post's item from his (the
+    first review of #39, N7). That the feed names the agent is the coordinator's choice, of 26 December 2026
+    (coordinator; [decisions](decisions.md#the-coordinators-choices-kane-may-change-any), C30).
+  - **`noIndex` only as a boolean:** the writer stores a post's or a translation's `seoMeta.noIndex` only as `true` or
+    `false`. The page and the sitemap take only `true` as on (`apps/portfolio/worker/lib/blog-seo-inject.ts:36`,
+    `:67`; `apps/portfolio/worker/lib/kane-feeds.ts:62`), while the editor shows any other truthy value as on, such as
+    `"true"`, `1` and `"false"` (`apps/portfolio/src/pages/admin/content/blog/AdminBlogEditorPage.tsx:455`;
+    [#35's first review](https://github.com/KaneNguyen03/kanenguyen-site/pull/35#pullrequestreview-6507902869), N1).
+    9a's route takes no `seoMeta` at all (`apps/portfolio/worker/lib/blog-writer.ts:211-222`).
+  - **9a's words test:** its pattern for K32's row takes a re-aligned table, and its read of the config names the
+    writer's row (`apps/portfolio/worker/routes/__tests__/blog-writer-author.test.ts:200`, `:202`). Today a
+    formatter that re-aligns K32's table turns `portfolio` red on a pull request that changes only documents, and the
+    config is read from the first plugin row
+    ([the confirmation review of #39](https://github.com/KaneNguyen03/kanenguyen-site/pull/39#pullrequestreview-6511690420),
+    N10 and N11).
+  - **A named limit, not work:** the route's own "only a draft" check
+    (`apps/portfolio/worker/routes/blog-writer.ts:138`) has no test of its own: removed alone, the guard inside the
+    batch (`:31`, `:178`) gives the same 409 and writes no version (the confirmation review of #39, N12).
+- **Depends on:** 9a, and 9c, after which its boundary takes the three blocks again.
 - **May touch:** `apps/portfolio/worker/**`, `apps/portfolio/ottabase/**`, `apps/portfolio/db/**`.
 - **Must not change:** `packages/**`, `apps/portfolio/src/**`.
 - **Verification:** CI. Live: create, translate, tag, store a passing report, publish; the post and its translation
   are public at both addresses; the report is in no public response; a failing report blocks publish; a draft edited
   after its report passed, in either language, is refused at publish until a new report covers it. The migration
   file applies to a local copy of 4's schema (this is where F13's open point, a migration that changes the schema, is
-  verified).
+  verified). A writer post holding each of `warning`, `delimiter` and `references` is published, and each shows on
+  its page.
 - **Size:** about 450 (estimate).
 
 ### 10a. `feat(writer): sources, candidate format, structural checks and a dry run`
