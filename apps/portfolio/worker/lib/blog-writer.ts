@@ -270,6 +270,12 @@ export function parseWriterPost(body: unknown): WriterPostInput | string {
 
 export const parseWriterTranslation = (body: unknown) => parseVersion(body, { slug }, ['title', 'slug', 'content']);
 
+export function parseWriterTags(body: unknown): string[] | string {
+    const tag = (v: unknown, p: string) => (typeof v === 'string' && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(v) && v.length <= 100 ? null : `${p}: not a tag's slug`);
+    const tags = (v: unknown, p: string) => (Array.isArray(v) && v.length === 0 ? null : list(v, p, 10, tag));
+    return shape(body, '', { tags }, ['tags']) ?? [...new Set((body as { tags: string[] }).tags)];
+}
+
 export function aiLineProblem(content: unknown, wording: unknown, path: string): string | null {
     if (typeof wording !== 'string' || !wording.trim()) return `${path}: no AI line is set for this language`;
     const blocks = isObject(content) && Array.isArray(content.blocks) ? content.blocks : [];

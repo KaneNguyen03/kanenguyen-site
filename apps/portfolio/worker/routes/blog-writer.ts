@@ -3,6 +3,7 @@ import {
     OttablogPlugin,
     OttablogSettings,
     Post,
+    PostTag,
     PostTranslation,
     resolveUniqueSlug,
 } from '@ottabase/ottablog';
@@ -15,6 +16,7 @@ import type { ApiRouteContext } from '../lib/api-context';
 import {
     aiLineProblem,
     parseWriterPost,
+    parseWriterTags,
     parseWriterTranslation,
     reservedSlugProblem,
     usableWriterKey,
@@ -58,6 +60,12 @@ WHERE post_id = ?3 AND EXISTS (SELECT 1 FROM post_versions WHERE id = ?1)`;
 const WHY_NOT_PUBLISHED = `SELECT
   (SELECT enabled FROM ottablog_plugins WHERE plugin_id = ?1 AND app_id = ?2 AND organization_id IS NULL) AS enabled,
   (SELECT status FROM posts WHERE id = ?3) AS status`;
+
+const WRITER_DRAFT = `EXISTS (SELECT 1 FROM posts
+  WHERE id = ?1 AND author_id = ?2 AND app_id = ?3 AND organization_id IS NULL AND status = 'draft')`;
+
+const WRITER_POST_STATUS = `SELECT
+  (SELECT status FROM posts WHERE id = ?1 AND author_id = ?2 AND app_id = ?3 AND organization_id IS NULL) AS status`;
 
 type Published = { slug: string; published_at: number; version: number };
 
@@ -113,6 +121,11 @@ async function writerDraft(postId: string, appId: string): Promise<Post | Respon
     );
     if (!post) return refuse('Post not found', 404, 'NOT_FOUND');
     return post.get('status') === 'draft' ? post : refuse('Only a draft can be changed', 409, 'NOT_A_DRAFT');
+}
+
+function draftAnswer(status: unknown): Response | null {
+    if (status === undefined || status === null) return refuse('Post not found', 404, 'NOT_FOUND');
+    return status === 'draft' ? null : refuse('Only a draft can be changed', 409, 'NOT_A_DRAFT');
 }
 
 function failure(error: unknown, event: string): Response {
@@ -207,6 +220,40 @@ export async function handleBlogWriterTranslate(context: ApiRouteContext, postId
         return jsonResponse({ id, postId, language: 'vi', slug, status }, 201);
     } catch (error) {
         return failure(error, 'blog_writer_translate_failed');
+    }
+}
+
+export async function handleBlogWriterTags(context: ApiRouteContext, postId: string): Promise<Response> {
+    const refused = await admit(context);
+    if (refused) return refused;
+    const body = await readBody(context.request);
+    if (body instanceof Response) return body;
+    const tags = parseWriterTags(body);
+    if (typeof tags === 'string') return refuse(tags, 400, 'VALIDATION_ERROR');
+
+    initDbConnection(context.env);
+    const appId = getOttabaseConfig(context.env).appId;
+    const setting = await writerSetting(appId);
+    if (setting instanceof Response) return setting;
+    try {
+        const known = tags.length
+            ? await PostTag.where({ slug: tags, appId, organizationId: null, type: 'post' }, { select: ['id', 'slug'] })
+            : [];
+        const unknown = tags.find((slug) => !known.some((tag) => tag.get('slug') === slug));
+        if (unknown) return refuse(`tags: "${unknown}" is not a tag of this site`, 422, 'UNKNOWN_TAG');
+        const scope = [postId, WRITER_AUTHOR_ID, appId];
+        const results = (await Post.batch([
+            { sql: `DELETE FROM post_tag_links WHERE post_id = ?1 AND ${WRITER_DRAFT}`, params: scope },
+            ...known.map((tag) => ({
+                sql: `INSERT INTO post_tag_links (id, post_id, tag_id, created_at)
+                      SELECT ?4, ?1, g.id, ?6 FROM post_tags g WHERE g.id = ?5 AND ${WRITER_DRAFT}`,
+                params: [...scope, crypto.randomUUID(), tag.get('id'), Date.now()],
+            })),
+            { sql: WRITER_POST_STATUS, params: scope },
+        ])) as D1Result<{ status: string | null }>[];
+        return draftAnswer(results.at(-1)?.results?.[0]?.status) ?? jsonResponse({ id: postId, tags });
+    } catch (error) {
+        return failure(error, 'blog_writer_tags_failed');
     }
 }
 

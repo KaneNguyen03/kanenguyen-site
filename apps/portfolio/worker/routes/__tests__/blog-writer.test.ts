@@ -77,6 +77,16 @@ const translate = (id: string, body: unknown = viBody(), key: string | null = KE
 const translations = (id: string) =>
     d1.prepare('SELECT COUNT(*) AS n FROM post_translations WHERE post_id = ?').bind(id).first<number>('n');
 
+const putTags = (id: string, tags: unknown, key: string | null = KEY) =>
+    call(`/api/blog-writer/posts/${id}/tags`, { method: 'PUT', key, body: JSON.stringify({ tags }) });
+const linked = async (id: string) =>
+    (
+        await d1
+            .prepare('SELECT g.slug FROM post_tag_links l JOIN post_tags g ON g.id = l.tag_id WHERE l.post_id = ? ORDER BY g.slug')
+            .bind(id)
+            .all<{ slug: string }>()
+    ).results.map((row) => row.slug);
+
 async function newDraft(body: unknown = post()): Promise<string> {
     const res = await draft(body);
     expect(res.status).toBe(201);
@@ -133,6 +143,12 @@ beforeAll(async () => {
         .prepare('INSERT INTO ottablog_settings (id, app_id, default_language, supported_languages, fallback_to_default, created_at, updated_at) VALUES (?, ?, ?, ?, 1, 1, 1)')
         .bind('settings', 'portfolio', 'en', JSON.stringify([{ code: 'en', name: 'English' }, { code: 'vi', name: 'Vietnamese' }]))
         .run();
+    for (const [slug, app, type] of [['typescript', 'portfolio', 'post'], ['react', 'portfolio', 'post'], ['nodejs', 'portfolio', 'post'], ['elsewhere', 'otta-web', 'post'], ['a-kind', 'portfolio', 'category']]) {
+        await d1
+            .prepare('INSERT INTO post_tags (id, name, slug, app_id, organization_id, type, created_at) VALUES (?, ?, ?, ?, NULL, ?, 1)')
+            .bind(`tag-${slug}`, slug, slug, app, type)
+            .run();
+    }
 }, 60_000);
 
 beforeEach(() => {
@@ -486,6 +502,73 @@ describe('the translation', () => {
         expect(res.status).toBe(201);
         const [stored] = await PostTranslation.where({ postId: id }, { select: ['seoMeta'] });
         expect(stored.get('seoMeta')).toEqual({ noIndex: true });
+    });
+});
+
+describe('tags', () => {
+    const tagRows = () => d1.prepare('SELECT COUNT(*) AS n FROM post_tags').first<number>('n');
+
+    it('links a draft of the writer to tags the site has, sets them again on each call, and creates none', async () => {
+        const id = await newDraft();
+        const before = await tagRows();
+        const res = await putTags(id, ['typescript', 'react', 'typescript']);
+        expect([res.status, res.body]).toEqual([200, { id, tags: ['typescript', 'react'] }]);
+        expect(await linked(id)).toEqual(['react', 'typescript']);
+        expect((await putTags(id, ['nodejs'])).status).toBe(200);
+        expect(await linked(id)).toEqual(['nodejs']);
+        expect((await putTags(id, [])).status).toBe(200);
+        expect(await linked(id)).toEqual([]);
+        expect(await tagRows()).toBe(before);
+    });
+
+    it("refuses by name a tag the site does not have, another app's, or another kind's, and links nothing", async () => {
+        const id = await newDraft();
+        await putTags(id, ['react']);
+        for (const slug of ['no-such-tag', 'elsewhere', 'a-kind']) {
+            const res = await putTags(id, ['typescript', slug]);
+            expect([res.status, res.body.code, res.body.error]).toEqual([422, 'UNKNOWN_TAG', `tags: "${slug}" is not a tag of this site`]);
+        }
+        expect(await linked(id)).toEqual(['react']);
+    });
+
+    it("changes no link of Kane's post or of a published writer post", async () => {
+        const kanes = await Post.create({
+            title: "Kane's tagged post",
+            slug: `kanes-tagged-${day}`,
+            status: 'published',
+            content: { blocks: [para('Mine.')] },
+            appId: 'portfolio',
+            organizationId: null,
+            authorId: 'kane',
+            userId: 'kane',
+        } as never);
+        const kaneId = String(kanes.get('id'));
+        await d1.prepare("INSERT INTO post_tag_links (id, post_id, tag_id, created_at) VALUES (?, ?, 'tag-react', 1)").bind(`l-${kaneId}`, kaneId).run();
+        expect((await putTags(kaneId, ['nodejs'])).status).toBe(404);
+        expect((await putTags(kaneId, [])).status).toBe(404);
+        expect(await linked(kaneId)).toEqual(['react']);
+        const id = await newDraft();
+        await putTags(id, ['typescript']);
+        expect((await publish(id)).status).toBe(200);
+        const res = await putTags(id, ['nodejs']);
+        expect([res.status, res.body.code]).toEqual([409, 'NOT_A_DRAFT']);
+        expect(await linked(id)).toEqual(['typescript']);
+        const shown = await call(`/api/blog/posts/by-slug/${(await Post.find(id))?.get('slug')}`);
+        expect(shown.body.tags.map((tag: { slug: string }) => tag.slug)).toEqual(['typescript']);
+    });
+
+    it('refuses more than 10 tags, a slug that is not one, and a body of another shape', async () => {
+        const id = await newDraft();
+        const cases: Array<[unknown, RegExp]> = [
+            [{ tags: Array.from({ length: 11 }, (_, i) => `t${i}`) }, /^tags: 1-10 items/],
+            [{ tags: ['Type Script'] }, /^tags\[0\]: not a tag's slug/],
+            [{ tags: 'typescript' }, /^tags: 1-10 items/],
+            [{ tags: ['typescript'], create: true }, /^create: field not allowed/],
+        ];
+        for (const [body, message] of cases) {
+            const res = await call(`/api/blog-writer/posts/${id}/tags`, { method: 'PUT', key: KEY, body: JSON.stringify(body) });
+            expect([res.status, res.body.error]).toEqual([400, expect.stringMatching(message)]);
+        }
     });
 });
 
