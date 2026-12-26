@@ -86,7 +86,12 @@ import {
     handleVerifyEmail,
     handleVerifyEmailResend,
 } from './auth';
-import { handleBlogWriterCreate, handleBlogWriterDisable, handleBlogWriterPublish } from './blog-writer';
+import {
+    handleBlogWriterCreate,
+    handleBlogWriterDisable,
+    handleBlogWriterPublish,
+    handleBlogWriterTranslate,
+} from './blog-writer';
 import { handleBrandApi } from './brand';
 import { handleCoreAnalytics } from './core-analytics';
 import { handleEmailProviders, handleEmailTest } from './email';
@@ -342,6 +347,7 @@ apiRouter.delete('/api/files/:id/quarantine', (c) => handleFilesRestore(ctxOf(c)
 
 apiRouter.post('/api/blog-writer/posts', h(handleBlogWriterCreate));
 apiRouter.post('/api/blog-writer/posts/:id/publish', (c) => handleBlogWriterPublish(ctxOf(c), c.params.id));
+apiRouter.post('/api/blog-writer/posts/:id/translation', (c) => handleBlogWriterTranslate(ctxOf(c), c.params.id));
 apiRouter.post('/api/blog-writer/disable', h(handleBlogWriterDisable));
 
 // -------------------------------------------------------

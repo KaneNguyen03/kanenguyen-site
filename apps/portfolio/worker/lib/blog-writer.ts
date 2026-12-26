@@ -240,31 +240,35 @@ const seoMeta = optional((v, p) =>
     shape(v, p, { noIndex: (x, q) => (typeof x === 'boolean' ? null : `${q}: must be true or false`) }, ['noIndex']),
 );
 
-export function parseWriterPost(body: unknown): WriterPostInput | string {
+const slug = (v: unknown, p: string) =>
+    typeof v === 'string' && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(v) && v.length <= 120
+        ? null
+        : `${p}: lowercase letters, digits and single hyphens, at most 120`;
+
+export type WriterTranslationInput = Omit<WriterPostInput, 'language'> & { slug: string };
+
+function parseVersion(body: unknown, fields: Fields, required: string[]): WriterTranslationInput | string {
     if (!isObject(body)) return 'Body must be a JSON object';
-    const fields: Fields = {
-        title: () => null,
-        slug: optional((v, p) =>
-            typeof v === 'string' && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(v) && v.length <= 120
-                ? null
-                : `${p}: lowercase letters, digits and single hyphens, at most 120`,
-        ),
-        excerpt: () => null,
-        language: optional(oneOf(...WRITER_LANGUAGES)),
-        content: () => null,
-        seoMeta,
-    };
-    const problem = shape(body, '', fields, ['title', 'content']) ?? writerTextProblem(body);
+    const all: Fields = { title: () => null, excerpt: () => null, content: () => null, seoMeta, ...fields };
+    const problem = shape(body, '', all, required) ?? writerTextProblem(body);
     if (problem) return problem;
     return {
         title: (body.title as string).trim(),
-        slug: body.slug as string | undefined,
+        slug: body.slug as string,
         excerpt: (body.excerpt as string | undefined)?.trim(),
-        language: (body.language as WriterPostInput['language'] | undefined) ?? 'en',
         content: body.content as WriterPostInput['content'],
         seoMeta: body.seoMeta as WriterPostInput['seoMeta'],
     };
 }
+
+export function parseWriterPost(body: unknown): WriterPostInput | string {
+    const fields = { slug: optional(slug), language: optional(oneOf(...WRITER_LANGUAGES)) };
+    const version = parseVersion(body, fields, ['title', 'content']);
+    if (typeof version === 'string') return version;
+    return { ...version, language: ((body as Record<string, unknown>).language as WriterPostInput['language']) ?? 'en' };
+}
+
+export const parseWriterTranslation = (body: unknown) => parseVersion(body, { slug }, ['title', 'slug', 'content']);
 
 export function aiLineProblem(content: unknown, wording: unknown, path: string): string | null {
     if (typeof wording !== 'string' || !wording.trim()) return `${path}: no AI line is set for this language`;

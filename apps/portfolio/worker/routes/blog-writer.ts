@@ -1,4 +1,11 @@
-import { normalizeSlugInput, OttablogPlugin, Post, PostTranslation, resolveUniqueSlug } from '@ottabase/ottablog';
+import {
+    normalizeSlugInput,
+    OttablogPlugin,
+    OttablogSettings,
+    Post,
+    PostTranslation,
+    resolveUniqueSlug,
+} from '@ottabase/ottablog';
 import { DomainValidationError } from '@ottabase/ottaorm';
 import { User } from '@ottabase/ottaorm/models';
 import { errorResponse, redactErrorForLog } from '@ottabase/utils/http-errors';
@@ -8,6 +15,7 @@ import type { ApiRouteContext } from '../lib/api-context';
 import {
     aiLineProblem,
     parseWriterPost,
+    parseWriterTranslation,
     reservedSlugProblem,
     usableWriterKey,
     WRITER_AUTHOR_ID,
@@ -42,6 +50,10 @@ const PUBLISH_IF_SNAPSHOT = `UPDATE posts
 SET status = 'published', published_at = COALESCE(published_at, ?2), posted_at = ?2, publish_at = NULL, updated_at = ?2
 WHERE id = ?3 AND EXISTS (SELECT 1 FROM post_versions WHERE id = ?1)
 RETURNING slug, published_at, (SELECT version_number FROM post_versions WHERE id = ?1) AS version`;
+
+const PUBLISH_TRANSLATIONS_IF_SNAPSHOT = `UPDATE post_translations
+SET status = 'published', published_at = COALESCE(published_at, ?2), posted_at = COALESCE(posted_at, ?2), publish_at = NULL, updated_at = ?2
+WHERE post_id = ?3 AND EXISTS (SELECT 1 FROM post_versions WHERE id = ?1)`;
 
 const WHY_NOT_PUBLISHED = `SELECT
   (SELECT enabled FROM ottablog_plugins WHERE plugin_id = ?1 AND app_id = ?2 AND organization_id IS NULL) AS enabled,
@@ -81,6 +93,28 @@ async function writerSetting(appId: string): Promise<Record<string, unknown> | R
     return (setting.get('config') as Record<string, unknown> | null) ?? {};
 }
 
+async function readBody(request: Request): Promise<unknown> {
+    if (Number(request.headers.get('content-length') ?? 0) > MAX_BODY_BYTES) {
+        return refuse('Body too large', 413, 'PAYLOAD_TOO_LARGE');
+    }
+    const raw = await request.text();
+    if (raw.length > MAX_BODY_BYTES) return refuse('Body too large', 413, 'PAYLOAD_TOO_LARGE');
+    try {
+        return JSON.parse(raw);
+    } catch {
+        return refuse('Body must be JSON', 400, 'VALIDATION_ERROR');
+    }
+}
+
+async function writerDraft(postId: string, appId: string): Promise<Post | Response> {
+    const [post] = await Post.where(
+        { id: postId, authorId: WRITER_AUTHOR_ID, appId, organizationId: null },
+        { select: ['id', 'status', 'language'] },
+    );
+    if (!post) return refuse('Post not found', 404, 'NOT_FOUND');
+    return post.get('status') === 'draft' ? post : refuse('Only a draft can be changed', 409, 'NOT_A_DRAFT');
+}
+
 function failure(error: unknown, event: string): Response {
     if (error instanceof DomainValidationError || (error instanceof Error && error.name.endsWith('ValidationError'))) {
         return refuse((error as Error).message, 422, 'VALIDATION_ERROR');
@@ -93,17 +127,8 @@ export async function handleBlogWriterCreate(context: ApiRouteContext): Promise<
     const refused = await admit(context);
     if (refused) return refused;
     const { request, env } = context;
-    if (Number(request.headers.get('content-length') ?? 0) > MAX_BODY_BYTES) {
-        return refuse('Body too large', 413, 'PAYLOAD_TOO_LARGE');
-    }
-    const raw = await request.text();
-    if (raw.length > MAX_BODY_BYTES) return refuse('Body too large', 413, 'PAYLOAD_TOO_LARGE');
-    let body: unknown = null;
-    try {
-        body = JSON.parse(raw);
-    } catch {
-        return refuse('Body must be JSON', 400, 'VALIDATION_ERROR');
-    }
+    const body = await readBody(request);
+    if (body instanceof Response) return body;
     const input = parseWriterPost(body);
     if (typeof input === 'string') return refuse(input, 400, 'VALIDATION_ERROR');
     const base = normalizeSlugInput(input.slug ?? input.title, input.title, 'post');
@@ -145,6 +170,46 @@ export async function handleBlogWriterCreate(context: ApiRouteContext): Promise<
     }
 }
 
+export async function handleBlogWriterTranslate(context: ApiRouteContext, postId: string): Promise<Response> {
+    const refused = await admit(context);
+    if (refused) return refused;
+    const body = await readBody(context.request);
+    if (body instanceof Response) return body;
+    const input = parseWriterTranslation(body);
+    if (typeof input === 'string') return refuse(input, 400, 'VALIDATION_ERROR');
+    const reserved = reservedSlugProblem(input.slug, 'slug');
+    if (reserved) return refuse(reserved, 400, 'VALIDATION_ERROR');
+
+    initDbConnection(context.env);
+    const appId = getOttabaseConfig(context.env).appId;
+    const setting = await writerSetting(appId);
+    if (setting instanceof Response) return setting;
+    try {
+        const post = await writerDraft(postId, appId);
+        if (post instanceof Response) return post;
+        if (post.get('language') !== 'en') {
+            return refuse('Only an English post takes a Vietnamese translation', 409, 'NOT_ENGLISH');
+        }
+        if (await PostTranslation.first({ slug: input.slug })) {
+            return refuse(`slug: "${input.slug}" is the address of a translation`, 409, 'SLUG_TAKEN');
+        }
+        const settings = await OttablogSettings.forScopeOrPlatform({ appId });
+        const translation = await PostTranslation.createForPost(
+            postId,
+            { ...input, language: 'vi', excerpt: input.excerpt ?? null, seoMeta: input.seoMeta ?? null, appId, organizationId: null },
+            settings?.config() ?? { defaultLanguage: 'en', supportedLanguages: [], fallbackToDefault: true },
+        );
+        if ((await writerDraft(postId, appId)) instanceof Response) {
+            await PostTranslation.delete(String(translation.get('id')));
+            return refuse('Only a draft can be changed', 409, 'NOT_A_DRAFT');
+        }
+        const { id, slug, status } = translation.toJson() as Record<string, unknown>;
+        return jsonResponse({ id, postId, language: 'vi', slug, status }, 201);
+    } catch (error) {
+        return failure(error, 'blog_writer_translate_failed');
+    }
+}
+
 export async function handleBlogWriterPublish(context: ApiRouteContext, postId: string): Promise<Response> {
     const refused = await admit(context);
     if (refused) return refused;
@@ -165,10 +230,13 @@ export async function handleBlogWriterPublish(context: ApiRouteContext, postId: 
 
         const translations = await PostTranslation.where(
             { postId },
-            { select: ['language', 'title', 'excerpt', 'content', 'heroImage', 'seoMeta'] },
+            { select: ['language', 'status', 'title', 'excerpt', 'content', 'heroImage', 'seoMeta'] },
         );
         for (const version of [post, ...translations]) {
             const language = String(version.get('language'));
+            if (version !== post && version.get('status') !== 'draft') {
+                return refuse(`${language}: only a draft translation can be published`, 409, 'NOT_A_DRAFT');
+            }
             const fields = { title: version.get('title'), excerpt: version.get('excerpt'), content: version.get('content') };
             const image = version.get('heroImage') ?? (version.get('seoMeta') as { ogImage?: unknown } | null)?.ogImage;
             const problem =
@@ -181,14 +249,15 @@ export async function handleBlogWriterPublish(context: ApiRouteContext, postId: 
         const now = Date.now();
         const dayStart = now - (now % DAY_MS);
         const versionId = crypto.randomUUID();
-        const [, published, after] = (await Post.batch([
+        const [, published, , after] = (await Post.batch([
             {
                 sql: SNAPSHOT_IF_PUBLISHABLE,
                 params: [versionId, now, WRITER_AUTHOR_ID, postId, appId, WRITER_PLUGIN_ID, dayStart, dayStart + DAY_MS],
             },
             { sql: PUBLISH_IF_SNAPSHOT, params: [versionId, now, postId] },
+            { sql: PUBLISH_TRANSLATIONS_IF_SNAPSHOT, params: [versionId, now, postId] },
             { sql: WHY_NOT_PUBLISHED, params: [WRITER_PLUGIN_ID, appId, postId] },
-        ])) as [unknown, D1Result<Published>, D1Result<{ enabled: number | null; status: string | null }>];
+        ])) as [unknown, D1Result<Published>, unknown, D1Result<{ enabled: number | null; status: string | null }>];
         const row = published.results?.[0];
         if (row) {
             return jsonResponse({

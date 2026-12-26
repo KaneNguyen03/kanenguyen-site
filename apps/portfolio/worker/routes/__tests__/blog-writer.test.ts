@@ -66,6 +66,17 @@ const draft = (body: unknown = post(), key: string | null = KEY) =>
 const publish = (id: string, key: string | null = KEY) =>
     call(`/api/blog-writer/posts/${id}/publish`, { method: 'POST', key });
 
+const viBody = (over: Record<string, unknown> = {}) => ({
+    title: `Ghi chú ${ip}`,
+    slug: `ghi-chu-${ip}-${day}`,
+    content: { blocks: [para('Nội dung.'), signed('vi')] },
+    ...over,
+});
+const translate = (id: string, body: unknown = viBody(), key: string | null = KEY) =>
+    call(`/api/blog-writer/posts/${id}/translation`, { method: 'POST', key, body: JSON.stringify(body) });
+const translations = (id: string) =>
+    d1.prepare('SELECT COUNT(*) AS n FROM post_translations WHERE post_id = ?').bind(id).first<number>('n');
+
 async function newDraft(body: unknown = post()): Promise<string> {
     const res = await draft(body);
     expect(res.status).toBe(201);
@@ -118,6 +129,10 @@ beforeAll(async () => {
     aiLine = JSON.parse(String(config)).aiLine;
     authorName = String((await User.find(WRITER_AUTHOR_ID))?.get('name'));
     await setSwitch(true);
+    await d1
+        .prepare('INSERT INTO ottablog_settings (id, app_id, default_language, supported_languages, fallback_to_default, created_at, updated_at) VALUES (?, ?, ?, ?, 1, 1, 1)')
+        .bind('settings', 'portfolio', 'en', JSON.stringify([{ code: 'en', name: 'English' }, { code: 'vi', name: 'Vietnamese' }]))
+        .run();
 }, 60_000);
 
 beforeEach(() => {
@@ -379,6 +394,98 @@ describe('publish', () => {
         batch.mockRestore();
         expect([await status(id), await versions(id)]).toEqual(['draft', 0]);
         expect((await publish(id)).status).toBe(200);
+    });
+});
+
+describe('the translation', () => {
+    it('gives a draft of the writer one Vietnamese translation, a draft that no public address shows', async () => {
+        const id = await newDraft();
+        const body = viBody();
+        const res = await translate(id, body);
+        expect([res.status, res.body]).toEqual([201, { id: expect.any(String), postId: id, language: 'vi', slug: body.slug, status: 'draft' }]);
+        expect((await call(`/api/blog/posts/by-slug/${body.slug}?lang=vi`)).status).toBe(404);
+        const again = await translate(id, viBody());
+        expect([again.status, again.body.error]).toEqual([422, expect.stringMatching(/already exists/)]);
+        expect(await translations(id)).toBe(1);
+    });
+
+    it('goes live with its post in one publish, under the agent, at both addresses', async () => {
+        const id = await newDraft();
+        const body = viBody();
+        expect((await translate(id, body)).status).toBe(201);
+        const res = await publish(id);
+        expect(res.status).toBe(200);
+        const en = await call(`/api/blog/posts/by-slug/${res.body.slug}?lang=en`);
+        const vi = await call(`/api/blog/posts/by-slug/${body.slug}?lang=vi`);
+        expect([en.status, en.body.language, en.body.author?.name]).toEqual([200, 'en', authorName]);
+        expect([vi.status, vi.body.language, vi.body.title, vi.body.author?.name]).toEqual([200, 'vi', body.title, authorName]);
+        const after = await translate(id, viBody());
+        expect([after.status, after.body.code]).toEqual([409, 'NOT_A_DRAFT']);
+    });
+
+    it('leaves the post and its translation drafts together when the publish fails half way', async () => {
+        const id = await newDraft();
+        expect((await translate(id)).status).toBe(201);
+        const batch = vi.spyOn(d1, 'batch').mockRejectedValueOnce(new Error('D1 went away'));
+        expect((await publish(id)).status).toBe(500);
+        batch.mockRestore();
+        const viStatus = () => d1.prepare('SELECT status FROM post_translations WHERE post_id = ?').bind(id).first<string>('status');
+        expect([await status(id), await viStatus()]).toEqual(['draft', 'draft']);
+        expect((await publish(id)).status).toBe(200);
+        expect([await status(id), await viStatus()]).toEqual(['published', 'published']);
+    });
+
+    it("refuses one for Kane's post, a Vietnamese post, or a post published between its check and its write, and leaves none", async () => {
+        const kanes = await Post.create({
+            title: "Kane's draft",
+            slug: `kanes-translated-${day}`,
+            status: 'draft',
+            content: { blocks: [para('Mine.')] },
+            appId: 'portfolio',
+            organizationId: null,
+            authorId: 'kane',
+            userId: 'kane',
+        } as never);
+        const kaneId = String(kanes.get('id'));
+        expect((await translate(kaneId)).status).toBe(404);
+        const viet = await newDraft(post({ language: 'vi' }, [para('Nội dung.'), signed('vi')]));
+        expect((await translate(viet)).body.code).toBe('NOT_ENGLISH');
+        const raced = await newDraft();
+        const create = PostTranslation.createForPost.bind(PostTranslation);
+        const spy = vi.spyOn(PostTranslation, 'createForPost').mockImplementationOnce(async (...args) => {
+            await d1.prepare("UPDATE posts SET status = 'published' WHERE id = ?").bind(raced).run();
+            return create(...args);
+        });
+        const res = await translate(raced);
+        spy.mockRestore();
+        expect([res.status, res.body.code]).toEqual([409, 'NOT_A_DRAFT']);
+        expect([await translations(kaneId), await translations(viet), await translations(raced)]).toEqual([0, 0, 0]);
+    });
+
+    it('refuses a reserved slug, a missing slug, a post\'s or a translation\'s slug and search settings other than a boolean noIndex', async () => {
+        const id = await newDraft();
+        const taken = await draft();
+        const other = await newDraft();
+        const translated = viBody();
+        expect((await translate(other, translated)).status).toBe(201);
+        const cases: Array<[Record<string, unknown>, number, RegExp]> = [
+            [{ slug: 'index' }, 400, /^slug: "index" is reserved/],
+            [{ slug: undefined }, 400, /^slug: required/],
+            [{ slug: taken.body.slug }, 422, /used by a canonical post/],
+            [{ slug: translated.slug }, 409, /^slug: "[^"]+" is the address of a translation$/],
+            [{ seoMeta: { noIndex: 'true' } }, 400, /^seoMeta\.noIndex: must be true or false/],
+            [{ language: 'en' }, 400, /^language: field not allowed/],
+            [{ content: { blocks: [{ type: 'image', data: {} }, signed('vi')] } }, 400, /"image" is not allowed/],
+        ];
+        for (const [over, code, message] of cases) {
+            const res = await translate(id, viBody(over));
+            expect([JSON.stringify(over), res.status, res.body.error]).toEqual([JSON.stringify(over), code, expect.stringMatching(message)]);
+        }
+        expect(await translations(id)).toBe(0);
+        const res = await translate(id, viBody({ seoMeta: { noIndex: true } }));
+        expect(res.status).toBe(201);
+        const [stored] = await PostTranslation.where({ postId: id }, { select: ['seoMeta'] });
+        expect(stored.get('seoMeta')).toEqual({ noIndex: true });
     });
 });
 
