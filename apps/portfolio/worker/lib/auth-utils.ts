@@ -29,6 +29,7 @@ import { events } from '../../ottabase/events';
 import { packages } from '../../ottabase/registry';
 import { SUPPORTED_LANGUAGES } from '../../ottabase/locale';
 import { registerAppEmailTemplates } from '../../src/email/templates';
+import { WRITER_AUTHOR_ID } from './blog-writer';
 import { logMailRefused, resolveAppMailer } from './email-provider';
 import { ensurePersonalOrganization } from './user-provisioning';
 import { createSecureToken, isDemoMode } from './utils';
@@ -146,6 +147,7 @@ export function getAuthOptions(env: CloudflareEnv): CreateAuthConfigOptions {
     // On sign-in, activate any pending email invites (org + group) for this user so an invitee who
     // signs up is immediately a member. No-op until email invites exist.
     options.onSignIn = async ({ userId, email }) => {
+        if (userId === WRITER_AUTHOR_ID) throw new Error('The blog writer author cannot sign in');
         if (!env.OBCF_D1 || !email) return;
         try {
             registerConnection('default', createD1Driver(env.OBCF_D1));
