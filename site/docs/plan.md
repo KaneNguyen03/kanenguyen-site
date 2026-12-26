@@ -2045,8 +2045,8 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
   - **For the coordinator:** when the pull request opens, screenshots of the three blocks go to Kane on the tracking
     item. His answer is not a condition of the merge, since no public page shows them until a writer post does
     (coordinator).
-- **Depends on:** 9a, whose boundary refuses the three. **Runs beside:** 13, 20, 21 and 23. 9b and 19 start after it: 9b
-  takes the three again once the page shows them, and 19 may touch `PostBody.tsx`, `post-body.css`,
+- **Depends on:** 9a, whose boundary refuses the three. **Runs beside:** 13, 20, 21 and 23. 9b and 19 start after
+  it: 9b takes the three again once the page shows them, and 19 may touch `PostBody.tsx`, `post-body.css`,
   `diagrams.test.ts` and `post-body.test.tsx` too.
 - **Waits for Kane:** nothing.
 - **May touch:** `apps/portfolio/src/kane/components/PostBody.tsx`, `apps/portfolio/src/kane/post-body.css`,
@@ -2116,9 +2116,10 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
 - **May touch:** `apps/portfolio/worker/**`, `apps/portfolio/ottabase/**`, `apps/portfolio/db/**`.
 - **Must not change:** `packages/**`, `apps/portfolio/src/**`.
 - **Verification:** CI, with a test per case: the eleventh draft of a UTC day, a translation's slug and `index`, the
-  feeds' author, `noIndex`, and the words test. Live: create, translate, tag, store a passing report, publish; the post and its translation
-  are public at both addresses; the report is in no public response; a failing report blocks publish; a draft edited
-  after its report passed, in either language, is refused at publish until a new report covers it. The migration
+  feeds' author, `noIndex`, and the words test. Live: create, translate, tag, store a passing report, publish; the
+  post and its translation are public at both addresses; the report is in no public response; a failing report
+  blocks publish; a draft edited after its report passed, in either language, is refused at publish until a new
+  report covers it. The migration
   file applies to a local copy of 4's schema (this is where F13's open point, a migration that changes the schema, is
   verified). A writer post holding each of `warning`, `delimiter` and `references` is published, and each shows on
   its page.
@@ -2141,7 +2142,8 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
      - The admin opens in the scope of Kane's own organization, his workspace, because a session always holds one:
        every sign-in gives his account a workspace (`apps/portfolio/worker/lib/auth-utils.ts:171-178`), the session
        takes the organization he chose, or else his earliest (`packages/auth/src/session-store.ts:281-293`), and the
-       app's security context takes the session's (`apps/portfolio/worker/lib/auth-utils.ts:415-418`).
+       app's security context takes the session's (`apps/portfolio/worker/lib/auth-utils.ts:415-418`). Only a
+       Platform pick his browser holds changes that (`apps/portfolio/src/lib/auth.ts:96-99`; below).
      - The site's posts, his five and the writer's, have no organization (`apps/portfolio/db/posts.ts:98`, `:115`;
        `apps/portfolio/worker/routes/blog-writer.ts:112`): they are the platform's posts. The posts' access rule gives
        a session that has an organization only that organization's posts
@@ -2288,8 +2290,8 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
     yet deployed, on Kane's pick of "Platform" in the organization menu. In his workspace's scope, where the admin
     opens on `main` unless the browser holds that pick, it lists none of the site's posts and cannot delete one
     ([the first review of #39](https://github.com/KaneNguyen03/kanenguyen-site/pull/39#pullrequestreview-6511098749),
-    N1; 23). The writer does not try it again, that day or later (its topic stays blocked), and it does not count against
-    the one-post-a-day limit, which counts publishes only (9a).
+    N1; 23). The writer does not try it again, that day or later (its topic stays blocked), and it does not count
+    against the one-post-a-day limit, which counts publishes only (9a).
   - Two facts, named here and not work of this entry (the first review of #39):
     - The public studio state (`GET /api/blog/studio/state`) shows any visitor the writer's row, and, while the switch
       is on, its name, its description and its config, which holds the AI line; while it is off, the row with
