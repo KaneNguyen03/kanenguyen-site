@@ -8,6 +8,7 @@ import type { ApiRouteContext } from '../lib/api-context';
 import {
     aiLineProblem,
     parseWriterPost,
+    reservedSlugProblem,
     usableWriterKey,
     WRITER_AUTHOR_ID,
     WRITER_PLUGIN_ID,
@@ -91,15 +92,19 @@ export async function handleBlogWriterCreate(context: ApiRouteContext): Promise<
     }
     const input = parseWriterPost(body);
     if (typeof input === 'string') return refuse(input, 400, 'VALIDATION_ERROR');
+    const base = normalizeSlugInput(input.slug ?? input.title, input.title, 'post');
+    const reserved = reservedSlugProblem(base, 'slug');
+    if (reserved) return refuse(reserved, 400, 'VALIDATION_ERROR');
 
     initDbConnection(env);
     const appId = getOttabaseConfig(env).appId;
     const setting = await writerSetting(appId);
     if (setting instanceof Response) return setting;
     try {
-        const slug = await resolveUniqueSlug(Post, normalizeSlugInput(input.slug ?? input.title, input.title, 'post'), {
-            appId,
-        });
+        const slug = await resolveUniqueSlug(Post, base, { appId });
+        if (await PostTranslation.first({ slug })) {
+            return refuse(`slug: "${slug}" is the address of a translation`, 409, 'SLUG_TAKEN');
+        }
         const post = await Post.create({
             title: input.title,
             slug,

@@ -1,6 +1,10 @@
 export const WRITER_AUTHOR_ID = 'ai-writer';
 export const WRITER_PLUGIN_ID = 'blog-writer';
 export const WRITER_LANGUAGES = ['en', 'vi'] as const;
+export const RESERVED_SLUGS = ['index', 'archive', 'author', 'category', 'series', 'tag'];
+
+export const reservedSlugProblem = (slug: string, path: string): string | null =>
+    RESERVED_SLUGS.includes(slug) ? `${path}: "${slug}" is reserved by the blog's addresses` : null;
 
 const MIN_KEY = /^[\x21-\x7e]{32,}$/;
 

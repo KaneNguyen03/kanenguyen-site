@@ -13,7 +13,8 @@ import { getAllSchemas } from '../../../ottabase/db/schemas-helper';
 import { buildAppMigrations } from '../../../ottabase/migrations';
 import { packages } from '../../../ottabase/packages';
 import { memoryKv, sqliteD1 } from '../../../ottabase/__tests__/sqlite-d1';
-import { WRITER_AUTHOR_ID, WRITER_PLUGIN_ID } from '../../lib/blog-writer';
+import appRoutes from '../../lib/app-routes.json';
+import { RESERVED_SLUGS, WRITER_AUTHOR_ID, WRITER_PLUGIN_ID } from '../../lib/blog-writer';
 
 vi.mock('@ottabase/auth/backend', async () => {
     const actual = await vi.importActual<Record<string, unknown>>('@ottabase/auth/backend');
@@ -222,6 +223,36 @@ describe('the payload', () => {
             signed(),
         ];
         expect((await draft(post({}, blocks))).status).toBe(201);
+    });
+});
+
+describe('slugs', () => {
+    it("refuses a slug a translation holds, as Kane's Vietnamese one, and writes no post", async () => {
+        await PostTranslation.create({
+            postId: 'kanes-post',
+            language: 'vi',
+            title: 'Bài của Kane',
+            slug: `kanes-post-vi-${day}`,
+            content: { blocks: [para('Của tôi.')] },
+            appId: 'portfolio',
+            organizationId: null,
+        } as never);
+        const before = await d1.prepare('SELECT COUNT(*) AS n FROM posts').first<number>('n');
+        const res = await draft(post({ slug: `kanes-post-vi-${day}` }));
+        expect([res.status, res.body.code, res.body.error]).toEqual([409, 'SLUG_TAKEN', `slug: "kanes-post-vi-${day}" is the address of a translation`]);
+        expect(await d1.prepare('SELECT COUNT(*) AS n FROM posts').first<number>('n')).toBe(before);
+    });
+
+    it('refuses index and the first segment of every route under /blog/, sent or made from the title', async () => {
+        const segments = appRoutes.flatMap((route) => /^\/blog\/([a-z]+)\//.exec(route)?.[1] ?? []);
+        expect(segments.length).toBeGreaterThan(0);
+        expect(RESERVED_SLUGS).toEqual(expect.arrayContaining(['index', ...segments]));
+        for (const slug of RESERVED_SLUGS) {
+            const res = await draft(post({ slug }));
+            expect([slug, res.status, res.body.error]).toEqual([slug, 400, `slug: "${slug}" is reserved by the blog's addresses`]);
+        }
+        expect((await draft(post({ title: 'Index' }))).body.error).toBe('slug: "index" is reserved by the blog\'s addresses');
+        expect((await draft(post({ slug: 'index-of-changes' }))).status).toBe(201);
     });
 });
 
