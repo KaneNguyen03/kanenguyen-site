@@ -1,0 +1,199 @@
+import { normalizeSlugInput, OttablogPlugin, Post, PostTranslation, resolveUniqueSlug } from '@ottabase/ottablog';
+import { DomainValidationError } from '@ottabase/ottaorm';
+import { User } from '@ottabase/ottaorm/models';
+import { errorResponse, redactErrorForLog } from '@ottabase/utils/http-errors';
+import { jsonResponse } from '@ottabase/utils/http-response';
+import { getOttabaseConfig } from '../../ottabase/config.loader';
+import type { ApiRouteContext } from '../lib/api-context';
+import {
+    aiLineProblem,
+    parseWriterPost,
+    usableWriterKey,
+    WRITER_AUTHOR_ID,
+    WRITER_PLUGIN_ID,
+    writerKeyMatches,
+    writerTextProblem,
+} from '../lib/blog-writer';
+import { initDbConnection } from '../lib/db-utils';
+import { enforceBruteForceThrottle } from '../lib/rate-limiting';
+import { getClientIpAddress } from '../lib/utils';
+
+type WriterEnv = CloudflareEnv & { BLOG_WRITER_KEY?: string };
+
+const MAX_BODY_BYTES = 256 * 1024;
+const DAY_MS = 86_400_000;
+
+const SNAPSHOT_IF_PUBLISHABLE = `INSERT INTO post_versions
+  (id, post_id, version_number, title, content, excerpt, private_notes, footnotes, word_count, organization_id, app_id, changed_by, change_note, created_at)
+SELECT ?1, p.id, (SELECT COALESCE(MAX(v.version_number), 0) + 1 FROM post_versions v WHERE v.post_id = p.id),
+  p.title, p.content, p.excerpt, p.private_notes, p.footnotes, p.word_count, p.organization_id, p.app_id, ?3, 'blog-writer publish', ?2
+FROM posts p
+WHERE p.id = ?4 AND p.author_id = ?3 AND p.app_id = ?5 AND p.organization_id IS NULL AND p.status = 'draft'
+  AND EXISTS (SELECT 1 FROM ottablog_plugins s WHERE s.plugin_id = ?6 AND s.app_id = ?5 AND s.organization_id IS NULL AND s.enabled = 1)
+  AND NOT EXISTS (SELECT 1 FROM posts d WHERE d.author_id = ?3 AND d.status = 'published' AND d.posted_at >= ?7 AND d.posted_at < ?8)`;
+
+const PUBLISH_IF_SNAPSHOT = `UPDATE posts
+SET status = 'published', published_at = COALESCE(published_at, ?2), posted_at = ?2, publish_at = NULL, updated_at = ?2
+WHERE id = ?3 AND EXISTS (SELECT 1 FROM post_versions WHERE id = ?1)
+RETURNING slug, published_at, (SELECT version_number FROM post_versions WHERE id = ?1) AS version`;
+
+const WHY_NOT_PUBLISHED = `SELECT
+  (SELECT enabled FROM ottablog_plugins WHERE plugin_id = ?1 AND app_id = ?2 AND organization_id IS NULL) AS enabled,
+  (SELECT status FROM posts WHERE id = ?3) AS status`;
+
+type Published = { slug: string; published_at: number; version: number };
+
+const refuse = (message: string, status: number, code: string) =>
+    errorResponse(message, status, { code, exposure: 'public' });
+
+async function admit({ request, env }: ApiRouteContext): Promise<Response | null> {
+    const ip = getClientIpAddress(request);
+    const limited = await enforceBruteForceThrottle(request, env, `blog-writer:${ip}`, 'blog writer');
+    if (limited) return limited;
+    const secret = (env as WriterEnv).BLOG_WRITER_KEY;
+    if (!usableWriterKey(secret)) return refuse('The blog writer is not configured', 503, 'WRITER_NOT_CONFIGURED');
+    if (await writerKeyMatches(request.headers.get('authorization'), secret)) return null;
+    return refuse('Unauthorized', 401, 'UNAUTHORIZED');
+}
+
+async function writerSetting(appId: string): Promise<Record<string, unknown> | Response> {
+    const [setting, author] = await Promise.all([
+        OttablogPlugin.findByPluginId(WRITER_PLUGIN_ID, { appId, organizationId: null }),
+        User.find(WRITER_AUTHOR_ID),
+    ]);
+    if (!setting || !author) return refuse('The blog writer is not configured', 503, 'WRITER_NOT_CONFIGURED');
+    if (!setting.get('enabled')) return refuse('The blog writer is switched off', 403, 'WRITER_DISABLED');
+    return (setting.get('config') as Record<string, unknown> | null) ?? {};
+}
+
+function failure(error: unknown, event: string): Response {
+    if (error instanceof DomainValidationError || (error instanceof Error && error.name.endsWith('ValidationError'))) {
+        return refuse((error as Error).message, 422, 'VALIDATION_ERROR');
+    }
+    console.error(JSON.stringify({ event, error: redactErrorForLog(error) }));
+    return errorResponse('Blog writer failed', 500, { code: 'BLOG_WRITER_FAILED' });
+}
+
+export async function handleBlogWriterCreate(context: ApiRouteContext): Promise<Response> {
+    const refused = await admit(context);
+    if (refused) return refused;
+    const { request, env } = context;
+    if (Number(request.headers.get('content-length') ?? 0) > MAX_BODY_BYTES) {
+        return refuse('Body too large', 413, 'PAYLOAD_TOO_LARGE');
+    }
+    const raw = await request.text();
+    if (raw.length > MAX_BODY_BYTES) return refuse('Body too large', 413, 'PAYLOAD_TOO_LARGE');
+    let body: unknown = null;
+    try {
+        body = JSON.parse(raw);
+    } catch {
+        return refuse('Body must be JSON', 400, 'VALIDATION_ERROR');
+    }
+    const input = parseWriterPost(body);
+    if (typeof input === 'string') return refuse(input, 400, 'VALIDATION_ERROR');
+
+    initDbConnection(env);
+    const appId = getOttabaseConfig(env).appId;
+    const setting = await writerSetting(appId);
+    if (setting instanceof Response) return setting;
+    try {
+        const slug = await resolveUniqueSlug(Post, normalizeSlugInput(input.slug ?? input.title, input.title, 'post'), {
+            appId,
+        });
+        const post = await Post.create({
+            title: input.title,
+            slug,
+            excerpt: input.excerpt,
+            language: input.language,
+            content: input.content,
+            contentType: 'blog',
+            status: 'draft',
+            appId,
+            organizationId: null,
+            userId: WRITER_AUTHOR_ID,
+            authorId: WRITER_AUTHOR_ID,
+        });
+        return jsonResponse({ id: post.get('id'), slug: post.get('slug'), status: post.get('status') }, 201);
+    } catch (error) {
+        return failure(error, 'blog_writer_create_failed');
+    }
+}
+
+export async function handleBlogWriterPublish(context: ApiRouteContext, postId: string): Promise<Response> {
+    const refused = await admit(context);
+    if (refused) return refused;
+    const { env } = context;
+    initDbConnection(env);
+    const appId = getOttabaseConfig(env).appId;
+    const setting = await writerSetting(appId);
+    if (setting instanceof Response) return setting;
+    const aiLine = (setting.aiLine ?? {}) as Record<string, unknown>;
+
+    try {
+        const [post] = await Post.where(
+            { id: postId, authorId: WRITER_AUTHOR_ID, appId, organizationId: null },
+            { select: ['id', 'status', 'language', 'title', 'excerpt', 'content', 'heroImage', 'seoMeta'] },
+        );
+        if (!post) return refuse('Post not found', 404, 'NOT_FOUND');
+        if (post.get('status') !== 'draft') return refuse('Only a draft can be published', 409, 'NOT_A_DRAFT');
+
+        const translations = await PostTranslation.where(
+            { postId },
+            { select: ['language', 'title', 'excerpt', 'content', 'heroImage', 'seoMeta'] },
+        );
+        for (const version of [post, ...translations]) {
+            const language = String(version.get('language'));
+            const fields = { title: version.get('title'), excerpt: version.get('excerpt'), content: version.get('content') };
+            const image = version.get('heroImage') ?? (version.get('seoMeta') as { ogImage?: unknown } | null)?.ogImage;
+            const problem =
+                (image ? 'an image is not allowed on a writer post' : null) ??
+                writerTextProblem(fields) ??
+                aiLineProblem(fields.content, aiLine[language], 'content');
+            if (problem) return refuse(`${language}: ${problem}`, 422, 'WRITER_POST_REFUSED');
+        }
+
+        const now = Date.now();
+        const dayStart = now - (now % DAY_MS);
+        const versionId = crypto.randomUUID();
+        const [, published, after] = (await Post.batch([
+            {
+                sql: SNAPSHOT_IF_PUBLISHABLE,
+                params: [versionId, now, WRITER_AUTHOR_ID, postId, appId, WRITER_PLUGIN_ID, dayStart, dayStart + DAY_MS],
+            },
+            { sql: PUBLISH_IF_SNAPSHOT, params: [versionId, now, postId] },
+            { sql: WHY_NOT_PUBLISHED, params: [WRITER_PLUGIN_ID, appId, postId] },
+        ])) as [unknown, D1Result<Published>, D1Result<{ enabled: number | null; status: string | null }>];
+        const row = published.results?.[0];
+        if (row) {
+            return jsonResponse({
+                id: postId,
+                slug: row.slug,
+                status: 'published',
+                publishedAt: row.published_at,
+                version: row.version,
+            });
+        }
+        const why = after.results?.[0];
+        if (!why?.enabled) return refuse('The blog writer is switched off', 403, 'WRITER_DISABLED');
+        if (why.status !== 'draft') return refuse('Only a draft can be published', 409, 'NOT_A_DRAFT');
+        return refuse('A writer post was already published this UTC day', 409, 'DAILY_LIMIT');
+    } catch (error) {
+        return failure(error, 'blog_writer_publish_failed');
+    }
+}
+
+export async function handleBlogWriterDisable(context: ApiRouteContext): Promise<Response> {
+    const refused = await admit(context);
+    if (refused) return refused;
+    initDbConnection(context.env);
+    const setting = await OttablogPlugin.findByPluginId(WRITER_PLUGIN_ID, {
+        appId: getOttabaseConfig(context.env).appId,
+        organizationId: null,
+    });
+    if (!setting) return refuse('The blog writer is not configured', 503, 'WRITER_NOT_CONFIGURED');
+    if (setting.get('enabled')) {
+        setting.set('enabled', false);
+        await setting.save();
+    }
+    return jsonResponse({ enabled: false });
+}
