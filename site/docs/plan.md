@@ -37,15 +37,17 @@ evidence behind each is in [what the trial settled](trial-findings.md) (F and R 
 | 16   | 8d  | `feat(blog): sitemap, feeds and robots at the root`                                       | 8c         | 18, 13, 20, 21, 22b |
 | 16   | 21  | `docs(plan): the scan reads the same on every runner`                                     | 20         | 18, 8d, 13, 19, 22a, 22b, 9a to 11 |
 | 17   | 13  | `fix(pictures): cover other people's details in seven project pictures`                   | 18         | 8d to 11, 20 |
-| 17   | 19  | `feat(blog): a wide drawing of each diagram for a desktop`                                | 18, 8d     | 13, 22a, 22b, 9a to 11, 20, 21 |
-| 17   | 22a | `fix(blog): the sitemap, noindex, the shell and feed links`                               | 8d         | 18, 13, 19, 21, 22b |
-| 17   | 22b | `fix(blog): the five posts' tags in their own order, and their text alternatives`         | 18         | 8d, 13, 19, 21, 22a |
-| 18   | 9a  | `feat(writer-api): key-authenticated drafts and publish, one post a day`                  | 22a, 22b   | 13, 19, 20, 21 |
-| 19   | 9b  | `feat(writer-api): translations, tags and the kept check report`                          | 9a         | 13, 19, 20, 21 |
-| 20   | 10a | `feat(writer): sources, candidate format, structural checks and a dry run`                | 9b         | 13, 19, 20, 21 |
-| 21   | 10b | `feat(writer): content checks against the sources, in both languages`                     | 10a        | 13, 19, 20, 21 |
-| 22   | 10c | `feat(writer): the AI line, publishing, and the scheduled start`                          | 10b        | 13, 19, 20, 21 |
-| 23   | 11  | `docs(ops): deploy and cutover runbook`                                                   | 10c, 5     | 13, 19, 20, 21 |
+| 17   | 22a | `fix(blog): the sitemap, noindex, the shell and feed links`                               | 8d         | 18, 13, 21, 22b |
+| 17   | 22b | `fix(blog): the five posts' tags in their own order, and their text alternatives`         | 18         | 8d, 13, 21, 22a |
+| 18   | 9a  | `feat(writer-api): key-authenticated drafts and publish, one post a day`                  | 22a, 22b   | 13, 20, 21  |
+| 19   | 9c  | `feat(blog): the post page shows the warning, delimiter and references blocks`            | 9a         | 13, 20, 21  |
+| 20   | 19  | `feat(blog): a wide drawing of each diagram for a desktop`                                | 18, 8d, 9c | 13, 9b to 11, 20, 21 |
+| 20   | 9b  | `feat(writer-api): translations, tags and the kept check report`                          | 9a, 9c     | 13, 19, 20, 21 |
+| 21   | 23  | `fix(admin): the admin lists, opens, edits and deletes the site's posts`; its first step is not a pull request | 9b         | 10a, 10b, 13, 19, 20, 21 |
+| 21   | 10a | `feat(writer): sources, candidate format, structural checks and a dry run`                | 9b         | 13, 19, 20, 21, 23 |
+| 22   | 10b | `feat(writer): content checks against the sources, in both languages`                     | 10a        | 13, 19, 20, 21, 23 |
+| 23   | 10c | `feat(writer): the AI line, publishing, and the scheduled start`                          | 10b, 23    | 13, 19, 20, 21 |
+| 24   | 11  | `docs(ops): deploy and cutover runbook`                                                   | 10c, 5     | 13, 19, 20, 21 |
 
 Entries that wait for Kane ([Open for Kane](decisions.md#open-for-kane)): 10a cannot merge before O4; 10b cannot start
 before O8, nor merge before O4's thresholds; 10c cannot merge before O9; 11 cannot merge before O5, O7 and O15; 19
@@ -54,16 +56,20 @@ answered (K22 to K26, and K28 to K32), so 8d and 9a wait for none, and 8c for no
 that changes how a diagram looks waits for his look again (8c). 13
 cannot merge before O11, which asks Kane about its pictures once they exist, as K18 says he sees them before the merge.
 
-Only the three in step 5, then 12 and 6b, then 16 and 17, then 18 and 8d, then 13 with each of 8d to 11, 19 with 13,
-with 22a and 22b and with each of 9a to 11, 22a with 18, 22b, 13 and 19, 22b with 8d, 13 and 19, 20 with each of 8c,
-18, 8d, 13, 19 and 9a to 11, and 21 with each of 18, 8d, 13, 19, 22a, 22b and 9a to 11, run at the same time: 5
-changes no file, the "May touch" globs
-of 12 are disjoint from those of 6a and of 6b, those of 17 from those of 16, those of 18 from those of 8d, 13's seven
-files are outside every glob of 8d to 11, 19's files outside every glob of 13, of 22a and 22b and of 9a to 11, 22a's
-outside every glob of 18 and of 22b, 22b's outside every glob of 8d, 20's three outside every glob of 8c, 18, 8d, 13,
-19 and 9a to 11, and 21's, the same three, outside every glob of 18, 8d, 13, 19, 22a, 22b and 9a to 11
-([the check](#checking-the-may-touch-globs)). 21 starts after 20, whose paths are its own; 22a starts after 8d and 22b
-after 18, and 9a after both, since it may touch `apps/portfolio/worker/` and `apps/portfolio/db/` too.
+Only the three in step 5, then 12 and 6b, then 16 and 17, then 18 and 8d, then 13 with each of 8d to 11, 19 with 13
+and with each of 9b to 11, 22a with 18, 22b and 13, 22b with 8d and 13, 23 with 10a and 10b, 20 with each of 8c, 18,
+8d, 13, 19 and 9a to 11, and 21 with each of 18, 8d, 13, 19, 22a, 22b and 9a to 11, run at the same time: 5 changes no
+file, the "May touch" globs of 12 are disjoint from those of 6a and of 6b, those of 17 from those of 16, those of 18
+from those of 8d, 13's seven files are outside every glob of 8d to 11, 19's files outside every glob of 13 and of 9b
+to 11, 22a's outside every glob of 18 and of 22b, 22b's outside every glob of 8d, 23's outside every glob of 10a and
+10b, 20's three outside every glob of 8c, 18, 8d, 13, 19 and 9a to 11, and 21's, the same three, outside every glob of
+18, 8d, 13, 19, 22a, 22b and 9a to 11 ([the check](#checking-the-may-touch-globs)). 21 starts after 20, whose paths
+are its own; 22a starts after 8d and 22b after 18, and 9a after both, since it may touch `apps/portfolio/worker/` and
+`apps/portfolio/db/` too. 9c starts after 9a, whose boundary refuses the three blocks 9c's page shows; 9b and 19 start
+after 9c, since 9b takes those blocks again once the page shows them, and 19 may touch `PostBody.tsx`,
+`post-body.css` and `post-body.test.tsx` too. 23's fix starts after 9b, since both may touch `apps/portfolio/worker/`,
+`apps/portfolio/ottabase/` and `apps/portfolio/db/`; its first step changes no file and may start at any time. 10c
+starts after 23.
 13 starts after 18 because every entry from 6b to 8c but 17, and 18, may
 touch `apps/portfolio/src/kane/`, where its files are. It has until 11's first production deploy to finish, so its wait
 for Kane holds up no other entry. That deploy is public at once, at the Worker's `workers.dev` address
@@ -123,7 +129,7 @@ production before 13 is merged. The site goes live in 11; the writer's scheduled
     chặn việc khác". It comes after 18 and 8d, which may touch `apps/portfolio/src/kane/` and `apps/portfolio/public/`,
     where its files are. It comes after 13 in the order and runs beside it: in `apps/portfolio/src/kane/` it touches
     four named files, none of them a picture, and `apps/portfolio/src/kane/assets/**` is under its "Must not change".
-    Its paths are disjoint from those of 9a to 11 and of 20, so it runs beside them too.
+    Its paths are disjoint from those of 9b to 11 and of 20, so it runs beside them too; 9c's are not (below).
   - 20, the scan's remaining weak points: a `docs(plan)` pull request that changes `site/checks/scan.sh`, as 17 was.
     Its paths are no other entry's but 21's, which comes after it, so it runs beside 8c, 18, 8d, 13, 19 and each of 9a
     to 11.
@@ -141,7 +147,19 @@ production before 13 is merged. The site goes live in 11; the writer's scheduled
     each other. 9a may touch `apps/portfolio/worker/` and `apps/portfolio/db/` too, so it now depends on both, and each
     step after them moves down by one. In `apps/portfolio/src/kane/` 22b touches two named files, neither of them a
     picture, and `apps/portfolio/src/kane/assets/**` is under its "Must not change", so both run beside 13; their paths
-    are disjoint from 19's and from 21's, so they run beside them too.
+    are disjoint from 21's, so they run beside it too, and from 19's, which now waits for 9c (below).
+- **9c and 23 are new**, from
+  [the first review of #39](https://github.com/KaneNguyen03/kanenguyen-site/pull/39#pullrequestreview-6511098749),
+  which built 9a. 9c, a part of 9's work, takes the letter after 9b; 23 takes the next free number, as 16 to 22 did.
+  - 9c, the post page shows the three block types 9a refuses (S1): its paths are two named files in
+    `apps/portfolio/src/kane/` and its `__tests__/` folder, none of them in `apps/portfolio/src/kane/assets/`, so it
+    runs beside 13, and beside 20 and 21, whose paths are no other entry's. 19 may touch three files 9c may touch too,
+    so 19 now depends on 9c, and no longer runs beside 9c, nor beside 22a, 22b and 9a, which are merged. 9b depends on 9c, since its boundary takes
+    the three blocks again once the page shows them.
+  - 23, the admin and the site's posts (N1): its fix may touch `apps/portfolio/worker/`, `apps/portfolio/ottabase/`
+    and `apps/portfolio/db/`, as 9b may, so it comes after 9b, and runs beside 10a and 10b, whose paths are disjoint
+    from its. Its first step changes no file and opens no pull request, so it may start at any time. 10c depends on
+    23, since its "for Kane to read or delete in the admin" rests on it.
 
 ## The entries
 
@@ -1190,7 +1208,7 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
 - **Leaves:** what the diagram check does not catch, in the words of
   [#28's last review](https://github.com/KaneNguyen03/kanenguyen-site/pull/28#pullrequestreview-6500757317), "Limits
   for the plan to name", for 19's builder to read, and for an entry that brings the writer's diagrams to the site, if
-  Kane asks for one (K30):
+  one is planned later (K30: "tính sau"):
   1. A drawn file is a still picture. 8c's diagram check refuses every SMIL animation element and every `base`
      attribute (`apps/portfolio/src/kane/__tests__/diagrams.test.ts:37` and `:45`), so motion in a later drawing can
      come only from CSS (`@keyframes`, transitions), which the check reads only for addresses.
@@ -1248,7 +1266,7 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
   closing the gap may drop it (coordinator). A point that stays as it is, a named limit and not a fix, is named in the
   [rules](rules.md#evidence): a way the scan stays silent in their list of what it does not catch, a stop beside the
   one they give for status 2.
-- **Depends on:** 17. **Runs beside:** 8c, 18, 8d, 13, 19, 9a, 9b, 10a, 10b, 10c and 11.
+- **Depends on:** 17. **Runs beside:** 8c, 18, 8d, 13, 19, 9a, 9c, 9b, 23, 10a, 10b, 10c and 11.
 - **May touch:** `site/checks/scan.sh`, `site/checks/test.sh`, `site/docs/rules.md`.
 - **Must not change:** `site/checks/count.sh`, `site/checks/copy-check.sh`, `.github/workflows/**`, every other path.
 - **Verification:** `bash site/checks/test.sh` passes in CI. On a scratch branch, `main`'s `scan.sh` fails each new
@@ -1416,7 +1434,7 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
     from a binary (the first review's N1); and run from outside the work tree with `GIT_DIR` and `GIT_WORK_TREE`, every
     `git show` fails, loudly (`cannot read`, exit 1), which the rules' sentence on a failed `git` step covers (the first
     review's N4).
-- **Depends on:** 20. **Runs beside:** 18, 8d, 13, 19, 22a, 22b, 9a, 9b, 10a, 10b, 10c and 11.
+- **Depends on:** 20. **Runs beside:** 18, 8d, 13, 19, 22a, 22b, 9a, 9c, 9b, 23, 10a, 10b, 10c and 11.
 - **May touch:** `site/checks/scan.sh`, `site/checks/test.sh`, `site/docs/rules.md`.
 - **Must not change:** `site/checks/count.sh`, `site/checks/copy-check.sh`, `.github/workflows/**`, every other path.
 - **Verification:** `bash site/checks/test.sh` passes in CI. On a scratch branch, `main`'s `scan.sh` fails each new
@@ -1648,7 +1666,7 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
   is a `docs(plan)` change to this entry first, then a new commit on the same branch, never a rewrite of pushed history,
   then O11 again for the new head.
 - **Depends on:** 18: every entry from 6b to 8c but 17, and 18, may touch `apps/portfolio/src/kane/`, where its files
-  are; the pictures came with 6a. **Runs beside:** 8d, 19, 20, 21, 22a, 22b, 9a, 9b, 10a, 10b, 10c and 11.
+  are; the pictures came with 6a. **Runs beside:** 8d, 19, 20, 21, 22a, 22b, 9a, 9c, 9b, 23, 10a, 10b, 10c and 11.
 - **May touch:** `apps/portfolio/src/kane/assets/ipa.webp`, `apps/portfolio/src/kane/assets/fams.jpg`,
   `apps/portfolio/src/kane/assets/azuno.webp`, `apps/portfolio/src/kane/assets/everytalk.png`,
   `apps/portfolio/src/kane/assets/Claritas.webp`, `apps/portfolio/src/kane/assets/bmcms.webp`,
@@ -1814,7 +1832,8 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
   he asks for under (b) is a new commit on the same branch, never a rewrite of pushed history, then O19 again for the
   new head. Under (c), its pull request is closed without a merge.
 - **Depends on:** 18 and 8d, which may touch `apps/portfolio/src/kane/` and `apps/portfolio/public/`, where its files
-  are. **Runs beside:** 13, 20, 21, 22a, 22b, 9a, 9b, 10a, 10b, 10c and 11. No entry depends on it.
+  are, and 9c, which may touch `PostBody.tsx`, `post-body.css` and `post-body.test.tsx` too. **Runs beside:** 13, 20,
+  21, 9b, 23, 10a, 10b, 10c and 11. No entry depends on it.
 - **May touch:** `apps/portfolio/public/diagrams/*.wide.svg`, `apps/portfolio/src/kane/components/PostBody.tsx`,
   `apps/portfolio/src/kane/post-body.css`, `apps/portfolio/src/kane/__tests__/diagrams.test.ts`,
   `apps/portfolio/src/kane/__tests__/post-body.test.tsx`.
@@ -1835,9 +1854,10 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
   - The twelve wide drawings on their posts, in both themes and both languages, at 1024 and 1440 px: 24 captures in
     the evidence folder, the ones O19 shows Kane, each beside the narrow drawing as `main` shows it at that width.
   - Under another system's font: 8c's check, its fonts and its pass mark, on the twelve wide files.
-- **Leaves:** for an entry that brings the writer's diagrams to the site, if Kane asks for one (K30): the page asks for
-  a wide file from 1024 px, and a `<picture>` source whose file is missing shows a broken picture, not the narrow one.
-  So a writer's diagram that reaches the site needs a wide file too, unless that entry names the fallback.
+- **Leaves:** for an entry that brings the writer's diagrams to the site, if one is planned later (K30: "tính sau"):
+  the page asks for a wide file from 1024 px, and a `<picture>` source whose file is missing shows a broken picture,
+  not the narrow one. So a writer's diagram that reaches the site needs a wide file too, unless that entry names the
+  fallback.
 - **Size:** about 160 hand-written lines (estimate: the `<picture>` and the choice by width, about 25; the stylesheet,
   about 5; the check's list and the test, about 30; the hostile cases, about 100, one or two lines each), and the
   twelve drawn files, which `count.sh` counts and the body takes out ([rules](rules.md#size)).
@@ -1887,7 +1907,7 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
     (8b), and the other three from the injector. The browser keeps it (`KeepHead` keeps every `link[rel="alternate"]`),
     so no file in 18's paths changes for it.
 - **Depends on:** 8d, which may touch `apps/portfolio/worker/**` and `apps/portfolio/cloudflare-worker.ts`, where its
-  work is. **Runs beside:** 18, 22b, 13, 19 and 21.
+  work is. **Runs beside:** 18, 22b, 13 and 21.
 - **May touch:** `apps/portfolio/worker/**`, `apps/portfolio/cloudflare-worker.ts`, `apps/portfolio/app.html`,
   `apps/portfolio/blog.html`, `apps/portfolio/blog-post.html`.
 - **Must not change:** `apps/portfolio/src/**`, `apps/portfolio/db/**`, `apps/portfolio/public/**` (`robots.txt` and
@@ -1928,8 +1948,8 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
     sentence with a space only (`apps/portfolio/db/posts.ts:43`), as in "Retriever On a query, embeds the query
     text…". It joins them with ". ", which is not a new sentence. The rest of the text alternative stays 8c's.
   - The import file is made again by its command, in a `Generated-by` commit of its own ([rules](rules.md#size)).
-- **Depends on:** 18, which may touch `apps/portfolio/src/kane/`, where the post page is. **Runs beside:** 8d, 22a, 13,
-  19 and 21.
+- **Depends on:** 18, which may touch `apps/portfolio/src/kane/`, where the post page is. **Runs beside:** 8d, 22a, 13
+  and 21.
 - **May touch:** `apps/portfolio/db/posts.ts`, `apps/portfolio/db/generated/**`,
   `apps/portfolio/src/kane/pages/BlogPostPage.tsx`, `apps/portfolio/src/kane/__tests__/five-posts.test.tsx`.
 - **Must not change:** `apps/portfolio/src/kane/assets/**` (13's), the rest of `apps/portfolio/src/**`, the rest of
@@ -1953,6 +1973,13 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
   and shapes the writer may send; drafts created through the `Post` model; publish with a version snapshot; at most
   one writer post published per UTC day (C14), a second refused; the app's rate limiter in front; posts under the
   agent's own author, never Kane's account (K14).
+  - **The block types, as merged ([#39](https://github.com/KaneNguyen03/kanenguyen-site/pull/39)):** the boundary
+    takes six: `header`, `paragraph`, `list`, `code`, `table` and `quote`
+    (`apps/portfolio/worker/lib/blog-writer.ts:129-161`). It refuses any other type with the type's name in its answer,
+    at the draft and again at publish (`:163-168`; `apps/portfolio/worker/routes/blog-writer.ts:150`), so it refuses
+    `warning`, `delimiter` and `references`, the writer study's other three, which Kane's post page does not show
+    ([the first review of #39](https://github.com/KaneNguyen03/kanenguyen-site/pull/39#pullrequestreview-6511098749),
+    S1). They stay refused until 9b takes them again, after 9c.
   - **The author (K29):** a user record: 9a adds `apps/portfolio/db/agent-author.sql`, which creates a user with the
     agent's name and no password and no other way to sign in, so Kane stays the only one who can (K10). 9a's tests
     apply it locally; 11's runbook applies it to production through 4's route. The name is a setting, read from one
@@ -1989,6 +2016,45 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
 - **Size:** about 450 (estimate: that patch adds 178 lines; the day rule, the block checks and the tests the
   rest).
 
+### 9c. `feat(blog): the post page shows the warning, delimiter and references blocks`
+
+- **Delivers:** the three block types of [the writer study](writer-study.md) that Kane's post page does not show. 9a's
+  boundary took nine types at its first head, and the post page shows seven: `header`, `paragraph`, `list`, `code`,
+  `table`, `quote` and `image` (`apps/portfolio/src/kane/components/PostBody.tsx:84-92`). The renderer skips a type
+  its map does not hold (`packages/ottarenderer/src/scope.tsx:46-47`), so a writer post would have gone live without
+  its reference list
+  ([the first review of #39](https://github.com/KaneNguyen03/kanenguyen-site/pull/39#pullrequestreview-6511098749),
+  S1). 9a, as merged, refuses the three. The writer study's C09 asks for "exactly one references block, last" in
+  every writer post, and 10a builds its candidate in the types the boundary takes. The coordinator's choice, of 26
+  December 2026: the page learns to show the three, the boundary then takes them again (9b), and C09 stays as it is
+  (coordinator; [decisions](decisions.md#the-coordinators-choices-kane-may-change-any), C28).
+  - `PostBody.tsx` passes the framework's own `Warning`, `Delimiter` and `References` in its renderer map.
+  - Kane's look for them in the post page's stylesheet, `apps/portfolio/src/kane/post-body.css`.
+  - Tests beside the page's existing ones, in `apps/portfolio/src/kane/__tests__/`.
+  - The first-load budget measured, with 6b's `apps/portfolio/scripts/first-load.mjs`.
+  - What the framework has, as read in its code at `6eaa4365`, not rendered: the three components are in
+    `packages/ottarenderer/src/components/` (`Warning.tsx`, `Delimiter.tsx`, `References.tsx`), exported by the
+    package (`packages/ottarenderer/src/index.ts:36`, `:51`, `:57`) and in its default map
+    (`packages/ottarenderer/src/renderers.ts:42`, `:45`, `:61`), which the map Kane's page passes takes the place of
+    (`packages/ottarenderer/src/OttaRenderer.tsx:38`). Neither `post-body.css` nor `apps/portfolio/src/kane/index.css`
+    has a rule that names them.
+  - **For the coordinator:** when the pull request opens, screenshots of the three blocks go to Kane on the tracking
+    item. His answer is not a condition of the merge, since no public page shows them until a writer post does
+    (coordinator).
+- **Depends on:** 9a, whose boundary refuses the three. **Runs beside:** 13, 20 and 21. 9b and 19 start after it: 9b
+  takes the three again once the page shows them, and 19 may touch `PostBody.tsx`, `post-body.css` and
+  `post-body.test.tsx` too.
+- **Waits for Kane:** nothing.
+- **May touch:** `apps/portfolio/src/kane/components/PostBody.tsx`, `apps/portfolio/src/kane/post-body.css`,
+  `apps/portfolio/src/kane/__tests__/**`.
+- **Must not change:** `packages/**`, `apps/portfolio/worker/**`, `apps/portfolio/src/kane/assets/**` (13's).
+- **Verification:** CI. Live, on a local build: a local post that holds the three, in both languages and both themes,
+  at a phone width and a desktop width; each block found in the page; every link of a reference carries the page's
+  `rel` (K24); no request to another host. None of Kane's five posts holds one of the three (8c's import,
+  `apps/portfolio/db/generated/posts.sql`, holds `header`, `paragraph`, `list` and `image` blocks only), so no page
+  of his changes: shown by comparing his pages with `main`'s. The budget step's figures.
+- **Size:** about 110 (estimate: the map and its imports, about 5; the stylesheet, about 45; the tests, about 60).
+
 ### 9b. `feat(writer-api): translations, tags and the kept check report`
 
 - **Delivers:** a Vietnamese translation for a writer post; tags; the check report stored in an app-owned table,
@@ -2006,24 +2072,97 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
     later entries will meet"). So the key, or its caller, must be able to link a tag to a writer post, and a new tag
     needs a caller who may create one, which only a platform administrator is: 9b says whether the key creates tags or
     uses only those that exist. A translation goes live only through a caller that may publish, as 9a's post does.
-- **Depends on:** 9a.
+  - **The three blocks again, after 9c:** once 9c is merged, the boundary takes `warning`, `delimiter` and
+    `references` again, with the checks commit `994be60c` removed from `apps/portfolio/worker/lib/blog-writer.ts`,
+    which 9a's first head had for them
+    ([the first review of #39](https://github.com/KaneNguyen03/kanenguyen-site/pull/39#pullrequestreview-6511098749),
+    S1; C28).
+  - **A limit on drafts:** nothing caps them today, and one address can write about 145 MB an hour, against the Free
+    plan's 500 MB a database (the first review of #39, N2). At most 10 drafts by the writer in one UTC day; the next
+    is refused, counted in the same way as the day's publish. The limit and its number are the coordinator's choice,
+    of 26 December 2026 (coordinator;
+    [decisions](decisions.md#the-coordinators-choices-kane-may-change-any), C29).
+  - **Slugs:** a slug's uniqueness is also checked against translation slugs, and a slug the routes reserve, `index`
+    at least, is refused. Today the route checks posts only (`apps/portfolio/worker/routes/blog-writer.ts:100`,
+    `packages/ottablog/src/slug-utils.ts:35-54`). In the first review of #39 (N3) a draft took the slug of Kane's
+    Vietnamese translation, and a translation whose slug a post holds is not saved
+    (`packages/ottablog/src/ottaorm-models/PostTranslation.ts:615-630`, `:716`); and `/blog/index` answered 307 to
+    `/blog` while the sitemap and the feed listed it.
+  - **The feeds name the agent:** a writer post's item in the feeds names the agent as its author (K14); Kane's own
+    items stay as they are. Today an item carries a title, a link and its guid, a date and an excerpt, and no author
+    (`apps/portfolio/worker/lib/kane-feeds.ts:137-139`), so a reader cannot tell a writer post's item from his (the
+    first review of #39, N7). That the feed names the agent is the coordinator's choice, of 26 December 2026
+    (coordinator; [decisions](decisions.md#the-coordinators-choices-kane-may-change-any), C30).
+  - **`noIndex` only as a boolean:** the writer stores a post's or a translation's `seoMeta.noIndex` only as `true` or
+    `false`. The page and the sitemap take only `true` as on (`apps/portfolio/worker/lib/blog-seo-inject.ts:36`,
+    `:67`; `apps/portfolio/worker/lib/kane-feeds.ts:62`), while the editor shows any other truthy value as on, such as
+    `"true"`, `1` and `"false"` (`apps/portfolio/src/pages/admin/content/blog/AdminBlogEditorPage.tsx:455`, `:1735`;
+    [#35's first review](https://github.com/KaneNguyen03/kanenguyen-site/pull/35#pullrequestreview-6507902869), N1).
+    9a's route takes no `seoMeta` at all (`apps/portfolio/worker/lib/blog-writer.ts:211-222`).
+  - **9a's words test:** its pattern for K32's row takes a re-aligned table, and its read of the config names the
+    writer's row (`apps/portfolio/worker/routes/__tests__/blog-writer-author.test.ts:200`, `:202`). Today a
+    formatter that re-aligns K32's table turns `portfolio` red on a pull request that changes only documents, and the
+    config is read from the first plugin row
+    ([the confirmation review of #39](https://github.com/KaneNguyen03/kanenguyen-site/pull/39#pullrequestreview-6511690420),
+    N10 and N11).
+  - **A named limit, not work:** the route's own "only a draft" check
+    (`apps/portfolio/worker/routes/blog-writer.ts:138`) has no test of its own: removed alone, the guard inside the
+    batch (`:31`, read back at `:178`) gives the same 409 and writes no version (the confirmation review of #39, N12).
+- **Depends on:** 9a, and 9c, after which its boundary takes the three blocks again.
 - **May touch:** `apps/portfolio/worker/**`, `apps/portfolio/ottabase/**`, `apps/portfolio/db/**`.
 - **Must not change:** `packages/**`, `apps/portfolio/src/**`.
 - **Verification:** CI. Live: create, translate, tag, store a passing report, publish; the post and its translation
   are public at both addresses; the report is in no public response; a failing report blocks publish; a draft edited
   after its report passed, in either language, is refused at publish until a new report covers it. The migration
   file applies to a local copy of 4's schema (this is where F13's open point, a migration that changes the schema, is
-  verified).
+  verified). A writer post holding each of `warning`, `delimiter` and `references` is published, and each shows on
+  its page.
 - **Size:** about 450 (estimate).
+
+### 23. `fix(admin): the admin lists, opens, edits and deletes the site's posts` (its first step is not a pull request)
+
+- **Delivers:** what
+  [the first review of #39](https://github.com/KaneNguyen03/kanenguyen-site/pull/39#pullrequestreview-6511098749)
+  found (N1): on `main` the admin's blog list shows none of the site's posts, Kane's five included, and the owner's
+  `PATCH` and `DELETE` of one answer 404. The reviewer of #35 could not open the five posts in the local editor
+  either: "`GET /api/ottaorm/posts/kane-post-typescript-utility-types` answered 404 to the signed-in owner, and so did
+  the translations route"
+  ([#35's first review](https://github.com/KaneNguyen03/kanenguyen-site/pull/35#pullrequestreview-6507902869)). Seen
+  on local builds; not checked on a deployed site. In two steps:
+  1. The cause, found on a local build, and whether the app's own code or setup can close it without a change under
+     `packages/**`. This step is not a pull request, as 5 is not: it changes no file, so it may start before 9b and
+     beside any entry. Its report goes to the coordinator.
+  2. The fix, if the app can make it: the pull request, which waits for 9b. If it cannot, the entry ends with the
+     report, and the coordinator takes it to Kane.
+- **Depends on:** for the fix, 9b, since the fix may touch `apps/portfolio/worker/**`, `apps/portfolio/ottabase/**`
+  and `apps/portfolio/db/**`, as 9b may; the first step depends on nothing. **Runs beside:** 10a, 10b, 13, 19, 20 and 21.
+  10c depends on it, since 10c's "for Kane to read or delete in the admin" rests on this entry.
+- **Waits for Kane:** nothing. If the app cannot close it, the report goes to him through the coordinator.
+- **May touch:** `apps/portfolio/worker/**`, `apps/portfolio/ottabase/**`, `apps/portfolio/db/**`,
+  `apps/portfolio/src/pages/admin/**`.
+- **Must not change:** `packages/**`, `apps/portfolio/src/kane/**`.
+- **Verification:** the first step: its report gives the cause, with the file and line that make it, and a local run
+  on `main` that shows it. The fix, if there is one: CI, with a test for each of the four actions. Live, on a local
+  build, as the owner: the admin's blog list shows Kane's five posts and a writer post; each opens in the editor; an
+  edit is saved; a delete removes the post. A request with no session is refused as on `main`, and before any edit
+  Kane's pages answer as on `main`.
+- **Size:** the first step is a report. The fix's size is not known before its cause: its estimate comes with the
+  report.
 
 ### 10a. `feat(writer): sources, candidate format, structural checks and a dry run`
 
 - **Delivers:** `site/writer/`, Node's standard library only (C18):
   - the allow-list of sources, each with its host, path pattern, feed and licence class, started from the blog-job
-    study's list ([the writer study](writer-study.md); the list itself is Kane's answer to O4);
+    study's list ([the writer study](writer-study.md); the list itself is Kane's answer to O4). It is where links
+    narrow: today 9a's boundary takes an https link with a user part, to an IP address, in punycode, and `https:///x`,
+    since it asks a link for the `https:` scheme and a host only (`apps/portfolio/worker/lib/blog-writer.ts:42-49`;
+    live in
+    [the first review of #39](https://github.com/KaneNguyen03/kanenguyen-site/pull/39#pullrequestreview-6511098749),
+    N5);
   - discovery (items at most 48 hours old, nothing repeated) and fetching (HTTPS GET, allow-listed paths only, private
     addresses refused, size and time caps);
-  - the candidate post as a strict JSON format, in the block types 9a accepts;
+  - the candidate post as a strict JSON format, in the block types the boundary takes once 9b is merged: 9a's six,
+    and the three 9b takes again (9c);
   - the structural checks: format, every link on the allow-list and fetched in this run with 200, structure and
     length, and a screen of source text for instructions aimed at the agent. The screen's look for bidi-control and
     tag characters reads the extracted text before normalization removes them: as copied in
@@ -2041,7 +2180,7 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
   - **The writer's diagrams (K30):** the writer's posts carry no diagram. Kane's answer to O18 is
     "Chưa có hình, tính sau" (no pictures yet; to be worked out later), so C10 stays as it is: the writer sends no
     images, and the candidate format has no image block. No entry plans a way for the writer's diagrams to reach the
-    site; if Kane asks for one, it is a new entry.
+    site; if one is planned later, it is a new entry, as K30's option said.
 - **Depends on:** 9b.
 - **Waits for Kane:** cannot merge before O4 (the source list) is answered. O18 is answered: no diagrams (K30).
 - **May touch:** `site/writer/**`, `site/docs/writer.md`, `site/docs/README.md`, `.github/workflows/site-ci.yml`.
@@ -2091,14 +2230,24 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
     does, and the script turns it off itself after two failed runs in a row. Rotating the site key is
     `wrangler secret put` of a new key and the same key into the checking script's key file, done by whoever O5 names for
     production, never from a worktree.
-  - A failed day: the post stays a draft with its report, for Kane to read or delete in the admin. The writer does not
-    try it again, that day or later (its topic stays blocked), and it does not count against the one-post-a-day limit,
-    which counts publishes only (9a).
+  - A failed day: the post stays a draft with its report, for Kane to read or delete in the admin. That rests on 23:
+    on `main` the admin lists none of the site's posts and cannot delete one
+    ([the first review of #39](https://github.com/KaneNguyen03/kanenguyen-site/pull/39#pullrequestreview-6511098749),
+    N1). The writer does not try it again, that day or later (its topic stays blocked), and it does not count against
+    the one-post-a-day limit, which counts publishes only (9a).
+  - Two facts, named here and not work of this entry (the first review of #39):
+    - The public studio state (`GET /api/blog/studio/state`) shows any visitor the writer's row, and, while the switch
+      is on, its name, its description and its config, which holds the AI line; while it is off, the row with
+      `enabled: false`, its plugin id in place of its name, and no description or config
+      (`packages/ottablog/src/router/handlers.ts:927-936`, `:1026`; N4).
+    - An edit by Kane between the publish's check and its batch would publish content the check did not read: the
+      batch copies the post as it is when the batch runs (`apps/portfolio/worker/routes/blog-writer.ts:26-38`,
+      `:133-165`; N6). It matters once 23 lets him edit a writer post.
   - The scheduled start: the scheduler starts the writing agent on the build server (K2) from an installed copy of a
     merged commit, never a worktree, as its own OS user, with the site key readable only by the checking script's user
     ([the writer study](writer-study.md)'s two-user split). Creating those users is a root action on the build server: Kane's, asked
     first. The scheduler entry is created switched off; 11 switches it on after the cutover.
-- **Depends on:** 10b.
+- **Depends on:** 10b, and 23, on which its "for Kane to read or delete in the admin" rests.
 - **Waits for Kane:** cannot merge before O9 (the message's channel). O1 is answered: the agent's name is
   `Kane's AI Writer` (K31, K32). O2 is answered: the draft (K22).
 - **May touch:** `site/writer/**`, `site/docs/writer.md`.
@@ -2158,6 +2307,16 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
     holding image blocks the old renderer skips, so each loses both its diagram and its text alternative: the runbook
     pairs the database's rollback with the deploy's
     ([#28's re-review](https://github.com/KaneNguyen03/kanenguyen-site/pull/28#pullrequestreview-6499989340), N15).
+  - It applies 9a's `apps/portfolio/db/agent-author.sql` once Kane's own account exists, since the file creates
+    nothing in a database with no user (`apps/portfolio/db/agent-author.sql:3`), and leaves the writer's switch off,
+    as the file creates it (`:6`, `enabled` 0).
+  - It changes the agent's name with one `UPDATE` of the record's name: `users.name` of the record whose `id` is
+    `ai-writer` (`apps/portfolio/db/agent-author.sql:1-2`).
+  - It takes a writer post down by deleting or archiving it, never by setting it back to a draft. The day counts
+    writer posts live now (`apps/portfolio/worker/routes/blog-writer.ts:33`), so a post set back to a draft no longer
+    counts, and the key can publish it again, that day or a later one (`:31`)
+    ([the first review of #39](https://github.com/KaneNguyen03/kanenguyen-site/pull/39#pullrequestreview-6511098749),
+    N9).
 - **Depends on:** 10c, and 5's result. **Runs beside:** 13, which must be merged before the first production deploy;
   19, 20 and 21.
 - **Waits for Kane:** cannot merge before O5 (who deploys), O7 (when the old hosting goes) and O15 (upstream's
@@ -2175,8 +2334,8 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
 
 Two things must hold: every glob matches a path that exists now or that its own entry or an earlier one creates, and no
 path can match two entries that run at the same time (12 beside 6a, 12 beside 6b, 16 beside 17, 18 beside 8d and 22a,
-8d beside 22b, 13 beside each of 8d to 11, 19 beside 13, 22a, 22b and each of 9a to 11, 22a beside 22b, 20 beside each
-of 8c, 18, 8d, 13, 19 and 9a to 11, and 21 beside each of 18, 8d, 13, 19, 22a, 22b and 9a to 11).
+8d beside 22b, 13 beside each of 8d to 11, 19 beside 13 and each of 9b to 11, 22a beside 22b, 23 beside 10a and 10b,
+20 beside each of 8c, 18, 8d, 13, 19 and 9a to 11, and 21 beside each of 18, 8d, 13, 19, 22a, 22b and 9a to 11).
 This reads the globs from this page, takes today's paths from Git, maps the template's paths to `apps/portfolio` for
 what 2 creates, and adds the paths each later entry names as new. For the overlap it compares the globs themselves: a
 path matched by two globs starts with both their literal prefixes (the text before the first `*`, `?` or `[`), so if
@@ -2187,12 +2346,13 @@ python3 -I - site/docs/plan.md <<'EOF'
 import fnmatch, re, subprocess, sys
 text = open(sys.argv[1], encoding="utf-8").read()
 order = ["1", "2", "3", "4", "12", "6a", "6b", "7a", "7b", "14", "15a", "15b", "8a", "8b", "16", "17", "8c", "20", "18",
-         "8d", "21", "13", "19", "22a", "22b", "9a", "9b", "10a", "10b", "10c", "11"]
+         "8d", "21", "13", "22a", "22b", "9a", "9c", "19", "9b", "23", "10a", "10b", "10c", "11"]
 together = [("12", "6a"), ("12", "6b"), ("16", "17"), ("18", "8d"), ("22a", "18"), ("22a", "22b"), ("22b", "8d")]
-together += [("13", e) for e in ("8d", "22a", "22b", "9a", "9b", "10a", "10b", "10c", "11")]
-together += [("19", e) for e in ("13", "22a", "22b", "9a", "9b", "10a", "10b", "10c", "11")]
-together += [("20", e) for e in ("8c", "18", "8d", "13", "19", "9a", "9b", "10a", "10b", "10c", "11")]
-together += [("21", e) for e in ("18", "8d", "13", "19", "22a", "22b", "9a", "9b", "10a", "10b", "10c", "11")]
+together += [("23", "10a"), ("23", "10b")]
+together += [("13", e) for e in ("8d", "22a", "22b", "9a", "9c", "9b", "23", "10a", "10b", "10c", "11")]
+together += [("19", e) for e in ("13", "9b", "23", "10a", "10b", "10c", "11")]
+together += [("20", e) for e in ("8c", "18", "8d", "13", "19", "9a", "9c", "9b", "23", "10a", "10b", "10c", "11")]
+together += [("21", e) for e in ("18", "8d", "13", "19", "22a", "22b", "9a", "9c", "9b", "23", "10a", "10b", "10c", "11")]
 git = subprocess.run(["git", "ls-files"], capture_output=True, text=True, check=True).stdout.split()
 template = [p.replace("apps/otta-web/", "apps/portfolio/", 1) for p in git if p.startswith("apps/otta-web/")]
 created = {
