@@ -1,7 +1,9 @@
 import { OttablogSettings, Post, PostTranslation } from '@ottabase/ottablog';
+import { User } from '@ottabase/ottaorm/models';
 import { getOttabaseConfig } from '../../ottabase/config.loader';
 import { blogPath, type BlogLanguage } from '../../src/kane/lib/blog-address';
 import { feedAddress, hiddenFromSearch, SITE_ORIGIN, VI_LIST_DESCRIPTION } from './blog-seo-inject';
+import { WRITER_AUTHOR_ID } from './blog-writer';
 import { ensureDbConnection } from './db-utils';
 
 const PAGES = ['/', '/about', '/projects', '/experience', '/education', '/contact'];
@@ -26,7 +28,7 @@ interface PublicPost {
 }
 
 type Row = { get(key: string): unknown };
-type FeedItem = Version & { slug: string };
+type FeedItem = Version & { slug: string; author: string | null };
 
 const xml = (text: string) => text.replace(NOT_XML, '').replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 const address = (language: BlogLanguage, slug?: string) => SITE_ORIGIN + blogPath(language, slug);
@@ -79,7 +81,7 @@ async function feedItems(env: CloudflareEnv, language: BlogLanguage): Promise<Fe
         Post.where(
             { status: 'published', appId, contentType: { $ne: 'changelog' }, isProtected: false },
             {
-                select: ['id', 'slug', 'language', 'title', 'excerpt', 'publishedAt'],
+                select: ['id', 'slug', 'language', 'title', 'excerpt', 'publishedAt', 'authorId'],
                 orderBy: 'publishedAt',
                 orderDirection: 'desc',
                 limit: FEED_ITEMS,
@@ -99,9 +101,12 @@ async function feedItems(env: CloudflareEnv, language: BlogLanguage): Promise<Fe
             .filter((row) => row.get('status') === 'published' && row.get('appId') === appId)
             .map((row) => [row.get('postId'), row]),
     );
+    const writer = posts.some((post) => post.get('authorId') === WRITER_AUTHOR_ID) ? await User.find(WRITER_AUTHOR_ID) : null;
+    const agent = writer ? `${writer.get('email')} (${writer.get('name')})` : null;
     return posts.flatMap((post) => {
         const row = post.get('language') === language ? post : translated.get(post.get('id'));
-        return row ? [{ slug: String(post.get('slug')), ...version(row) }] : [];
+        const author = post.get('authorId') === WRITER_AUTHOR_ID ? agent : null;
+        return row ? [{ slug: String(post.get('slug')), author, ...version(row) }] : [];
     });
 }
 
@@ -132,11 +137,12 @@ function feed(language: BlogLanguage, candidates: FeedItem[]): string {
     const items = candidates
         .map((item) => ({ ...item, date: new Date((item.publishedAt ?? Number.NaN) as number) }))
         .sort((a, b) => (b.date.getTime() || 0) - (a.date.getTime() || 0))
-        .map(({ slug, title, excerpt, date }) => {
+        .map(({ slug, title, excerpt, date, author }) => {
             const link = xml(address(language, slug));
             const pubDate = Number.isNaN(date.getTime()) ? '' : `<pubDate>${date.toUTCString()}</pubDate>`;
+            const byline = author ? `<author>${xml(author)}</author>` : '';
             const description = excerpt ? `<description>${xml(excerpt)}</description>` : '';
-            return `<item><title>${xml(title)}</title><link>${link}</link><guid isPermaLink="true">${link}</guid>${pubDate}${description}</item>`;
+            return `<item><title>${xml(title)}</title><link>${link}</link><guid isPermaLink="true">${link}</guid>${pubDate}${byline}${description}</item>`;
         });
     return [
         '<?xml version="1.0" encoding="UTF-8"?>',
