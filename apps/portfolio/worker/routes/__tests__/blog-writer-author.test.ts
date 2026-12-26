@@ -12,7 +12,7 @@ import { buildAppMigrations } from '../../../ottabase/migrations';
 import { packages } from '../../../ottabase/packages';
 import { memoryKv, sqliteD1 } from '../../../ottabase/__tests__/sqlite-d1';
 import { getAuthOptions } from '../../lib/auth-utils';
-import { WRITER_AUTHOR_ID } from '../../lib/blog-writer';
+import { WRITER_AUTHOR_ID, WRITER_PLUGIN_ID } from '../../lib/blog-writer';
 
 const mail = vi.hoisted(() => [] as string[]);
 vi.mock('@ottabase/email', async (importOriginal) => ({
@@ -113,6 +113,14 @@ describe('agent-author.sql', () => {
         expect(row).toMatchObject({ password_hash: null, accounts: 0, passkeys: 0, roles: 0, memberships: 0 });
         expect(String(row?.email)).toMatch(/@[a-z-]+\.invalid$/);
         expect(String(row?.name).length).toBeGreaterThan(0);
+    });
+
+    it('makes the switch off, so the key does nothing until Kane turns it on', async () => {
+        const row = await d1
+            .prepare('SELECT enabled, app_id, organization_id FROM ottablog_plugins WHERE plugin_id = ?')
+            .bind(WRITER_PLUGIN_ID)
+            .first();
+        expect(row).toEqual({ enabled: 0, app_id: 'portfolio', organization_id: null });
     });
 
     it('creates nothing on a database with no account yet, so the owner wizard still runs', async () => {
