@@ -131,9 +131,6 @@ function useAppSessionState(sessionData: SessionState): SessionState {
         // scope, or an org the session does not name) before the real session can keep it.
         if (!sessionData.isInitialized) return;
 
-        // Prefer the server-persisted active org (survives across devices) unless the
-        // platform-scope sentinel is stuck client-side or a platform admin has nothing stored
-        // (see resolveEffectiveOrgId), then the session's organizationId, then the locally-remembered value.
         const storedOrgId = getStoredOrganizationId();
         const effectiveOrgId = resolveEffectiveOrgId(sessionData.user as any, sessionData.isAuthenticated, storedOrgId);
 
