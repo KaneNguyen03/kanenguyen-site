@@ -270,6 +270,44 @@ describe('slugs', () => {
     });
 });
 
+describe('the draft limit', () => {
+    const draftsOn = (start: number) =>
+        d1
+            .prepare('SELECT COUNT(*) AS n FROM posts WHERE author_id = ? AND created_at >= ? AND created_at < ?')
+            .bind(WRITER_AUTHOR_ID, start, start + DAY)
+            .first<number>('n');
+
+    it('takes 10 drafts in a UTC day and refuses the 11th by name, until 00:00', async () => {
+        vi.setSystemTime(day + DAY - 60_000);
+        for (let i = 0; i < 10; i++) await newDraft();
+        vi.setSystemTime(day + DAY - 1);
+        const res = await draft();
+        expect([res.status, res.body.code]).toEqual([409, 'DRAFT_LIMIT']);
+        expect(await draftsOn(day)).toBe(10);
+        vi.setSystemTime(day + DAY);
+        expect((await draft()).status).toBe(201);
+        day += DAY;
+    });
+
+    it('counts the drafts the writer created that day whatever became of them, and not one deleted since', async () => {
+        for (let i = 0; i < 10; i++) await newDraft();
+        await d1.prepare("UPDATE posts SET status = 'archived' WHERE author_id = ? AND created_at >= ?").bind(WRITER_AUTHOR_ID, day).run();
+        expect((await draft()).status).toBe(409);
+        await d1.prepare('DELETE FROM posts WHERE id = (SELECT id FROM posts WHERE author_id = ? AND created_at >= ? LIMIT 1)').bind(WRITER_AUTHOR_ID, day).run();
+        expect((await draft()).status).toBe(201);
+    });
+
+    it('lets one of two drafts sent at once at the limit through, twenty times over, and keeps nothing of the other', async () => {
+        for (let round = 0; round < 20; round++) {
+            nextDay();
+            for (let i = 0; i < 9; i++) await newDraft();
+            const answers = await Promise.all([draft(), draft()]);
+            expect(answers.map((r) => r.status).sort()).toEqual([201, 409]);
+            expect(await draftsOn(day)).toBe(10);
+        }
+    });
+});
+
 describe('publish', () => {
     it('runs the trial scenario: a draft is not public, the publish puts it live under the agent, with a version', async () => {
         const created = await draft(post({ title: 'Daily note: typed contracts' }));

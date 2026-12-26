@@ -23,6 +23,11 @@ type WriterEnv = CloudflareEnv & { BLOG_WRITER_KEY?: string };
 
 const MAX_BODY_BYTES = 256 * 1024;
 const DAY_MS = 86_400_000;
+const MAX_DRAFTS = 10;
+
+const DRAFTS_THAT_DAY = `SELECT COUNT(*) AS n FROM posts d
+WHERE d.author_id = ?1 AND d.created_at >= ?2 AND d.created_at < ?2 + ${DAY_MS}
+  AND d.rowid <= COALESCE((SELECT rowid FROM posts WHERE id = ?3), d.rowid)`;
 
 const SNAPSHOT_IF_PUBLISHABLE = `INSERT INTO post_versions
   (id, post_id, version_number, title, content, excerpt, private_notes, footnotes, word_count, organization_id, app_id, changed_by, change_note, created_at)
@@ -46,6 +51,15 @@ type Published = { slug: string; published_at: number; version: number };
 
 const refuse = (message: string, status: number, code: string) =>
     errorResponse(message, status, { code, exposure: 'public' });
+const dayOf = (at: number) => at - (at % DAY_MS);
+const draftLimit = () => refuse(`The writer has created ${MAX_DRAFTS} drafts this UTC day`, 409, 'DRAFT_LIMIT');
+
+async function draftsThatDay(dayStart: number, upTo: string | null): Promise<number> {
+    const [counted] = (await Post.batch([
+        { sql: DRAFTS_THAT_DAY, params: [WRITER_AUTHOR_ID, dayStart, upTo] },
+    ])) as [D1Result<{ n: number }>];
+    return counted.results?.[0]?.n ?? 0;
+}
 
 async function admit({ request, env }: ApiRouteContext): Promise<Response | null> {
     const ip = getClientIpAddress(request);
@@ -101,6 +115,7 @@ export async function handleBlogWriterCreate(context: ApiRouteContext): Promise<
     const setting = await writerSetting(appId);
     if (setting instanceof Response) return setting;
     try {
+        if ((await draftsThatDay(dayOf(Date.now()), null)) >= MAX_DRAFTS) return draftLimit();
         const slug = await resolveUniqueSlug(Post, base, { appId });
         if (await PostTranslation.first({ slug })) {
             return refuse(`slug: "${slug}" is the address of a translation`, 409, 'SLUG_TAKEN');
@@ -119,7 +134,12 @@ export async function handleBlogWriterCreate(context: ApiRouteContext): Promise<
             userId: WRITER_AUTHOR_ID,
             authorId: WRITER_AUTHOR_ID,
         });
-        return jsonResponse({ id: post.get('id'), slug: post.get('slug'), status: post.get('status') }, 201);
+        const id = String(post.get('id'));
+        if ((await draftsThatDay(dayOf(new Date(post.get('createdAt') as Date).getTime()), id)) > MAX_DRAFTS) {
+            await Post.batch([{ sql: 'DELETE FROM posts WHERE id = ?1 AND author_id = ?2', params: [id, WRITER_AUTHOR_ID] }]);
+            return draftLimit();
+        }
+        return jsonResponse({ id, slug: post.get('slug'), status: post.get('status') }, 201);
     } catch (error) {
         return failure(error, 'blog_writer_create_failed');
     }
