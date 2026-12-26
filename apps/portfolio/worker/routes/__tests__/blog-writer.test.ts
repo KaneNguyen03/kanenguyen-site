@@ -366,12 +366,24 @@ describe('the draft limit', () => {
         expect((await draft()).status).toBe(201);
     });
 
-    it('lets one of two drafts sent at once at the limit through, twenty times over, and keeps nothing of the other', async () => {
+    it('lets one of two drafts that both pass the first count at the limit through, twenty times over, and keeps nothing of the other', async () => {
+        const create = Post.create.bind(Post) as (...args: unknown[]) => Promise<unknown>;
         for (let round = 0; round < 20; round++) {
             nextDay();
             for (let i = 0; i < 9; i++) await newDraft();
+            let held: Array<() => void> = [];
+            const both = vi.spyOn(Post, 'create').mockImplementation((async (...args: unknown[]) => {
+                await new Promise<void>((go) => {
+                    held.push(go);
+                    if (held.length === 2) held.splice(0).forEach((release) => release());
+                });
+                return create(...args);
+            }) as never);
             const answers = await Promise.all([draft(), draft()]);
-            expect(answers.map((r) => r.status).sort()).toEqual([201, 409]);
+            const inserts = both.mock.calls.length;
+            both.mockRestore();
+            held = [];
+            expect([inserts, ...answers.map((r) => r.status).sort()]).toEqual([2, 201, 409]);
             expect(await draftsOn(day)).toBe(10);
         }
     });
