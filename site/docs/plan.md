@@ -2099,6 +2099,36 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
   its page.
 - **Size:** about 450 (estimate).
 
+### 23. `fix(admin): the admin lists, opens, edits and deletes the site's posts` (its first step is not a pull request)
+
+- **Delivers:** what
+  [the first review of #39](https://github.com/KaneNguyen03/kanenguyen-site/pull/39#pullrequestreview-6511098749)
+  found (N1): on `main` the admin's blog list shows none of the site's posts, Kane's five included, and the owner's
+  `PATCH` and `DELETE` of one answer 404. The reviewer of #35 could not open the five posts in the local editor
+  either: "`GET /api/ottaorm/posts/kane-post-typescript-utility-types` answered 404 to the signed-in owner, and so did
+  the translations route"
+  ([#35's first review](https://github.com/KaneNguyen03/kanenguyen-site/pull/35#pullrequestreview-6507902869)). Seen
+  on local builds; not checked on a deployed site. In two steps:
+  1. The cause, found on a local build, and whether the app's own code or setup can close it without a change under
+     `packages/**`. This step is not a pull request, as 5 is not: it changes no file, so it may start before 9b and
+     beside any entry. Its report goes to the coordinator.
+  2. The fix, if the app can make it: the pull request, which waits for 9b. If it cannot, the entry ends with the
+     report, and the coordinator takes it to Kane.
+- **Depends on:** 9b, for the fix, which may touch `apps/portfolio/worker/**`, `apps/portfolio/ottabase/**` and
+  `apps/portfolio/db/**`, as 9b may; the first step depends on nothing. **Runs beside:** 10a, 10b, 13, 19, 20 and 21.
+  10c depends on it, since 10c's "for Kane to read or delete in the admin" rests on this entry.
+- **Waits for Kane:** nothing. If the app cannot close it, the report goes to him through the coordinator.
+- **May touch:** `apps/portfolio/worker/**`, `apps/portfolio/ottabase/**`, `apps/portfolio/db/**`,
+  `apps/portfolio/src/pages/admin/**`.
+- **Must not change:** `packages/**`, `apps/portfolio/src/kane/**`.
+- **Verification:** the first step: its report gives the cause, with the file and line that make it, and a local run
+  on `main` that shows it. The fix, if there is one: CI, with a test for each of the four actions. Live, on a local
+  build, as the owner: the admin's blog list shows Kane's five posts and a writer post; each opens in the editor; an
+  edit is saved; a delete removes the post. A request with no session is refused as on `main`, and before any edit
+  Kane's pages answer as on `main`.
+- **Size:** the first step is a report. The fix's size is not known before its cause: its estimate comes with the
+  report.
+
 ### 10a. `feat(writer): sources, candidate format, structural checks and a dry run`
 
 - **Delivers:** `site/writer/`, Node's standard library only (C18):
@@ -2174,14 +2204,16 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
     does, and the script turns it off itself after two failed runs in a row. Rotating the site key is
     `wrangler secret put` of a new key and the same key into the checking script's key file, done by whoever O5 names for
     production, never from a worktree.
-  - A failed day: the post stays a draft with its report, for Kane to read or delete in the admin. The writer does not
-    try it again, that day or later (its topic stays blocked), and it does not count against the one-post-a-day limit,
-    which counts publishes only (9a).
+  - A failed day: the post stays a draft with its report, for Kane to read or delete in the admin. That rests on 23:
+    on `main` the admin lists none of the site's posts and cannot delete one
+    ([the first review of #39](https://github.com/KaneNguyen03/kanenguyen-site/pull/39#pullrequestreview-6511098749),
+    N1). The writer does not try it again, that day or later (its topic stays blocked), and it does not count against
+    the one-post-a-day limit, which counts publishes only (9a).
   - The scheduled start: the scheduler starts the writing agent on the build server (K2) from an installed copy of a
     merged commit, never a worktree, as its own OS user, with the site key readable only by the checking script's user
     ([the writer study](writer-study.md)'s two-user split). Creating those users is a root action on the build server: Kane's, asked
     first. The scheduler entry is created switched off; 11 switches it on after the cutover.
-- **Depends on:** 10b.
+- **Depends on:** 10b, and 23, on which its "for Kane to read or delete in the admin" rests.
 - **Waits for Kane:** cannot merge before O9 (the message's channel). O1 is answered: the agent's name is
   `Kane's AI Writer` (K31, K32). O2 is answered: the draft (K22).
 - **May touch:** `site/writer/**`, `site/docs/writer.md`.
