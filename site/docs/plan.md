@@ -1953,6 +1953,13 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
   and shapes the writer may send; drafts created through the `Post` model; publish with a version snapshot; at most
   one writer post published per UTC day (C14), a second refused; the app's rate limiter in front; posts under the
   agent's own author, never Kane's account (K14).
+  - **The block types, as merged ([#39](https://github.com/KaneNguyen03/kanenguyen-site/pull/39)):** the boundary
+    takes six: `header`, `paragraph`, `list`, `code`, `table` and `quote`
+    (`apps/portfolio/worker/lib/blog-writer.ts:129-161`). It refuses any other type with the type's name in its answer,
+    at the draft and again at publish (`:163-168`; `apps/portfolio/worker/routes/blog-writer.ts:150`), so it refuses
+    `warning`, `delimiter` and `references`, the writer study's other three, which Kane's post page does not show
+    ([the first review of #39](https://github.com/KaneNguyen03/kanenguyen-site/pull/39#pullrequestreview-6511098749),
+    S1). They stay refused until 9b takes them again, after 9c.
   - **The author (K29):** a user record: 9a adds `apps/portfolio/db/agent-author.sql`, which creates a user with the
     agent's name and no password and no other way to sign in, so Kane stays the only one who can (K10). 9a's tests
     apply it locally; 11's runbook applies it to production through 4's route. The name is a setting, read from one
