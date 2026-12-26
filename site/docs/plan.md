@@ -40,10 +40,10 @@ evidence behind each is in [what the trial settled](trial-findings.md) (F and R 
 | 17   | 22a | `fix(blog): the sitemap, noindex, the shell and feed links`                               | 8d         | 18, 13, 21, 22b |
 | 17   | 22b | `fix(blog): the five posts' tags in their own order, and their text alternatives`         | 18         | 8d, 13, 21, 22a |
 | 18   | 9a  | `feat(writer-api): key-authenticated drafts and publish, one post a day`                  | 22a, 22b   | 13, 20, 21  |
-| 19   | 9c  | `feat(blog): the post page shows the warning, delimiter and references blocks`            | 9a         | 13, 20, 21  |
-| 20   | 19  | `feat(blog): a wide drawing of each diagram for a desktop`                                | 18, 8d, 9c | 13, 9b to 11, 20, 21 |
-| 20   | 9b  | `feat(writer-api): translations, tags and the kept check report`                          | 9a, 9c     | 13, 19, 20, 21 |
-| 21   | 23  | `fix(admin): the admin lists, opens, edits and deletes the site's posts`; its first step is not a pull request | 9b         | 10a, 10b, 13, 19, 20, 21 |
+| 19   | 9c  | `feat(blog): the post page shows the warning, delimiter and references blocks`            | 9a         | 13, 20, 21, 23 |
+| 19   | 23  | `fix(admin): the admin lists, opens, edits and deletes the site's posts`; its first step is not a pull request | 9a         | 9c, 19, 9b, 10a, 10b, 13, 20, 21 |
+| 20   | 19  | `feat(blog): a wide drawing of each diagram for a desktop`                                | 18, 8d, 9c | 13, 23, 9b to 11, 20, 21 |
+| 20   | 9b  | `feat(writer-api): translations, tags and the kept check report`                          | 9a, 9c     | 13, 19, 20, 21, 23 |
 | 21   | 10a | `feat(writer): sources, candidate format, structural checks and a dry run`                | 9b         | 13, 19, 20, 21, 23 |
 | 22   | 10b | `feat(writer): content checks against the sources, in both languages`                     | 10a        | 13, 19, 20, 21, 23 |
 | 23   | 10c | `feat(writer): the AI line, publishing, and the scheduled start`                          | 10b, 23    | 13, 19, 20, 21 |
@@ -57,19 +57,20 @@ that changes how a diagram looks waits for his look again (8c). 13
 cannot merge before O11, which asks Kane about its pictures once they exist, as K18 says he sees them before the merge.
 
 Only the three in step 5, then 12 and 6b, then 16 and 17, then 18 and 8d, then 13 with each of 8d to 11, 19 with 13
-and with each of 9b to 11, 22a with 18, 22b and 13, 22b with 8d and 13, 23 with 10a and 10b, 20 with each of 8c, 18,
-8d, 13, 19 and 9a to 11, and 21 with each of 18, 8d, 13, 19, 22a, 22b and 9a to 11, run at the same time: 5 changes no
-file, the "May touch" globs of 12 are disjoint from those of 6a and of 6b, those of 17 from those of 16, those of 18
-from those of 8d, 13's seven files are outside every glob of 8d to 11, 19's files outside every glob of 13 and of 9b
-to 11, 22a's outside every glob of 18 and of 22b, 22b's outside every glob of 8d, 23's outside every glob of 10a and
-10b, 20's three outside every glob of 8c, 18, 8d, 13, 19 and 9a to 11, and 21's, the same three, outside every glob of
-18, 8d, 13, 19, 22a, 22b and 9a to 11 ([the check](#checking-the-may-touch-globs)). 21 starts after 20, whose paths
+and with each of 9b to 11, 22a with 18, 22b and 13, 22b with 8d and 13, 23 with each of 9c, 19, 9b, 10a and 10b, 20
+with each of 8c, 18, 8d, 13, 19 and 9a to 11, and 21 with each of 18, 8d, 13, 19, 22a, 22b and 9a to 11, run at the
+same time: 5 changes no file, the "May touch" globs of 12 are disjoint from those of 6a and of 6b, those of 17 from
+those of 16, those of 18 from those of 8d, 13's seven files are outside every glob of 8d to 11, 19's files outside
+every glob of 13 and of 9b to 11, 22a's outside every glob of 18 and of 22b, 22b's outside every glob of 8d, 23's two
+outside every glob of 9c, 19, 9b, 10a and 10b, 20's three outside every glob of 8c, 18, 8d, 13, 19 and 9a to 11, and
+21's, the same three, outside every glob of 18, 8d, 13, 19, 22a, 22b and 9a to 11
+([the check](#checking-the-may-touch-globs)). 21 starts after 20, whose paths
 are its own; 22a starts after 8d and 22b after 18, and 9a after both, since it may touch `apps/portfolio/worker/` and
 `apps/portfolio/db/` too. 9c starts after 9a, whose boundary refuses the three blocks 9c's page shows; 9b and 19 start
 after 9c, since 9b takes those blocks again once the page shows them, and 19 may touch `PostBody.tsx`,
-`post-body.css`, `diagrams.test.ts` and `post-body.test.tsx` too. 23's fix starts after 9b, since both may touch `apps/portfolio/worker/`,
-`apps/portfolio/ottabase/` and `apps/portfolio/db/`; its first step changes no file and may start at any time. 10c
-starts after 23.
+`post-body.css`, `diagrams.test.ts` and `post-body.test.tsx` too. 23's first step is done, and its fix may touch
+only `apps/portfolio/src/lib/auth.ts` and `apps/portfolio/src/lib/__tests__/`, so it no longer waits for 9b: it starts
+after 9a, whose writer post its Verification lists. 10c starts after 23.
 13 starts after 18 because every entry from 6b to 8c but 17, and 18, may
 touch `apps/portfolio/src/kane/`, where its files are. It has until 11's first production deploy to finish, so its wait
 for Kane holds up no other entry. That deploy is public at once, at the Worker's `workers.dev` address
@@ -157,10 +158,12 @@ production before 13 is merged. The site goes live in 11; the writer's scheduled
     `PostBody.tsx`, `post-body.css`, and `diagrams.test.ts` and `post-body.test.tsx` in `__tests__/`, so 19 now
     depends on 9c, and so no longer runs beside 22a, 22b and 9a, which come before 9c and are merged. 9b depends on
     9c, since its boundary takes the three blocks again once the page shows them.
-  - 23, the admin and the site's posts (N1): its fix may touch `apps/portfolio/worker/`, `apps/portfolio/ottabase/`
-    and `apps/portfolio/db/`, as 9b may, so it comes after 9b, and runs beside 10a and 10b, whose paths are disjoint
-    from its. Its first step changes no file and opens no pull request, so it may start at any time. 10c depends on
-    23, since its "for Kane to read or delete in the admin" rests on it.
+  - 23, the admin and the site's posts (N1): its first step, which changed no file, found on 26 December 2026 that
+    the cause is by design, and its fix is the coordinator's choice A1 (C31). That fix may touch only
+    `apps/portfolio/src/lib/auth.ts` and `apps/portfolio/src/lib/__tests__/**`, outside every glob of 9c, 19, 9b, 13
+    and 10a to 11, so it no longer comes after 9b: it comes after 9a, whose writer post its Verification lists, and
+    runs beside 9c, 19, 9b, 10a and 10b, and beside 13, 20 and 21. 10c depends on 23, since its "for Kane to read or
+    delete in the admin" rests on it for the default.
 
 ## The entries
 
@@ -2042,7 +2045,7 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
   - **For the coordinator:** when the pull request opens, screenshots of the three blocks go to Kane on the tracking
     item. His answer is not a condition of the merge, since no public page shows them until a writer post does
     (coordinator).
-- **Depends on:** 9a, whose boundary refuses the three. **Runs beside:** 13, 20 and 21. 9b and 19 start after it: 9b
+- **Depends on:** 9a, whose boundary refuses the three. **Runs beside:** 13, 20, 21 and 23. 9b and 19 start after it: 9b
   takes the three again once the page shows them, and 19 may touch `PostBody.tsx`, `post-body.css`,
   `diagrams.test.ts` and `post-body.test.tsx` too.
 - **Waits for Kane:** nothing.
@@ -2131,25 +2134,73 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
   the translations route, while posts made by the import opened"
   ([#35's first review](https://github.com/KaneNguyen03/kanenguyen-site/pull/35#pullrequestreview-6507902869)). Seen
   on local builds; not checked on a deployed site. In two steps:
-  1. The cause, found on a local build, and whether the app's own code or setup can close it without a change under
-     `packages/**`. This step is not a pull request, as 5 is not: it changes no file, so it may start before 9b and
-     beside any entry. Its report goes to the coordinator.
-  2. The fix, if the app can make it: the pull request, which waits for 9b. If it cannot, the entry ends with the
-     report, and the coordinator takes it to Kane.
-- **Depends on:** for the fix, 9b, since the fix may touch `apps/portfolio/worker/**`, `apps/portfolio/ottabase/**`
-  and `apps/portfolio/db/**`, as 9b may; the first step depends on nothing. **Runs beside:** 10a, 10b, 13, 19, 20 and 21.
-  10c depends on it, since 10c's "for Kane to read or delete in the admin" rests on this entry.
-- **Waits for Kane:** nothing. If the app cannot close it, the report goes to him through the coordinator.
-- **May touch:** `apps/portfolio/worker/**`, `apps/portfolio/ottabase/**`, `apps/portfolio/db/**`,
-  `apps/portfolio/src/pages/admin/**`.
-- **Must not change:** `packages/**`, `apps/portfolio/src/kane/**`.
-- **Verification:** the first step: its report gives the cause, with the file and line that make it, and a local run
-  on `main` that shows it. The fix, if there is one: CI, with a test for each of the four actions. Live, on a local
-  build, as the owner: the admin's blog list shows Kane's five posts and a writer post; each opens in the editor; an
-  edit is saved; a delete removes the post. A request with no session is refused as on `main`, and before any edit
-  Kane's pages answer as on `main`.
-- **Size:** the first step is a report. The fix's size is not known before its cause: its estimate comes with the
-  report.
+  1. **The cause, found: by design, not a defect.** This step changed no file and opened no pull request. It ran on 26
+     December 2026, on a local build of `main` at `62ab73b0`, and was not checked on a deployed site; its report went
+     to the coordinator. The coordinator's reading of that report, each fact as the code on `main` at `6e161851`
+     has it, which differs from `62ab73b0` only under `site/docs/` (coordinator):
+     - The admin opens in the scope of Kane's own organization, his workspace, because a session always holds one:
+       every sign-in gives his account a workspace (`apps/portfolio/worker/lib/auth-utils.ts:171-178`), the session
+       takes the organization he chose, or else his earliest (`packages/auth/src/session-store.ts:281-293`), and the
+       app's security context takes the session's (`apps/portfolio/worker/lib/auth-utils.ts:415-418`).
+     - The site's posts, his five and the writer's, have no organization (`apps/portfolio/db/posts.ts:98`, `:115`;
+       `apps/portfolio/worker/routes/blog-writer.ts:112`): they are the platform's posts. The posts' access rule gives
+       a session that has an organization only that organization's posts
+       (`packages/ottaorm/src/rls/registry.ts:217-218`). List and open
+       (`packages/ottaorm/src/rls/secure-crud.ts:442-446`), edit (`:506-517`), delete (`:550-561`) and the
+       translations route (`packages/ottablog/src/router/handlers.ts:1088-1093`) each read through that rule, so each
+       fails for that one reason.
+     - The framework has a scope for them. The rule gives a platform admin with no organization the posts that have
+       none (`registry.ts:203-214`). A platform admin who picks "Platform" in the organization menu, in the header
+       above the admin (`apps/portfolio/src/components/OrganizationSwitcher.tsx:35-38`, `:107-118`), sends the
+       platform value in `X-Org-Id` (`apps/portfolio/src/ottabase/components/layout/ControlsSection.tsx:15-21`;
+       `apps/portfolio/src/lib/api.ts:278-280`), and the security context then has no organization
+       (`auth-utils.ts:412-425`). In the local run, list, open, edit, delete and the translations route all worked
+       there on `main`, with no change. The browser keeps the pick across reloads, and drops it when Kane signs out
+       (`apps/portfolio/src/lib/auth.ts:137-143`, `:155-163`; `packages/auth/src/react-hooks.ts:231-242`); it does
+       not follow him to another device, since the server keeps no "Platform" choice (`ControlsSection.tsx:32`).
+     - A post created or imported in the admin while it is in the workspace's scope gets that organization
+       (`registry.ts:229`, `packages/ottaorm/src/rls/engine.ts:380-391`; `handlers.ts:2965-2966`). It is public, since
+       in platform mode the blog's lists do not filter by organization (`handlers.ts:748-752`, `:1767`, `:1773`); but
+       it is not among the site's posts in the admin's Platform list (`registry.ts:210-213`), and its translation,
+       which takes the post's organization (`handlers.ts:1193-1199`), is left out of the Vietnamese list, which takes
+       only translations with no organization (`handlers.ts:1965`, `:510-514`).
+     - The ways tried, in the local run, with their results as the report gives them:
+       - A0, no change: Kane picks Platform, and every action works. The report counts one pick per browser; the code
+         drops the pick when he signs out (above), so it is one pick per browser after each sign-in.
+       - A1, a platform admin with no stored choice starts in Platform scope: one line in `resolveEffectiveOrgId`
+         (`apps/portfolio/src/lib/auth.ts:97`) and one test. In a fresh browser the admin opened in Platform scope and
+         listed the site's posts, a pick of the workspace held across a reload, and the public pages answered as
+         before. Its editor, save and delete were not run in a browser: A1 sends the requests A0 sends.
+       - A2', Kane has no workspace: every action worked by default once his membership was deleted and the sign-in
+         hook was changed (`auth-utils.ts:171-178`). Create-owner still makes a workspace on a fresh setup
+         (`apps/portfolio/worker/bootstrap/routes.ts:628-645`), so it needs that change too, or a step in the
+         runbook. It changes how he signs in, and removes his workspace.
+       - B1, the posts carry his workspace: the admin's default scope shows his five, but not the writer's post, and
+         the Vietnamese list leaves out their translations (`handlers.ts:1965`).
+       - C, a list of the app's own: the other three actions still fail, since the editor and the delete still read
+         through the rule. Not tried; the report's reading.
+  2. **The fix: A1**, the coordinator's choice, of 26 December 2026; Kane may change it (coordinator;
+     [decisions](decisions.md#the-coordinators-choices-kane-may-change-any), C31). In `resolveEffectiveOrgId`
+     (`apps/portfolio/src/lib/auth.ts:97`), a platform admin whose browser holds no choice starts in Platform scope,
+     as one whose browser holds "Platform" does on `main`. A choice the browser holds still wins, and no server code
+     changes. A2' and B1 are not taken, for the reasons above.
+- **Depends on:** 9a, whose route makes the writer post this entry's Verification lists. **Runs beside:** 9c, 19,
+  9b, 10a, 10b, 13, 20 and 21: its two paths are outside every glob of theirs
+  ([the check](#checking-the-may-touch-globs)). 10c waits for this entry's merge, since its "for Kane to read or delete
+  in the admin" rests on this entry for the default.
+- **Waits for Kane:** nothing. The choice of A1 is the coordinator's, and Kane may change it (C31).
+- **May touch:** `apps/portfolio/src/lib/auth.ts`, `apps/portfolio/src/lib/__tests__/**`.
+- **Must not change:** `packages/**`, `apps/portfolio/worker/**`, `apps/portfolio/src/kane/**`.
+- **Verification:** the first step's facts are above, each with its file and line. The fix: CI, with the test, which
+  fails on the unchanged line. Live, on a local build, in a fresh browser as the owner: the admin opens in Platform
+  scope; its list shows Kane's five posts and a writer post; one opens in the editor, an edit is saved, a delete
+  removes a post. Picking the workspace holds across a reload. A browser that already holds the workspace's id needs
+  one pick. A request with no session is refused as on `main`. Kane's public pages answer as on `main`. And two
+  things the first step did not run: the writer's switch turned off and on in the admin's blog settings under
+  Platform scope; and each other admin page that follows the active organization opens under Platform scope without
+  an error, each named.
+- **Size:** about 10 (estimate: the first step's patch changes one line and adds a test of four lines; the doc comment
+  above the function describes the line it changes).
 
 ### 10a. `feat(writer): sources, candidate format, structural checks and a dry run`
 
@@ -2337,8 +2388,9 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
 
 Two things must hold: every glob matches a path that exists now or that its own entry or an earlier one creates, and no
 path can match two entries that run at the same time (12 beside 6a, 12 beside 6b, 16 beside 17, 18 beside 8d and 22a,
-8d beside 22b, 13 beside each of 8d to 11, 19 beside 13 and each of 9b to 11, 22a beside 22b, 23 beside 10a and 10b,
-20 beside each of 8c, 18, 8d, 13, 19 and 9a to 11, and 21 beside each of 18, 8d, 13, 19, 22a, 22b and 9a to 11).
+8d beside 22b, 13 beside each of 8d to 11, 19 beside 13 and each of 9b to 11, 22a beside 22b, 23 beside each of 9c,
+19, 9b, 10a and 10b, 20 beside each of 8c, 18, 8d, 13, 19 and 9a to 11, and 21 beside each of 18, 8d, 13, 19, 22a, 22b
+and 9a to 11).
 This reads the globs from this page, takes today's paths from Git, maps the template's paths to `apps/portfolio` for
 what 2 creates, and adds the paths each later entry names as new. For the overlap it compares the globs themselves: a
 path matched by two globs starts with both their literal prefixes (the text before the first `*`, `?` or `[`), so if
@@ -2349,9 +2401,9 @@ python3 -I - site/docs/plan.md <<'EOF'
 import fnmatch, re, subprocess, sys
 text = open(sys.argv[1], encoding="utf-8").read()
 order = ["1", "2", "3", "4", "12", "6a", "6b", "7a", "7b", "14", "15a", "15b", "8a", "8b", "16", "17", "8c", "20", "18",
-         "8d", "21", "13", "22a", "22b", "9a", "9c", "19", "9b", "23", "10a", "10b", "10c", "11"]
+         "8d", "21", "13", "22a", "22b", "9a", "9c", "23", "19", "9b", "10a", "10b", "10c", "11"]
 together = [("12", "6a"), ("12", "6b"), ("16", "17"), ("18", "8d"), ("22a", "18"), ("22a", "22b"), ("22b", "8d")]
-together += [("23", "10a"), ("23", "10b")]
+together += [("23", "9c"), ("23", "9b"), ("23", "10a"), ("23", "10b")]
 together += [("13", e) for e in ("8d", "22a", "22b", "9a", "9c", "9b", "23", "10a", "10b", "10c", "11")]
 together += [("19", e) for e in ("13", "9b", "23", "10a", "10b", "10c", "11")]
 together += [("20", e) for e in ("8c", "18", "8d", "13", "19", "9a", "9c", "9b", "23", "10a", "10b", "10c", "11")]
