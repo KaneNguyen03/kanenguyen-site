@@ -21,4 +21,9 @@ describe("the post page's stylesheet", () => {
         const text = rules.filter((rule) => rule.selectors.includes('.kane-post .otta-list--checklist .otta-list__text'));
         expect(text.map((rule) => [where(rule), declarations(rule)])).toEqual([['everywhere', { flex: '1 1 0', 'min-width': '0' }]]);
     });
+
+    it("hides a reference's accessed date, which the framework writes in English in both languages", () => {
+        const accessed = rules.filter((rule) => rule.selectors.includes('.kane-post .otta-references-accessed'));
+        expect(accessed.map((rule) => [where(rule), declarations(rule)])).toEqual([['everywhere', { display: 'none' }]]);
+    });
 });

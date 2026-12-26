@@ -1,16 +1,19 @@
 import {
     AdvancedImageBlock,
     Code,
+    Delimiter,
     List,
     nodesToText,
     OttaRenderer,
     Paragraph,
     Quote,
+    References,
     renderNodes,
     Table,
     useHeadingId,
     useInline,
     useLinkRel,
+    Warning,
     type AdvancedImageData,
     type BlockRenderer,
     type HeaderData,
@@ -89,6 +92,9 @@ const renderers = {
     table: Table,
     quote: Quote,
     image: Image,
+    warning: Warning,
+    delimiter: Delimiter,
+    references: References,
 };
 
 export default function PostBody({ data }: { data: RendererData | null | undefined }) {

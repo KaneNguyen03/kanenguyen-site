@@ -1,5 +1,5 @@
 import type { Block } from '@ottabase/ottarenderer';
-import { act, fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import PostBody from '../components/PostBody';
 import { ThemeProvider, useTheme } from '../contexts/ThemeContext';
@@ -153,5 +153,55 @@ describe("a post's links", () => {
         const links = Array.from(container.querySelectorAll('.kane-post a'));
         expect(links.map((a) => a.getAttribute('href'))).toEqual(['#a-section', 'https://elsewhere.example/', '#see-this']);
         for (const a of links) expect(a).toHaveAttribute('rel', 'ugc nofollow noopener');
+    });
+});
+
+describe("a writer post's warning, delimiter and references", () => {
+    it('shows a warning as a note, with its title and its message', () => {
+        show([{ type: 'warning', data: { title: 'Check the version', message: 'It needs <code>v4</code> or later.' } }]);
+        const note = screen.getByRole('note');
+        expect(note).toHaveTextContent('Check the version');
+        expect(note).toHaveTextContent('It needs v4 or later.');
+        expect(within(note).getByText('v4').tagName).toBe('CODE');
+    });
+
+    it('shows a delimiter as a separator between two paragraphs', () => {
+        const { container } = show([
+            { type: 'paragraph', data: { text: 'Before' } },
+            { type: 'delimiter', data: {} },
+            { type: 'paragraph', data: { text: 'After' } },
+        ]);
+        const blocks = Array.from(container.querySelectorAll('.otta-block'));
+        expect(blocks.map((block) => block.textContent)).toEqual(['Before', '', 'After']);
+        expect(within(blocks[1] as HTMLElement).getByRole('separator')).toBeInTheDocument();
+    });
+
+    it("shows references as a numbered list, each linked by its title or else its address, with the page's rel", () => {
+        const long = `https://example.com/${'a-very-long-path-segment/'.repeat(8)}end`;
+        show([
+            {
+                type: 'references',
+                data: {
+                    style: 'numbered',
+                    items: [
+                        { id: 's1', url: 'https://example.com/a', title: 'A title', authors: 'A Publisher', year: '2026', note: 'CC BY 4.0' },
+                        { id: 's2', url: 'https://example.com/b', title: 'Tiêu đề tiếng Việt' },
+                        { id: 's3', url: long },
+                    ],
+                },
+            },
+        ]);
+        const list = screen.getByRole('list');
+        expect(list.tagName).toBe('OL');
+        const items = within(list).getAllByRole('listitem');
+        expect(items).toHaveLength(3);
+        expect(items[0]).toHaveTextContent('A Publisher (2026). A title — CC BY 4.0');
+        const links = within(list).getAllByRole('link');
+        expect(links.map((a) => [a.textContent, a.getAttribute('href')])).toEqual([
+            ['A title', 'https://example.com/a'],
+            ['Tiêu đề tiếng Việt', 'https://example.com/b'],
+            [long.slice('https://'.length), long],
+        ]);
+        for (const a of links) expect(a.getAttribute('rel')?.split(' ')).toEqual(expect.arrayContaining(['ugc', 'nofollow', 'noopener']));
     });
 });
