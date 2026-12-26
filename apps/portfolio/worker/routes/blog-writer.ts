@@ -111,6 +111,7 @@ export async function handleBlogWriterCreate(context: ApiRouteContext): Promise<
             excerpt: input.excerpt,
             language: input.language,
             content: input.content,
+            seoMeta: input.seoMeta,
             contentType: 'blog',
             status: 'draft',
             appId,

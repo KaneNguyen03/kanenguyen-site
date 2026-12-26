@@ -188,7 +188,13 @@ describe('the payload', () => {
         ['a link with a handler', () => post({}, [para('<a href="https://x.test/" onclick="x()">x</a>'), signed()]), /<a> is not allowed/],
         ['a status', () => post({ status: 'published' }), /^status: field not allowed/],
         ['an author', () => post({ authorId: 'kane' }), /^authorId: field not allowed/],
-        ['search settings', () => post({ seoMeta: { noIndex: 'false' } }), /^seoMeta: field not allowed/],
+        ['noIndex as the text "false"', () => post({ seoMeta: { noIndex: 'false' } }), /^seoMeta\.noIndex: must be true or false/],
+        ['noIndex as the text "true"', () => post({ seoMeta: { noIndex: 'true' } }), /^seoMeta\.noIndex: must be true or false/],
+        ['noIndex as 1', () => post({ seoMeta: { noIndex: 1 } }), /^seoMeta\.noIndex: must be true or false/],
+        ['noIndex as null', () => post({ seoMeta: { noIndex: null } }), /^seoMeta\.noIndex: must be true or false/],
+        ['search settings without noIndex', () => post({ seoMeta: {} }), /^seoMeta\.noIndex: required/],
+        ['a search setting other than noIndex', () => post({ seoMeta: { noIndex: false, title: 'x' } }), /^seoMeta\.title: field not allowed/],
+        ['search settings as text', () => post({ seoMeta: '{"noIndex":true}' }), /^seoMeta: must be an object/],
         ['a block field off the list', () => post({}, [{ type: 'header', data: { text: 'x', level: 2, anchor: 'y' } }, signed()]), /data\.anchor: field not allowed/],
         ['a references style other than numbered or footnote', () => post({}, [refs({ style: 'numbered fixed inset-0 z-50' }), signed()]), /data\.style: must be one of "numbered", "footnote"/],
         ['a code language outside the pattern', () => post({}, [{ type: 'code', data: { code: 'x', language: 'ts fixed inset-0' } }, signed()]), /data\.language: not a language name/],
@@ -208,6 +214,14 @@ describe('the payload', () => {
             expect(res.body.error).toMatch(message);
         });
     }
+
+    it('stores noIndex as the boolean it was sent', async () => {
+        for (const noIndex of [true, false]) {
+            const id = await newDraft(post({ seoMeta: { noIndex } }));
+            const stored = await d1.prepare('SELECT seo_meta FROM posts WHERE id = ?').bind(id).first<string>('seo_meta');
+            expect(JSON.parse(String(stored))).toEqual({ noIndex });
+        }
+    });
 
     it('takes the nine block types of the writer study, each of which the post page shows', async () => {
         const blocks = [

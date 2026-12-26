@@ -30,6 +30,7 @@ export interface WriterPostInput {
     excerpt?: string;
     language: (typeof WRITER_LANGUAGES)[number];
     content: { blocks: Block[]; time?: number; version?: string };
+    seoMeta?: { noIndex: boolean };
 }
 
 type Block = { id?: string; type: string; data: Record<string, unknown> };
@@ -235,6 +236,10 @@ export function writerTextProblem(post: Record<string, unknown>): string | null 
     );
 }
 
+const seoMeta = optional((v, p) =>
+    shape(v, p, { noIndex: (x, q) => (typeof x === 'boolean' ? null : `${q}: must be true or false`) }, ['noIndex']),
+);
+
 export function parseWriterPost(body: unknown): WriterPostInput | string {
     if (!isObject(body)) return 'Body must be a JSON object';
     const fields: Fields = {
@@ -247,6 +252,7 @@ export function parseWriterPost(body: unknown): WriterPostInput | string {
         excerpt: () => null,
         language: optional(oneOf(...WRITER_LANGUAGES)),
         content: () => null,
+        seoMeta,
     };
     const problem = shape(body, '', fields, ['title', 'content']) ?? writerTextProblem(body);
     if (problem) return problem;
@@ -256,6 +262,7 @@ export function parseWriterPost(body: unknown): WriterPostInput | string {
         excerpt: (body.excerpt as string | undefined)?.trim(),
         language: (body.language as WriterPostInput['language'] | undefined) ?? 'en',
         content: body.content as WriterPostInput['content'],
+        seoMeta: body.seoMeta as WriterPostInput['seoMeta'],
     };
 }
 
