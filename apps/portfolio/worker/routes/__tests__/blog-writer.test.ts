@@ -51,6 +51,10 @@ async function call(path: string, init: RequestInit & { key?: string | null; fro
 const para = (text: string) => ({ type: 'paragraph', data: { text } });
 const source = '<a href="https://react.dev/blog">React blog</a>';
 const signed = (language = 'en') => para(`${aiLine[language]} ${source}`);
+const refs = (data: Record<string, unknown> = {}) => ({
+    type: 'references',
+    data: { style: 'numbered', items: [{ id: 's1', url: 'https://react.dev/blog', title: 'React blog', accessedDate: '2027-01-01' }], ...data },
+});
 
 function post(over: Record<string, unknown> = {}, blocks: unknown[] = [para('Body text.'), signed()]) {
     return { title: `A writer note ${ip}`, content: { blocks }, ...over };
@@ -185,9 +189,16 @@ describe('the payload', () => {
         ['an author', () => post({ authorId: 'kane' }), /^authorId: field not allowed/],
         ['search settings', () => post({ seoMeta: { noIndex: 'false' } }), /^seoMeta: field not allowed/],
         ['a block field off the list', () => post({}, [{ type: 'header', data: { text: 'x', level: 2, anchor: 'y' } }, signed()]), /data\.anchor: field not allowed/],
-        ['a warning block, which the post page does not show', () => post({}, [{ type: 'warning', data: { title: 'Note', message: 'Careful' } }, signed()]), /blocks\[0\]\.type: "warning" is not allowed/],
-        ['a delimiter block, which the post page does not show', () => post({}, [{ type: 'delimiter', data: {} }, signed()]), /blocks\[0\]\.type: "delimiter" is not allowed/],
-        ['a references block, which the post page does not show', () => post({}, [{ type: 'references', data: { style: 'numbered', items: [{ url: 'https://x.test/', title: 'X' }] } }, signed()]), /blocks\[0\]\.type: "references" is not allowed/],
+        ['a references style other than numbered or footnote', () => post({}, [refs({ style: 'numbered fixed inset-0 z-50' }), signed()]), /data\.style: must be one of "numbered", "footnote"/],
+        ['a code language outside the pattern', () => post({}, [{ type: 'code', data: { code: 'x', language: 'ts fixed inset-0' } }, signed()]), /data\.language: not a language name/],
+        ['references items that are not a list', () => post({}, [refs({ items: 'x' }), signed()]), /data\.items: 1-50 items/],
+        ['a reference that is null', () => post({}, [refs({ items: [null] }), signed()]), /data\.items\[0\]: must be an object/],
+        ['a reference address that is a number', () => post({}, [refs({ items: [{ url: 42, title: 'X' }] }), signed()]), /items\[0\]\.url: must be a string/],
+        ['a reference address that is not https', () => post({}, [refs({ items: [{ url: 'http://x.test/', title: 'X' }] }), signed()]), /items\[0\]\.url: must be an https address/],
+        ['a reference title that is an object', () => post({}, [refs({ items: [{ url: 'https://x.test/', title: {} }] }), signed()]), /items\[0\]\.title: must be a string/],
+        ['a reference note that is a number', () => post({}, [refs({ items: [{ url: 'https://x.test/', title: 'X', note: 0 }] }), signed()]), /items\[0\]\.note: must be a string/],
+        ['a warning message with raw HTML', () => post({}, [{ type: 'warning', data: { title: 'Note', message: '<div>x</div>' } }, signed()]), /data\.message: <div> is not allowed/],
+        ['a delimiter with data', () => post({}, [{ type: 'delimiter', data: { style: 'x' } }, signed()]), /data\.style: field not allowed/],
     ];
     for (const [label, body, message] of refusals) {
         it(`refuses ${label} by name`, async () => {
@@ -197,7 +208,7 @@ describe('the payload', () => {
         });
     }
 
-    it("takes the six block types Kane's post page shows", async () => {
+    it('takes the nine block types of the writer study, each of which the post page shows', async () => {
         const blocks = [
             { id: 'b1', type: 'paragraph', data: { text: 'A <b>bold</b>, <i>slanted</i>, <code>x</code> and <a href="https://x.test/">link</a>.' } },
             { id: 'b2', type: 'header', data: { text: 'Heading', level: 2 } },
@@ -205,6 +216,9 @@ describe('the payload', () => {
             { id: 'b4', type: 'quote', data: { text: 'Words', caption: source, alignment: 'left' } },
             { id: 'b5', type: 'code', data: { code: 'const a: Array<number> = [];', language: 'typescript' } },
             { id: 'b6', type: 'table', data: { withHeadings: true, content: [['A', 'B'], ['1', '2']] } },
+            { id: 'b7', type: 'warning', data: { title: 'Note', message: 'Careful with <code>any</code>.' } },
+            { id: 'b8', type: 'delimiter', data: {} },
+            refs({ style: 'footnote' }),
             signed(),
         ];
         expect((await draft(post({}, blocks))).status).toBe(201);
@@ -355,10 +369,10 @@ describe('the AI line', () => {
 
     it('refuses a stored block the post page does not show, and the day stays free', async () => {
         const id = await newDraft();
-        const content = JSON.stringify({ blocks: [{ type: 'references', data: { style: 'numbered', items: [] } }, signed()] });
+        const content = JSON.stringify({ blocks: [{ type: 'image', data: { file: { url: '/images/x.png' } } }, signed()] });
         await d1.prepare('UPDATE posts SET content = ? WHERE id = ?').bind(content, id).run();
         const res = await publish(id);
-        expect([res.status, res.body.error]).toEqual([422, expect.stringMatching(/"references" is not allowed/)]);
+        expect([res.status, res.body.error]).toEqual([422, expect.stringMatching(/"image" is not allowed/)]);
         expect([await status(id), await versions(id)]).toEqual(['draft', 0]);
         expect((await publish(await newDraft())).status).toBe(200);
     });

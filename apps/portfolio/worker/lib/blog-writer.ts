@@ -126,6 +126,22 @@ function listItem(depth: number) {
         );
 }
 
+const reference = (value: unknown, path: string) =>
+    shape(
+        value,
+        path,
+        {
+            id: optional((v, p) => plain(v, p, { max: 64 })),
+            url: (v, p) => plain(v, p, { max: 2048 }) ?? (httpsUrl(v as string) ? null : `${p}: must be an https address`),
+            title: (v, p) => plain(v, p, { max: 500 }),
+            authors: optional((v, p) => plain(v, p, { required: false, max: 500 })),
+            year: optional((v, p) => plain(v, p, { required: false, max: 16 })),
+            accessedDate: optional((v, p) => plain(v, p, { required: false, max: 32 })),
+            note: optional((v, p) => plain(v, p, { required: false, max: 500 })),
+        },
+        ['url', 'title'],
+    );
+
 const BLOCKS: Record<string, { fields: Fields; required: string[] }> = {
     paragraph: { fields: { text: (v, p) => inline(v, p) }, required: ['text'] },
     header: { fields: { text: (v, p) => plain(v, p, { max: 300 }), level: oneOf(2, 3) }, required: ['text', 'level'] },
@@ -157,6 +173,15 @@ const BLOCKS: Record<string, { fields: Fields; required: string[] }> = {
                 list(v, p, 100, (row, rp) => list(row, rp, 20, (cell, cp) => plain(cell, cp, { required: false }))),
         },
         required: ['content'],
+    },
+    warning: {
+        fields: { title: (v, p) => plain(v, p, { required: false, max: 300 }), message: (v, p) => inline(v, p) },
+        required: ['title', 'message'],
+    },
+    delimiter: { fields: {}, required: [] },
+    references: {
+        fields: { style: oneOf('numbered', 'footnote'), items: (v, p) => list(v, p, 50, reference) },
+        required: ['style', 'items'],
     },
 };
 
