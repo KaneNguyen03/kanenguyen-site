@@ -14,7 +14,7 @@ import { buildAppMigrations } from '../../../ottabase/migrations';
 import { packages } from '../../../ottabase/packages';
 import { memoryKv, sqliteD1 } from '../../../ottabase/__tests__/sqlite-d1';
 import appRoutes from '../../lib/app-routes.json';
-import { RESERVED_SLUGS, WRITER_AUTHOR_ID, WRITER_PLUGIN_ID } from '../../lib/blog-writer';
+import { coverSha256, RESERVED_SLUGS, WRITER_AUTHOR_ID, WRITER_PLUGIN_ID } from '../../lib/blog-writer';
 
 vi.mock('@ottabase/auth/backend', async () => {
     const actual = await vi.importActual<Record<string, unknown>>('@ottabase/auth/backend');
@@ -87,10 +87,43 @@ const linked = async (id: string) =>
             .all<{ slug: string }>()
     ).results.map((row) => row.slug);
 
+const storeReport = (id: string, body: unknown, key: string | null = KEY) =>
+    call(`/api/blog-writer/posts/${id}/report`, { method: 'PUT', key, body: JSON.stringify(body) });
+
+async function covers(id: string): Promise<Record<string, string>> {
+    const columns = 'language, slug, title, excerpt, content, seo_meta';
+    const rows = [
+        ...(await d1.prepare(`SELECT ${columns} FROM posts WHERE id = ?`).bind(id).all<any>()).results,
+        ...(await d1.prepare(`SELECT ${columns} FROM post_translations WHERE post_id = ?`).bind(id).all<any>()).results,
+    ];
+    const tags = await linked(id);
+    const parsed = (value: string | null) => {
+        const once = value === null ? null : JSON.parse(value);
+        return typeof once === 'string' ? JSON.parse(once) : once;
+    };
+    const version = (row: any) => ({ ...row, content: parsed(row.content), seoMeta: parsed(row.seo_meta) });
+    return Object.fromEntries(await Promise.all(rows.map(async (row) => [row.language, await coverSha256(id, row.language, version(row), tags)])));
+}
+
+async function report(id: string, passed = true): Promise<void> {
+    const res = await storeReport(id, { passed, contentSha256: await covers(id), report: { checks: [] } });
+    expect(res.status).toBe(200);
+}
+
 async function newDraft(body: unknown = post()): Promise<string> {
     const res = await draft(body);
     expect(res.status).toBe(201);
+    await report(res.body.id);
     return res.body.id;
+}
+
+function afterTheRead(change: () => Promise<unknown>) {
+    const real = d1.batch.bind(d1);
+    return vi.spyOn(d1, 'batch').mockImplementationOnce(async (statements) => {
+        const results = await real(statements);
+        await change();
+        return results;
+    });
 }
 
 const status = async (id: string) => (await Post.find(id))?.get('status');
@@ -135,6 +168,7 @@ beforeAll(async () => {
     const owner = (await Role.create({ name: 'test_platform_owner', permissions: JSON.stringify(['*:*']) } as never)) as Role;
     await kane.assignRole(String(owner.get('id')), undefined, 'system');
     await d1.exec(readFileSync(`${import.meta.dirname}/../../../db/agent-author.sql`, 'utf8'));
+    await d1.exec(readFileSync(`${import.meta.dirname}/../../../db/migrations/0001-writer-check-reports.sql`, 'utf8'));
     const config = await d1.prepare('SELECT config FROM ottablog_plugins WHERE plugin_id = ?').bind(WRITER_PLUGIN_ID).first<string>('config');
     aiLine = JSON.parse(String(config)).aiLine;
     authorName = String((await User.find(WRITER_AUTHOR_ID))?.get('name'));
@@ -158,6 +192,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+    vi.restoreAllMocks();
     vi.useRealTimers();
     (env as { BLOG_WRITER_KEY?: string }).BLOG_WRITER_KEY = KEY;
 });
@@ -312,8 +347,11 @@ describe('the draft limit', () => {
         vi.setSystemTime(day + DAY - 60_000);
         for (let i = 0; i < 10; i++) await newDraft();
         vi.setSystemTime(day + DAY - 1);
+        const create = vi.spyOn(Post, 'create');
         const res = await draft();
-        expect([res.status, res.body.code]).toEqual([409, 'DRAFT_LIMIT']);
+        const inserts = create.mock.calls.length;
+        create.mockRestore();
+        expect([res.status, res.body.code, inserts]).toEqual([409, 'DRAFT_LIMIT', 0]);
         expect(await draftsOn(day)).toBe(10);
         vi.setSystemTime(day + DAY);
         expect((await draft()).status).toBe(201);
@@ -345,6 +383,7 @@ describe('publish', () => {
         expect(created.status).toBe(201);
         expect(created.body.status).toBe('draft');
         expect((await call(`/api/blog/posts/by-slug/${created.body.slug}`)).status).toBe(404);
+        await report(created.body.id);
         const res = await publish(created.body.id);
         expect(res.status).toBe(200);
         expect(res.body).toMatchObject({ status: 'published', version: 1 });
@@ -405,7 +444,7 @@ describe('publish', () => {
 
     it('leaves the post a draft with no version when the publish fails half way', async () => {
         const id = await newDraft();
-        const batch = vi.spyOn(d1, 'batch').mockRejectedValueOnce(new Error('D1 went away'));
+        const batch = afterTheRead(async () => undefined).mockRejectedValueOnce(new Error('D1 went away'));
         expect((await publish(id)).status).toBe(500);
         batch.mockRestore();
         expect([await status(id), await versions(id)]).toEqual(['draft', 0]);
@@ -429,6 +468,7 @@ describe('the translation', () => {
         const id = await newDraft();
         const body = viBody();
         expect((await translate(id, body)).status).toBe(201);
+        await report(id);
         const res = await publish(id);
         expect(res.status).toBe(200);
         const en = await call(`/api/blog/posts/by-slug/${res.body.slug}?lang=en`);
@@ -439,10 +479,21 @@ describe('the translation', () => {
         expect([after.status, after.body.code]).toEqual([409, 'NOT_A_DRAFT']);
     });
 
+    it('is refused at publish when it is no longer a draft, and nothing goes live', async () => {
+        const id = await newDraft();
+        expect((await translate(id)).status).toBe(201);
+        await d1.prepare("UPDATE post_translations SET status = 'archived' WHERE post_id = ?").bind(id).run();
+        await report(id);
+        const res = await publish(id);
+        expect([res.status, res.body.code, res.body.error]).toEqual([409, 'NOT_A_DRAFT', 'vi: only a draft translation can be published']);
+        expect([await status(id), await versions(id)]).toEqual(['draft', 0]);
+    });
+
     it('leaves the post and its translation drafts together when the publish fails half way', async () => {
         const id = await newDraft();
         expect((await translate(id)).status).toBe(201);
-        const batch = vi.spyOn(d1, 'batch').mockRejectedValueOnce(new Error('D1 went away'));
+        await report(id);
+        const batch = afterTheRead(async () => undefined).mockRejectedValueOnce(new Error('D1 went away'));
         expect((await publish(id)).status).toBe(500);
         batch.mockRestore();
         const viStatus = () => d1.prepare('SELECT status FROM post_translations WHERE post_id = ?').bind(id).first<string>('status');
@@ -549,6 +600,7 @@ describe('tags', () => {
         expect(await linked(kaneId)).toEqual(['react']);
         const id = await newDraft();
         await putTags(id, ['typescript']);
+        await report(id);
         expect((await publish(id)).status).toBe(200);
         const res = await putTags(id, ['nodejs']);
         expect([res.status, res.body.code]).toEqual([409, 'NOT_A_DRAFT']);
@@ -572,6 +624,159 @@ describe('tags', () => {
     });
 });
 
+describe('the check report', () => {
+    const refusedFor = async (id: string) => {
+        const res = await publish(id);
+        expect([await status(id), await versions(id)]).toEqual(['draft', 0]);
+        return [res.status, res.body.code, res.body.error];
+    };
+
+    it('is needed to publish, must pass, and must cover the post as it is, in each language and with its tags', async () => {
+        const created = await draft();
+        const id = created.body.id;
+        expect(await refusedFor(id)).toEqual([422, 'NO_REPORT', 'No check report is stored for this post']);
+        await report(id, false);
+        expect(await refusedFor(id)).toEqual([422, 'REPORT_FAILED', 'The stored check report did not pass']);
+        await report(id);
+        const edited = JSON.stringify({ blocks: [para('Edited after the report.'), signed()] });
+        await d1.prepare('UPDATE posts SET content = ? WHERE id = ?').bind(edited, id).run();
+        expect(await refusedFor(id)).toEqual([422, 'REPORT_STALE', 'en: the post changed after its check report']);
+        await report(id);
+        expect((await translate(id)).status).toBe(201);
+        expect(await refusedFor(id)).toEqual([422, 'REPORT_STALE', 'vi: the check report does not cover this language']);
+        await report(id);
+        await d1.prepare("UPDATE post_translations SET title = 'Sửa sau báo cáo' WHERE post_id = ?").bind(id).run();
+        expect(await refusedFor(id)).toEqual([422, 'REPORT_STALE', 'vi: the post changed after its check report']);
+        await report(id);
+        await putTags(id, ['react']);
+        expect(await refusedFor(id)).toEqual([422, 'REPORT_STALE', 'en: the post changed after its check report']);
+        await report(id);
+        expect((await publish(id)).status).toBe(200);
+    });
+
+    it("binds a report to its own draft: another draft's report, the same content, does not cover it", async () => {
+        const body = post();
+        const [a, b] = [(await draft(body)).body.id, (await draft(body)).body.id];
+        const aCovers = await covers(a);
+        expect((await storeReport(b, { passed: true, contentSha256: aCovers, report: {} })).status).toBe(200);
+        expect(await refusedFor(b)).toEqual([422, 'REPORT_STALE', 'en: the post changed after its check report']);
+        const again = post({ slug: `kept-slug-${day}` });
+        const first = (await draft(again)).body.id;
+        const firstCovers = await covers(first);
+        await d1.prepare('DELETE FROM posts WHERE id = ?').bind(first).run();
+        const second = await draft(again);
+        expect(second.body.slug).toBe(`kept-slug-${day}`);
+        expect((await storeReport(second.body.id, { passed: true, contentSha256: firstCovers, report: {} })).status).toBe(200);
+        expect(await refusedFor(second.body.id)).toEqual([422, 'REPORT_STALE', 'en: the post changed after its check report']);
+        const extra = { ...(await covers(b)), vi: aCovers.en };
+        expect((await storeReport(b, { passed: true, contentSha256: extra, report: {} })).status).toBe(200);
+        expect(await refusedFor(b)).toEqual([422, 'REPORT_STALE', 'vi: the check report covers a language the post does not have']);
+    });
+
+    it('is the hash of what the writer sent: the post, its translation and its tags', async () => {
+        const body = post({ excerpt: 'Short.', seoMeta: { noIndex: false } });
+        const created = await draft(body);
+        const translation = viBody({ excerpt: 'Ngắn.' });
+        expect((await translate(created.body.id, translation)).status).toBe(201);
+        await putTags(created.body.id, ['typescript', 'react']);
+        const sent = async (language: string, v: any, slug: string) =>
+            coverSha256(created.body.id, language, { slug, title: v.title, excerpt: v.excerpt, content: v.content, seoMeta: v.seoMeta }, ['typescript', 'react']);
+        const contentSha256 = { en: await sent('en', body, created.body.slug), vi: await sent('vi', translation, translation.slug) };
+        expect(contentSha256).toEqual(await covers(created.body.id));
+        expect((await storeReport(created.body.id, { passed: true, contentSha256, report: {} })).status).toBe(200);
+        expect((await publish(created.body.id)).status).toBe(200);
+    });
+
+    it('refuses a post that changes between its check and its publish, in either language, its tags or its report', async () => {
+        const changes: Array<[string, (id: string) => Promise<unknown>]> = [
+            ['en', (id) => d1.prepare("UPDATE posts SET title = 'Changed half way' WHERE id = ?").bind(id).run()],
+            ['vi', (id) => d1.prepare("UPDATE post_translations SET content = '{\"blocks\":[]}' WHERE post_id = ?").bind(id).run()],
+            ['tags', (id) => d1.prepare("INSERT INTO post_tag_links (id, post_id, tag_id, created_at) VALUES (?, ?, 'tag-nodejs', 1)").bind(`l-${id}`, id).run()],
+            ['report', (id) => d1.prepare('UPDATE writer_check_reports SET passed = 0 WHERE post_id = ?').bind(id).run()],
+        ];
+        for (const [what, change] of changes) {
+            nextDay();
+            const id = await newDraft();
+            expect((await translate(id)).status).toBe(201);
+            await report(id);
+            const spy = afterTheRead(() => change(id));
+            const res = await publish(id);
+            spy.mockRestore();
+            expect([what, res.status, res.body.code, await status(id), await versions(id)]).toEqual([what, 409, 'CHANGED', 'draft', 0]);
+            expect(await d1.prepare('SELECT status FROM post_translations WHERE post_id = ?').bind(id).first('status')).toBe('draft');
+        }
+    });
+
+    it("is stored only for the writer's draft, read back only with the key, and carried by no public answer", async () => {
+        const kanes = await Post.create({
+            title: "Kane's post",
+            slug: `kanes-reported-${day}`,
+            status: 'draft',
+            content: { blocks: [para('Mine.')] },
+            appId: 'portfolio',
+            organizationId: null,
+            authorId: 'kane',
+            userId: 'kane',
+        } as never);
+        const kaneId = String(kanes.get('id'));
+        const hash = 'a'.repeat(64);
+        expect((await storeReport(kaneId, { passed: true, contentSha256: { en: hash }, report: {} })).status).toBe(404);
+        expect((await call(`/api/blog-writer/posts/${kaneId}/report`, { key: KEY })).status).toBe(404);
+        const id = await newDraft();
+        expect((await translate(id)).status).toBe(201);
+        const marker = `REPORT-MARKER-${day}`;
+        const contentSha256 = await covers(id);
+        expect((await storeReport(id, { passed: true, contentSha256, report: { checks: [{ id: 'C09', note: marker }] } })).status).toBe(200);
+        const read = await call(`/api/blog-writer/posts/${id}/report`, { key: KEY });
+        expect([read.status, read.body]).toEqual([200, { id, passed: true, contentSha256, report: { checks: [{ id: 'C09', note: marker }] }, storedAt: expect.any(Number) }]);
+        expect((await call(`/api/blog-writer/posts/${id}/report`)).status).toBe(401);
+        expect((await call(`/api/blog-writer/posts/${id}/report`, { key: `${KEY}x` })).status).toBe(401);
+        const published = await publish(id);
+        expect(published.status).toBe(200);
+        expect((await storeReport(id, { passed: false, contentSha256, report: {} })).status).toBe(409);
+        const viSlug = await d1.prepare('SELECT slug FROM post_translations WHERE post_id = ?').bind(id).first<string>('slug');
+        const paths = [
+            `/api/blog/posts/by-slug/${published.body.slug}`,
+            `/api/blog/posts/by-slug/${viSlug}?lang=vi`,
+            '/api/blog/posts',
+            '/api/blog/posts?lang=vi',
+            `/api/blog/authors/${WRITER_AUTHOR_ID}`,
+            '/api/blog/rss',
+            '/api/blog/sitemap.xml',
+            '/api/blog/export',
+            '/rss.xml',
+            '/vi/rss.xml',
+            '/sitemap.xml',
+        ];
+        for (const path of paths) {
+            const res = await call(path);
+            const text = JSON.stringify(res.body);
+            expect([path, text.includes(marker), Object.values(contentSha256).some((h) => text.includes(h)), text.includes('content_sha256')]).toEqual([path, false, false, false]);
+        }
+        const listed = await call(`/api/blog/posts/by-slug/${published.body.slug}`);
+        expect(listed.status).toBe(200);
+    });
+
+    it('refuses a report body of another shape, by name', async () => {
+        const id = await newDraft();
+        const hash = 'b'.repeat(64);
+        const cases: Array<[unknown, RegExp]> = [
+            [{ passed: 'yes', contentSha256: { en: hash }, report: {} }, /^passed: must be true or false/],
+            [{ passed: true, contentSha256: { en: hash.toUpperCase() }, report: {} }, /^contentSha256\.en: 64 lowercase hex/],
+            [{ passed: true, contentSha256: { en: hash.slice(1) }, report: {} }, /^contentSha256\.en: 64 lowercase hex/],
+            [{ passed: true, contentSha256: { fr: hash }, report: {} }, /^contentSha256\.fr: field not allowed/],
+            [{ passed: true, contentSha256: {}, report: {} }, /^contentSha256: names no language/],
+            [{ passed: true, contentSha256: { en: hash }, report: 'ok' }, /^report: must be an object/],
+            [{ passed: true, contentSha256: { en: hash } }, /^report: required/],
+            [{ passed: true, contentSha256: { en: hash }, report: {}, postId: 'x' }, /^postId: field not allowed/],
+        ];
+        for (const [body, message] of cases) {
+            const res = await storeReport(id, body);
+            expect([res.status, res.body.error]).toEqual([400, expect.stringMatching(message)]);
+        }
+    });
+});
+
 describe('only a draft', () => {
     it('refuses a writer post in any other state on a free day, and writes no version', async () => {
         for (const state of ['published', 'archived', 'scheduled', 'pending', 'trash']) {
@@ -585,12 +790,7 @@ describe('only a draft', () => {
 
     it('refuses a draft that leaves draft between the check and the publish, and writes no version', async () => {
         const id = await newDraft();
-        const read = PostTranslation.where.bind(PostTranslation);
-        const spy = vi.spyOn(PostTranslation, 'where').mockImplementationOnce(async (...args) => {
-            const rows = await read(...args);
-            await d1.prepare("UPDATE posts SET status = 'archived' WHERE id = ?").bind(id).run();
-            return rows;
-        });
+        const spy = afterTheRead(() => d1.prepare("UPDATE posts SET status = 'archived' WHERE id = ?").bind(id).run());
         const res = await publish(id);
         spy.mockRestore();
         expect([res.status, res.body.code, await versions(id)]).toEqual([409, 'NOT_A_DRAFT', 0]);
@@ -637,6 +837,7 @@ describe('the AI line', () => {
         expect([res.status, res.body.error]).toEqual([422, expect.stringMatching(/^vi: /)]);
         translation.set('content', { blocks: [para('Nội dung.'), signed('vi')] });
         await translation.save();
+        await report(id);
         expect((await publish(id)).status).toBe(200);
     });
 
@@ -666,7 +867,10 @@ describe('the switch', () => {
         await setSwitch(false);
         expect((await draft()).body.code).toBe('WRITER_DISABLED');
         expect((await publish(id)).body.code).toBe('WRITER_DISABLED');
-        expect([await status(id), await versions(id)]).toEqual(['draft', 0]);
+        expect((await translate(id)).body.code).toBe('WRITER_DISABLED');
+        expect((await putTags(id, ['react'])).body.code).toBe('WRITER_DISABLED');
+        expect((await storeReport(id, { passed: false, contentSha256: await covers(id), report: {} })).body.code).toBe('WRITER_DISABLED');
+        expect([await status(id), await versions(id), await translations(id), await linked(id)]).toEqual(['draft', 0, 0, []]);
     });
 
     it('reads it again inside the publish, so a switch turned off half way still refuses', async () => {
@@ -741,12 +945,53 @@ describe('what the key may do', () => {
             ['POST', '/api/blog/studio/languages', JSON.stringify({ defaultLanguage: 'en', supportedLanguages: ['en'] })],
             ['POST', '/api/blog/studio/plugin/config', JSON.stringify({ pluginId: WRITER_PLUGIN_ID, config: {} })],
             ['GET', '/api/admin/db/tables'],
+            ['GET', '/api/admin/db/tables/writer_check_reports'],
+            ['POST', `/api/blog/posts/${id}/translations`, JSON.stringify(viBody({ language: 'vi' }))],
+            ['POST', '/api/ottaorm/post_tags', JSON.stringify({ name: 'new', slug: 'new', appId: 'portfolio' })],
+            ['POST', '/api/ottaorm/post_tag_links', JSON.stringify({ postId: id, tagId: 'tag-react' })],
+            ['POST', '/api/ottaorm/post_translations', JSON.stringify({ postId: id, language: 'vi', title: 'x', slug: 'x' })],
+            ['GET', '/api/ottaorm/post_translations'],
         ];
         for (const [method, path, body] of tries) {
             const res = await call(path, { method, key: KEY, body, headers: { origin: ORIGIN } });
             expect([method, path, res.status >= 400]).toEqual([method, path, true]);
         }
         expect(await status(id)).toBe('draft');
+    });
+
+    it("leaves Kane's post, its translation and its tags as they were, whatever the key sends", async () => {
+        const kanes = await Post.create({
+            title: "Kane's translated post",
+            slug: `kanes-whole-${day}`,
+            status: 'draft',
+            content: { blocks: [para('Mine.'), signed()] },
+            appId: 'portfolio',
+            organizationId: null,
+            authorId: 'kane',
+            userId: 'kane',
+        } as never);
+        const kaneId = String(kanes.get('id'));
+        await PostTranslation.create({ postId: kaneId, language: 'vi', title: 'Bài của Kane', slug: `kanes-whole-vi-${day}`, content: { blocks: [para('Của tôi.'), signed('vi')] }, appId: 'portfolio', organizationId: null } as never);
+        await d1.prepare("INSERT INTO post_tag_links (id, post_id, tag_id, created_at) VALUES (?, ?, 'tag-react', 1)").bind(`l-${kaneId}`, kaneId).run();
+        await d1.prepare("INSERT INTO writer_check_reports VALUES (?, 1, '{}', '{\"by\":\"kane\"}', 1)").bind(kaneId).run();
+        const rows = async () => [
+            await d1.prepare('SELECT * FROM posts WHERE id = ?').bind(kaneId).all(),
+            await d1.prepare('SELECT * FROM post_translations WHERE post_id = ?').bind(kaneId).all(),
+            await d1.prepare('SELECT * FROM post_tag_links WHERE post_id = ?').bind(kaneId).all(),
+            await d1.prepare('SELECT * FROM writer_check_reports WHERE post_id = ?').bind(kaneId).all(),
+            await d1.prepare('SELECT * FROM post_tags ORDER BY id').all(),
+        ];
+        const before = JSON.stringify(await rows());
+        const answers = [
+            await translate(kaneId),
+            await putTags(kaneId, ['nodejs']),
+            await putTags(kaneId, []),
+            await storeReport(kaneId, { passed: true, contentSha256: { en: 'c'.repeat(64) }, report: {} }),
+            await call(`/api/blog-writer/posts/${kaneId}/report`, { key: KEY }),
+            await publish(kaneId),
+        ];
+        expect(answers.map((res) => res.status)).toEqual([404, 404, 404, 404, 404, 404]);
+        expect(JSON.stringify(await rows())).toBe(before);
     });
 
     it('gives the agent no grant: it holds no role and no membership', async () => {

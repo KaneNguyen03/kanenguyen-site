@@ -90,6 +90,8 @@ import {
     handleBlogWriterCreate,
     handleBlogWriterDisable,
     handleBlogWriterPublish,
+    handleBlogWriterReport,
+    handleBlogWriterReportRead,
     handleBlogWriterTags,
     handleBlogWriterTranslate,
 } from './blog-writer';
@@ -350,6 +352,8 @@ apiRouter.post('/api/blog-writer/posts', h(handleBlogWriterCreate));
 apiRouter.post('/api/blog-writer/posts/:id/publish', (c) => handleBlogWriterPublish(ctxOf(c), c.params.id));
 apiRouter.post('/api/blog-writer/posts/:id/translation', (c) => handleBlogWriterTranslate(ctxOf(c), c.params.id));
 apiRouter.put('/api/blog-writer/posts/:id/tags', (c) => handleBlogWriterTags(ctxOf(c), c.params.id));
+apiRouter.put('/api/blog-writer/posts/:id/report', (c) => handleBlogWriterReport(ctxOf(c), c.params.id));
+apiRouter.get('/api/blog-writer/posts/:id/report', (c) => handleBlogWriterReportRead(ctxOf(c), c.params.id));
 apiRouter.post('/api/blog-writer/disable', h(handleBlogWriterDisable));
 
 // -------------------------------------------------------

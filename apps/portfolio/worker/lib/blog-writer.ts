@@ -255,7 +255,7 @@ function parseVersion(body: unknown, fields: Fields, required: string[]): Writer
     return {
         title: (body.title as string).trim(),
         slug: body.slug as string,
-        excerpt: (body.excerpt as string | undefined)?.trim(),
+        excerpt: (body.excerpt as string | undefined)?.trim() || undefined,
         content: body.content as WriterPostInput['content'],
         seoMeta: body.seoMeta as WriterPostInput['seoMeta'],
     };
@@ -269,6 +269,41 @@ export function parseWriterPost(body: unknown): WriterPostInput | string {
 }
 
 export const parseWriterTranslation = (body: unknown) => parseVersion(body, { slug }, ['title', 'slug', 'content']);
+
+export interface WriterReportInput {
+    passed: boolean;
+    contentSha256: Record<string, string>;
+    report: Record<string, unknown>;
+}
+
+export function parseWriterReport(body: unknown): WriterReportInput | string {
+    const hex = optional((v, p) => (typeof v === 'string' && /^[0-9a-f]{64}$/.test(v) ? null : `${p}: 64 lowercase hex characters`));
+    const languages = Object.fromEntries(WRITER_LANGUAGES.map((language) => [language, hex]));
+    const fields: Fields = {
+        passed: (v, p) => (typeof v === 'boolean' ? null : `${p}: must be true or false`),
+        contentSha256: (v, p) => shape(v, p, languages) ?? (Object.keys(v as object).length ? null : `${p}: names no language`),
+        report: (v, p) => (isObject(v) ? null : `${p}: must be an object`),
+    };
+    return shape(body, '', fields, ['passed', 'contentSha256', 'report']) ?? (body as WriterReportInput);
+}
+
+export interface CoveredVersion {
+    slug: unknown;
+    title: unknown;
+    excerpt: unknown;
+    content: unknown;
+    seoMeta: unknown;
+}
+
+/**
+ * The SHA-256, in lowercase hex, that a check report gives for one language of a writer post: of
+ * JSON.stringify([postId, language, slug, title, excerpt, content, seoMeta, tags]), where content and
+ * seoMeta are objects, an absent excerpt, content or seoMeta is null, and tags are the post's tag slugs, sorted.
+ */
+export async function coverSha256(postId: string, language: string, v: CoveredVersion, tags: string[]): Promise<string> {
+    const covered = [postId, language, v.slug, v.title, v.excerpt ?? null, v.content ?? null, v.seoMeta ?? null, [...tags].sort()];
+    return [...(await sha256(JSON.stringify(covered)))].map((byte) => byte.toString(16).padStart(2, '0')).join('');
+}
 
 export function parseWriterTags(body: unknown): string[] | string {
     const tag = (v: unknown, p: string) => (typeof v === 'string' && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(v) && v.length <= 100 ? null : `${p}: not a tag's slug`);
