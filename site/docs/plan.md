@@ -2133,10 +2133,16 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
 
 - **Delivers:** `site/writer/`, Node's standard library only (C18):
   - the allow-list of sources, each with its host, path pattern, feed and licence class, started from the blog-job
-    study's list ([the writer study](writer-study.md); the list itself is Kane's answer to O4);
+    study's list ([the writer study](writer-study.md); the list itself is Kane's answer to O4). It is where links
+    narrow: today 9a's boundary takes an https link with a user part, to an IP address, in punycode, and `https:///x`,
+    since it asks a link for the `https:` scheme and a host only (`apps/portfolio/worker/lib/blog-writer.ts:42-49`;
+    live in
+    [the first review of #39](https://github.com/KaneNguyen03/kanenguyen-site/pull/39#pullrequestreview-6511098749),
+    N5);
   - discovery (items at most 48 hours old, nothing repeated) and fetching (HTTPS GET, allow-listed paths only, private
     addresses refused, size and time caps);
-  - the candidate post as a strict JSON format, in the block types 9a accepts;
+  - the candidate post as a strict JSON format, in the block types the boundary takes once 9b is merged: 9a's six,
+    and the three 9b takes again (9c);
   - the structural checks: format, every link on the allow-list and fetched in this run with 200, structure and
     length, and a screen of source text for instructions aimed at the agent. The screen's look for bidi-control and
     tag characters reads the extracted text before normalization removes them: as copied in
