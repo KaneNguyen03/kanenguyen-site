@@ -78,7 +78,7 @@ export function isAdminUser(user: AdminUserLike): boolean {
  * re-runs the sync effect that calls this). So the sentinel is kept sticky client-side
  * instead: once stored, it survives session refreshes/reloads until the admin explicitly
  * switches to a real org (or loses the platformAdmin grant, which drops out of this
- * branch on the next session read).
+ * branch on the next session read). A platform admin with nothing stored gets the sentinel too.
  */
 export function resolveEffectiveOrgId(
     user:
@@ -94,7 +94,7 @@ export function resolveEffectiveOrgId(
     storedOrgId: string | null,
 ): string | null {
     const sessionOrgId = user?.activeOrganizationId ?? user?.organizationId ?? null;
-    const keepPlatformScope = isPlatformAdmin(user) && storedOrgId === PLATFORM_ORG_SENTINEL;
+    const keepPlatformScope = isPlatformAdmin(user) && (storedOrgId === PLATFORM_ORG_SENTINEL || storedOrgId === null);
     if (keepPlatformScope) return PLATFORM_ORG_SENTINEL;
     return sessionOrgId ?? (isAuthenticated ? storedOrgId : null);
 }
@@ -131,9 +131,6 @@ function useAppSessionState(sessionData: SessionState): SessionState {
         // scope, or an org the session does not name) before the real session can keep it.
         if (!sessionData.isInitialized) return;
 
-        // Prefer the server-persisted active org (survives across devices) unless the
-        // platform-scope sentinel is stuck client-side (see resolveEffectiveOrgId), then
-        // the session's organizationId, then the locally-remembered value.
         const storedOrgId = getStoredOrganizationId();
         const effectiveOrgId = resolveEffectiveOrgId(sessionData.user as any, sessionData.isAuthenticated, storedOrgId);
 
