@@ -1190,7 +1190,7 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
 - **Leaves:** what the diagram check does not catch, in the words of
   [#28's last review](https://github.com/KaneNguyen03/kanenguyen-site/pull/28#pullrequestreview-6500757317), "Limits
   for the plan to name", for 19's builder to read, and for an entry that brings the writer's diagrams to the site, if
-  Kane asks for one (K30):
+  one is planned later (K30: "tính sau"):
   1. A drawn file is a still picture. 8c's diagram check refuses every SMIL animation element and every `base`
      attribute (`apps/portfolio/src/kane/__tests__/diagrams.test.ts:37` and `:45`), so motion in a later drawing can
      come only from CSS (`@keyframes`, transitions), which the check reads only for addresses.
@@ -1835,9 +1835,9 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
   - The twelve wide drawings on their posts, in both themes and both languages, at 1024 and 1440 px: 24 captures in
     the evidence folder, the ones O19 shows Kane, each beside the narrow drawing as `main` shows it at that width.
   - Under another system's font: 8c's check, its fonts and its pass mark, on the twelve wide files.
-- **Leaves:** for an entry that brings the writer's diagrams to the site, if Kane asks for one (K30): the page asks for
-  a wide file from 1024 px, and a `<picture>` source whose file is missing shows a broken picture, not the narrow one.
-  So a writer's diagram that reaches the site needs a wide file too, unless that entry names the fallback.
+- **Leaves:** for an entry that brings the writer's diagrams to the site, if one is planned later (K30: "tính sau"):
+  the page asks for a wide file from 1024 px, and a `<picture>` source whose file is missing shows a broken picture,
+  not the narrow one. So a writer's diagram that reaches the site needs a wide file too, unless that entry names the fallback.
 - **Size:** about 160 hand-written lines (estimate: the `<picture>` and the choice by width, about 25; the stylesheet,
   about 5; the check's list and the test, about 30; the hostile cases, about 100, one or two lines each), and the
   twelve drawn files, which `count.sh` counts and the body takes out ([rules](rules.md#size)).
@@ -2041,7 +2041,7 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
   - **The writer's diagrams (K30):** the writer's posts carry no diagram. Kane's answer to O18 is
     "Chưa có hình, tính sau" (no pictures yet; to be worked out later), so C10 stays as it is: the writer sends no
     images, and the candidate format has no image block. No entry plans a way for the writer's diagrams to reach the
-    site; if Kane asks for one, it is a new entry.
+    site; if one is planned later, it is a new entry, as K30's option said.
 - **Depends on:** 9b.
 - **Waits for Kane:** cannot merge before O4 (the source list) is answered. O18 is answered: no diagrams (K30).
 - **May touch:** `site/writer/**`, `site/docs/writer.md`, `site/docs/README.md`, `.github/workflows/site-ci.yml`.

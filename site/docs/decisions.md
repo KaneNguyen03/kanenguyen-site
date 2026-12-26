@@ -352,8 +352,9 @@ What the coordinator adds (coordinator):
 - How: plan entry 8c, which shows each diagram as way 2 has it; and plan entry 19, the wide drawings, which cannot
   merge before O19, his look at them.
 
-His answers of 26 December 2026 to O1 and O18, the questions entries 9a, 10a and 10c waited on. The questions are the
-coordinator's wording, as they were put to him; the choices are Kane's.
+His answers of 26 December 2026 to O1 and O18, the questions entries 9a, 10a and 10c waited on. The name he gave at
+00:03 does not hold: K31 and K32, below, replace it. The questions are the coordinator's wording, as they were put to
+him; the choices are Kane's.
 
 | #   | Date        | Question (the coordinator's)                                                                                                                                                       | Kane's choice                                                                | English gloss                                                              |
 | --- | ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
@@ -366,8 +367,9 @@ the automatic posts reach the site? All three were asked on the project's tracki
 answered them there at 00:03 on 26 December 2026, UTC+7. The text said that 9a needed questions 1 and 2 before it
 could start and question 3 before it could merge ("Câu 1 và 2 cần có mới bắt đầu được; câu 3 cần có trước khi
 merge"). On questions 1 and 2 it said "Bạn đã chốt là bài tự động không đăng dưới tài khoản của bạn" (you have settled
-that the automatic posts are not published under your account), as entry 9a reads K14, and "Cách nào thì cái tên cũng
-là một cài đặt, đổi được sau. Tôi chưa gợi ý tên nào: nó hiện công khai trên blog của bạn, nên bạn tự đặt." (either way
+that the automatic posts are not published under your account), which is how entry 9a reads K14 (coordinator), and
+"Cách nào thì cái tên cũng là một cài đặt, đổi được sau. Tôi chưa gợi ý tên nào: nó hiện công khai trên blog của
+bạn, nên bạn tự đặt." (either way
 the name is a setting, which can be changed later; I have not suggested a name: it shows publicly on your blog, so you
 set it yourself). On question 3, after its three ways, it said "Hai cách sau còn kéo theo một việc: bộ kiểm hình hiện
 từ chối vài thứ vô hại trong hình vẽ (ví dụ nhãn kiểu `HTTPS:443`), nên phải chốt thêm là hình bị từ chối thì vẽ lại
@@ -390,7 +392,8 @@ What the coordinator adds (coordinator):
 - `Kane Nguyen` was Kane's answer at 00:03 to the question of the name (K29). At 00:26, with K14's words in front of
   him, he chose a name of its own for the agent (K31), and at 00:29 he gave it: `Kane's AI Writer` (K32). So the
   agent's author is its own user record, named `Kane's AI Writer`, a second record with no password and no other way to
-  sign in: K14 stands as he worded it, and K10 holds. `Kane Nguyen` is not the agent's name. The coordinator did not
+  sign in: K14 stands as he worded it, and K10 holds as the coordinator reads it, since nobody but Kane can sign in;
+  the second account is his own choice (K29). `Kane Nguyen` is not the agent's name. The coordinator did not
   remind him of K14 when it first asked, and offered `Kane's AI Writer` as one of three suggestions, none checked
   against names in use (coordinator).
 - A writer post is shown under the agent's name, and each still ends with the AI line the decisions already require of
