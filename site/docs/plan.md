@@ -1996,6 +1996,45 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
 - **Size:** about 450 (estimate: that patch adds 178 lines; the day rule, the block checks and the tests the
   rest).
 
+### 9c. `feat(blog): the post page shows the warning, delimiter and references blocks`
+
+- **Delivers:** the three block types of [the writer study](writer-study.md) that Kane's post page does not show. 9a's
+  boundary took nine types at its first head, and the post page shows seven: `header`, `paragraph`, `list`, `code`,
+  `table`, `quote` and `image` (`apps/portfolio/src/kane/components/PostBody.tsx:84-92`). The renderer skips a type
+  its map does not hold (`packages/ottarenderer/src/scope.tsx:46-47`), so a writer post would have gone live without
+  its reference list
+  ([the first review of #39](https://github.com/KaneNguyen03/kanenguyen-site/pull/39#pullrequestreview-6511098749),
+  S1). 9a, as merged, refuses the three. The writer study's C09 asks for "exactly one references block, last" in
+  every writer post, and 10a builds its candidate in the types the boundary takes. The coordinator's choice, of 26
+  December 2026: the page learns to show the three, the boundary then takes them again (9b), and C09 stays as it is
+  (coordinator; [decisions](decisions.md#the-coordinators-choices-kane-may-change-any), C28).
+  - `PostBody.tsx` passes the framework's own `Warning`, `Delimiter` and `References` in its renderer map.
+  - Kane's look for them in the post page's stylesheet, `apps/portfolio/src/kane/post-body.css`.
+  - Tests beside the page's existing ones, in `apps/portfolio/src/kane/__tests__/`.
+  - The first-load budget measured, with 6b's `apps/portfolio/scripts/first-load.mjs`.
+  - What the framework has, as read in its code at `6eaa4365`, not rendered: the three components are in
+    `packages/ottarenderer/src/components/` (`Warning.tsx`, `Delimiter.tsx`, `References.tsx`), exported by the
+    package (`packages/ottarenderer/src/index.ts:36`, `:51`, `:57`) and in its default map
+    (`packages/ottarenderer/src/renderers.ts:42`, `:45`, `:61`), which the map Kane's page passes takes the place of
+    (`packages/ottarenderer/src/OttaRenderer.tsx:38`). Neither `post-body.css` nor `apps/portfolio/src/kane/index.css`
+    has a rule that names them.
+  - **For the coordinator:** when the pull request opens, screenshots of the three blocks go to Kane on the tracking
+    item. His answer is not a condition of the merge, since no public page shows them until a writer post does
+    (coordinator).
+- **Depends on:** 9a, whose boundary refuses the three. **Runs beside:** 13, 20 and 21. 9b and 19 start after it: 9b
+  takes the three again once the page shows them, and 19 may touch `PostBody.tsx`, `post-body.css` and
+  `post-body.test.tsx` too.
+- **Waits for Kane:** nothing.
+- **May touch:** `apps/portfolio/src/kane/components/PostBody.tsx`, `apps/portfolio/src/kane/post-body.css`,
+  `apps/portfolio/src/kane/__tests__/**`.
+- **Must not change:** `packages/**`, `apps/portfolio/worker/**`, `apps/portfolio/src/kane/assets/**` (13's).
+- **Verification:** CI. Live, on a local build: a local post that holds the three, in both languages and both themes,
+  at a phone width and a desktop width; each block found in the page; every link of a reference carries the page's
+  `rel` (K24); no request to another host. None of Kane's five posts holds one of the three (8c's import,
+  `apps/portfolio/db/generated/posts.sql`, holds `header`, `paragraph`, `list` and `image` blocks only), so no page
+  of his changes: shown by comparing his pages with `main`'s. The budget step's figures.
+- **Size:** about 110 (estimate: the map and its imports, about 5; the stylesheet, about 45; the tests, about 60).
+
 ### 9b. `feat(writer-api): translations, tags and the kept check report`
 
 - **Delivers:** a Vietnamese translation for a writer post; tags; the check report stored in an app-owned table,
