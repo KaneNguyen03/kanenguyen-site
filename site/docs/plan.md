@@ -2283,10 +2283,12 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
     does, and the script turns it off itself after two failed runs in a row. Rotating the site key is
     `wrangler secret put` of a new key and the same key into the checking script's key file, done by whoever O5 names for
     production, never from a worktree.
-  - A failed day: the post stays a draft with its report, for Kane to read or delete in the admin. That rests on 23:
-    on `main` the admin lists none of the site's posts and cannot delete one
+  - A failed day: the post stays a draft with its report, for Kane to read or delete in the admin. That holds once the
+    admin is in Platform scope, where the site's posts are (23): it rests on 23 for the default, and, where 23 is not
+    yet deployed, on Kane's pick of "Platform" in the organization menu. In his workspace's scope, where the admin
+    opens on `main` unless the browser holds that pick, it lists none of the site's posts and cannot delete one
     ([the first review of #39](https://github.com/KaneNguyen03/kanenguyen-site/pull/39#pullrequestreview-6511098749),
-    N1). The writer does not try it again, that day or later (its topic stays blocked), and it does not count against
+    N1; 23). The writer does not try it again, that day or later (its topic stays blocked), and it does not count against
     the one-post-a-day limit, which counts publishes only (9a).
   - Two facts, named here and not work of this entry (the first review of #39):
     - The public studio state (`GET /api/blog/studio/state`) shows any visitor the writer's row, and, while the switch
@@ -2295,12 +2297,14 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
       (`packages/ottablog/src/router/handlers.ts:927-936`, `:1026`; N4).
     - An edit by Kane between the publish's check and its batch would publish content the check did not read: the
       batch copies the post as it is when the batch runs (`apps/portfolio/worker/routes/blog-writer.ts:26-38`,
-      `:133-165`; N6). It matters once 23 lets him edit a writer post.
+      `:133-165`; N6). It matters whenever Kane edits a writer post that is still a draft, which he can do on `main`
+      today, in Platform scope (23).
   - The scheduled start: the scheduler starts the writing agent on the build server (K2) from an installed copy of a
     merged commit, never a worktree, as its own OS user, with the site key readable only by the checking script's user
     ([the writer study](writer-study.md)'s two-user split). Creating those users is a root action on the build server: Kane's, asked
     first. The scheduler entry is created switched off; 11 switches it on after the cutover.
-- **Depends on:** 10b, and 23, on which its "for Kane to read or delete in the admin" rests.
+- **Depends on:** 10b, and 23, which makes Platform scope the admin's default, where its "for Kane to read or delete in
+  the admin" holds.
 - **Waits for Kane:** cannot merge before O9 (the message's channel). O1 is answered: the agent's name is
   `Kane's AI Writer` (K31, K32). O2 is answered: the draft (K22).
 - **May touch:** `site/writer/**`, `site/docs/writer.md`.
@@ -2371,6 +2375,15 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
     (`:31`)
     ([the first review of #39](https://github.com/KaneNguyen03/kanenguyen-site/pull/39#pullrequestreview-6511098749),
     N9).
+  - The admin's scope (23): the organization menu, in the header above the admin, offers "Platform" to Kane, a
+    platform admin. Platform is the scope of the site's posts, his five and the writer's, which have no organization;
+    in his workspace's scope the admin lists none of them. Under 23 the admin opens in Platform scope unless the
+    browser holds another pick.
+  - In the admin, posts are created and imported in Platform scope. A post created or imported in the workspace's
+    scope gets the workspace's organization: it is public, but it is not among the site's posts in the admin's
+    Platform list, and its translation is left out of the Vietnamese list (23).
+  - A browser that opened the admin before 23 was deployed, and has not signed out since, keeps the scope it held
+    then: where that is the workspace's, Kane picks Platform there once.
 - **Depends on:** 10c, and 5's result. **Runs beside:** 13, which must be merged before the first production deploy;
   19, 20 and 21.
 - **Waits for Kane:** cannot merge before O5 (who deploys), O7 (when the old hosting goes) and O15 (upstream's
