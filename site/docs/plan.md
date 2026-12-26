@@ -2215,6 +2215,14 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
     ([the first review of #39](https://github.com/KaneNguyen03/kanenguyen-site/pull/39#pullrequestreview-6511098749),
     N1). The writer does not try it again, that day or later (its topic stays blocked), and it does not count against
     the one-post-a-day limit, which counts publishes only (9a).
+  - Two facts, named here and not work of this entry (the first review of #39):
+    - The public studio state (`GET /api/blog/studio/state`) shows any visitor the writer's row, and, while the switch
+      is on, its name, its description and its config, which holds the AI line; while it is off, the row with
+      `enabled: false`, its plugin id in place of its name, and no description or config
+      (`packages/ottablog/src/router/handlers.ts:927-936`, `:1026`; N4).
+    - An edit by Kane between the publish's check and its batch would publish content the check did not read: the
+      batch copies the post as it is when the batch runs (`apps/portfolio/worker/routes/blog-writer.ts:26-38`,
+      `:133-165`; N6). It matters once 23 lets him edit a writer post.
   - The scheduled start: the scheduler starts the writing agent on the build server (K2) from an installed copy of a
     merged commit, never a worktree, as its own OS user, with the site key readable only by the checking script's user
     ([the writer study](writer-study.md)'s two-user split). Creating those users is a root action on the build server: Kane's, asked
