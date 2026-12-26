@@ -37,15 +37,17 @@ evidence behind each is in [what the trial settled](trial-findings.md) (F and R 
 | 16   | 8d  | `feat(blog): sitemap, feeds and robots at the root`                                       | 8c         | 18, 13, 20, 21, 22b |
 | 16   | 21  | `docs(plan): the scan reads the same on every runner`                                     | 20         | 18, 8d, 13, 19, 22a, 22b, 9a to 11 |
 | 17   | 13  | `fix(pictures): cover other people's details in seven project pictures`                   | 18         | 8d to 11, 20 |
-| 17   | 19  | `feat(blog): a wide drawing of each diagram for a desktop`                                | 18, 8d     | 13, 22a, 22b, 9a to 11, 20, 21 |
-| 17   | 22a | `fix(blog): the sitemap, noindex, the shell and feed links`                               | 8d         | 18, 13, 19, 21, 22b |
-| 17   | 22b | `fix(blog): the five posts' tags in their own order, and their text alternatives`         | 18         | 8d, 13, 19, 21, 22a |
-| 18   | 9a  | `feat(writer-api): key-authenticated drafts and publish, one post a day`                  | 22a, 22b   | 13, 19, 20, 21 |
-| 19   | 9b  | `feat(writer-api): translations, tags and the kept check report`                          | 9a         | 13, 19, 20, 21 |
-| 20   | 10a | `feat(writer): sources, candidate format, structural checks and a dry run`                | 9b         | 13, 19, 20, 21 |
-| 21   | 10b | `feat(writer): content checks against the sources, in both languages`                     | 10a        | 13, 19, 20, 21 |
-| 22   | 10c | `feat(writer): the AI line, publishing, and the scheduled start`                          | 10b        | 13, 19, 20, 21 |
-| 23   | 11  | `docs(ops): deploy and cutover runbook`                                                   | 10c, 5     | 13, 19, 20, 21 |
+| 17   | 22a | `fix(blog): the sitemap, noindex, the shell and feed links`                               | 8d         | 18, 13, 21, 22b |
+| 17   | 22b | `fix(blog): the five posts' tags in their own order, and their text alternatives`         | 18         | 8d, 13, 21, 22a |
+| 18   | 9a  | `feat(writer-api): key-authenticated drafts and publish, one post a day`                  | 22a, 22b   | 13, 20, 21  |
+| 19   | 9c  | `feat(blog): the post page shows the warning, delimiter and references blocks`            | 9a         | 13, 20, 21  |
+| 20   | 19  | `feat(blog): a wide drawing of each diagram for a desktop`                                | 18, 8d, 9c | 13, 9b to 11, 20, 21 |
+| 20   | 9b  | `feat(writer-api): translations, tags and the kept check report`                          | 9a, 9c     | 13, 19, 20, 21 |
+| 21   | 23  | `fix(admin): the admin lists, opens, edits and deletes the site's posts`; its first step is not a pull request | 9b         | 10a, 10b, 13, 19, 20, 21 |
+| 21   | 10a | `feat(writer): sources, candidate format, structural checks and a dry run`                | 9b         | 13, 19, 20, 21, 23 |
+| 22   | 10b | `feat(writer): content checks against the sources, in both languages`                     | 10a        | 13, 19, 20, 21, 23 |
+| 23   | 10c | `feat(writer): the AI line, publishing, and the scheduled start`                          | 10b, 23    | 13, 19, 20, 21 |
+| 24   | 11  | `docs(ops): deploy and cutover runbook`                                                   | 10c, 5     | 13, 19, 20, 21 |
 
 Entries that wait for Kane ([Open for Kane](decisions.md#open-for-kane)): 10a cannot merge before O4; 10b cannot start
 before O8, nor merge before O4's thresholds; 10c cannot merge before O9; 11 cannot merge before O5, O7 and O15; 19
@@ -54,16 +56,20 @@ answered (K22 to K26, and K28 to K32), so 8d and 9a wait for none, and 8c for no
 that changes how a diagram looks waits for his look again (8c). 13
 cannot merge before O11, which asks Kane about its pictures once they exist, as K18 says he sees them before the merge.
 
-Only the three in step 5, then 12 and 6b, then 16 and 17, then 18 and 8d, then 13 with each of 8d to 11, 19 with 13,
-with 22a and 22b and with each of 9a to 11, 22a with 18, 22b, 13 and 19, 22b with 8d, 13 and 19, 20 with each of 8c,
-18, 8d, 13, 19 and 9a to 11, and 21 with each of 18, 8d, 13, 19, 22a, 22b and 9a to 11, run at the same time: 5
-changes no file, the "May touch" globs
-of 12 are disjoint from those of 6a and of 6b, those of 17 from those of 16, those of 18 from those of 8d, 13's seven
-files are outside every glob of 8d to 11, 19's files outside every glob of 13, of 22a and 22b and of 9a to 11, 22a's
-outside every glob of 18 and of 22b, 22b's outside every glob of 8d, 20's three outside every glob of 8c, 18, 8d, 13,
-19 and 9a to 11, and 21's, the same three, outside every glob of 18, 8d, 13, 19, 22a, 22b and 9a to 11
-([the check](#checking-the-may-touch-globs)). 21 starts after 20, whose paths are its own; 22a starts after 8d and 22b
-after 18, and 9a after both, since it may touch `apps/portfolio/worker/` and `apps/portfolio/db/` too.
+Only the three in step 5, then 12 and 6b, then 16 and 17, then 18 and 8d, then 13 with each of 8d to 11, 19 with 13
+and with each of 9b to 11, 22a with 18, 22b and 13, 22b with 8d and 13, 23 with 10a and 10b, 20 with each of 8c, 18,
+8d, 13, 19 and 9a to 11, and 21 with each of 18, 8d, 13, 19, 22a, 22b and 9a to 11, run at the same time: 5 changes no
+file, the "May touch" globs of 12 are disjoint from those of 6a and of 6b, those of 17 from those of 16, those of 18
+from those of 8d, 13's seven files are outside every glob of 8d to 11, 19's files outside every glob of 13 and of 9b
+to 11, 22a's outside every glob of 18 and of 22b, 22b's outside every glob of 8d, 23's outside every glob of 10a and
+10b, 20's three outside every glob of 8c, 18, 8d, 13, 19 and 9a to 11, and 21's, the same three, outside every glob of
+18, 8d, 13, 19, 22a, 22b and 9a to 11 ([the check](#checking-the-may-touch-globs)). 21 starts after 20, whose paths
+are its own; 22a starts after 8d and 22b after 18, and 9a after both, since it may touch `apps/portfolio/worker/` and
+`apps/portfolio/db/` too. 9c starts after 9a, whose boundary refuses the three blocks 9c's page shows; 9b and 19 start
+after 9c, since 9b takes those blocks again once the page shows them, and 19 may touch `PostBody.tsx`,
+`post-body.css` and `post-body.test.tsx` too. 23's fix starts after 9b, since both may touch `apps/portfolio/worker/`,
+`apps/portfolio/ottabase/` and `apps/portfolio/db/`; its first step changes no file and may start at any time. 10c
+starts after 23.
 13 starts after 18 because every entry from 6b to 8c but 17, and 18, may
 touch `apps/portfolio/src/kane/`, where its files are. It has until 11's first production deploy to finish, so its wait
 for Kane holds up no other entry. That deploy is public at once, at the Worker's `workers.dev` address
@@ -123,7 +129,7 @@ production before 13 is merged. The site goes live in 11; the writer's scheduled
     chặn việc khác". It comes after 18 and 8d, which may touch `apps/portfolio/src/kane/` and `apps/portfolio/public/`,
     where its files are. It comes after 13 in the order and runs beside it: in `apps/portfolio/src/kane/` it touches
     four named files, none of them a picture, and `apps/portfolio/src/kane/assets/**` is under its "Must not change".
-    Its paths are disjoint from those of 9a to 11 and of 20, so it runs beside them too.
+    Its paths are disjoint from those of 9b to 11 and of 20, so it runs beside them too; 9c's are not (below).
   - 20, the scan's remaining weak points: a `docs(plan)` pull request that changes `site/checks/scan.sh`, as 17 was.
     Its paths are no other entry's but 21's, which comes after it, so it runs beside 8c, 18, 8d, 13, 19 and each of 9a
     to 11.
@@ -141,7 +147,19 @@ production before 13 is merged. The site goes live in 11; the writer's scheduled
     each other. 9a may touch `apps/portfolio/worker/` and `apps/portfolio/db/` too, so it now depends on both, and each
     step after them moves down by one. In `apps/portfolio/src/kane/` 22b touches two named files, neither of them a
     picture, and `apps/portfolio/src/kane/assets/**` is under its "Must not change", so both run beside 13; their paths
-    are disjoint from 19's and from 21's, so they run beside them too.
+    are disjoint from 21's, so they run beside it too, and from 19's, which now waits for 9c (below).
+- **9c and 23 are new**, from
+  [the first review of #39](https://github.com/KaneNguyen03/kanenguyen-site/pull/39#pullrequestreview-6511098749),
+  which built 9a. 9c, a part of 9's work, takes the letter after 9b; 23 takes the next free number, as 16 to 22 did.
+  - 9c, the post page shows the three block types 9a refuses (S1): it touches three named paths in
+    `apps/portfolio/src/kane/`, none of them in `apps/portfolio/src/kane/assets/`, so it runs beside 13, and beside 20
+    and 21, whose paths are no other entry's. 19 may touch the same three files, so 19 now depends on 9c, and no
+    longer runs beside 9c, nor beside 22a, 22b and 9a, which are merged. 9b depends on 9c, since its boundary takes
+    the three blocks again once the page shows them.
+  - 23, the admin and the site's posts (N1): its fix may touch `apps/portfolio/worker/`, `apps/portfolio/ottabase/`
+    and `apps/portfolio/db/`, as 9b may, so it comes after 9b, and runs beside 10a and 10b, whose paths are disjoint
+    from its. Its first step changes no file and opens no pull request, so it may start at any time. 10c depends on
+    23, since its "for Kane to read or delete in the admin" rests on it.
 
 ## The entries
 
@@ -1248,7 +1266,7 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
   closing the gap may drop it (coordinator). A point that stays as it is, a named limit and not a fix, is named in the
   [rules](rules.md#evidence): a way the scan stays silent in their list of what it does not catch, a stop beside the
   one they give for status 2.
-- **Depends on:** 17. **Runs beside:** 8c, 18, 8d, 13, 19, 9a, 9b, 10a, 10b, 10c and 11.
+- **Depends on:** 17. **Runs beside:** 8c, 18, 8d, 13, 19, 9a, 9c, 9b, 23, 10a, 10b, 10c and 11.
 - **May touch:** `site/checks/scan.sh`, `site/checks/test.sh`, `site/docs/rules.md`.
 - **Must not change:** `site/checks/count.sh`, `site/checks/copy-check.sh`, `.github/workflows/**`, every other path.
 - **Verification:** `bash site/checks/test.sh` passes in CI. On a scratch branch, `main`'s `scan.sh` fails each new
@@ -1416,7 +1434,7 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
     from a binary (the first review's N1); and run from outside the work tree with `GIT_DIR` and `GIT_WORK_TREE`, every
     `git show` fails, loudly (`cannot read`, exit 1), which the rules' sentence on a failed `git` step covers (the first
     review's N4).
-- **Depends on:** 20. **Runs beside:** 18, 8d, 13, 19, 22a, 22b, 9a, 9b, 10a, 10b, 10c and 11.
+- **Depends on:** 20. **Runs beside:** 18, 8d, 13, 19, 22a, 22b, 9a, 9c, 9b, 23, 10a, 10b, 10c and 11.
 - **May touch:** `site/checks/scan.sh`, `site/checks/test.sh`, `site/docs/rules.md`.
 - **Must not change:** `site/checks/count.sh`, `site/checks/copy-check.sh`, `.github/workflows/**`, every other path.
 - **Verification:** `bash site/checks/test.sh` passes in CI. On a scratch branch, `main`'s `scan.sh` fails each new
@@ -1648,7 +1666,7 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
   is a `docs(plan)` change to this entry first, then a new commit on the same branch, never a rewrite of pushed history,
   then O11 again for the new head.
 - **Depends on:** 18: every entry from 6b to 8c but 17, and 18, may touch `apps/portfolio/src/kane/`, where its files
-  are; the pictures came with 6a. **Runs beside:** 8d, 19, 20, 21, 22a, 22b, 9a, 9b, 10a, 10b, 10c and 11.
+  are; the pictures came with 6a. **Runs beside:** 8d, 19, 20, 21, 22a, 22b, 9a, 9c, 9b, 23, 10a, 10b, 10c and 11.
 - **May touch:** `apps/portfolio/src/kane/assets/ipa.webp`, `apps/portfolio/src/kane/assets/fams.jpg`,
   `apps/portfolio/src/kane/assets/azuno.webp`, `apps/portfolio/src/kane/assets/everytalk.png`,
   `apps/portfolio/src/kane/assets/Claritas.webp`, `apps/portfolio/src/kane/assets/bmcms.webp`,
@@ -1814,7 +1832,8 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
   he asks for under (b) is a new commit on the same branch, never a rewrite of pushed history, then O19 again for the
   new head. Under (c), its pull request is closed without a merge.
 - **Depends on:** 18 and 8d, which may touch `apps/portfolio/src/kane/` and `apps/portfolio/public/`, where its files
-  are. **Runs beside:** 13, 20, 21, 22a, 22b, 9a, 9b, 10a, 10b, 10c and 11. No entry depends on it.
+  are, and 9c, which may touch `PostBody.tsx`, `post-body.css` and `post-body.test.tsx` too. **Runs beside:** 13, 20,
+  21, 9b, 23, 10a, 10b, 10c and 11. No entry depends on it.
 - **May touch:** `apps/portfolio/public/diagrams/*.wide.svg`, `apps/portfolio/src/kane/components/PostBody.tsx`,
   `apps/portfolio/src/kane/post-body.css`, `apps/portfolio/src/kane/__tests__/diagrams.test.ts`,
   `apps/portfolio/src/kane/__tests__/post-body.test.tsx`.
@@ -1887,7 +1906,7 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
     (8b), and the other three from the injector. The browser keeps it (`KeepHead` keeps every `link[rel="alternate"]`),
     so no file in 18's paths changes for it.
 - **Depends on:** 8d, which may touch `apps/portfolio/worker/**` and `apps/portfolio/cloudflare-worker.ts`, where its
-  work is. **Runs beside:** 18, 22b, 13, 19 and 21.
+  work is. **Runs beside:** 18, 22b, 13 and 21.
 - **May touch:** `apps/portfolio/worker/**`, `apps/portfolio/cloudflare-worker.ts`, `apps/portfolio/app.html`,
   `apps/portfolio/blog.html`, `apps/portfolio/blog-post.html`.
 - **Must not change:** `apps/portfolio/src/**`, `apps/portfolio/db/**`, `apps/portfolio/public/**` (`robots.txt` and
@@ -1928,8 +1947,8 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
     sentence with a space only (`apps/portfolio/db/posts.ts:43`), as in "Retriever On a query, embeds the query
     text…". It joins them with ". ", which is not a new sentence. The rest of the text alternative stays 8c's.
   - The import file is made again by its command, in a `Generated-by` commit of its own ([rules](rules.md#size)).
-- **Depends on:** 18, which may touch `apps/portfolio/src/kane/`, where the post page is. **Runs beside:** 8d, 22a, 13,
-  19 and 21.
+- **Depends on:** 18, which may touch `apps/portfolio/src/kane/`, where the post page is. **Runs beside:** 8d, 22a, 13
+  and 21.
 - **May touch:** `apps/portfolio/db/posts.ts`, `apps/portfolio/db/generated/**`,
   `apps/portfolio/src/kane/pages/BlogPostPage.tsx`, `apps/portfolio/src/kane/__tests__/five-posts.test.tsx`.
 - **Must not change:** `apps/portfolio/src/kane/assets/**` (13's), the rest of `apps/portfolio/src/**`, the rest of
@@ -2314,8 +2333,8 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
 
 Two things must hold: every glob matches a path that exists now or that its own entry or an earlier one creates, and no
 path can match two entries that run at the same time (12 beside 6a, 12 beside 6b, 16 beside 17, 18 beside 8d and 22a,
-8d beside 22b, 13 beside each of 8d to 11, 19 beside 13, 22a, 22b and each of 9a to 11, 22a beside 22b, 20 beside each
-of 8c, 18, 8d, 13, 19 and 9a to 11, and 21 beside each of 18, 8d, 13, 19, 22a, 22b and 9a to 11).
+8d beside 22b, 13 beside each of 8d to 11, 19 beside 13 and each of 9b to 11, 22a beside 22b, 23 beside 10a and 10b,
+20 beside each of 8c, 18, 8d, 13, 19 and 9a to 11, and 21 beside each of 18, 8d, 13, 19, 22a, 22b and 9a to 11).
 This reads the globs from this page, takes today's paths from Git, maps the template's paths to `apps/portfolio` for
 what 2 creates, and adds the paths each later entry names as new. For the overlap it compares the globs themselves: a
 path matched by two globs starts with both their literal prefixes (the text before the first `*`, `?` or `[`), so if
@@ -2326,12 +2345,13 @@ python3 -I - site/docs/plan.md <<'EOF'
 import fnmatch, re, subprocess, sys
 text = open(sys.argv[1], encoding="utf-8").read()
 order = ["1", "2", "3", "4", "12", "6a", "6b", "7a", "7b", "14", "15a", "15b", "8a", "8b", "16", "17", "8c", "20", "18",
-         "8d", "21", "13", "19", "22a", "22b", "9a", "9b", "10a", "10b", "10c", "11"]
+         "8d", "21", "13", "22a", "22b", "9a", "9c", "19", "9b", "23", "10a", "10b", "10c", "11"]
 together = [("12", "6a"), ("12", "6b"), ("16", "17"), ("18", "8d"), ("22a", "18"), ("22a", "22b"), ("22b", "8d")]
-together += [("13", e) for e in ("8d", "22a", "22b", "9a", "9b", "10a", "10b", "10c", "11")]
-together += [("19", e) for e in ("13", "22a", "22b", "9a", "9b", "10a", "10b", "10c", "11")]
-together += [("20", e) for e in ("8c", "18", "8d", "13", "19", "9a", "9b", "10a", "10b", "10c", "11")]
-together += [("21", e) for e in ("18", "8d", "13", "19", "22a", "22b", "9a", "9b", "10a", "10b", "10c", "11")]
+together += [("23", "10a"), ("23", "10b")]
+together += [("13", e) for e in ("8d", "22a", "22b", "9a", "9c", "9b", "23", "10a", "10b", "10c", "11")]
+together += [("19", e) for e in ("13", "9b", "23", "10a", "10b", "10c", "11")]
+together += [("20", e) for e in ("8c", "18", "8d", "13", "19", "9a", "9c", "9b", "23", "10a", "10b", "10c", "11")]
+together += [("21", e) for e in ("18", "8d", "13", "19", "22a", "22b", "9a", "9c", "9b", "23", "10a", "10b", "10c", "11")]
 git = subprocess.run(["git", "ls-files"], capture_output=True, text=True, check=True).stdout.split()
 template = [p.replace("apps/otta-web/", "apps/portfolio/", 1) for p in git if p.startswith("apps/otta-web/")]
 created = {
