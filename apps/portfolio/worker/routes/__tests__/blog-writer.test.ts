@@ -185,6 +185,9 @@ describe('the payload', () => {
         ['an author', () => post({ authorId: 'kane' }), /^authorId: field not allowed/],
         ['search settings', () => post({ seoMeta: { noIndex: 'false' } }), /^seoMeta: field not allowed/],
         ['a block field off the list', () => post({}, [{ type: 'header', data: { text: 'x', level: 2, anchor: 'y' } }, signed()]), /data\.anchor: field not allowed/],
+        ['a warning block, which the post page does not show', () => post({}, [{ type: 'warning', data: { title: 'Note', message: 'Careful' } }, signed()]), /blocks\[0\]\.type: "warning" is not allowed/],
+        ['a delimiter block, which the post page does not show', () => post({}, [{ type: 'delimiter', data: {} }, signed()]), /blocks\[0\]\.type: "delimiter" is not allowed/],
+        ['a references block, which the post page does not show', () => post({}, [{ type: 'references', data: { style: 'numbered', items: [{ url: 'https://x.test/', title: 'X' }] } }, signed()]), /blocks\[0\]\.type: "references" is not allowed/],
     ];
     for (const [label, body, message] of refusals) {
         it(`refuses ${label} by name`, async () => {
@@ -194,7 +197,7 @@ describe('the payload', () => {
         });
     }
 
-    it('takes every block type the writer study lists', async () => {
+    it("takes the six block types Kane's post page shows", async () => {
         const blocks = [
             { id: 'b1', type: 'paragraph', data: { text: 'A <b>bold</b>, <i>slanted</i>, <code>x</code> and <a href="https://x.test/">link</a>.' } },
             { id: 'b2', type: 'header', data: { text: 'Heading', level: 2 } },
@@ -202,9 +205,6 @@ describe('the payload', () => {
             { id: 'b4', type: 'quote', data: { text: 'Words', caption: source, alignment: 'left' } },
             { id: 'b5', type: 'code', data: { code: 'const a: Array<number> = [];', language: 'typescript' } },
             { id: 'b6', type: 'table', data: { withHeadings: true, content: [['A', 'B'], ['1', '2']] } },
-            { id: 'b7', type: 'warning', data: { title: 'Note', message: 'Careful' } },
-            { id: 'b8', type: 'delimiter', data: {} },
-            { id: 'b9', type: 'references', data: { style: 'numbered', items: [{ id: 's1', url: 'https://x.test/', title: 'X' }] } },
             signed(),
         ];
         expect((await draft(post({}, blocks))).status).toBe(201);
@@ -289,7 +289,7 @@ describe('the AI line', () => {
     const cases: Array<[string, () => unknown[], RegExp]> = [
         ['missing', () => [para('Body text.')], /does not start with the AI line/],
         ['not last', () => [signed(), para('Body text.')], /does not start with the AI line/],
-        ['last block not a paragraph', () => [signed(), { type: 'delimiter', data: {} }], /last block must be the AI line/],
+        ['last block not a paragraph', () => [signed(), { type: 'header', data: { text: 'The end', level: 2 } }], /last block must be the AI line/],
         ['linking no source', () => [para('Body.'), para('LINE')], /links no source/],
     ];
     for (const [label, blocks, message] of cases) {
@@ -326,6 +326,16 @@ describe('the AI line', () => {
         translation.set('content', { blocks: [para('Nội dung.'), signed('vi')] });
         await translation.save();
         expect((await publish(id)).status).toBe(200);
+    });
+
+    it('refuses a stored block the post page does not show, and the day stays free', async () => {
+        const id = await newDraft();
+        const content = JSON.stringify({ blocks: [{ type: 'references', data: { style: 'numbered', items: [] } }, signed()] });
+        await d1.prepare('UPDATE posts SET content = ? WHERE id = ?').bind(content, id).run();
+        const res = await publish(id);
+        expect([res.status, res.body.error]).toEqual([422, expect.stringMatching(/"references" is not allowed/)]);
+        expect([await status(id), await versions(id)]).toEqual(['draft', 0]);
+        expect((await publish(await newDraft())).status).toBe(200);
     });
 
     it('refuses a draft that someone gave an image in the admin', async () => {
