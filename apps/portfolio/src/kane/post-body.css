@@ -226,6 +226,63 @@
     @apply not-italic;
 }
 
+.kane-post .otta-warning {
+    @apply flex gap-4 rounded-xl border border-line bg-paper-2 p-5;
+}
+
+.kane-post .otta-warning__icon {
+    @apply mt-1 h-5 w-5 shrink-0;
+    color: var(--layer-cloud);
+}
+
+.kane-post .otta-warning__icon svg {
+    @apply h-full w-full;
+}
+
+.kane-post .otta-warning__body {
+    @apply min-w-0;
+}
+
+.kane-post .otta-warning__title {
+    @apply font-display font-semibold text-ink;
+}
+
+.kane-post .otta-warning__text {
+    @apply text-[15px];
+}
+
+.kane-post .otta-warning__title + .otta-warning__text {
+    @apply mt-1;
+}
+
+.kane-post .otta-delimiter {
+    @apply mx-auto my-12 border-line-strong;
+}
+
+.kane-post .otta-delimiter--star {
+    @apply w-5 border-t-4 border-dotted border-faint;
+}
+
+.kane-post .otta-delimiter--dash {
+    @apply w-10 border-t-2 border-faint;
+}
+
+.kane-post .otta-references {
+    @apply border-t border-line;
+}
+
+.kane-post .otta-references-item {
+    @apply relative border-b border-line py-3 pl-10 text-sm leading-6 text-muted;
+}
+
+.kane-post .otta-references-label {
+    @apply absolute top-3 left-0 font-mono text-[11px] text-faint;
+}
+
+.kane-post .otta-references-accessed {
+    display: none;
+}
+
 .kane-post .otta-image__img {
     @apply mx-auto h-auto max-w-full rounded-xl border border-line;
 }
