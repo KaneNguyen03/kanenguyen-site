@@ -2338,8 +2338,12 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
     generic name with no person's name, no address and no contact; 10c sets it from Kane's answer to O20
     (coordinator);
   - the candidate post as a strict JSON format, in the block types the boundary takes once 9b is merged: 9a's six,
-    and the three 9b takes again (9c); its tags only slugs of the site's existing tags for posts, since the key links
-    only those and creates none (C32);
+    and the three 9b takes again (9c); its `tags` 1 to 5 tag slugs of 40 characters at most, which 10a checks for
+    their number, their shape and their length only (the writer's checks C09 and C12): whether the site has each is
+    the site's check, since the key refuses an unknown slug with 422 `UNKNOWN_TAG` (C32), and the dry run's draft is
+    then left without tags
+    ([the first review of #46](https://github.com/KaneNguyen03/kanenguyen-site/pull/46#pullrequestreview-6521397434),
+    N6);
   - the structural checks: format, every link on the allow-list and fetched in this run with 200, structure and
     length, and a screen of source text for instructions aimed at the agent. The screen's look for bidi-control and
     tag characters reads the extracted text before normalization removes them: as copied in
@@ -2351,7 +2355,8 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
     each into the first HTML as it is: 10,000-character values gave a 448,691-byte page and took the injector 15.4 ms,
     against 0.6 ms for a plain post, and an override reorders how a title shows
     ([#20's first review](https://github.com/KaneNguyen03/kanenguyen-site/pull/20#pullrequestreview-6480677390), N5
-    and N6);
+    and N6). In the writer this check is called C12, and it is not decision C12 (the first review of #46, N9;
+    [`site/docs/writer.md`](writer.md), "The checks");
   - a dry run that runs everything against a local Worker and publishes nothing; this entry has no publish code;
   - `site/docs/writer.md`, and its line in the [index](README.md).
   - **A heading before the references block** (coordinator;
@@ -2368,6 +2373,32 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
     "Chưa có hình, tính sau" (no pictures yet; to be worked out later), so C10 stays as it is: the writer sends no
     images, and the candidate format has no image block. No entry plans a way for the writer's diagrams to reach the
     site; if one is planned later, it is a new entry, as K30's option said.
+  - **As merged ([#46](https://github.com/KaneNguyen03/kanenguyen-site/pull/46)):**
+    - The allow-list, `site/writer/allowlist.json`, holds eighteen entries, and six are enabled: React's docs and blog
+      (`react-dev`), web.dev (`web-dev`), Chrome for Developers' blog (`chrome-blog`), the V8 blog (`v8-blog`),
+      PostgreSQL's release notes (`postgresql-release-notes`) and arXiv cs.SE (`arxiv-cs-se`). The twelve others are
+      off, each for the reason its entry gives, read on 27 December 2026: the Cloudflare docs and changelog, whose
+      feed announces 10,780,414 bytes, past the fetcher's 5 MB cap, and which has no other feed in the study; the
+      WHATWG blog, whose licence page as the entry names it, the blog's home page, states no licence, only a Copyright
+      link; the RFC Editor, whose licence page names the Trust Legal Provisions and links them as a PDF, but does not
+      itself state the grant of unmodified, attributed excerpts that the study quotes; and all nine repository-licence
+      sources, the GitHub release feeds, because `github.com/robots.txt` disallows `/*.atom$` for every agent of its
+      `User-agent: *` group, so their feeds cannot be read.
+    - What to do about those nine is with Kane: on 27 December 2026 he asked for a legitimate way to read GitHub's
+      releases to be found and reported to him, and the report is with him (coordinator).
+    - The three dry runs, the author's, ran in a container on the code of `42b43c17` against a local Worker, not a
+      deployed site, with the feeds read on 27 December 2026 and each run given its window's date;
+      [the first review of #46](https://github.com/KaneNguyen03/kanenguyen-site/pull/46#pullrequestreview-6521397434)
+      confirms them against the author's verification comment (item 9):
+      - The window of 15 December: the six enabled feeds answered 200, three items were found, three documents were
+        fetched, each with 200 and past the screen, every check of 10a passed with `passed` false, and the draft
+        stage's four calls answered 201, 200, 200 and 200.
+      - The window of 17 December: the six feeds answered 200, two items were found, three documents were fetched,
+        each with 200 and past the screen, C02 and C09 failed with `passed` false, and the draft stage's four calls
+        answered 201, 200, 200 and 200.
+      - The window of 27 December: the six feeds answered 200 and held no new item, a result reported as such, with
+        nothing fetched, no candidate and no call to the Worker.
+    - Its named limits are in [`site/docs/writer.md`](writer.md), "Limits".
 - **Depends on:** 9b.
 - **Waits for Kane:** nothing: the source list is answered (K33), and so is O18: no diagrams (K30).
 - **May touch:** `site/writer/**`, `site/docs/writer.md`, `site/docs/README.md`, `.github/workflows/site-ci.yml`.
@@ -2379,7 +2410,12 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
   may all be fetched on one day, with each run's date given to the run as an argument; no machine's clock is set. A
   window with no new item is a result, reported as such. What this does not show: a feed that changes or fails between
   days, which the dry runs of 10b and the scheduled runs meet.
-- **Size:** about 550 (estimate, from the check definitions in [the writer study](writer-study.md)).
+- **Size:** about 550 (estimate, from the check definitions in [the writer study](writer-study.md)). It merged at
+  2,165 hand-written lines, as `site/checks/count.sh` counts them on its branch against `main` before its merge
+  ([the fourth confirmation of #46](https://github.com/KaneNguyen03/kanenguyen-site/pull/46#pullrequestreview-6522518144),
+  item 6): code 984, tests 905, the allow-list and the config 274, and CI 2, summed per path as `count.sh` sums them. Why, in the first review of #46's words at 1,793 lines (N8): "the estimate counted the
+  check definitions only, and the entry also asks for the fetcher, robots.txt, extraction, discovery and the dry run".
+  10b's and 10c's estimates, below, are read with this in mind.
 
 ### 10b. `feat(writer): content checks against the sources, in both languages`
 
