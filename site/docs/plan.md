@@ -2476,8 +2476,8 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
       ways this sentence gives, and 10b corrects it (coordinator).
 - **Depends on:** 10a.
 - **Waits for Kane:** cannot merge before O4's thresholds. O8 is answered: the second model is Claude Haiku 5.5, capped
-  at USD 5 a month (K34). The key is Kane's, and where it lives for 10b's dry runs is settled with him when 10b is
-  briefed (K34, coordinator).
+  at USD 5 a month (K34). The key is Kane's (K34), and for 10b's dry runs he puts it into a file on the build machine
+  (K38).
 - **May touch:** `site/writer/**`, `site/docs/writer.md`.
 - **Must not change:** `apps/**`, `packages/**`.
 - **Verification:** unit tests per check, as in 10a, run by the CI step 10a adds; dry runs with the new checks, their measured values against the
