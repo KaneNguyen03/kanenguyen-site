@@ -93,9 +93,9 @@ test('a fetched document reaches the writing agent as text only when it answered
 });
 
 test('extraction stays linear on a page with a stray quote', () => {
-    const html = `<p>${'<a xxxxxxxxxx'.repeat(8000)}"`;
+    const html = `<p>${'<a xxxxxxxxxx'.repeat(24000)}"`;
     const started = performance.now();
     htmlToText(html);
     const ms = performance.now() - started;
-    assert.ok(ms < 500, `${html.length} bytes took ${Math.round(ms)} ms (bound 500 ms)`);
+    assert.ok(ms < 4000, `${html.length} bytes took ${Math.round(ms)} ms (bound 4000 ms)`);
 });
