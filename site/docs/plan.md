@@ -50,11 +50,11 @@ evidence behind each is in [what the trial settled](trial-findings.md) (F and R 
 | 24   | 11  | `docs(ops): deploy and cutover runbook`                                                   | 10c, 5     | 13, 19, 20, 21 |
 
 Entries that wait for Kane ([Open for Kane](decisions.md#open-for-kane)): 10b cannot merge before O4's thresholds;
-10c cannot merge before O9 and O20; 11 cannot merge before O5, O7, O15 and O21; 19 cannot merge before O19, which
+10c cannot merge before O9; 11 cannot merge before O5, O7, O15 and O21; 19 cannot merge before O19, which
 shows Kane its wide drawings once they exist. O1, O2, O3, O13, O14, O16, O17 and O18 are answered (K22 to K26, and K28
 to K32), and so are O4's first half, the sources (K33), and O8, the second model and its budget (K34), so 8d, 9a and
 10a wait for none, and 8c for none at `a17be069`; a later commit to 8c that changes how a diagram looks waits for his
-look again (8c). 13 cannot merge before O11, which asks Kane about its pictures once they exist, as K18 says he sees
+look again (8c). O20, the fetcher's name, is answered too (K37), so 10c no longer waits for it. 13 cannot merge before O11, which asks Kane about its pictures once they exist, as K18 says he sees
 them before the merge.
 
 Only the three in step 5, then 12 and 6b, then 16 and 17, then 18 and 8d, then 13 with each of 8d to 11, 19 with 13
@@ -2336,8 +2336,8 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
     the page does;
   - discovery (items at most 48 hours old, nothing repeated) and fetching (HTTPS GET, allow-listed paths only, private
     addresses refused, size and time caps). The fetcher's `User-Agent` is a value of the config: as 10a builds it, a
-    generic name with no person's name, no address and no contact; 10c sets it from Kane's answer to O20
-    (coordinator);
+    generic name with no person's name, no address and no contact; 24 sets it from Kane's answer to O20 (K37), to
+    `kanenguyen-writer/1.0 (+https://kanenguyen.com)` (coordinator; C34);
   - the candidate post as a strict JSON format, in the block types the boundary takes once 9b is merged: 9a's six,
     and the three 9b takes again (9c); its `tags` 1 to 5 tag slugs of 40 characters at most, which 10a checks for
     their number, their shape and their length only (the writer's checks C09 and C12): whether the site has each is
@@ -2573,8 +2573,9 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
       listener. 10c's scheduled start answers both: how long a run may take, and where the key may go.
 - **Depends on:** 10b, and 23, which makes Platform scope the admin's default, where its "for Kane to read or delete in
   the admin" holds.
-- **Waits for Kane:** cannot merge before O9 (the message's channel) and O20 (the fetcher's `User-Agent`). O1 is
-  answered: the agent's name is `Kane's AI Writer` (K31, K32). O2 is answered: the draft (K22).
+- **Waits for Kane:** cannot merge before O9 (the message's channel). O20 is answered: the fetcher's `User-Agent` is a
+  name with the site's address (K37), which 24 sets (coordinator; C34). O1 is answered: the agent's name is
+  `Kane's AI Writer` (K31, K32). O2 is answered: the draft (K22).
 - **May touch:** `site/writer/**`, `site/docs/writer.md`.
 - **Must not change:** `apps/**`, `packages/**`.
 - **Verification:** CI, with the unit tests run by the step 10a adds. Live, against a local Worker: a passing run publishes one post with the AI line
