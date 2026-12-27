@@ -170,3 +170,5 @@ Known, measured in the review of 27 December 2026, and left as they are:
   hostile 5 MB page could stall a stage for hours. Feed parsing does the same on unclosed items: 80 KB took 0.36 s.
 - `NODE_OPTIONS` can carry `--import`, the test stub's or any module's: whoever sets the run's environment sets its
   transport. The stub itself reaches no host.
+- A zero-width character in place of each space (U+200B, U+2060, or U+00AD) glues an agent-directed phrase into one
+  word, and the screen passes it. The agent reads the glued phrase; a person sees the words run together.
