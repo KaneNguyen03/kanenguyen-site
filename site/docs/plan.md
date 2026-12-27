@@ -2119,8 +2119,12 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
     removed only on a post the caller may manage, with a term that exists
     ([#22's files comment](https://github.com/KaneNguyen03/kanenguyen-site/pull/22#issuecomment-7996034583), "What
     later entries will meet"). So the key, or its caller, must be able to link a tag to a writer post, and a new tag
-    needs a caller who may create one, which only a platform administrator is: 9b says whether the key creates tags or
-    uses only those that exist. A translation goes live only through a caller that may publish, as 9a's post does.
+    needs a caller who may create one, which only a platform administrator is. On `main` at `0483b550` the key uses
+    only tags that exist and creates none: it looks up each slug it is sent among the tags of type `post` with no
+    organization in the site's app, refuses an unknown one with 422 `UNKNOWN_TAG`, and writes links only
+    (`apps/portfolio/worker/routes/blog-writer.ts:282-296`; coordinator,
+    [decisions](decisions.md#the-coordinators-choices-kane-may-change-any), C32). A translation goes live only through
+    a caller that may publish, as 9a's post does.
   - **The three blocks again, after 9c:** once 9c is merged, the boundary takes `warning`, `delimiter` and
     `references` again, with the checks commit `994be60c` removed from `apps/portfolio/worker/lib/blog-writer.ts`,
     which 9a's first head had for them
@@ -2320,7 +2324,8 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
   - discovery (items at most 48 hours old, nothing repeated) and fetching (HTTPS GET, allow-listed paths only, private
     addresses refused, size and time caps);
   - the candidate post as a strict JSON format, in the block types the boundary takes once 9b is merged: 9a's six,
-    and the three 9b takes again (9c);
+    and the three 9b takes again (9c); its tags only slugs of the site's existing tags for posts, since the key links
+    only those and creates none (C32);
   - the structural checks: format, every link on the allow-list and fetched in this run with 200, structure and
     length, and a screen of source text for instructions aimed at the agent. The screen's look for bidi-control and
     tag characters reads the extracted text before normalization removes them: as copied in
