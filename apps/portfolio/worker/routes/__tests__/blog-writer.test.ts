@@ -514,6 +514,33 @@ describe('the translation', () => {
         expect([await status(id), await viStatus()]).toEqual(['published', 'published']);
     });
 
+    it('goes live in the same batch as its post: a statement refused inside it leaves both drafts, either way round', async () => {
+        const real = d1.batch.bind(d1);
+        vi.spyOn(d1, 'batch').mockImplementation(async (statements) => {
+            await d1.exec('BEGIN');
+            try {
+                const results = await real(statements);
+                await d1.exec('COMMIT');
+                return results;
+            } catch (error) {
+                await d1.exec('ROLLBACK');
+                throw error;
+            }
+        });
+        const viStatus = (id: string) => d1.prepare('SELECT status FROM post_translations WHERE post_id = ?').bind(id).first<string>('status');
+        for (const table of ['post_translations', 'posts']) {
+            nextDay();
+            const id = await newDraft();
+            expect((await translate(id)).status).toBe(201);
+            await report(id);
+            await d1.exec(`CREATE TRIGGER refuse_publish BEFORE UPDATE ON ${table} WHEN NEW.status = 'published' BEGIN SELECT RAISE(ABORT, 'refused'); END`);
+            const refused = await publish(id).finally(() => d1.exec('DROP TRIGGER refuse_publish'));
+            expect([table, refused.status, await status(id), await viStatus(id), await versions(id)]).toEqual([table, 500, 'draft', 'draft', 0]);
+            expect((await publish(id)).status).toBe(200);
+            expect([await status(id), await viStatus(id)]).toEqual(['published', 'published']);
+        }
+    });
+
     it("refuses one for Kane's post, a Vietnamese post, or a post published between its check and its write, and leaves none", async () => {
         const kanes = await Post.create({
             title: "Kane's draft",
