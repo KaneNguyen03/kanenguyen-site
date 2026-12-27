@@ -2274,9 +2274,10 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
      (`apps/portfolio/src/lib/auth.ts:97`), a platform admin whose browser holds no choice starts in Platform scope,
      as one whose browser holds "Platform" does on `main`. A browser that holds a value keeps what `main` did before
      23: "Platform" if it holds that, else the session's organization, which a pick in the menu also sets
-     (`auth.ts:96-99`; `apps/portfolio/src/ottabase/components/layout/ControlsSection.tsx:32-33`). A pick of the
-     workspace lasts until the app clears his session in that browser; after that, and in any other browser, the
-     admin opens in Platform scope. No server code changes. A2' and B1 are not taken, for the reasons above.
+     (`auth.ts:96-99`; `apps/portfolio/src/ottabase/components/layout/ControlsSection.tsx:32-33`). While he has one
+     organization, a pick of the workspace lasts until the app clears his session in that browser; after that, and in
+     a browser that holds no pick, the admin opens in Platform scope.
+     No server code changes. A2' and B1 are not taken, for the reasons above.
      - **Pages that set the scope themselves** (the reviews of
        [#41](https://github.com/KaneNguyen03/kanenguyen-site/pull/41#pullrequestreview-6512293806), N6, and of
        [#43](https://github.com/KaneNguyen03/kanenguyen-site/pull/43#pullrequestreview-6514107438), N3): an
@@ -2318,8 +2319,9 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
 - **Delivers:** `site/writer/`, Node's standard library only (C18):
   - the allow-list of sources, each with its host, path pattern, feed and licence class. It holds the sources of two
     licence classes only, open licence and repository licence, as [the writer study](writer-study.md)'s paragraph
-    "Carried from the survey: sources and licence classes" lists them: Kane's answer to O4's first half (K33), which
-    names each. Every other source of the study stays out of the list. It is where links narrow. On `main` at
+    "Carried from the survey: sources and licence classes" lists them: Kane chose group 1 (K33), which the item's
+    text named source by source, as K33 records.
+    Every other source of the study stays out of the list. It is where links narrow. On `main` at
     `0483b550`, after 9b, the boundary takes an https address with a user part, to an IP address, in punycode, and
     `https:///x`, alike in a link of inline text (a paragraph, a list item, a quote's caption, a warning's message) and
     in a reference's address, since it asks each only for the `https:` scheme and a host
@@ -2533,11 +2535,12 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
     found this on a local database set up without it, on `ba7b3026` (N2).
   - Watch the database's size, and delete stale writer drafts (the review of #44, N4). By that review's count, C29's ten
     drafts a day, each keeping a post of up to the framework's 512 KB (with a chunked body), a translation and a report
-    of up to 256 KiB, with nothing removing old drafts, come to about 8 MB a day with `Content-Length` bodies and about
+    of up to 256 KiB, with nothing removing old drafts, come to up to about 8 MB a day with `Content-Length` bodies and about
     13 MB chunked: the Free plan's 500 MB a database in roughly six weeks, instead of the 145 MB an hour one address
     could write before C29's cap. A deleted draft leaves its kept report: nothing in the site's code deletes from that
     table, whose only writer is the report route (`apps/portfolio/worker/routes/blog-writer.ts:93-96`), and the table
-    holds no link to its post (`apps/portfolio/db/migrations/0001-writer-check-reports.sql`).
+    declares no foreign key to posts, so deleting a post leaves its row
+    (`apps/portfolio/db/migrations/0001-writer-check-reports.sql`).
   - The admin's scope (23): the organization menu, in the header above the admin, offers "Platform" to Kane, a
     platform admin. Platform is the scope of the site's posts, his five and the writer's, which have no organization;
     in his workspace's scope the admin lists none of them. Under 23 (C31) the admin opens in Platform scope unless the
@@ -2553,8 +2556,8 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
     N6). "After visiting an organization's settings or members page, check that the header reads Platform before you
     create or edit posts." Creating an organization switches it too. Both rest on 23's facts on those pages, and on
     [the review of #43](https://github.com/KaneNguyen03/kanenguyen-site/pull/43#pullrequestreview-6514107438) (N3),
-    whose local run at `5afdda70` found the blog list in the workspace's scope after each, also after a reload, until
-    one pick of Platform.
+    whose local run at `5afdda70` found the blog list in the workspace's scope after either page, also after a reload,
+    and after creating an organization, until one pick of Platform.
   - "If the admin will not stay in your workspace, the browser is blocking site storage. Use one that allows it.
     Platform, where the site's posts are, needs no stored choice." (the review of #43, N1.) It rests on the code: the
     scope is stored through a helper that drops a failed write (`packages/ui/components/ui/hooks.ts:170-179`), a
@@ -2594,8 +2597,9 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
     Vietnamese translation at the routes' 256 KiB of apostrophes (`apps/portfolio/worker/routes/blog-writer.ts:36`,
     `:148-152`; `packages/ottablog/src/types.ts:417-418`), are published, both go live, and the post is then taken down
     as above.
-  - The writer's first publishes on two UTC days in a row: the second is not refused by the day's limit. No run of
-    the review of #44 crossed a real UTC midnight; it set the day's boundary with stored times.
+  - The writer's first publishes on two UTC days in a row, recorded when they happen after the schedule is switched
+    on: the second is not refused by the day's limit.
+    No run of the review of #44 crossed a real UTC midnight; it set the day's boundary with stored times.
   - The first writer post's items in `/rss.xml` and `/vi/rss.xml`, read in a feed reader: what it shows as the
     item's author, which the feed writes as the agent's address and its name (`apps/portfolio/worker/lib/kane-feeds.ts:105`,
     `:143`; C30). The review of #44 did not check it.
