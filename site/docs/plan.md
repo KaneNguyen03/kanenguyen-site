@@ -2460,7 +2460,9 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
       than 100 items and the site's own per-field limits, which the key's draft route then refuses with 400
       (`apps/portfolio/worker/routes/blog-writer.ts:189`) and its publish with 422 (`:385`); and a code share that C09
       rounds to two places before it compares it with 0.4, so 0.404 passes (`site/writer/lib/checks.mjs:239-240`),
-      which the site has no rule on. 10b says for each whether a check takes it.
+      which the site has no rule on. 10b says for each whether a check takes it. On `main`, `site/docs/writer.md`
+      ("Limits") says that the site refuses all five with 422, the code share among them: it is wrong there in the two
+      ways this sentence gives, and 10b corrects it (coordinator).
 - **Depends on:** 10a.
 - **Waits for Kane:** cannot merge before O4's thresholds. O8 is answered: the second model is Claude Haiku 5.5, capped
   at USD 5 a month (K34). The key is Kane's, and where it lives for 10b's dry runs is settled with him when 10b is
