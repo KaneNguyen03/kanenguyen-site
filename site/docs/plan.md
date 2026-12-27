@@ -2499,6 +2499,12 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
     summary, and the 48-hour window, the screen and the skip of an address already used then work as they do
     (`site/writer/lib/discover.mjs:11-30`). An answer that is not a release list gives no item and a note, not a
     stopped stage.
+  - **What counts as news** (coordinator, 28 December 2026; Kane may change it): a release that the API flags as a
+    draft or as a prerelease is not news, and neither is one whose tag carries a prerelease part in the form semantic
+    versioning gives it, a hyphen after the version (not a hyphen in a package's name, as in workers-sdk's
+    `@cloudflare/vite-plugin@1.72.4`). The builder reports which recent releases of the seven repositories that rule
+    leaves out and which it keeps. The investigation found that Node's alphas are not flagged `prerelease`, and that
+    Vitest's betas are.
   - **The seven entries switched on.** Each reads `https://api.github.com/repos/{owner}/{repo}/releases` to discover,
     and a post cites the release's own page, `https://github.com/{owner}/{repo}/releases/tag/{tag}`, fetched as a
     document under C01's rule (`site/writer/lib/fetch.mjs:68`): React (`react/react`), NestJS (`nestjs/nest`), Vitest
