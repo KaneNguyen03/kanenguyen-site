@@ -197,10 +197,14 @@ describe('the agent author gets no session by any way the framework gives one', 
 describe("Kane's words in agent-author.sql", () => {
     it('names the record as K32 records his choice, and writes the two AI lines of K22, less the sources', async () => {
         const decisions = readFileSync(`${import.meta.dirname}/../../../../../site/docs/decisions.md`, 'utf8');
-        const k32 = /^\| K32 \| \d+ \w+ \d{4} \| "[^"]*" +\| "([^"]+)"/m.exec(decisions)?.[1];
+        const row = /^\|\s*K32\s*\|\s*\d+ \w+ \d{4}\s*\|\s*"[^"]*"\s*\|\s*"([^"]+)"/m;
+        const k32 = row.exec(decisions)?.[1];
+        const realigned = decisions.replace(/^\| K32 \|.*$/m, (line) => line.replace(/ *\| */g, '  |  ').trim());
         const k22 = /In English: "([^"]+?:) …"; in Vietnamese: "([^"]+?:) …"/.exec(decisions.replace(/\s+/g, ' '));
-        const config = JSON.parse(String(await d1.prepare('SELECT config FROM ottablog_plugins').first('config')));
+        const stored = await d1.prepare('SELECT config FROM ottablog_plugins WHERE plugin_id = ?').bind(WRITER_PLUGIN_ID).first('config');
+        const config = JSON.parse(String(stored));
         expect(k32).toBeTruthy();
+        expect([realigned === decisions, row.exec(realigned)?.[1]]).toEqual([false, k32]);
         expect((await User.find(WRITER_AUTHOR_ID))?.get('name')).toBe(k32);
         expect(config.aiLine).toEqual({ en: k22?.[1], vi: k22?.[2] });
     });

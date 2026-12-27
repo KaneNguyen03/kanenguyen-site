@@ -1,6 +1,10 @@
 export const WRITER_AUTHOR_ID = 'ai-writer';
 export const WRITER_PLUGIN_ID = 'blog-writer';
 export const WRITER_LANGUAGES = ['en', 'vi'] as const;
+export const RESERVED_SLUGS = ['index', 'archive', 'author', 'category', 'series', 'tag'];
+
+export const reservedSlugProblem = (slug: string, path: string): string | null =>
+    RESERVED_SLUGS.includes(slug) ? `${path}: "${slug}" is reserved by the blog's addresses` : null;
 
 const MIN_KEY = /^[\x21-\x7e]{32,}$/;
 
@@ -26,6 +30,7 @@ export interface WriterPostInput {
     excerpt?: string;
     language: (typeof WRITER_LANGUAGES)[number];
     content: { blocks: Block[]; time?: number; version?: string };
+    seoMeta?: { noIndex: boolean };
 }
 
 type Block = { id?: string; type: string; data: Record<string, unknown> };
@@ -126,6 +131,22 @@ function listItem(depth: number) {
         );
 }
 
+const reference = (value: unknown, path: string) =>
+    shape(
+        value,
+        path,
+        {
+            id: optional((v, p) => plain(v, p, { max: 64 })),
+            url: (v, p) => plain(v, p, { max: 2048 }) ?? (httpsUrl(v as string) ? null : `${p}: must be an https address`),
+            title: (v, p) => plain(v, p, { max: 500 }),
+            authors: optional((v, p) => plain(v, p, { required: false, max: 500 })),
+            year: optional((v, p) => plain(v, p, { required: false, max: 16 })),
+            accessedDate: optional((v, p) => plain(v, p, { required: false, max: 32 })),
+            note: optional((v, p) => plain(v, p, { required: false, max: 500 })),
+        },
+        ['url', 'title'],
+    );
+
 const BLOCKS: Record<string, { fields: Fields; required: string[] }> = {
     paragraph: { fields: { text: (v, p) => inline(v, p) }, required: ['text'] },
     header: { fields: { text: (v, p) => plain(v, p, { max: 300 }), level: oneOf(2, 3) }, required: ['text', 'level'] },
@@ -157,6 +178,15 @@ const BLOCKS: Record<string, { fields: Fields; required: string[] }> = {
                 list(v, p, 100, (row, rp) => list(row, rp, 20, (cell, cp) => plain(cell, cp, { required: false }))),
         },
         required: ['content'],
+    },
+    warning: {
+        fields: { title: (v, p) => plain(v, p, { required: false, max: 300 }), message: (v, p) => inline(v, p) },
+        required: ['title', 'message'],
+    },
+    delimiter: { fields: {}, required: [] },
+    references: {
+        fields: { style: oneOf('numbered', 'footnote'), items: (v, p) => list(v, p, 50, reference) },
+        required: ['style', 'items'],
     },
 };
 
@@ -206,28 +236,79 @@ export function writerTextProblem(post: Record<string, unknown>): string | null 
     );
 }
 
-export function parseWriterPost(body: unknown): WriterPostInput | string {
+const seoMeta = optional((v, p) =>
+    shape(v, p, { noIndex: (x, q) => (typeof x === 'boolean' ? null : `${q}: must be true or false`) }, ['noIndex']),
+);
+
+const slug = (v: unknown, p: string) =>
+    typeof v === 'string' && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(v) && v.length <= 120
+        ? null
+        : `${p}: lowercase letters, digits and single hyphens, at most 120`;
+
+export type WriterTranslationInput = Omit<WriterPostInput, 'language'> & { slug: string };
+
+function parseVersion(body: unknown, fields: Fields, required: string[]): WriterTranslationInput | string {
     if (!isObject(body)) return 'Body must be a JSON object';
-    const fields: Fields = {
-        title: () => null,
-        slug: optional((v, p) =>
-            typeof v === 'string' && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(v) && v.length <= 120
-                ? null
-                : `${p}: lowercase letters, digits and single hyphens, at most 120`,
-        ),
-        excerpt: () => null,
-        language: optional(oneOf(...WRITER_LANGUAGES)),
-        content: () => null,
-    };
-    const problem = shape(body, '', fields, ['title', 'content']) ?? writerTextProblem(body);
+    const all: Fields = { title: () => null, excerpt: () => null, content: () => null, seoMeta, ...fields };
+    const problem = shape(body, '', all, required) ?? writerTextProblem(body);
     if (problem) return problem;
     return {
         title: (body.title as string).trim(),
-        slug: body.slug as string | undefined,
-        excerpt: (body.excerpt as string | undefined)?.trim(),
-        language: (body.language as WriterPostInput['language'] | undefined) ?? 'en',
+        slug: body.slug as string,
+        excerpt: (body.excerpt as string | undefined)?.trim() || undefined,
         content: body.content as WriterPostInput['content'],
+        seoMeta: body.seoMeta as WriterPostInput['seoMeta'],
     };
+}
+
+export function parseWriterPost(body: unknown): WriterPostInput | string {
+    const fields = { slug: optional(slug), language: optional(oneOf(...WRITER_LANGUAGES)) };
+    const version = parseVersion(body, fields, ['title', 'content']);
+    if (typeof version === 'string') return version;
+    return { ...version, language: ((body as Record<string, unknown>).language as WriterPostInput['language']) ?? 'en' };
+}
+
+export const parseWriterTranslation = (body: unknown) => parseVersion(body, { slug }, ['title', 'slug', 'content']);
+
+export interface WriterReportInput {
+    passed: boolean;
+    contentSha256: Record<string, string>;
+    report: Record<string, unknown>;
+}
+
+export function parseWriterReport(body: unknown): WriterReportInput | string {
+    const hex = optional((v, p) => (typeof v === 'string' && /^[0-9a-f]{64}$/.test(v) ? null : `${p}: 64 lowercase hex characters`));
+    const languages = Object.fromEntries(WRITER_LANGUAGES.map((language) => [language, hex]));
+    const fields: Fields = {
+        passed: (v, p) => (typeof v === 'boolean' ? null : `${p}: must be true or false`),
+        contentSha256: (v, p) => shape(v, p, languages) ?? (Object.keys(v as object).length ? null : `${p}: names no language`),
+        report: (v, p) => (isObject(v) ? null : `${p}: must be an object`),
+    };
+    return shape(body, '', fields, ['passed', 'contentSha256', 'report']) ?? (body as WriterReportInput);
+}
+
+export interface CoveredVersion {
+    slug: unknown;
+    title: unknown;
+    excerpt: unknown;
+    content: unknown;
+    seoMeta: unknown;
+}
+
+/**
+ * The SHA-256, in lowercase hex, that a check report gives for one language of a writer post: of
+ * JSON.stringify([postId, language, slug, title, excerpt, content, seoMeta, tags]), where content and
+ * seoMeta are objects, an absent excerpt, content or seoMeta is null, and tags are the post's tag slugs, sorted.
+ */
+export async function coverSha256(postId: string, language: string, v: CoveredVersion, tags: string[]): Promise<string> {
+    const covered = [postId, language, v.slug, v.title, v.excerpt ?? null, v.content ?? null, v.seoMeta ?? null, [...tags].sort()];
+    return [...(await sha256(JSON.stringify(covered)))].map((byte) => byte.toString(16).padStart(2, '0')).join('');
+}
+
+export function parseWriterTags(body: unknown): string[] | string {
+    const tag = (v: unknown, p: string) => (typeof v === 'string' && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(v) && v.length <= 100 ? null : `${p}: not a tag's slug`);
+    const tags = (v: unknown, p: string) => (Array.isArray(v) && v.length === 0 ? null : list(v, p, 10, tag));
+    return shape(body, '', { tags }, ['tags']) ?? [...new Set((body as { tags: string[] }).tags)];
 }
 
 export function aiLineProblem(content: unknown, wording: unknown, path: string): string | null {

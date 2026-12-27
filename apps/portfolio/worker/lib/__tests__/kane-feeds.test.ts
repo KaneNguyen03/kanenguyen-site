@@ -639,3 +639,35 @@ describe('the feed links', () => {
         expect(feeds.map((tag) => /\shref\s*=\s*["']?([^"'\s>]+)/i.exec(tag)?.[1])).toEqual([SITE + feed]);
     });
 });
+
+describe("a writer post's items in the feeds", () => {
+    const before: Record<string, string> = {};
+    const text = async (path: string) => (await call(path)).text();
+
+    beforeAll(async () => {
+        await world();
+        await post('kanes', 'kanes', "Kane's post", 1);
+        await translation('kanes', 'Bài của Kane', 1);
+        await insert('users', { id: 'kane', email: 'kane@example.com', name: 'Kane', created_at: D, updated_at: D });
+        await env.OBCF_D1.exec(readFileSync(`${import.meta.dirname}/../../../db/agent-author.sql`, 'utf8'));
+        before['/rss.xml'] = await text('/rss.xml');
+        before['/vi/rss.xml'] = await text('/vi/rss.xml');
+        await post('written', 'written', 'A writer post', 2, { author_id: 'ai-writer' });
+        await translation('written', 'Bài của người viết', 2);
+    }, 60_000);
+
+    it.each([
+        ['/rss.xml', '/blog/written'],
+        ['/vi/rss.xml', '/vi/blog/written'],
+    ])("%s names the agent as the item's author, as RSS 2.0 asks, and leaves every other byte as it was", async (path, link) => {
+        const agent = await env.OBCF_D1.prepare("SELECT email, name FROM users WHERE id = 'ai-writer'").first<{ email: string; name: string }>();
+        const { rss } = await read(path, 'application/rss+xml; charset=utf-8');
+        const items = rss.channel.item as { link: string; author?: string }[];
+        expect(items.map((item) => [item.link.slice(SITE.length), item.author])).toEqual([
+            [link, `${agent?.email} (${agent?.name})`],
+            [link.replace('written', 'kanes'), undefined],
+        ]);
+        const after = (await text(path)).split('\n').filter((line) => !line.includes(`<link>${SITE}${link}</link>`));
+        expect(after.join('\n')).toBe(before[path]);
+    });
+});
