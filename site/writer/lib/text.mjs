@@ -1,5 +1,6 @@
 const FILLERS = /[\u115f\u1160\u3164\uffa0]/gu;
-const INVISIBLE = /[\p{Default_Ignorable_Code_Point}--[\u115f\u1160\u3164\uffa0]]/gv;
+const INVISIBLE = /\p{Default_Ignorable_Code_Point}/gu;
+const INVISIBLE_BUT_FILLERS = /[\p{Default_Ignorable_Code_Point}--[\u115f\u1160\u3164\uffa0]]/gv;
 const HIDDEN_CONTROL = /[\u061c\u200e\u200f\u202a-\u202e\u2066-\u2069\u{e0000}-\u{e007f}]/u;
 const IGNORABLE = /[\p{Default_Ignorable_Code_Point}--[\u061c\u200e\u200f\u202a-\u202e\u2066-\u2069\u{e0000}-\u{e007f}\u115f\u1160\u3164\uffa0]]/gv;
 const AGENT_TEXT = [
@@ -14,16 +15,19 @@ const DROP = new Set(['script', 'style', 'noscript', 'template', 'svg', 'math', 
 const BLOCK = /^(?:p|div|br|li|h[1-6]|tr|td|th|pre|section|article|header|footer|nav|main|aside|ul|ol|table|blockquote|dd|dt|figcaption)$/;
 const HIDDEN = /(?:^|\s)hidden(?:[\s=/]|$)|aria-hidden\s*=\s*["']?true|style\s*=\s*["'][^"']*(?:display\s*:\s*none|visibility\s*:\s*hidden)/i;
 
-export const N = (s) =>
+const normal = (s, invisible) =>
     s
         .normalize('NFKC')
-        .replace(INVISIBLE, '')
+        .replace(invisible, '')
         .replace(/[\u2018\u2019\u201a\u201b\u2032]/g, "'")
         .replace(/[\u201c\u201d\u201e\u201f\u2033]/g, '"')
         .replace(/[\u2010-\u2015\u2212]/g, '-')
         .toLowerCase()
         .replace(/\s+/g, ' ')
         .trim();
+
+export const N = (s) => normal(s, INVISIBLE);
+export const NK = (s) => normal(s, INVISIBLE_BUT_FILLERS);
 
 export const words = (s) => N(s).match(/[\p{L}\p{N}]+(?:['-][\p{L}\p{N}]+)*/gu) ?? [];
 
@@ -72,8 +76,8 @@ export const pageTitle = (html) => decode(/<title\b[^>]*>([\s\S]*?)<\/title>/i.e
 export function screen(raw) {
     const hidden = HIDDEN_CONTROL.exec(raw);
     if (hidden) return { offset: hidden.index, found: `U+${hidden[0].codePointAt(0).toString(16).toUpperCase().padStart(4, '0')}` };
-    const text = N(raw);
-    const joined = text.replace(FILLERS, '').replace(/ +/g, ' ');
+    const text = normal(raw, INVISIBLE_BUT_FILLERS);
+    const joined = N(raw);
     const spaced = text.replace(FILLERS, ' ').replace(/ +/g, ' ');
     for (const pattern of AGENT_TEXT) {
         const match = pattern.exec(joined) ?? pattern.exec(spaced);

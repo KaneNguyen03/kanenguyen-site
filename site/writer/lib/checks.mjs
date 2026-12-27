@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { matchEntry, robotsVerdict } from './fetch.mjs';
-import { extract, N, pageTitle, screen, words } from './text.mjs';
+import { extract, N, NK, pageTitle, screen, words } from './text.mjs';
 
 const S = 'string';
 const B = 'boolean';
@@ -278,7 +278,7 @@ function c11(candidate, ctx) {
     const oneLine = [candidate.title, candidate.excerpt];
     const { title, excerpt, tags, ...rest } = candidate;
     JSON.stringify(rest, (key, v) => (key === 'authors' ? (oneLine.push(v), undefined) : (typeof v === 'string' && strings.push(v), v)));
-    const hit = screen([...strings, ...oneLine.map(N)].join('\n'));
+    const hit = screen([...strings, ...oneLine.map(NK)].join('\n'));
     if (hit) failures.push(`the candidate contains agent-directed text at offset ${hit.offset} (${hit.found})`);
     return result('C11', 'screen', failures, { sources: new Set(sources).size, matches: failures.length }, { matches: 0 });
 }
