@@ -2518,8 +2518,9 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
   - **Two fixes of the allow-list**, which the investigation found. React's repository is now `react/react`: GitHub's
     API answered `facebook/react`'s release list with a 301, and the fetcher refuses a feed that redirects, since every
     hop must itself be an enabled entry's exact `feed`, which `api.github.com/repositories/10270250/releases` is not
-    (`site/writer/lib/fetch.mjs:74`, `:216`), so the entry's `feed` and `path` name `react/react`. A workers-sdk tag can hold a slash, as `%40cloudflare/vite-plugin%401.72.4` does, which its
-    `path` on `main`, `/cloudflare/workers-sdk/releases/tag/[A-Za-z0-9._@%-]+`, cannot match, so its `path` takes one.
+    (`site/writer/lib/fetch.mjs:74`, `:216`), so the entry's `feed` and `path` name `react/react`. A workers-sdk tag
+    can hold a slash, as `%40cloudflare/vite-plugin%401.72.4` does, which its `path` on `main`,
+    `/cloudflare/workers-sdk/releases/tag/[A-Za-z0-9._@%-]+`, cannot match, so its `path` takes one.
   - **The fetcher's name.** `user_agent` in `site/writer/config.json`, `writer-fetcher/0.1` on `main` (`:2`), becomes
     `kanenguyen-writer/1.0 (+https://kanenguyen.com)`, from Kane's answer to O20 (K37) and the coordinator's choice of
     the string (C34), since GitHub asks every API request to name who sends it (below). On `main` a test asserts that
