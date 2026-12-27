@@ -2202,6 +2202,14 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
        (`OrganizationRegistrationPage.tsx:79-82`, `:114`), not when it opens. After any of them the admin stays in that
        organization's scope until Kane picks Platform or the app clears his session in that browser. They are the
        template's pages, and this entry leaves them as they are.
+     - **A named limit of its test, not fixed here** (the review of #43, N2): the test's second line, an account with
+       `platformAdmin: false` and no permissions (`apps/portfolio/src/lib/__tests__/auth.test.ts:40`), does not
+       separate a platform admin from an org admin, or from an account whose session omits the flag. In that review's
+       local run at `5afdda70` the test still passed, 6 of 6, with the condition written as
+       `(isPlatformAdmin(user) && storedOrgId === PLATFORM_ORG_SENTINEL) || (isOrgAdmin(user) && storedOrgId === null)`,
+       and as `user?.platformAdmin !== false && (storedOrgId === PLATFORM_ORG_SENTINEL || storedOrgId === null)`.
+       Today no such account can sign in (K10), and the server ignores the platform value in `X-Org-Id` from anyone
+       but a platform admin (`apps/portfolio/worker/lib/auth-utils.ts:412-413`).
 - **Depends on:** 9a, whose route makes the writer post this entry's Verification lists. **Runs beside:** 9c, 19,
   9b, 10a, 10b, 13, 20 and 21: its two paths are outside every glob of theirs
   ([the check](#checking-the-may-touch-globs)). 10c waits for this entry's merge, since its "for Kane to read or delete
@@ -2406,7 +2414,23 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
     it at sign-out, on a 401 that ends the session, and after a password change (23).
   - Opening an organization's settings or members page switches the admin to that organization; pick Platform again
     after it (23; [the review of #41](https://github.com/KaneNguyen03/kanenguyen-site/pull/41#pullrequestreview-6512293806),
-    N6).
+    N6). "After visiting an organization's settings or members page, check that the header reads Platform before you
+    create or edit posts." Creating an organization switches it too. Both rest on 23's facts on those pages, and on
+    [the review of #43](https://github.com/KaneNguyen03/kanenguyen-site/pull/43#pullrequestreview-6514107438) (N3),
+    whose local run at `5afdda70` found the blog list in the workspace's scope after each, also after a reload, until
+    one pick of Platform.
+  - "If the admin will not stay in your workspace, the browser is blocking site storage. Use one that allows it.
+    Platform, where the site's posts are, needs no stored choice." (the review of #43, N1.) It rests on the code: the
+    scope is stored through a helper that drops a failed write (`packages/ui/components/ui/hooks.ts:170-179`), a
+    browser that cannot store it reads none (`apps/portfolio/src/lib/auth.ts:30-32`), and a platform admin with none
+    starts in Platform scope (`:97`). In that review's local run, with the storage write made to throw, a pick of the
+    workspace was back to Platform within 6 seconds, and after a reload.
+  - "After changing the scope in one tab, reload the other admin tabs." (the review of #43, N4.) It rests on the
+    code: the organization menu's label follows the stored scope across tabs (`packages/ui/components/ui/hooks.ts:200`),
+    but the API calls send the scope the tab holds in memory (`apps/portfolio/src/lib/api.ts:58-63`), which the
+    session root sets again when the session changes (`apps/portfolio/src/lib/auth.ts:124-149`), and across tabs it
+    listens only for the session's own key (`:162-163`). In that review's
+    local run another tab showed the new label and still sent its old `X-Org-Id` until it reloaded.
 - **Depends on:** 10c, and 5's result. **Runs beside:** 13, which must be merged before the first production deploy;
   19, 20 and 21.
 - **Waits for Kane:** cannot merge before O5 (who deploys), O7 (when the old hosting goes) and O15 (upstream's
@@ -2417,7 +2441,15 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
   `--remote`, through first setup, the posts' import and the first sign-in; every secret it names is read by the code
   (`grep`); every forward step has its rollback; the first production deploy names 13's merge and the sorted audit as
   its preconditions.
-  The real run is done by whoever O5 names, after merge.
+  The real run is done by whoever O5 names, after merge. The runbook lists the live checks that run makes on the
+  deployed site, each recorded with its result:
+  - A media file uploaded in the admin: which organization it lands in, and whether the public site shows it. By the
+    code, an upload takes the session's organization in either scope and never reads `X-Org-Id`
+    (`apps/portfolio/worker/routes/files.ts:53-71`). The review of #43 could not run it on its local build: the
+    upload answered 503 `STORAGE_UNAVAILABLE` in both scopes (N5). The reason is in the code, not only in the local
+    build: the files service stores an upload in an R2 bucket (`apps/portfolio/ottabase/files.ts:52`), answers 503
+    when the bucket is missing (`packages/ottaupload/src/server/files.ts:436-440`), and `apps/portfolio/wrangler.jsonc`
+    binds none (C6). So on the deployed site the check is expected to answer 503 too; it records what it answers.
 - **Size:** a document, plus a few lines of configuration.
 
 ## Checking the "May touch" globs
