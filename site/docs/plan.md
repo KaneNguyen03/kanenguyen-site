@@ -2627,7 +2627,10 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
     allows `/nestjs/nest/releases/tag/v12.7.6`, `/react/react/releases/tag/v19.3.1`,
     `/cloudflare/workers-sdk/releases/tag/%40cloudflare/vite-plugin%401.72.4` and
     `/nodejs/node/releases/tag/v26.15.1`, and disallows `/microsoft/TypeScript/releases.atom` and
-    `/cloudflare/workerd/compare/v1.20261222.1...v1.20261223.1`.
+    `/cloudflare/workerd/compare/v1.20261222.1...v1.20261223.1`. The file opens with "# If you would like to crawl
+    GitHub contact us via https://support.github.com?tags=dotcom-robots". Whether a daily reader of three pages is the
+    crawling it asks to be told about, the investigation left open, and named GitHub as who could settle it (the
+    investigation's report of 27 December 2026, "What I could not settle, and who could", item 5).
 - **Depends on:** 10b: both may touch `site/writer/**` and `site/docs/writer.md`. **Runs beside:** 13, 19, 20 and 21:
   its paths are outside every glob of theirs ([the check](#checking-the-may-touch-globs)). 10c waits for this entry's
   merge, so that 10c's gate, which fetches again every address a post cites, is built with these sources in the list
