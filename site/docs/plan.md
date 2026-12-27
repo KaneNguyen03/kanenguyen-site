@@ -2184,7 +2184,13 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
     on both. Only writer posts are affected.
   - **The fingerprint's size** (the review of #44, N6): publish binds into its write batch a fingerprint of the post,
     its translations, its tags and its report as it read them (`apps/portfolio/worker/routes/blog-writer.ts:44-52`,
-    `:60`, `:404`, `:411`): up to about 1.6 MB, the post's and the translation's stored columns, each quoted. The review
+    `:60`, `:404`, `:411`): up to about 1.7 MB, the post's and the translation's stored columns, each quoted: the review
+    of #44 measured about 1.57 MB for a post and a translation each sent at 256 KiB with apostrophes, and a post sent
+    without `Content-Length`, whose length the route then counts in UTF-16 units
+    (`apps/portfolio/worker/routes/blog-writer.ts:148-152`), can hold up to the framework's 512 KB
+    (`packages/ottablog/src/types.ts:417-418`): with half its characters three-byte letters and half apostrophes, about
+    1.70 MB by the arithmetic of [the review of
+    #45](https://github.com/KaneNguyen03/kanenguyen-site/pull/45#pullrequestreview-6520964128), not measured. The review
     measured 1,566,486 bytes for a post content of 261,823 bytes with apostrophes, which `quote()` doubles, and doubles
     twice for the translation, quoted inside and again as the joined list: 78% of D1's documented 2,000,000-byte limit
     for a string or a row; the statement's text was 1,624 bytes against 100 KB. Measured on a local D1 only, not on a
@@ -2578,11 +2584,13 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
     when the bucket is missing (`packages/ottaupload/src/server/files.ts:436-440`), and `apps/portfolio/wrangler.jsonc`
     binds none (C6). So on the deployed site the check is expected to answer 503 too; it records what it answers.
   - The largest writer post the routes take, published on the real D1: run only if Kane's answer to O21 says so, and
-    in the way his answer says. Until then it is a named limit: the review of #44 measured this publish's fingerprint
-    at 1,566,486 bytes on a local D1 only (9b; N6), and no run has bound a value of that size on the real D1. What the
-    check would do: a post and its Vietnamese translation, each sent at the routes' 256 KiB limit
-    (`apps/portfolio/worker/routes/blog-writer.ts:36`), with apostrophes in both, are published, both go live, and the
-    post is then taken down as above.
+    in the way his answer says. Until then it is a named limit: the review of #44 measured a fingerprint of 1,566,486
+    bytes on a local D1 only, for a post and a translation each sent at 256 KiB with apostrophes (9b; N6), and no run
+    has bound a value of that size on the real D1. What the check would do: a post sent without `Content-Length`, its
+    content near the framework's 512 KB of UTF-8, half three-byte letters such as ế and half apostrophes, and its
+    Vietnamese translation at the routes' 256 KiB of apostrophes (`apps/portfolio/worker/routes/blog-writer.ts:36`,
+    `:148-152`; `packages/ottablog/src/types.ts:417-418`), are published, both go live, and the post is then taken down
+    as above.
   - The writer's first publishes on two UTC days in a row: the second is not refused by the day's limit. No run of
     the review of #44 crossed a real UTC midnight; it set the day's boundary with stored times.
   - The first writer post's items in `/rss.xml` and `/vi/rss.xml`, read in a feed reader: what it shows as the
