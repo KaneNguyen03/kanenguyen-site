@@ -2164,6 +2164,28 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
   - **A named limit, not work:** the route's own "only a draft" check
     (`apps/portfolio/worker/routes/blog-writer.ts:138`) has no test of its own: removed alone, the guard inside the
     batch (`:31`, read back at `:178`) gives the same 409 and writes no version (the confirmation review of #39, N12).
+  - **A named limit, not work: a translation row in the post's own language**
+    ([the review of #44](https://github.com/KaneNguyen03/kanenguyen-site/pull/44#pullrequestreview-6519615806), N3).
+    On `main` at `0483b550` publish keys each language's hash by the row's language
+    (`apps/portfolio/worker/routes/blog-writer.ts:371-386`), so such a row takes the post's place in the hash, and the
+    post row is then compared with no report. Only raw SQL can write such a row: the framework's translation route
+    refuses it (`packages/ottablog/src/router/handlers.ts:1183-1184`), and the key's translation is always the
+    Vietnamese one of an English post (`apps/portfolio/worker/routes/blog-writer.ts:246-248`, `:255`). In the
+    review's local run, with a report stored, an `en` row copied from the post by SQL and the post's title then
+    changed by SQL, publish answered 200; the page showed the copied row's reported title, and the feeds, which read
+    the post row (`apps/portfolio/worker/lib/kane-feeds.ts:107`), would show the changed one.
+  - **An excerpt sent empty is stored as absent** (the review of #44, N5): the boundary turns it into no excerpt
+    (`apps/portfolio/worker/lib/blog-writer.ts:258`), so the blog API answers `"excerpt":null` for it, where 9a's route
+    stored `''` and answered `""`. In the review's local run the page's description and the feed item were the same
+    on both. Only writer posts are affected.
+  - **The fingerprint's size** (the review of #44, N6): publish binds into its write batch the post, its
+    translations, its tags and its report as it read them, each column quoted
+    (`apps/portfolio/worker/routes/blog-writer.ts:44-52`, `:60`, `:404`, `:411`): up to about 1.6 MB, the post's and
+    the translation's stored columns, each quoted. The review measured 1,566,486 bytes for a post content of 261,823
+    bytes with apostrophes, which `quote()` doubles, and doubles twice for the translation, quoted inside and again as
+    the joined list: 78% of D1's documented 2,000,000-byte limit for a string or a row; the statement's text was 1,624
+    bytes against 100 KB. Measured on a local D1 only, not on a real D1; 11's live checks publish the largest post on
+    the real D1.
 - **Depends on:** 9a, and 9c, after which its boundary takes the three blocks again.
 - **May touch:** `apps/portfolio/worker/**`, `apps/portfolio/ottabase/**`, `apps/portfolio/db/**`.
 - **Must not change:** `packages/**`, `apps/portfolio/src/**`.
@@ -2357,6 +2379,13 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
     ([#22's files comment](https://github.com/KaneNguyen03/kanenguyen-site/pull/22#issuecomment-7996034583), "What
     later entries will meet"), so the key 10c sends must put a post and its translation live as 9a and 9b say; a
     passing run leaves the post `published`, not a draft or a 403.
+  - The script sends one translation call at a time, never two at once
+    ([the review of #44](https://github.com/KaneNguyen03/kanenguyen-site/pull/44#pullrequestreview-6519615806), N1).
+    Two at once, for one post or for one slug on two posts, can answer 500 `BLOG_WRITER_FAILED`: the route checks the
+    slug before it inserts (`apps/portfolio/worker/routes/blog-writer.ts:249-257`), so both calls pass the check, and
+    the framework takes the loser's insert error as a conflict only when its message names one
+    (`packages/ottablog/src/ottaorm-models/PostTranslation.ts:678-700`). In the review's local run on `ba7b3026` that
+    was 3 of 10 rounds for one post and 1 of 5 for one slug, 422 or 409 otherwise, and never a second row.
   - One message to Kane per run, quiet days included, where O9 says.
   - Stopping: the file `STOP` in the state folder of the writer's installed copy. It belongs to the checking script's
     OS user; that user, the coordinator and Kane can create it, the writing agent's user cannot. The script reads it
@@ -2379,10 +2408,14 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
       is on, its name, its description and its config, which holds the AI line; while it is off, the row with
       `enabled: false`, its plugin id in place of its name, and no description or config
       (`packages/ottablog/src/router/handlers.ts:927-936`, `:1026`; N4).
-    - An edit by Kane between the publish's check and its batch would publish content the check did not read: the
-      batch copies the post as it is when the batch runs (`apps/portfolio/worker/routes/blog-writer.ts:26-38`,
-      `:133-165`; N6). It matters whenever Kane edits a writer post that is still a draft, which he can do on `main`
-      today, in Platform scope (23).
+    - An edit by Kane between the publish's check and its batch (N6): on `main` at `0483b550`, since 9b, the batch
+      goes ahead only while the post, its translations, its tags and its report read as they did at the check
+      (`apps/portfolio/worker/routes/blog-writer.ts:44-52`, `:63-71`), and answers 409 `CHANGED` otherwise (`:430`).
+      [The review of #44](https://github.com/KaneNguyen03/kanenguyen-site/pull/44#pullrequestreview-6519615806) timed
+      nineteen kinds of edit into that gap in its local run, and each was refused with nothing live (item 3). Columns
+      only the admin writes, footnotes, categories, series and `meta`, are outside it; none of Kane's pages shows them
+      (the same review, the author's choice 4). Kane can edit a writer post that is still a draft, in Platform scope
+      (23).
   - The scheduled start: the scheduler starts the writing agent on the build server (K2) from an installed copy of a
     merged commit, never a worktree, as its own OS user, with the site key readable only by the checking script's user
     ([the writer study](writer-study.md)'s two-user split). Creating those users is a root action on the build server: Kane's, asked
@@ -2402,6 +2435,7 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
 
 - **Delivers:** `site/docs/runbook.md`, and its line in the [index](README.md): the resources (D1, KV, the
   rate-limiter ids, the Worker), the secrets and build variables, first setup through 4's SQL, the five posts' import, the agent's author record (`apps/portfolio/db/agent-author.sql` from 9a, K29),
+  the writer's report table (`apps/portfolio/db/migrations/0001-writer-check-reports.sql` from 9b, after `init.sql`),
   the deploy command, the custom domain in `apps/portfolio/wrangler.jsonc`, moving `kanenguyen.com`'s name servers to
   Cloudflare (only Kane can, at the registrar), switching the writer's schedule on, retiring the old hosting once the
   new site has served as long as O7 says, and rollback for each step (the previous Worker version; the old name servers
@@ -2454,11 +2488,24 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
   - It changes the agent's name with one `UPDATE` of the record's name: `users.name` of the record whose `id` is
     `ai-writer` (`apps/portfolio/db/agent-author.sql:1-2`).
   - It takes a writer post down by deleting or archiving it, never by setting it back to a draft. The day counts
-    writer posts live now (`apps/portfolio/worker/routes/blog-writer.ts:33`), so a post set back to a draft no longer
-    counts: another writer post can go live that day, and the key can publish this one again, that day or a later one
-    (`:31`)
+    writer posts live now (`apps/portfolio/worker/routes/blog-writer.ts:70` on `main` at `0483b550`), so a post set
+    back to a draft no longer counts: another writer post can go live that day, and the key can publish this one
+    again, that day or a later one (`:68`)
     ([the first review of #39](https://github.com/KaneNguyen03/kanenguyen-site/pull/39#pullrequestreview-6511098749),
     N9).
+  - It applies 9b's `apps/portfolio/db/migrations/0001-writer-check-reports.sql` after `init.sql`. Without it the
+    key's report routes and its publish answer a bare 500 `BLOG_WRITER_FAILED` and publish nothing, while creating,
+    translating and tagging a draft still work: only the two report routes and the publish read or write the table
+    (`apps/portfolio/worker/routes/blog-writer.ts:51`, `:59`, `:93-100`), and an error there answers 500
+    (`:174-180`). [The review of #44](https://github.com/KaneNguyen03/kanenguyen-site/pull/44#pullrequestreview-6519615806)
+    found this on a local database set up without it (N2).
+  - Watch the database's size, and delete stale writer drafts (the review of #44, N4). By that review's count, C29's
+    ten drafts a day, each keeping a post of up to the framework's 512 KB (with a chunked body), a translation and a
+    report of up to 256 KiB, with nothing removing old drafts, come to about 8 MB a day with `Content-Length` bodies
+    and about 13 MB chunked: the Free plan's 500 MB a database in roughly six weeks, where it was 145 MB an hour
+    before C29's cap. A deleted draft leaves its kept report: nothing in the site's code deletes from that table,
+    whose only writer is the report route (`apps/portfolio/worker/routes/blog-writer.ts:93-96`), and the table holds
+    no link to its post (`apps/portfolio/db/migrations/0001-writer-check-reports.sql`).
   - The admin's scope (23): the organization menu, in the header above the admin, offers "Platform" to Kane, a
     platform admin. Platform is the scope of the site's posts, his five and the writer's, which have no organization;
     in his workspace's scope the admin lists none of them. Under 23 (C31) the admin opens in Platform scope unless the
@@ -2507,6 +2554,25 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
     build: the files service stores an upload in an R2 bucket (`apps/portfolio/ottabase/files.ts:52`), answers 503
     when the bucket is missing (`packages/ottaupload/src/server/files.ts:436-440`), and `apps/portfolio/wrangler.jsonc`
     binds none (C6). So on the deployed site the check is expected to answer 503 too; it records what it answers.
+  - The largest writer post the routes take, published on the real D1: a post and its Vietnamese translation, each
+    sent at the routes' 256 KiB limit (`apps/portfolio/worker/routes/blog-writer.ts:36`), with apostrophes in both.
+    Both go live. The review of #44 measured this publish's fingerprint at 1,566,486 bytes on a local D1 only (9b;
+    N6), so it also checks a bound value of that size on the real D1. The post is then taken down as above.
+  - The writer's first two scheduled publishes, on two UTC days in a row: both go live. No run of the review of #44
+    crossed a real UTC midnight; it set the day's boundary with stored times.
+  - The first writer post's items in `/rss.xml` and `/vi/rss.xml`, read in a feed reader: what it shows as the
+    item's author, which the feed writes as the agent's address and its name (`apps/portfolio/worker/lib/kane-feeds.ts:105`,
+    `:143`; C30). The review of #44 did not check it.
+  - That post in the admin, in Platform scope: it opens with its translation and its tags. The review of #44 did not
+    check it.
+  - Two points that review could not run are not live checks. The batch as one transaction on the real D1: showing
+    it needs a statement made to fail inside the batch, as the review's trigger did, which the production database
+    does not get; 9b's test runs the publish batch in a transaction with such a trigger
+    (`apps/portfolio/worker/routes/__tests__/blog-writer.test.ts:517-538`), as Cloudflare's reference says D1 runs a
+    batch whose writes "commit or roll back together"
+    ([D1 Database, `batch()`](https://developers.cloudflare.com/d1/worker-api/d1-database/#batch), read on 27 December
+    2026). And D1's own error text: of the key's routes, only the translation route's answer to two calls at once
+    rests on it (`packages/ottablog/src/ottaorm-models/PostTranslation.ts:678-700`), and 10c does not send two at once.
 - **Size:** a document, plus a few lines of configuration.
 
 ## Checking the "May touch" globs
