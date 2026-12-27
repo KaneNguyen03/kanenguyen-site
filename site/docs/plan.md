@@ -2394,8 +2394,10 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
       itself state the grant of unmodified, attributed excerpts that the study quotes; and all nine repository-licence
       sources, the GitHub release feeds, because `github.com/robots.txt` disallows `/*.atom$` for every agent of its
       `User-agent: *` group, so their feeds cannot be read.
-    - What to do about those nine is with Kane: on 27 December 2026 he asked for a legitimate way to read GitHub's
-      releases to be found and reported to him, and the report is with him (coordinator).
+    - What to do about those nine is answered: on 27 December 2026 Kane asked for a legitimate way to read GitHub's
+      releases to be found and reported to him (K35), and on 28 December he chose to use them through GitHub's API,
+      with a link and a short quotation only (K36). Entry 24 reads seven of the nine that way, and leaves TypeScript
+      and workerd off.
     - The three dry runs, the author's, ran in a container on the code of `42b43c17` against a local Worker, not a
       deployed site, with the feeds read on 27 December 2026 and each run given its window's date;
       [the first review of #46](https://github.com/KaneNguyen03/kanenguyen-site/pull/46#pullrequestreview-6521397434)
