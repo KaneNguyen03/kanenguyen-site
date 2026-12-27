@@ -198,6 +198,7 @@ const BROKEN = [
     ['C06b', 'a navigational sentence with hard tokens', () => {}, /C06b navigational: b\d+\.s\d+ has hard tokens/, edit('en', (cl) => (cl.find(alphaOnly).kind = 'navigational'))],
     ['C06b', 'too few sourced and example sentences', () => {}, /C06b coverage: sourced and example sentences are \d+\.\d% \(min 50%\)/, edit('en', (cl) => cl.filter(alphaOnly).slice(2).forEach((c) => Object.assign(c, { kind: 'analysis', verdict: 'n/a', evidence: [] })))],
     ['C06b', 'an example sentence whose quotation is not in the example', () => {}, /C06b evidence not found: b\d+\.s\d+ quote not in example:c1/, edit('en', (cl) => (cl.find((c) => c.kind === 'example').evidence[0].quote = 'deleteCache'))],
+    ['C06b', 'an example sentence that quotes no example', () => {}, /C06b evidence not found: b\d+\.s\d+ quotes no example/, edit('en', (cl) => (cl.find((c) => c.kind === 'example').evidence = []))],
     ['C06b', 'a reply from another model', () => {}, /C06b checker: the reply names claude-other, not claude-haiku-5-5/, reply((m) => ({ ...m, model: 'claude-other' }))],
     ['C06b', 'the writer\'s own model as the checker', set('writer_model', 'claude-haiku-5-5'), /C06b checker: claude-haiku-5-5 also wrote the post/],
     ['C06b', 'a reply outside the schema, twice', () => {}, /C06b checker unavailable: the reply is outside the schema/, reply((m) => ({ ...m, content: [{ type: 'text', text: JSON.stringify({ claims: [], passed: true }) }] }))],
