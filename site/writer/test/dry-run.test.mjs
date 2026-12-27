@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
+import { goodCandidate } from './fixtures.mjs';
 
 const DATE = '2026-12-20';
 const POST = 'https://react.dev/blog/2026/12/19/a-made-up-post';
@@ -62,4 +63,16 @@ test('the draft stage sends nothing for a candidate that failed C00', () => {
     assert.equal(r.status, 1);
     assert.match(r.out, /nothing is sent: C00 did not pass/);
     assert.deepEqual(r.requests, []);
+});
+
+test('the check stage gives C01 the robots.txt records the stages saved: one link allowed, one disallowed', () => {
+    const work = workFolder();
+    const allowed = 'https://react.dev/blog/2026/12/19/a-made-up-post';
+    const disallowed = 'https://web.dev/blog/a-made-up-post';
+    const candidate = JSON.stringify(goodCandidate()).replaceAll('https://alpha.example/notes/widgets-two', allowed).replaceAll('https://beta.example/r/2.0', disallowed);
+    writeFileSync(join(work, DATE, 'candidate.json'), candidate);
+    writeFileSync(join(work, DATE, 'robots.json'), JSON.stringify({ 'react.dev': { status: 200, text: 'User-agent: *\nAllow: /\n' }, 'web.dev': { status: 200, text: 'User-agent: *\nDisallow: /blog/\n' } }));
+    stage(work, ['check']);
+    const c01 = JSON.parse(readFileSync(join(work, DATE, 'report.json'), 'utf8')).checks.find((c) => c.id === 'C01');
+    assert.deepEqual([...new Set(c01.failures)], [`C01 robots: ${disallowed} is disallowed`]);
 });
