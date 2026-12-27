@@ -49,12 +49,13 @@ evidence behind each is in [what the trial settled](trial-findings.md) (F and R 
 | 23   | 10c | `feat(writer): the AI line, publishing, and the scheduled start`                          | 10b, 23    | 13, 19, 20, 21 |
 | 24   | 11  | `docs(ops): deploy and cutover runbook`                                                   | 10c, 5     | 13, 19, 20, 21 |
 
-Entries that wait for Kane ([Open for Kane](decisions.md#open-for-kane)): 10b cannot start before O8, nor merge before
-O4's thresholds; 10c cannot merge before O9 and O20; 11 cannot merge before O5, O7, O15 and O21; 19 cannot merge
-before O19, which shows Kane its wide drawings once they exist. O1, O2, O3, O13, O14, O16, O17 and O18 are answered
-(K22 to K26, and K28 to K32), and so is O4's first half, the sources (K33), so 8d, 9a and 10a wait for none, and 8c for
-none at `a17be069`; a later commit to 8c that changes how a diagram looks waits for his look again (8c). 13 cannot
-merge before O11, which asks Kane about its pictures once they exist, as K18 says he sees them before the merge.
+Entries that wait for Kane ([Open for Kane](decisions.md#open-for-kane)): 10b cannot merge before O4's thresholds;
+10c cannot merge before O9 and O20; 11 cannot merge before O5, O7, O15 and O21; 19 cannot merge before O19, which
+shows Kane its wide drawings once they exist. O1, O2, O3, O13, O14, O16, O17 and O18 are answered (K22 to K26, and K28
+to K32), and so are O4's first half, the sources (K33), and O8, the second model and its budget (K34), so 8d, 9a and
+10a wait for none, and 8c for none at `a17be069`; a later commit to 8c that changes how a diagram looks waits for his
+look again (8c). 13 cannot merge before O11, which asks Kane about its pictures once they exist, as K18 says he sees
+them before the merge.
 
 Only the three in step 5, then 12 and 6b, then 16 and 17, then 18 and 8d, then 13 with each of 8d to 11, 19 with 13
 and with each of 9b to 11, 22a with 18, 22b and 13, 22b with 8d and 13, 23 with each of 9c, 19, 9b, 10a and 10b, 20
@@ -2390,7 +2391,8 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
   10a's refusal of a title, an excerpt, a tag or an author's name, over its limit or holding a character 10a
   refuses (a C0 control or U+007F, U+2028 or U+2029, a direction control), runs on the Vietnamese post too.
 - **Depends on:** 10a.
-- **Waits for Kane:** cannot start before O8 (the second model and its budget), nor merge before O4's thresholds.
+- **Waits for Kane:** cannot merge before O4's thresholds. O8 is answered: the second model is Claude Haiku 5.5, capped
+  at USD 5 a month (K34).
 - **May touch:** `site/writer/**`, `site/docs/writer.md`.
 - **Must not change:** `apps/**`, `packages/**`.
 - **Verification:** unit tests per check, as in 10a, run by the CI step 10a adds; dry runs with the new checks, their measured values against the

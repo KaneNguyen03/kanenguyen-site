@@ -492,6 +492,31 @@ What the coordinator adds (coordinator):
   stays out of it. O4 stays open for its second half, the check thresholds, which wait for the values 10b's dry runs
   measure.
 
+His answer of 27 December 2026 to O8, the question entry 10b waited on before it could start. The question is the
+coordinator's wording, as it was put to him; the choice is Kane's.
+
+| #   | Date        | Question (the coordinator's)                                                          | Kane's choice                            | English gloss                              |
+| --- | ----------- | ------------------------------------------------------------------------------------- | ---------------------------------------- | ------------------------------------------ |
+| K34 | 27 Dec 2026 | "Mô hình thứ hai để kiểm bài của writer là gì, với trần chi phí bao nhiêu mỗi tháng?" | "Claude Haiku 5.5, trần 5 USD mỗi tháng" | Claude Haiku 5.5, capped at USD 5 a month. |
+
+The question in English: what is the second model that checks the writer's posts, and with what cap on its cost each
+month? It was asked on the project's tracking item at 19:29 on 27 December 2026, UTC+7, and he answered there at
+22:52. The text above it, given here in English as the coordinator's account of it, not as a quotation
+(coordinator): the second model reads each sentence of a post and points to the part of a source the sentence rests
+on, and code then checks each quotation it gives; the blog-job study prices the whole daily job at about USD 0.26 a
+month on that model; and this needs an API key of Kane's with a spending cap, which he places himself and never sends
+through a chat. The options, each a label with no detail of its own, quoted as the item showed them, with an English
+gloss after each; the recommendation was the coordinator's, the one O8's row gave:
+
+| #   | Options shown | Recommended |
+| --- | ------------- | ----------- |
+| K34 | (a) "Claude Haiku 5.5, trần 5 USD mỗi tháng": Claude Haiku 5.5, capped at USD 5 a month; (b) "Mô hình của hãng khác, tôi sẽ nói tên": a model of another vendor, which he would name; (c) "Không dùng mô hình thứ hai": no second model | (a) |
+
+What the coordinator adds (coordinator):
+
+- The key is Kane's: he creates it himself, with the cap set at the provider. No agent creates one. Where it lives for
+  10b's dry runs is settled with him when 10b is briefed.
+
 ### The Free-plan test's records, 17 Dec 2026
 
 Entry 5 ran on 17 December 2026, from 02:34 to 05:13 UTC, with the checkout's Wrangler 4.145.0 and on the
@@ -627,7 +652,6 @@ recommendation.
 | O4 | The check thresholds the writer's dry runs settle; the sources are answered (K33)                | The values 10b's dry runs measure.                                                                                                                                              | The thresholds 10b measures.                                                                                                                                                                                                 | After 10b's dry runs        | 10b cannot merge (thresholds)                                         |
 | O5 | Who runs the production deploy and the cutover?                                                  | (a) Kane, following 11's runbook; (b) the coordinator, with a token Kane creates for it and his go-ahead for each run.                                                         | (a): his standing rule 3 says agents never deploy, and K9 covers the Free-plan test only.                                                                                                                                   | When 11 is briefed          | 11 cannot merge                                                       |
 | O7 | When is the old hosting retired?                                                                 | (a) a set number of days after the new site has served without a rollback; (b) at once after the cutover; (c) kept as a fallback.                                             | (a), 14 days.                                                                                                                                                                                                                | When 11 is briefed          | 11 cannot merge                                                       |
-| O8 | Which second model checks the writer's posts (10b), and its monthly budget?                     | (a) a cheaper model of the same vendor, with a monthly cap; (b) a model of another vendor, more independent but with another key and account; (c) none: no second-model check, so the other checks decide alone. | Claude Haiku 5.5, capped at USD 5 a month: the blog-job study prices the whole daily job at about USD 0.26 a month on that model (`studies/blog-job-research.json`, summary).                                                | When 10b is briefed         | 10b cannot start                                                      |
 | O9 | Where does the writer's message about each run go?                                               | (a) the scheduler's own notice of the run; (b) email; (c) a chat Kane already uses.                                                                                            | (a): no new account or key.                                                                                                                                                                                                  | When 10c is briefed         | 10c cannot merge                                                      |
 | O11 | The seven pictures as entry 13 covers them, at the head of its pull request, each shown beside its source: yes as they are, with what 13 leaves uncovered on purpose? That is: an event's public branding, date, venue and organisers; a product's trademark line; a project team's credit line; his employer's name and logo; the series' title, synopsis and posters around the covered face; his own signed-in name and his bookmarks bars. And `tropical-phim.webp`, where the option he picked (K18) named no face: an actor's face under a mosaic? | (a) yes, all seven as covered, the face under the mosaic; (b) a box added, moved or dropped, named by picture; (c) for `tropical-phim.webp`, a new screenshot of his app that he supplies instead; (d) for `tropical-phim.webp`, nothing covered there. | (a): every detail the review found is covered, the app's interface stays readable, and the face is covered whole. The mosaic hides the face, not who is pictured: the series' title beside it names whose key art it is, and the hair, neck and shoulders stay. Drafted for the coordinator to confirm. | When 13's pictures are pushed: the coordinator shows him each before and after | 13 cannot merge |
 | O15 | Does the site take upstream's `e3ffde69`, which sends the home page through the Worker so that forms reached from it get the bot-check tag? | (a) no: the first update did not take it ([#22](https://github.com/KaneNguyen03/kanenguyen-site/pull/22), `Tradeoffs`); the home page has no form, and sign-up is closed (K10); (b) yes, done in 11: it costs one Worker request for every visit of the home page. It also brings upstream's test `apps/portfolio/worker/__tests__/home-turnstile.test.ts`, which is outside 11's "May touch", so a plan change adds it there first ([rules](rules.md#scope)). | (a): leave it out. | When 11 is briefed | 11 cannot merge |
