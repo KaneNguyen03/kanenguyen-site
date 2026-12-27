@@ -28,8 +28,12 @@ for (const sub of ['feeds', 'sources']) mkdirSync(join(dir, sub), { recursive: t
 const load = (file, fallback) => (existsSync(join(dir, file)) ? JSON.parse(readFileSync(join(dir, file), 'utf8')) : fallback);
 const save = (file, value) => writeFileSync(join(dir, file), `${JSON.stringify(value, null, 2)}\n`);
 const safe = (s) => String(s).replace(/[^\x20-\x7e]/g, (c) => `\\u{${c.codePointAt(0).toString(16)}}`);
-const robots = load('robots.json', {});
-const run = newRun(entries, config, robots);
+const run = newRun(entries, config);
+for (const host of load('refused.json', [])) run.refusedHosts.add(host);
+const keep = () => {
+    save('robots.json', { ...load('robots.json', {}), ...run.robots });
+    save('refused.json', [...run.refusedHosts]);
+};
 const seenFile = join(opt.work, 'seen.jsonl');
 const seen = existsSync(seenFile) ? readFileSync(seenFile, 'utf8').split('\n').filter(Boolean).map((line) => JSON.parse(line)).filter((s) => s.date !== runId) : [];
 
@@ -49,7 +53,7 @@ async function discoverStage() {
     const end = Math.min(Date.now(), dayStart + 86_400_000);
     const found = discover(feeds, { entries, end, hours: config.window_hours, seen: new Set(seen.map((s) => s.url)), lastArea: seen.at(-1)?.area, top: config.top_candidates });
     save('candidates.json', { run_id: runId, feeds: feedsRead, ...found });
-    save('robots.json', robots);
+    keep();
     for (const f of feedsRead) console.log(`feed ${f.entry}: ${f.refused ? `refused: ${safe(f.refused)}` : `${f.status}, ${f.bytes} bytes`}`);
     console.log(`window ${found.window.start} to ${found.window.end}: ${found.items.length} new items, ${found.skipped.length} skipped`);
     for (const s of found.skipped) console.log(`  skipped ${safe(s.url)}: ${safe(s.why)}`);
@@ -79,13 +83,13 @@ async function fetchStage() {
         }
     }
     save('manifest.json', manifest);
-    save('robots.json', robots);
-    for (const [host, r] of Object.entries(robots)) console.log(`robots ${host}: ${r.status}${r.error ? ` ${safe(r.error)}` : ''}`);
+    keep();
+    for (const [host, r] of Object.entries(run.robots)) console.log(`robots ${host}: ${r.status}${r.error ? ` ${safe(r.error)}` : ''}`);
 }
 
 function checkStage() {
     const manifest = load('manifest.json', { run_id: runId, documents: [], refused: [] });
-    const result = runChecks(readFileSync(join(dir, 'candidate.json')), { config, entries, run_id: runId, dir, manifest, robots });
+    const result = runChecks(readFileSync(join(dir, 'candidate.json')), { config, entries, run_id: runId, dir, manifest, robots: load('robots.json', {}) });
     const hash = (...files) => createHash('sha256').update(Buffer.concat(files.map(read))).digest('hex');
     const report = {
         run_id: runId,

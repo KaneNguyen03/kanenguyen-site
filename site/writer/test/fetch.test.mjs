@@ -13,7 +13,7 @@ const ip = (...octets) => octets.join('.');
 const v6 = (...groups) => groups.join(':');
 const page = { status: 200, headers: { 'content-type': 'text/html' }, body: 'hello' };
 
-function network(t, { answers = {}, serve = () => page }) {
+function network(t, { answers = {}, robots = {}, serve = () => page }) {
     const lookups = [];
     const requests = [];
     t.mock.method(dns.promises, 'lookup', async (host) => {
@@ -32,7 +32,7 @@ function network(t, { answers = {}, serve = () => page }) {
         req.end = () =>
             queueMicrotask(() => {
                 const url = `https://${options.headers.Host}${options.path}`;
-                const answer = url.endsWith('/robots.txt') ? { status: 404, body: '' } : serve(url, options);
+                const answer = url.endsWith('/robots.txt') ? (robots[options.servername] ?? { status: 404, body: '' }) : serve(url, options);
                 if (answer === 'never') return;
                 if (answer.socket) {
                     const socket = Object.assign(new EventEmitter(), { remoteAddress: answer.socket });
@@ -40,7 +40,7 @@ function network(t, { answers = {}, serve = () => page }) {
                     socket.emit('connect');
                     if (req.destroyed) return;
                 }
-                const res = Readable.from([answer.body ?? ''].flat().map((b) => Buffer.from(b)));
+                const res = answer.stream ?? Readable.from([answer.body ?? ''].flat().map((b) => Buffer.from(b)));
                 Object.assign(res, { statusCode: answer.status, headers: answer.headers ?? {} });
                 req.emit('response', res);
             });
@@ -71,6 +71,8 @@ test('matchEntry: C01\'s rule for one link', () => {
         'https://ALPHA.example/notes/a': 'is not in canonical form (https://alpha.example/notes/a)',
         'https://alpha.example/notes/../notes/a': 'is not in canonical form (https://alpha.example/notes/a)',
         'https://u:p@alpha.example/notes/a': 'has a user part',
+        'https://:p@alpha.example/notes/a': 'has a user part',
+        'https://evilalpha.example/notes/a': 'matches no enabled entry',
         'https://alpha.example/notes/a#x': 'has a fragment',
         'https://alpha.example/notes/a#': 'has a fragment',
         'https://alpha.example/notes/a?b=1': 'has a query its entry does not allow',
@@ -100,6 +102,7 @@ test('robots.txt: the agent\'s own group, else *, longest match, allow on a tie,
     assert.equal(robotsAllows('User-agent: *\nAllow: /a\nDisallow: /a\n', ua, '/a'), true);
     assert.equal(robotsVerdict({ status: 404, text: '' }, ua, '/x'), true);
     assert.equal(robotsVerdict({ status: 503, text: '' }, ua, '/x'), false);
+    assert.equal(robotsVerdict({ status: 301, text: '' }, ua, '/x'), false);
     assert.equal(robotsVerdict({ status: 0, text: '' }, ua, '/x'), false);
 });
 
@@ -151,12 +154,12 @@ for (const [name, answer] of [
 
 test('a name that answers public and then private: each hop is looked up once and connected to by that address', async (t) => {
     const net = network(t, {
-        answers: { 'alpha.example': (n) => (n === 1 ? PUBLIC : '127.0.0.1') },
+        answers: { 'alpha.example': (n) => (n <= 2 ? PUBLIC : '127.0.0.1') },
         serve: (url) => (url.endsWith('/notes/widgets-two') ? { status: 302, headers: { location: '/notes/next' } } : page),
     });
-    await assert.rejects(get(URL_OK, newRun(entries, small, { 'alpha.example': { status: 404, text: '' } })), /alpha\.example resolves to 127\.0\.0\.1, not a public address/);
+    await assert.rejects(get(URL_OK), /alpha\.example resolves to 127\.0\.0\.1, not a public address/);
     assert.deepEqual(net.documents().map((r) => [r.host, r.path]), [[PUBLIC, '/notes/widgets-two']]);
-    assert.deepEqual(net.lookups, ['alpha.example', 'alpha.example']);
+    assert.deepEqual(net.lookups, ['alpha.example', 'alpha.example', 'alpha.example']);
 });
 
 for (const [name, location, message] of [
@@ -171,9 +174,23 @@ for (const [name, location, message] of [
     });
 }
 
-test('redirects stop after the configured number', async (t) => {
-    network(t, { serve: (url, o) => ({ status: 302, headers: { location: o.path.endsWith('-two') ? '/notes/a' : `${o.path}a` } }) });
-    await assert.rejects(get(URL_OK), /redirects more than 5 times/);
+for (const [hops, settles] of [[5, true], [6, false]]) {
+    test(`a chain of ${hops} redirects is ${settles ? 'followed' : 'refused'}: at most 5`, async (t) => {
+        network(t, { serve: (url) => { const n = Number(/hop-(\d+)$/.exec(url)?.[1] ?? 0); return n < hops ? { status: 302, headers: { location: `/notes/hop-${n + 1}` } } : page; } });
+        if (settles) assert.equal((await get(URL_OK)).redirects.length, 5);
+        else await assert.rejects(get(URL_OK), /redirects more than 5 times/);
+    });
+}
+
+test('a redirect\'s body is not read: its answer is closed at once, and the call settles', async (t) => {
+    let sent = 0;
+    const endless = new Readable({ read() { setImmediate(() => { sent += 100; if (!this.destroyed) this.push(Buffer.alloc(100)); }); } });
+    t.after(() => endless.destroy());
+    network(t, { serve: (url) => (url === URL_OK ? { status: 302, headers: { location: '/notes/next' }, stream: endless } : page) });
+    assert.equal((await get(URL_OK)).final_url, 'https://alpha.example/notes/next');
+    await new Promise((resolve) => setImmediate(resolve));
+    assert.equal(endless.destroyed, true);
+    assert.ok(sent <= small.max_bytes, `${sent} bytes of the redirect's body read`);
 });
 
 test('a body past the size cap is refused, announced or not', async (t) => {
@@ -182,7 +199,7 @@ test('a body past the size cap is refused, announced or not', async (t) => {
     await assert.rejects(get('https://alpha.example/notes/b'), /passed the 1000-byte cap/);
 });
 
-test('a wait past the time cap is refused, on fake timers', async (t) => {
+test('a wait past the time cap is refused, on fake timers, and the request is closed', async (t) => {
     t.mock.timers.enable({ apis: ['setTimeout'] });
     const net = network(t, { serve: () => 'never' });
     const pending = get(URL_OK);
@@ -194,27 +211,42 @@ test('a wait past the time cap is refused, on fake timers', async (t) => {
     assert.equal(settled, false);
     t.mock.timers.tick(1);
     await assert.rejects(pending, /no full answer within 20000 ms/);
+    assert.equal(net.documents()[0].signal.aborted, true);
 });
 
 test('a path the host\'s robots.txt disallows is refused, with no request for it', async (t) => {
-    const run = newRun(entries, small, { 'alpha.example': { status: 200, text: 'User-agent: *\nDisallow: /notes/' } });
-    const net = network(t, {});
-    await assert.rejects(get(URL_OK, run), /is disallowed by robots\.txt/);
-    assert.deepEqual(net.requests, []);
+    const net = network(t, { robots: { 'alpha.example': { status: 200, body: 'User-agent: *\nDisallow: /notes/' } } });
+    await assert.rejects(get(URL_OK), /is disallowed by robots\.txt/);
+    assert.deepEqual(net.documents(), []);
+});
+
+test('a feed is read only where its host\'s robots.txt allows it', async (t) => {
+    const net = network(t, { robots: { 'alpha.example': { status: 200, body: 'User-agent: *\nDisallow: /feed.xml\n' } } });
+    await assert.rejects(fetchUrl('https://alpha.example/feed.xml', 'feed', newRun(entries, small)), /is disallowed by robots\.txt/);
+    assert.deepEqual(net.documents(), []);
 });
 
 test('a robots.txt that fails disallows the host, and a host that refused is not asked again in the run', async (t) => {
-    const run = newRun(entries, small, { 'alpha.example': { status: 503, text: '' } });
-    const net = network(t, { serve: () => ({ status: 429, body: 'slow down' }) });
-    await assert.rejects(get(URL_OK, run), /disallowed by robots\.txt/);
+    const net = network(t, { robots: { 'alpha.example': { status: 503 } }, serve: () => ({ status: 429, body: 'slow down' }) });
+    const run = newRun(entries, small);
+    await assert.rejects(get(URL_OK, run), /alpha\.example/);
     assert.equal((await get('https://beta.example/r/2.0', run)).status, 429);
     await assert.rejects(get('https://beta.example/r/3.0', run), /beta\.example refused an earlier request in this run/);
     assert.equal(net.documents().length, 1);
 });
 
+for (const status of [403, 429]) {
+    test(`a host whose robots.txt answered ${status} is not asked for the document`, async (t) => {
+        const net = network(t, { robots: { 'alpha.example': { status } } });
+        await assert.rejects(get(URL_OK), /alpha\.example refused an earlier request in this run/);
+        assert.deepEqual(net.documents(), []);
+    });
+}
+
 test('a compressed answer that was not asked for, or a socket at another address, is refused', async (t) => {
-    network(t, { serve: (url) => (url.endsWith('-two') ? { status: 200, headers: { 'content-encoding': 'gzip' }, body: 'x' } : { ...page, socket: '127.0.0.1' }) });
-    await assert.rejects(get(URL_OK), /content encoding gzip/);
+    const encoding = { '/notes/widgets-two': 'gzip', '/notes/br': 'br', '/notes/deflate': 'deflate' };
+    network(t, { serve: (url, o) => (encoding[o.path] ? { status: 200, headers: { 'content-encoding': encoding[o.path] }, body: 'x' } : { ...page, socket: '127.0.0.1' }) });
+    for (const [path, name] of Object.entries(encoding)) await assert.rejects(get(`https://alpha.example${path}`), new RegExp(`content encoding ${name} was not asked for`));
     await assert.rejects(get('https://alpha.example/notes/b'), /connected to 127\.0\.0\.1, not 93\.184\.216\.34/);
 });
 

@@ -154,7 +154,7 @@ function talk(url, address, config, signal) {
         req.on('response', (res) => {
             const headers = res.headers;
             if (res.statusCode >= 300 && res.statusCode < 400) {
-                res.resume();
+                res.destroy();
                 return resolve({ status: res.statusCode, headers, body: Buffer.alloc(0) });
             }
             if (headers['content-encoding'] && headers['content-encoding'] !== 'identity') {
@@ -216,8 +216,8 @@ export async function fetchUrl(href, kind, run) {
         const problem = allowedProblem(current, kind, run.entries);
         if (problem) throw new Refusal(`${current} ${problem}`);
         const url = new URL(current);
-        if (run.refusedHosts.has(url.hostname)) throw new Refusal(`${url.hostname} refused an earlier request in this run`);
         const robots = kind === 'robots' ? null : await robotsFor(url.hostname, run);
+        if (run.refusedHosts.has(url.hostname)) throw new Refusal(`${url.hostname} refused an earlier request in this run`);
         if (robots?.error) throw new Refusal(`${current}: its robots.txt could not be read: ${robots.error}`);
         if (robots && !robotsVerdict(robots, run.config.user_agent, url.pathname + url.search)) throw new Refusal(`${current} is disallowed by robots.txt`);
         const answer = await exchange(url, run.config);
@@ -232,4 +232,4 @@ export async function fetchUrl(href, kind, run) {
     }
 }
 
-export const newRun = (entries, config, robots = {}) => ({ entries, config, robots, refusedHosts: new Set() });
+export const newRun = (entries, config) => ({ entries, config, robots: {}, refusedHosts: new Set() });
