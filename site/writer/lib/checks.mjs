@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { matchEntry, robotsVerdict } from './fetch.mjs';
-import { extract, N, screen, words } from './text.mjs';
+import { extract, N, pageTitle, screen, words } from './text.mjs';
 
 const S = 'string';
 const B = 'boolean';
@@ -40,7 +40,8 @@ const CANDIDATE = obj({
 });
 const INLINE = { paragraph: ['text'], warning: ['message'], quote: ['caption'] };
 const PLAIN = { header: ['text'], quote: ['text'], warning: ['title'] };
-const ONE_LINE_BAD = /[\u0000-\u001f\u007f\u2028\u2029\u202a-\u202e\u2066-\u2069]/u;
+const ONE_LINE_BAD = /[\u0000-\u001f\u007f\u0085\u061c\u200e\u200f\u2028\u2029\u202a-\u202e\u2066-\u2069\u{e0000}-\u{e007f}]/u;
+const ROLES = ['what_changed', 'example', 'tradeoffs'];
 const TAG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 const isObject = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
@@ -214,12 +215,12 @@ function c09(candidate, content, ctx) {
     rule('first paragraph words', first, within(first, t.first_paragraph_words), `a paragraph of ${t.first_paragraph_words.join(' to ')}`);
     const sections = sectionsOf(blocks);
     rule('level-2 headers', sections.size, within(sections.size, t.sections), t.sections.join(' to '));
-    const outline = Object.values(candidate.outline);
+    const outline = ROLES.map((role) => candidate.outline[role]);
     const order = [...sections.keys()];
     rule('outline', outline.join(', '), outline.every((id, i) => sections.has(id) && (i === 0 || order.indexOf(id) > order.indexOf(outline[i - 1]))), 'what_changed, example and tradeoffs naming level-2 headers, in order');
-    for (const [name, id] of Object.entries(candidate.outline)) {
+    for (const [i, id] of outline.entries()) {
         const n = sections.has(id) ? words(prose(sections.get(id))).length : 0;
-        rule(`${name} words`, n, n >= t.section_words, `${t.section_words} or more`);
+        rule(`${ROLES[i]} words`, n, n >= t.section_words, `${t.section_words} or more`);
     }
     const example = sections.get(candidate.outline.example) ?? [];
     rule('example code blocks', example.filter((b) => b.type === 'code').length, example.some((b) => b.type === 'code'), '1 or more');
@@ -269,13 +270,15 @@ function c11(candidate, ctx) {
     const failures = [];
     const sources = [...new Set(citedUrls(candidate).map((u) => u.url))].map((url) => manifestRow(url, ctx)).filter((row) => row?.file);
     for (const row of new Set(sources)) {
-        const hit = screen(`${row.title ?? ''}\n${extract(readFileSync(join(ctx.dir, row.file), 'utf8'), row.content_type)}`);
+        const raw = readFileSync(join(ctx.dir, row.file), 'utf8');
+        const hit = screen(`${pageTitle(raw)}\n${extract(raw, row.content_type)}`);
         if (hit) failures.push(`source ${row.n} contains agent-directed text at offset ${hit.offset} (${hit.found})`);
     }
     const strings = [];
+    const oneLine = [candidate.title, candidate.excerpt];
     const { title, excerpt, tags, ...rest } = candidate;
-    JSON.stringify(rest, (key, v) => (key === 'authors' ? undefined : (typeof v === 'string' && strings.push(v), v)));
-    const hit = screen(strings.join('\n'));
+    JSON.stringify(rest, (key, v) => (key === 'authors' ? (oneLine.push(v), undefined) : (typeof v === 'string' && strings.push(v), v)));
+    const hit = screen([...strings, ...oneLine.map(N)].join('\n'));
     if (hit) failures.push(`the candidate contains agent-directed text at offset ${hit.offset} (${hit.found})`);
     return result('C11', 'screen', failures, { sources: new Set(sources).size, matches: failures.length }, { matches: 0 });
 }
@@ -286,7 +289,7 @@ function c12(candidate, ctx) {
     const check = (at, value, limit, tag) => {
         const bad = ONE_LINE_BAD.exec(value);
         if (chars(value) > limit) failures.push(`${at}: ${chars(value)} characters (allowed ${limit})`);
-        if (bad) failures.push(`${at}: ${hex(bad[0])} at ${bad.index} (allowed no C0 control, U+007F, U+2028, U+2029 or direction control)`);
+        if (bad) failures.push(`${at}: ${hex(bad[0])} at ${bad.index} (allowed no C0 control, U+007F, U+0085, U+2028, U+2029, bidi control or tag character)`);
         else if (tag && !TAG.test(value)) failures.push(`${at}: "${value}" is not a tag's slug (allowed lowercase letters, digits, single hyphens)`);
     };
     check('/title', candidate.title, L.title);

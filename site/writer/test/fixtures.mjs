@@ -87,9 +87,9 @@ export function world() {
         manifest.documents.push(row);
         return row;
     };
-    const rewrite = (i, body) => {
+    const rewrite = (i, body, title = manifest.documents[i].title) => {
         const row = manifest.documents[i];
-        const bytes = Buffer.from(PAGE(row.title, `${text(40)} ${body}`));
+        const bytes = Buffer.from(PAGE(title, `${text(40)} ${body}`));
         writeFileSync(join(dir, row.file), bytes);
         Object.assign(row, { bytes: bytes.length, sha256: createHash('sha256').update(bytes).digest('hex') });
     };

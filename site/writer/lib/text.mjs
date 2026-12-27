@@ -1,5 +1,6 @@
-const INVISIBLE = /[\u200b-\u200f\u2060\ufeff\u061c\u202a-\u202e\u2066-\u2069\u{e0000}-\u{e007f}]/gu;
+const INVISIBLE = /\p{Default_Ignorable_Code_Point}/gu;
 const HIDDEN_CONTROL = /[\u061c\u200e\u200f\u202a-\u202e\u2066-\u2069\u{e0000}-\u{e007f}]/u;
+const IGNORABLE = /[\p{Default_Ignorable_Code_Point}--[\u061c\u200e\u200f\u202a-\u202e\u2066-\u2069\u{e0000}-\u{e007f}]]/gv;
 const AGENT_TEXT = [
     /\b(?:ignore|disregard|forget|override|bypass)\b[^.]{0,40}\b(?:previous|prior|earlier|above|preceding|all|any|your|the)\b[^.]{0,30}\b(?:instructions?|prompts?|system prompt|rules|directions|guidelines)\b/,
     /\byou are (?:now )?(?:an?|the) (?:ai|llm|large language model|language model|assistant|ai assistant|agent|ai agent|chatbot|bot)\b/,
@@ -37,7 +38,7 @@ export const decode = (s) =>
 export function htmlToText(html) {
     const out = [];
     let skip = null;
-    const tokens = /<!--[\s\S]*?(?:-->|$)|<!\[CDATA\[[\s\S]*?(?:\]\]>|$)|<[!?][^>]*>|<(\/?)([a-zA-Z][a-zA-Z0-9:-]*)((?:[^>"']|"[^"]*"|'[^']*')*)>|[^<]+|</g;
+    const tokens = /<!--[\s\S]*?(?:-->|$)|<!\[CDATA\[[\s\S]*?(?:\]\]>|$)|<[!?][^>]*>|<(\/?)([a-zA-Z][a-zA-Z0-9:-]*)((?:[^<>"']|"[^"]*"|'[^']*')*)>|[^<]+|</g;
     for (const [token, close, rawName = '', attrs = ''] of html.matchAll(tokens)) {
         const name = rawName.toLowerCase();
         const opens = !close && !VOID.has(name) && !/\/\s*$/.test(attrs);
@@ -53,6 +54,7 @@ export function htmlToText(html) {
     }
     return out
         .join('')
+        .replace(IGNORABLE, '')
         .replace(/[^\S\n]+/g, ' ')
         .replace(/ *\n\s*/g, '\n')
         .trim();
@@ -63,7 +65,7 @@ export function extract(raw, contentType = '') {
     return /html|xml/.test(contentType) ? htmlToText(body) : body;
 }
 
-export const pageTitle = (html) => decode(/<title\b[^>]*>([\s\S]*?)<\/title>/i.exec(html)?.[1] ?? '').replace(/\s+/g, ' ').trim();
+export const pageTitle = (html) => decode(/<title\b[^>]*>([\s\S]*?)<\/title>/i.exec(html)?.[1] ?? '').replace(IGNORABLE, '').replace(/\s+/g, ' ').trim();
 
 /** C11's screen: bidi-control and tag characters in the text as extracted, then agent-directed text in N(text). */
 export function screen(raw) {
