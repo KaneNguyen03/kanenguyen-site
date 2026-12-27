@@ -2397,7 +2397,7 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
     - What to do about those nine is answered: on 27 December 2026 Kane asked for a legitimate way to read GitHub's
       releases to be found and reported to him (K35), and on 28 December he chose to use them through GitHub's API,
       with a link and a short quotation only (K36). Entry 24 reads seven of the nine that way, and leaves TypeScript
-      and workerd off.
+      and workerd off (coordinator).
     - The three dry runs, the author's, ran in a container on the code of `42b43c17` against a local Worker, not a
       deployed site, with the feeds read on 27 December 2026 and each run given its window's date;
       [the first review of #46](https://github.com/KaneNguyen03/kanenguyen-site/pull/46#pullrequestreview-6521397434)
@@ -2521,7 +2521,7 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
     this entry replaces it with a test that the name is C34's string. The name robots.txt is read for is the part
     before the first `/` (`site/writer/lib/fetch.mjs:91`), `kanenguyen-writer`, which no group of
     `github.com/robots.txt` names, so its `User-agent: *` group applies.
-  - **What keeps the use inside Kane's answer (K36):**
+  - **What keeps the use inside Kane's answer (K36), as the coordinator reads it (coordinator):**
     - one request at a time: each stage waits for each answer before it sends the next request
       (`site/writer/dry-run.mjs:43-45`, `:67-75`), as GitHub asks: "To avoid exceeding secondary rate limits, you
       should make requests serially instead of concurrently."
@@ -2540,13 +2540,16 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
       rate-limit headers. The fetch stage may be given more addresses, up to the run's 15 documents
       (`site/writer/dry-run.mjs:66`, `:69`), and 10c's gate, which fetches again every address a post cites and the
       primary source's feed (10c), adds its own.
-  - **No contributor is named** (K36). Release texts name people: "Thanks @..." lines, and commit authors' names in
-    parentheses (the investigation's samples). GitHub's Acceptable Use Policies, section 8, "Privacy", read with the
-    pages below: "If you collect any personal information from the Service, you agree that you will only use that
-    personal information for the purpose for which that User has authorized it." This entry adds the smallest check the code can hold: a post's prose, outside
-    its code blocks, holds no `@name` handle that the text of a release it cites holds; the builder says how the check
+  - **No contributor is named**, as the text above K36's question said ("names no contributor"). Release texts name
+    people: "Thanks @..." lines, and commit authors' names in parentheses (the investigation's samples). GitHub's
+    Acceptable Use Policies, section 8, "Privacy", read with the pages below: "If you collect any personal information
+    from the Service, you agree that you will only use that personal information for the purpose for which that User
+    has authorized it." This entry adds the smallest check the code can hold (coordinator): a post's prose, outside its
+    code blocks, holds no `@name` handle that the text of a release it cites holds; the builder says how the check
     tells a handle from an npm scope, such as `@cloudflare/`, or a decorator. A name without a handle, such as a commit
-    author's name in parentheses, passes that check, and stays a named limit in `site/docs/writer.md`, "Limits".
+    author's name in parentheses, passes that check. Under this entry a post can still name a contributor that way,
+    which the text above K36's question said the writer would not do. It stays a named limit in `site/docs/writer.md`,
+    "Limits" (coordinator).
   - **Quotation caps.** These sources are of the "repository licence" class (`"licence_class": "repo"` in
     `site/writer/allowlist.json`), whose caps in check C04 are 50 words a quotation and 100 a source
     ([the writer study](writer-study.md), "CHECK C04"). 10b builds C04, and the cap on overlap with each source; this
