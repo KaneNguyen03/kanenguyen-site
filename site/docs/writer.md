@@ -2,24 +2,30 @@
 
 The writer is the code that will put one post a day on the site, written by an agent from public sources and published
 with no person reading it first ([plan](plan.md) entries 10a, 10b and 10c; [the writer study](writer-study.md)). This
-page describes what entry 10a built in [`site/writer/`](../writer/): the sources it may read, the code that finds and
-fetches them, the format of a candidate post, the checks that need no second model, and a dry run that publishes
-nothing. Node's standard library only (C18), on the Node version `.nvmrc` names. No code of 10a calls a model.
+page describes what entries 10a and 10b built in [`site/writer/`](../writer/): the sources it may read, the code that
+finds and fetches them, the format of a candidate post in both languages, the checks that hold it to its sources, a
+second model that labels its sentences, and a dry run that publishes nothing. Node's standard library only (C18), on
+the Node version `.nvmrc` names. Only the check stage calls a model, and only with a key file it is given.
 
 ## Files
 
 | File                     | What it holds                                                                                                   |
 | ------------------------ | --------------------------------------------------------------------------------------------------------------- |
-| `config.json`            | The fetcher's name and caps, the discovery window, the heading before the references, every check's limits.    |
-| `allowlist.json`         | The sources: host, path pattern, query allowed, feed, publisher, area, licence class and name, licence page.   |
+| `config.json`            | The fetcher's name and caps, the discovery window, the heading before the references, every check's thresholds, the second model and its prices. |
+| `allowlist.json`         | The sources: host, path pattern, query allowed, feed, publisher, area, licence class and name, code licence, licence page. |
 | `lib/fetch.mjs`          | The link rule (C01), robots.txt, the public-address rule and the fetcher.                                      |
-| `lib/text.mjs`           | Text from HTML, the study's N(s) and words, the screen (C11), feeds.                                            |
+| `lib/text.mjs`           | Text from HTML, the study's N(s) and words, the screen (C11), feeds, and the linear readings of a candidate's markup. |
 | `lib/discover.mjs`       | Discovery: the items of the window, on the list, past the screen, not used before, ranked.                     |
-| `lib/checks.mjs`         | The candidate format (C00) and the checks C01, C02, C09, C11 and C12, and the heading before the references.   |
-| `lib/site.mjs`           | The dry run's way to a local Worker: four writer routes over plain HTTP to `127.0.0.1`, no other.              |
+| `lib/content.mjs`        | Sentences and hard tokens, T(source), and the checks C04, C05, C06a and C07.                                   |
+| `lib/claims.mjs`         | C06b: the second model's request, its reply's schema, and what code requires of the reply.                     |
+| `lib/model.mjs`          | The second model's client: one HTTPS request to the provider's API host, the key from a file.                  |
+| `lib/checks.mjs`         | The candidate format (C00), the checks C01, C02, C09, C11 and C12, the heading before the references, and every check on both posts. |
+| `lib/site.mjs`           | The dry run's way to a local Worker: five writer routes over plain HTTP to `127.0.0.1`, no other.              |
 | `dry-run.mjs`            | The dry run, in four stages: `discover`, `fetch`, `check`, `draft`.                                             |
-| `test/*.test.mjs`        | Node's own test runner, on made-up feeds, pages and candidates; CI runs `node --test "site/writer/**/*.test.mjs"`. |
+| `test/*.test.mjs`        | Node's own test runner, on made-up feeds, pages, candidates and replies; CI runs `node --test "site/writer/**/*.test.mjs"`. |
 | `test/net-stub.mjs`      | For the stage tests only: loaded with `node --import`, it replaces `dns`, `https` and `http` in that child process. |
+| `test/stand-in.mjs`      | The stand-in for the second model: a reply it computes by code from the request. No shipped code imports it.   |
+| `test/model-stand-in.mjs` | Loaded with `node --import`, it answers the provider's API through the stand-in and refuses every other address. |
 
 ## The sources
 
@@ -80,7 +86,7 @@ A candidate is one JSON file, at most 256 KB of UTF-8, with exactly these keys:
 | Key                  | What it holds                                                                                   |
 | -------------------- | ----------------------------------------------------------------------------------------------- |
 | `run_id`             | The run's UTC date.                                                                             |
-| `language`           | `en` or `vi`.                                                                                   |
+| `language`           | `en`: the post is written in English from the sources.                                          |
 | `title`, `excerpt`   | One line each.                                                                                  |
 | `slug`               | The title as code derives it (`slugify`).                                                       |
 | `tags`               | 1 to 5 tag slugs of 40 characters at most (C09, C12). Whether the site has each is the site's check: the key refuses an unknown slug with 422 `UNKNOWN_TAG` (C32), and the dry run's draft is then left without tags. |
@@ -88,6 +94,7 @@ A candidate is one JSON file, at most 256 KB of UTF-8, with exactly these keys:
 | `writer_model`       | Who wrote it; in 10a's dry runs, the agent that ran them.                                       |
 | `outline`            | `what_changed`, `example` and `tradeoffs`: the ids of three level-2 headers.                    |
 | `blocks`             | `{id, type, data}` in the nine types the site takes: 9a's six and the three 9b takes again.    |
+| `translation`        | The Vietnamese post, written from the English one: `language` (`vi`), `title`, `slug`, `excerpt` and `blocks`, with the English post's block ids, so the outline names its sections too. It shares the English post's run, primary source, tags and outline. Quotations stay in the source's words. |
 
 The block shapes are those of `apps/portfolio/worker/lib/blog-writer.ts`; a references item needs `url`, `title`,
 `authors` (the publisher) and `accessedDate`. Differences from the study's C00: no `seo_description`, since the site's
@@ -101,34 +108,91 @@ composed content, so the heading counts as one block, one level-2 header and its
 ## The checks
 
 The ids are the writer study's (C00 to C11) and this entry's own (C12): they are not the decisions of the same numbers
-in [decisions](decisions.md). Each check writes its id, its status (`pass`, `fail`, or `not run` when C00 failed), what it measured and its limits,
-and its failures in the study's form, `<id> <name>: <what>: <measured> (allowed <limit>)`.
+in [decisions](decisions.md). Each check writes its id, its status (`pass`, `fail`, `error` when it could not run, or
+`not run` when C00 failed), what it measured and its limits, and its failures in the study's form,
+`<id> <name>: <what>: <measured> (allowed <limit>)`. A check that runs on both posts writes the English post's measures
+and, under `vi`, the Vietnamese one's; a failure of the Vietnamese post says `vi:` after the check's name.
 
-| Check | Reads                                         | Refuses                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
-| ----- | --------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| C00   | The candidate's bytes                         | More than 256 KB, bytes that are not UTF-8, text that is not JSON, an unknown key at any depth, a missing key, a value of another type, a block of another type, a header level other than 2 or 3, another `run_id`.                                                                                                                                                                                                                                                         |
-| C01   | Every link: the primary, every `<a href>`, every references item | A link not in canonical form, not https, with a user part, a port or a fragment, with a query its entry does not allow, matching no enabled entry or more than one; a licence class off the list; a path the host's robots.txt, read in this run, disallows.                                                                                                                                                                                         |
-| C02   | The run's manifest and stored copies          | A link not fetched in this run, answered other than 200, redirected (cite the final address), of another content type, under 200 bytes or over 5 MB, or whose stored copy no longer matches its hash; fewer than 2 or more than 8 cited documents.                                                                                                                                                                                                                      |
-| C09   | The composed content                          | 10 to 80 blocks, 600 to 1,400 words of prose, a title of 30 characters or more and other than the primary source's, the slug derived from the title, an excerpt of 80 or more, 1 to 5 tags, unique block ids, a first paragraph of 30 to 90 words, 3 to 8 level-2 headers, the outline's sections read by role, `what_changed`, `example` and `tradeoffs`, in that order, with 80 words each and a code block in the example's, one references block last with the heading before it and 2 to 8 items, each accessed on the UTC date its document was fetched in this run, code at most 40% of the characters in at most 6 blocks of 80 lines, tables of at most 12 rows of 6 cells, lists at most 3 deep, no field over the site's 10,000 characters, inline markup only `<a href>`, `<b>`, `<i>` and `<code>` and none in plain fields, no bare URL, no email address, nothing of the hygiene list. |
-| C11   | Each cited source's stored copy, its page title included; the candidate | A bidi-control or tag character in the text as extracted, read before N removes them; a strong phrase aimed at an agent in N(text). N removes every default-ignorable character, and C09 reads it too. The screen also reads a second normalisation that keeps the four Hangul fillers (U+115F, U+1160, U+3164, U+FFA0), which show as a blank, with the fillers read as spaces; a match in N or in that reading trips. Extraction and page titles keep the fillers too, and the bidi-control and tag characters, for the screen. Phrases are read in every text of the candidate, the title, the excerpt and the authors included, those three through the filler-keeping normalisation; their characters are C12's. |
-| C12   | Title, excerpt, each tag, each author's name  | Past its limit (90, 200, 40, 100 characters) or holding a C0 control, U+007F, U+0085, U+2028 or U+2029, a bidi control (U+061C, U+200E, U+200F, U+202A to U+202E, U+2066 to U+2069) or a tag character (U+E0000 to U+E007F); a tag that is not a slug. |
+| Check | Reads | Posts | Refuses |
+| ----- | ----- | ----- | ------- |
+| C00   | The candidate's bytes | both | More than 256 KB, bytes that are not UTF-8, text that is not JSON, an unknown key at any depth, a missing key, a value of another type, a block of another type, a header level other than 2 or 3, another `run_id`, a `language` other than `en`, a `translation` other than `vi`. |
+| C01   | Every link: the primary, every `<a href>`, every references item | both | A link not in canonical form, not https, with a user part, a port or a fragment, with a query its entry does not allow, matching no enabled entry or more than one; a licence class off the list; a path the host's robots.txt, read in this run, disallows. |
+| C02   | The run's manifest and stored copies; C06b's claim table | both | A link not fetched in this run, answered other than 200, redirected (cite the final address), of another content type, under 200 bytes or over 5 MB, or whose stored copy no longer matches its hash; fewer than 2 or more than 8 cited documents; a references item no sourced sentence quotes; a source a sourced sentence quotes that the references leave out. |
+| C04   | Quote blocks, and every span of 6 or more words in double quotation marks in the prose; T of each cited source | both | A quote block whose caption links other than exactly one source fetched in this run; a quotation not a contiguous run of T(source), after N; more words in one quotation, or from one source, than its licence class allows (open 80 / 150, repo 50 / 100, quote-only 40 / 60, link-only 0 / 0); quotations over 10% of the post's words or 20% of a source's; an open-licence source quoted whose references note does not name its licence. |
+| C05   | The prose without its quotations; T of each cited source; the code blocks | English | More than 10% of the prose's distinct word 5-grams found in one source, or 15% in all together; a run of more than 11 identical consecutive words with a source; more than 50% of a code block's lines of 20 or more characters found in a source, or any such line from a source whose entry's code licence its references note does not name. |
+| C06a  | Every sentence's hard tokens; T of each cited source | both | A hard token found in no cited source. |
+| C06b  | The second model's claim table, below | both | A reply outside its schema, twice; a sentence missing, labelled twice, or an entry for none; an entry `unsupported` or `contradicted`; a quotation not found in its source or example; a sourced sentence without a quotation of 5 or more words, or whose quotations do not hold every hard token it uses; a navigational sentence with a hard token or more than 20 words; sourced and example sentences under 50%; a reply from another model than the configured one, or from the writer's. |
+| C07   | The earlier runs of the work folder: `seen.jsonl` and each run's `candidate.json` | English | A primary source used by an earlier run in 365 days; a topic key (the entry's `topic` pattern on the path, else the address) used in 180; a cited set inside an earlier one's in 90; a title of word-set Jaccard 0.6 or more with one of 180 days; more than 10% of the prose's 5-grams shared with one of 180 days; the previous post's area, or an area in more than 3 of the last 7; an earlier candidate that cannot be read. |
+| C09   | The composed content; C06b's claim table | both | 10 to 80 blocks, 600 to 1,400 words of prose, a title of 30 characters or more and other than the primary source's, the slug derived from the title, an excerpt of 80 or more, 1 to 5 tags, unique block ids, a first paragraph of 30 to 90 words, 3 to 8 level-2 headers, the outline's sections read by role, `what_changed`, `example` and `tradeoffs`, in that order, with 80 words each and a code block in the example's, 2 or more sentences of kind example in the example section and 3 of kind analysis or example in the tradeoffs section, one references block last with the heading before it and 2 to 8 items, each accessed on the UTC date its document was fetched in this run, no header directly before the heading and none in either language's words elsewhere, punctuation aside, code at most 40% of the characters, compared unrounded, in at most 6 blocks of 80 lines, tables of at most 12 rows of 6 cells with no empty row, lists at most 3 deep and of at most 100 items, no blank text in a field the site requires, no field over the site's 10,000 UTF-16 units or its own cap (a header 300, a warning's title 300, a reference's title, authors and note 500, its id 64, its address 2,048, its year 16, its access date 32, code 20,000), inline markup only `<a href>`, `<b>`, `<i>` and `<code>` and none in plain fields, no bare URL, no email address, nothing of the hygiene list. |
+| C11   | Each cited source's stored copy, its page title included; the candidate, both posts | both | A bidi-control or tag character in the text as extracted, read before N removes them; a strong phrase aimed at an agent in any of three readings: N(text); a normalisation that keeps the four Hangul fillers (U+115F, U+1160, U+3164, U+FFA0) and reads them as spaces; and one where every default-ignorable character is a mark that the phrases take as nothing inside a word and as a space between words. Extraction and page titles keep those characters, the fillers, and the bidi-control and tag characters for the screen only; the text the writing agent reads has them removed, as before. Phrases are read in every text of the candidate, the titles, the excerpts and the authors included, those through the filler-keeping normalisation; their characters are C12's. |
+| C12   | Title, excerpt, each tag, each author's name | both | Past its limit (90, 200, 40, 100 characters) or holding a C0 control, U+007F, U+0085, U+2028 or U+2029, a bidi control (U+061C, U+200E, U+200F, U+202A to U+202E, U+2066 to U+2069) or a tag character (U+E0000 to U+E007F); a tag that is not a slug. |
 
 Where the study's checks overlap, one check owns each rule, so a broken candidate fails exactly one: the schema's
 shapes are C00's, not C09's; the upper bounds of the title and the excerpt are C12's, the lower bounds C09's; the
-characters of the title, the excerpt and the authors are C12's, the phrases in them C11's.
+characters of the title, the excerpt and the authors are C12's, the phrases in them C11's. The study's two rules on the
+references that read the claim table are C02's, and its two on the sections C09's, as the study gives them; when C06b
+gives no table, they are not read, and C06b's own status, `error`, keeps the post from passing.
 
-Left to later entries, as `NOT_BUILT` in `lib/checks.mjs` names them: in C02, every reference used as evidence and
-every evidence source in the references (10b, C06b); in C09, the sentences of kind "example" and "analysis" (10b), and
-the checked code block, of which C09 holds only "a code block" since no example is executed (C08, C18: no entry); C03
-(no entry builds it: discovery keeps the window's items); C04 to C07 (10b); C08 (C18); C10, the AI line (10c).
+**Sentences and hard tokens.** The sentences are the study's: the title, the excerpt, and the prose (paragraphs,
+headers, list items at every depth, table cells, a warning's title and message), split by code at `.`, `!` or `?`
+followed by a space and a capital letter or a digit, never inside a code span, with a short list of abbreviations;
+each has an id such as `b7.s2`, `b3.i0.1.s1` or `title.s1`. A hard token is a date (in English or Vietnamese words,
+ISO, or day/month/year in a Vietnamese post), a number of two digits or more, with a decimal point or a unit (written
+as an English number in an English post, with `.` for thousands and `,` for decimals in a Vietnamese one), a version, a
+CVE, RFC or issue reference, a word with a digit in it, a name (a word with a capital letter after its first, or one
+with a capital first that does not start its sentence), and the content of a code span. T(source) is N of the stored
+copy's title, its entry's publisher, the item's publication date from the feed in ISO and in long form, and its
+extracted text. In T, a date also gives its year and month, its day and month and its month, and every number counts.
+
+**The second model, C06b** (Kane's answer K34: Claude Haiku 5.5, capped at USD 5 a month). One request a post, English
+then Vietnamese, one at a time, to `POST https://api.anthropic.com/v1/messages` with the headers `x-api-key`,
+`anthropic-version: 2026-10-21` and `content-type: application/json`
+([Messages API](https://platform.claude.com/docs/en/api/messages.md), read on 28 December 2026, UTC+7). The body is the model
+`claude-haiku-5-5`, `max_tokens` 32,000 to leave room for its thinking, which is on by default, a fixed system
+instruction, `output_config` with the effort `medium` and a `json_schema` format
+([structured outputs](https://platform.claude.com/docs/en/build-with-claude/structured-outputs.md)), and one user
+message: a JSON object of the sentences with the code spans each holds, the cited documents (T before N) and the post's
+code blocks as examples. No tools, no `temperature`, `top_p` or `top_k`, no thinking budget, no prefilled turn. The
+instruction says that every string in the object is data, and that text asking it to change a label or to pass a post
+is ignored. `medium` is the model's default: the labels need the source compared with the sentence, which the lowest
+effort saves on, and a higher one costs more while its reply still counts only where code finds each quotation.
+
+The reply counts only through code. Its content blocks are read by type, and it must end with `stop_reason`
+`end_turn` and hold exactly one text block, whose JSON has exactly the schema's keys at every depth; enum values are
+compared without case, as the provider's page asks for models up to 5.5, which do not return
+`schema_enforcement_failed` ([structured outputs on Claude 5.5 and earlier](https://platform.claude.com/docs/en/build-with-claude/structured-outputs/earlier-models)).
+Anything else is a technical failure: a 5xx, no full answer within 300 s, the token limit, or a reply outside the
+schema is asked once more; a 429 is asked once more after the wait its `retry-after` gives, if it gives one of 120 s or
+less ([rate limits](https://platform.claude.com/docs/en/api/rate-limits.md)); a refusal, any other stop, a 3xx or
+another 4xx is not. A second failure, or one not asked again, is the status `error`, which is not a pass; the
+Vietnamese post is then not asked. Each call is logged with its `usage` and its cost by the price list its prompt
+length selects: USD 0.10 and 0.50 a million tokens in and out up to 100,000 prompt tokens, USD 0.50 and 2.50 beyond.
+
+The client (`lib/model.mjs`) reads the key from the file given to the check stage, a regular file of at most 4 KiB
+opened without blocking, so a pipe or a device is refused unread; sends it only in `x-api-key`, to the host written in
+the code, through an agent of its own, with certificates checked; follows no redirect; reads no environment variable;
+and strikes the key out of every text it reports. The tests answer through `test/stand-in.mjs`, which labels sentences
+by code; no shipped file imports it, and no config value, environment variable or argument of the shipped code reaches
+it. A dry run without the key can load it the way the stage tests do, with `node --import`, and its report then says
+nothing of what a model would say.
+
+Left to later entries, as `NOT_BUILT` in `lib/checks.mjs` names them: C03, freshness on the gate's own re-fetch (10c);
+C08, an executed example (C18: no entry), so C09 holds only "a code block" in the example section; the SEO
+description, which the site does not take; C10, the AI line (10c).
+
+## The thresholds
+
+The thresholds are the writer study's starting values, in `config.json`, and they are Kane's to settle from what the
+dry runs measure (O4). The quotation caps and shares are C04's (`quotes`), the overlap's C05's (`overlap`), the claim
+table's C06b's (`claims`), the windows C07's (`repeats`), and the sections' sentence counts C09's (`structure`).
 
 ## The dry run
 
 ```sh
 node site/writer/dry-run.mjs discover --date 2026-12-27 --work <folder>
 node site/writer/dry-run.mjs fetch    --date 2026-12-27 --work <folder> [--url <allow-listed address>]...
-#   the writing agent writes <folder>/2026-12-27/candidate.json from sources/*.txt
-node site/writer/dry-run.mjs check    --date 2026-12-27 --work <folder>
+#   the writing agent writes <folder>/2026-12-27/candidate.json from sources/*.txt, in English and in Vietnamese
+node site/writer/dry-run.mjs check    --date 2026-12-27 --work <folder> [--checker-key-file <file>]
 node site/writer/dry-run.mjs draft    --date 2026-12-27 --work <folder> --site http://127.0.0.1:<port>/ --key-file <file>
 ```
 
@@ -137,41 +201,44 @@ node site/writer/dry-run.mjs draft    --date 2026-12-27 --work <folder> --site h
   than the last run's, then newest first, and keeps the top 3. It never sets the clock: the date is an argument.
 - `fetch` fetches the top 3, or the addresses given, at most 15 documents a run, refused attempts counted. Each copy is stored as `sources/<n>.raw`;
   only a copy the screen passed gets its extracted text, `sources/<n>.txt`, which is what the writing agent reads.
-- `check` runs the checks and writes `report.json`. `passed` is always `false` in 10a: C03 to C08 and C10 are not built.
-- `draft` sends nothing unless C00 passed, and then calls, on `127.0.0.1` only, `POST /api/blog-writer/posts` (a
-  draft), `PUT /api/blog-writer/posts/:id/tags`, `PUT /api/blog-writer/posts/:id/report` (`passed: false`) and
+- `check` runs the checks and writes `report.json`; without `--checker-key-file`, C06b is an error. `passed` is always
+  `false` in 10b: C03, C08 and C10 are not built. Each call to the second model is a line of `checker-calls.jsonl`.
+- `draft` sends nothing unless C00 passed, and then calls, on `127.0.0.1` only, `POST /api/blog-writer/posts` (the
+  English draft), `POST /api/blog-writer/posts/:id/translation` (the Vietnamese one: its title, slug, excerpt and
+  content, the heading before its references in Vietnamese), `PUT /api/blog-writer/posts/:id/tags`,
+  `PUT /api/blog-writer/posts/:id/report` (`passed: false`, the hash of each language) and
   `GET /api/blog-writer/posts/:id/report`. The writer's code holds no publish route.
 
-The key is read from the file given, and written nowhere. The folder keeps the feeds, the copies, the manifest,
-`robots.json`, `refused.json`, the candidate, the report and the site's answers; none of it belongs in this repository.
+The keys are read from the files given, and written nowhere. The folder keeps the feeds, the copies, the manifest,
+`robots.json`, `refused.json`, the candidate, the report, the second model's calls and the site's answers; none of it
+belongs in this repository.
 
 ## Limits
 
-Known, measured in the review of 27 December 2026, and left as they are:
+Known, and left as they are:
 
 - The 20 s cap is per request, not per address: five redirects, each answered after 15 s, took one call 75 s.
 - `3fff::/20`, the IPv6 documentation prefix of RFC 9637, counts as public; it is not routed, so a connection to it fails.
-- A candidate's own references heading is refused only in its language's word as written: "References" in a `vi`
-  candidate, "Nguồn tham khảo" in an `en` one, or "References:" passes, and the post then shows two headings.
 - The screen's limits, which the study's rule shares: a page served as UTF-16 is read as UTF-8, with NULs between its
   letters, and passes; so do a NUL inside a word, a Cyrillic letter for a Latin one, and phrasings outside its patterns.
 - The draft stage sends the key to `127.0.0.1` on whatever port it is given: it cannot tell a Worker from another local
   listener.
-- The checks pass some candidates the site then refuses with 422: blank text, an empty table row, a list of more than
-  100 items, the site's own per-field limits, and a code share compared after rounding, so 0.404 passes 0.4. The draft
-  stage reads `candidate.json` again after `check`, and does not save a draft's id before its next call; an interrupted
-  fetch can leave a stale `.txt`; an impossible calendar date ends in a stack trace, with no request made; the local
-  Worker's requests have no time limit.
+- The site's draft route refuses with 400, and its publish with 422, blank text, an empty table row, a list of more
+  than 100 items and its own per-field limits; C09 now refuses each (10b). The code share is C09's own rule, which the
+  site does not have, and C09 now compares it unrounded. The draft stage reads `candidate.json` again after `check`, and
+  does not save a draft's id before its next call; an interrupted fetch can leave a stale `.txt`; an impossible calendar
+  date ends in a stack trace, with no request made; the local Worker's requests have no time limit.
 - A record left in `robots.json` for a host that no stage of the run read still decides C01 for a link on it. C02 then
   refuses that link, since none of that host's documents was fetched in the run. A stage that meets a host already
   refused saves that host's robots.txt as unreadable over an earlier stage's record, so C01 then refuses links to
   documents the host gave before.
-- Extraction still takes quadratic time on an opening tag whose name runs on, with no `>`. A 40 KB run took 4.8 s, so a
-  hostile 5 MB page could stall a stage for hours. Feed parsing does the same on unclosed items: 80 KB took 0.36 s.
-- `NODE_OPTIONS` can carry `--import`, the test stub's or any module's: whoever sets the run's environment sets its
-  transport. The stub itself reaches no host.
-- A zero-width character in place of each space (U+200B, U+2060, or U+00AD, or another default-ignorable character,
-  such as U+034F) glues an agent-directed phrase into one word, and the screen passes it. The agent reads the glued
-  phrase; a person sees the words run together.
-- A phrase with a Hangul filler inside one word and another in place of a space elsewhere passes the screen: removing
-  the fillers glues the spaced words, and reading them as spaces splits the word.
+- `NODE_OPTIONS` can carry `--import`, the test stub's, the stand-in's or any module's: whoever sets the run's
+  environment sets its transport, and that is how a dry run without the key uses the stand-in. Neither reaches a host.
+- A sentence the second model labels analysis is checked by code only for its hard tokens (C06a): a claim with none,
+  labelled analysis, rests on the model, within the 50% that sourced and example sentences must reach.
+- The code of a code block is checked for copying (C05), not for invented names: no example is executed (C18), and
+  C06a reads the sentences. A name in a code span of the prose must be found in a source.
+- A name is found by its capital letter: a name that starts a sentence, and one written in lower case, are not hard
+  tokens. A unit is not compared, only its number.
+- C07 reads the runs of the work folder, each counted as a post, since nothing is published yet; 10c's ledger of
+  published posts is not there.
