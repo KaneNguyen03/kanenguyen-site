@@ -66,7 +66,8 @@ in 20 s) is not marked refused, and may be asked again. A stage that stops befor
 found refused. Nothing is retried.
 
 Which addresses may be fetched is the allow-list's. The rest has no switch: no config value, environment variable or
-argument turns off the public-address rule, robots.txt, the caps or the redirect checks. The fetcher's tests replace
+argument of the writer's own turns off the public-address rule, robots.txt, the caps or the redirect checks (Node's own
+`NODE_OPTIONS` is under Limits). The fetcher's tests replace
 Node's own `dns.promises.lookup` and `https.request` for one test at a time (`t.mock.method`). The stage tests run
 `dry-run.mjs` as a child process with `test/net-stub.mjs` loaded through `node --import`, which replaces `dns`, `https`
 and `http` in that child; the stub reads its made-up answers from a file named in `WRITER_TEST_NET`, which no shipped
