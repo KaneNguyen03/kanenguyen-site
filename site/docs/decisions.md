@@ -487,7 +487,7 @@ What the coordinator adds (coordinator):
 - The item's groups 2 and 3 split the study's "link plus short quotation" sources in two: its group 3, the sources
   whose terms restrict automated use, held the Cloudflare blog, OpenAI and Anthropic, and its group 2 the rest of them,
   with MDN and the TC39 proposals as links only. That split is the coordinator's reading of the study's sources 9, 18
-  and 29, not the study's own grouping. He chose neither group.
+  and 29, not the study's own grouping. He chose neither of those two groups.
 - How: plan entry 10a, whose allow-list holds the sources of those two classes only; every other source of the study
   stays out of it. O4 stays open for its second half, the check thresholds, which wait for the values 10b's dry runs
   measure.
