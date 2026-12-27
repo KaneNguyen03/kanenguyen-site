@@ -271,7 +271,7 @@ function c11(candidate, ctx) {
     const sources = [...new Set(citedUrls(candidate).map((u) => u.url))].map((url) => manifestRow(url, ctx)).filter((row) => row?.file);
     for (const row of new Set(sources)) {
         const raw = readFileSync(join(ctx.dir, row.file), 'utf8');
-        const hit = screen(`${pageTitle(raw)}\n${extract(raw, row.content_type)}`);
+        const hit = screen(`${pageTitle(raw, true)}\n${extract(raw, row.content_type, true)}`);
         if (hit) failures.push(`source ${row.n} contains agent-directed text at offset ${hit.offset} (${hit.found})`);
     }
     const strings = [];

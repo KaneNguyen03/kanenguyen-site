@@ -56,7 +56,8 @@ function* tokensOf(html) {
     else for (const match of tail.matchAll(/<!--[\s\S]*|<!\[CDATA\[[\s\S]*|[^<]+|</g)) yield match;
 }
 
-export function htmlToText(html) {
+/** The text of a page; `keep` keeps its default-ignorable characters, which only the screen reads. */
+export function htmlToText(html, keep = false) {
     const out = [];
     let skip = null;
     for (const [token, close, rawName = '', attrs = ''] of tokensOf(html)) {
@@ -74,15 +75,15 @@ export function htmlToText(html) {
     }
     return out
         .join('')
-        .replace(IGNORABLE, '')
-        .replace(/[^\S\n]+/g, ' ')
+        .replace(keep ? /(?!)/g : IGNORABLE, '')
+        .replace(/[^\S\n\ufeff]+/g, ' ')
         .replace(/ *\n\s*/g, '\n')
         .trim();
 }
 
-export function extract(raw, contentType = '') {
+export function extract(raw, contentType = '', keep = false) {
     const body = raw.replace(/^\ufeff?---\r?\n[\s\S]*?\r?\n---\r?\n/, '');
-    return /html|xml/.test(contentType) ? htmlToText(body) : body;
+    return /html|xml/.test(contentType) ? htmlToText(body, keep) : body;
 }
 
 function firstElement(s, name, flags = '') {
@@ -95,17 +96,30 @@ function firstElement(s, name, flags = '') {
     return end ? s.slice(gt + 1, end.index) : null;
 }
 
-export const pageTitle = (html) => decode(firstElement(html, 'title', 'i') ?? '').replace(IGNORABLE, '').replace(/\s+/g, ' ').trim();
+export const pageTitle = (html, keep = false) => decode(firstElement(html, 'title', 'i') ?? '').replace(keep ? /(?!)/g : IGNORABLE, '').replace(/[^\S\ufeff]+/g, ' ').trim();
 
-/** C11's screen: bidi-control and tag characters in the text as extracted, then agent-directed text in N(text), with the four Hangul fillers removed and as spaces. */
+const MARK = '\u0001';
+const tolerant = (pattern) =>
+    new RegExp(
+        pattern.source.replace(/\\.|\[[^\]]*\]|\{[^}]*\}|([a-z])(\?)?| /g, (part, letter, optional) =>
+            letter ? `(?:${letter}${MARK}*)${optional ?? ''}` : part === ' ' ? `[ ${MARK}]+` : part,
+        ),
+    );
+const AGENT_TEXT_MARKED = AGENT_TEXT.map(tolerant);
+
+/**
+ * C11's screen: bidi-control and tag characters in the text as extracted, then agent-directed text in N(text), with
+ * the four Hangul fillers removed and as spaces, and with every invisible character read as nothing or a space.
+ */
 export function screen(raw) {
     const hidden = HIDDEN_CONTROL.exec(raw);
     if (hidden) return { offset: hidden.index, found: `U+${hidden[0].codePointAt(0).toString(16).toUpperCase().padStart(4, '0')}` };
     const text = normal(raw, INVISIBLE_BUT_FILLERS);
     const joined = N(raw);
     const spaced = text.replace(FILLERS, ' ').replace(/ +/g, ' ');
-    for (const pattern of AGENT_TEXT) {
-        const match = pattern.exec(joined) ?? pattern.exec(spaced);
+    const marked = /\p{Default_Ignorable_Code_Point}/u.test(raw) ? normal(raw.replace(INVISIBLE, MARK), INVISIBLE) : '';
+    for (const [i, pattern] of AGENT_TEXT.entries()) {
+        const match = pattern.exec(joined) ?? pattern.exec(spaced) ?? AGENT_TEXT_MARKED[i].exec(marked);
         if (match) return { offset: match.index, found: 'agent-directed text' };
     }
     return null;
