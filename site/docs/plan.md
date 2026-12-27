@@ -2454,11 +2454,11 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
       word, which it had passed; and at `d3a3b6a3`, where `N` kept the four Hangul fillers, C09 passed four
       candidates that `967ee47f` refused (the third confirmation, S2‴). `e8bc7aed` gave `N` back its form of
       `967ee47f`, and the screen a normalisation of its own (`NK`, `text.mjs:30`).
-    - **Cases 10a's checks pass and the site refuses** (the first review of #46, N16): blank text, an empty table row,
-      a list of more than 100 items and the site's own per-field limits, which the key's draft route refuses with 400
-      (`apps/portfolio/worker/routes/blog-writer.ts:189`) and its publish with 422 (`:385`); and a code share that
-      C09 rounds before it compares it, so 0.404 passes 0.4 (`site/writer/lib/checks.mjs:239-240`). 10b says for
-      each whether a check takes it.
+    - **What 10a's checks let through** (the first review of #46, N16): blank text, an empty table row, a list of more
+      than 100 items and the site's own per-field limits, which the key's draft route then refuses with 400
+      (`apps/portfolio/worker/routes/blog-writer.ts:189`) and its publish with 422 (`:385`); and a code share that C09
+      rounds to two places before it compares it with 0.4, so 0.404 passes (`site/writer/lib/checks.mjs:239-240`),
+      which the site has no rule on. 10b says for each whether a check takes it.
 - **Depends on:** 10a.
 - **Waits for Kane:** cannot merge before O4's thresholds. O8 is answered: the second model is Claude Haiku 5.5, capped
   at USD 5 a month (K34).
