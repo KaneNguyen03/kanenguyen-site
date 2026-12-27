@@ -2428,7 +2428,9 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
   check on the English. Thresholds start from [the writer study](writer-study.md)'s values and are set from dry runs.
   10a's refusal of a title, an excerpt, a tag or an author's name, over its limit or holding a character 10a
   refuses (a C0 control or U+007F, U+2028 or U+2029, a direction control), runs on the Vietnamese post too.
-  - **What the reviews of 10a leave to this entry** ([#46](https://github.com/KaneNguyen03/kanenguyen-site/pull/46)):
+  - **What the reviews of 10a leave to this entry** ([#46](https://github.com/KaneNguyen03/kanenguyen-site/pull/46)).
+    The second and third confirmations give N-f and N-g to this entry; every other item here, and what 10b does with
+    each, is the coordinator's reading of the reviews (coordinator):
     - **Two quadratic shapes, closed before the writer is scheduled**
       ([the first confirmation of #46](https://github.com/KaneNguyen03/kanenguyen-site/pull/46#pullrequestreview-6521720902),
       N-b): text extraction still takes quadratic time on an opening tag whose name runs on with no `>`
@@ -2525,7 +2527,10 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
     merged commit, never a worktree, as its own OS user, with the site key readable only by the checking script's user
     ([the writer study](writer-study.md)'s two-user split). Creating those users is a root action on the build server: Kane's, asked
     first. The scheduler entry is created switched off; 11 switches it on after the cutover.
-  - **What the reviews of 10a leave to this entry** ([#46](https://github.com/KaneNguyen03/kanenguyen-site/pull/46)):
+  - **What the reviews of 10a leave to this entry** ([#46](https://github.com/KaneNguyen03/kanenguyen-site/pull/46)).
+    No review gives these to 10c by name: the first review's N13 reports that #46's author gave the re-fetch to 10c,
+    and the fourth confirmation calls a throwaway key for dry runs operational, for 10c and 11. Which entry delivers
+    each, and how, is the coordinator's reading of the reviews (coordinator):
     - **The gate's own re-fetch** ([the writer study](writer-study.md), "PIPELINE 8 of 12, freeze and re-fetch";
       [the first review of #46](https://github.com/KaneNguyen03/kanenguyen-site/pull/46#pullrequestreview-6521397434),
       N13): the checking script freezes the candidate with its sha256, then itself fetches every address the candidate
