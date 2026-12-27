@@ -2573,6 +2573,8 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
     `site/writer/allowlist.json`), whose caps in check C04 are 50 words a quotation and 100 a source
     ([the writer study](writer-study.md), "CHECK C04"). 10b builds C04, and the cap on overlap with each source; this
     entry adds no cap of its own.
+  - The dry run's report records the `x-ratelimit-*` headers of each answer of the API; on `main` the discover stage
+    keeps only each feed's status and bytes (`site/writer/dry-run.mjs:47`).
   - `site/docs/writer.md`: the sources, seven on and two off and why; the fetcher's name; GitHub's limit and what the
     writer does when it is reached; the count a day; and the named limit above.
   - **GitHub's rules this entry holds**, each page read at 20:37 UTC on 27 December 2026, with one plain request and no
