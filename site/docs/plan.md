@@ -2538,7 +2538,7 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
       built it before this one. On `main` the check stage reads `manifest.json` and `robots.json` from the same work
       folder as the other stages (`site/writer/dry-run.mjs:91-92`), so C02's "fetched in this run" rests on that
       folder's `manifest.json`, and a record left in its `robots.json` can decide C01 for a host that no stage of the
-      run read
+      run read; C02 then refuses that link, unless the folder's `manifest.json` is forged too
       ([the first confirmation of #46](https://github.com/KaneNguyen03/kanenguyen-site/pull/46#pullrequestreview-6521720902),
       N-a).
     - **C03, on the gate's own fetch** (coordinator, 28 December 2026): 10c builds C03 as
