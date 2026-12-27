@@ -2527,6 +2527,19 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
     this entry replaces it with a test that the name is C34's string. The name robots.txt is read for is the part
     before the first `/` (`site/writer/lib/fetch.mjs:91`), `kanenguyen-writer`, which no group of
     `github.com/robots.txt` names, so its `User-agent: *` group applies.
+  - **GitHub's two headers** (coordinator, 28 December 2026): this entry's requests to `api.github.com` carry the two
+    headers GitHub's page recommends, `Accept: application/vnd.github+json` in place of `Accept: */*`, and
+    `X-GitHub-Api-Version` with the version the builder reads on the page that day, which it names; its requests to
+    every other host stay as they are. The page: "Most GitHub REST API endpoints specify that you should pass an
+    `Accept` header with a value of `application/vnd.github+json`." and, under `X-GitHub-Api-Version`, "You should use
+    this header to specify a version of the REST API to use for your request."
+    ([Getting started with the REST API](https://docs.github.com/en/rest/using-the-rest-api/getting-started-with-the-rest-api),
+    "Accept" and "X-GitHub-Api-Version", read for [#49](https://github.com/KaneNguyen03/kanenguyen-site/pull/49) at
+    20:37 UTC on 27 December 2026.) That day the page showed "API Version: 2026-03-10 (latest)", and its examples
+    sent both `2022-11-28` and `2026-03-10`. On `main` the fetcher sends one set of headers to every host: `Host`, the
+    config's `User-Agent`, `Accept: */*` and `Accept-Encoding: identity` (`site/writer/lib/fetch.mjs:142`). The draft
+    stage's calls to the local Worker send `Authorization` and `Content-Type` (`site/writer/lib/site.mjs:20`), which
+    this entry does not change.
   - **What keeps the use inside Kane's answer (K36), as the coordinator reads it (coordinator):**
     - one request at a time: each stage waits for each answer before it sends the next request
       (`site/writer/dry-run.mjs:43-45`, `:67-75`), as GitHub asks: "To avoid exceeding secondary rate limits, you
