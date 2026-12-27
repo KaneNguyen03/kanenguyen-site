@@ -50,11 +50,11 @@ evidence behind each is in [what the trial settled](trial-findings.md) (F and R 
 | 24   | 11  | `docs(ops): deploy and cutover runbook`                                                   | 10c, 5     | 13, 19, 20, 21 |
 
 Entries that wait for Kane ([Open for Kane](decisions.md#open-for-kane)): 10b cannot start before O8, nor merge before
-O4's thresholds; 10c cannot merge before O9; 11 cannot merge before O5, O7 and O15; 19
-cannot merge before O19, which shows Kane its wide drawings once they exist. O1, O2, O3, O13, O14, O16, O17 and O18 are
-answered (K22 to K26, and K28 to K32), and so is O4's first half, the sources (K33), so 8d, 9a and 10a wait for none, and 8c for none at `a17be069`; a later commit to 8c
-that changes how a diagram looks waits for his look again (8c). 13
-cannot merge before O11, which asks Kane about its pictures once they exist, as K18 says he sees them before the merge.
+O4's thresholds; 10c cannot merge before O9 and O20; 11 cannot merge before O5, O7 and O15; 19 cannot merge before O19,
+which shows Kane its wide drawings once they exist. O1, O2, O3, O13, O14, O16, O17 and O18 are answered (K22 to K26,
+and K28 to K32), and so is O4's first half, the sources (K33), so 8d, 9a and 10a wait for none, and 8c for none at
+`a17be069`; a later commit to 8c that changes how a diagram looks waits for his look again (8c). 13 cannot merge before
+O11, which asks Kane about its pictures once they exist, as K18 says he sees them before the merge.
 
 Only the three in step 5, then 12 and 6b, then 16 and 17, then 18 and 8d, then 13 with each of 8d to 11, 19 with 13
 and with each of 9b to 11, 22a with 18, 22b and 13, 22b with 8d and 13, 23 with each of 9c, 19, 9b, 10a and 10b, 20
@@ -2323,7 +2323,9 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
     The writer study's C01 refuses user info, a port and a fragment; 10a holds that, since neither the boundary nor
     the page does;
   - discovery (items at most 48 hours old, nothing repeated) and fetching (HTTPS GET, allow-listed paths only, private
-    addresses refused, size and time caps);
+    addresses refused, size and time caps). The fetcher's `User-Agent` is a value of the config: as 10a builds it, a
+    generic name with no person's name, no address and no contact; 10c sets it from Kane's answer to O20
+    (coordinator);
   - the candidate post as a strict JSON format, in the block types the boundary takes once 9b is merged: 9a's six,
     and the three 9b takes again (9c); its tags only slugs of the site's existing tags for posts, since the key links
     only those and creates none (C32);
@@ -2341,6 +2343,15 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
     and N6);
   - a dry run that runs everything against a local Worker and publishes nothing; this entry has no publish code;
   - `site/docs/writer.md`, and its line in the [index](README.md).
+  - **A heading before the references block** (coordinator;
+    [decisions](decisions.md#the-coordinators-choices-kane-may-change-any), C33): a reader sees a level-2 heading
+    directly before the references block of a writer post, "References" in an English post and "Nguồn tham khảo" in a
+    Vietnamese one, two values of the writer's config. Whether the candidate carries the heading and a check holds it,
+    or the checking script adds it, is 10a's to choose and report. The coordinator's choice, of 27 December 2026; Kane
+    may change it. The block has no heading of its own (`packages/ottarenderer/src/components/References.tsx:96-103`;
+    [the review of #42](https://github.com/KaneNguyen03/kanenguyen-site/pull/42#pullrequestreview-6513081106), N7). The same review measured the `line` delimiter's 1 px hairline at 1.6:1 in the light theme and
+    1.73:1 in the dark one, against 5.2:1 and 6.2:1 for star and dash, on a local build of `7b318cf5`; the key sends a
+    delimiter only as `{}` (`apps/portfolio/worker/lib/blog-writer.ts:186`), which draws star.
   - **The writer's diagrams (K30):** the writer's posts carry no diagram. Kane's answer to O18 is
     "Chưa có hình, tính sau" (no pictures yet; to be worked out later), so C10 stays as it is: the writer sends no
     images, and the candidate format has no image block. No entry plans a way for the writer's diagrams to reach the
@@ -2351,7 +2362,11 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
 - **Must not change:** `apps/**`, `packages/**`.
 - **Verification:** unit tests, `site/writer/**/*.test.mjs` on Node's own runner, which this entry adds to CI as the step
   `node --test "site/writer/**/*.test.mjs"`: a good candidate passes, and each broken one fails exactly its check. Live: three dry
-  runs on three days' real feeds, their reports in the comment.
+  runs on the real feeds, their reports in the comment. How the three days are taken is the coordinator's reading, of
+  27 December 2026 (coordinator): each run takes the 48-hour window of a different day, on the real feeds; the feeds
+  may all be fetched on one day, with each run's date given to the run as an argument; no machine's clock is set. A
+  window with no new item is a result, reported as such. What this does not show: a feed that changes or fails between
+  days, which the dry runs of 10b and the scheduled runs meet.
 - **Size:** about 550 (estimate, from the check definitions in [the writer study](writer-study.md)).
 
 ### 10b. `feat(writer): content checks against the sources, in both languages`
@@ -2428,8 +2443,8 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
     first. The scheduler entry is created switched off; 11 switches it on after the cutover.
 - **Depends on:** 10b, and 23, which makes Platform scope the admin's default, where its "for Kane to read or delete in
   the admin" holds.
-- **Waits for Kane:** cannot merge before O9 (the message's channel). O1 is answered: the agent's name is
-  `Kane's AI Writer` (K31, K32). O2 is answered: the draft (K22).
+- **Waits for Kane:** cannot merge before O9 (the message's channel) and O20 (the fetcher's `User-Agent`). O1 is
+  answered: the agent's name is `Kane's AI Writer` (K31, K32). O2 is answered: the draft (K22).
 - **May touch:** `site/writer/**`, `site/docs/writer.md`.
 - **Must not change:** `apps/**`, `packages/**`.
 - **Verification:** CI, with the unit tests run by the step 10a adds. Live, against a local Worker: a passing run publishes one post with the AI line
