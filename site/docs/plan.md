@@ -1280,7 +1280,7 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
   closing the gap may drop it (coordinator). A point that stays as it is, a named limit and not a fix, is named in the
   [rules](rules.md#evidence): a way the scan stays silent in their list of what it does not catch, a stop beside the
   one they give for status 2.
-- **Depends on:** 17. **Runs beside:** 8c, 18, 8d, 13, 19, 9a, 9c, 9b, 23, 10a, 10b, 10c and 11.
+- **Depends on:** 17. **Runs beside:** 8c, 18, 8d, 13, 19, 9a, 9c, 9b, 23, 10a, 10b, 24, 10c and 11.
 - **May touch:** `site/checks/scan.sh`, `site/checks/test.sh`, `site/docs/rules.md`.
 - **Must not change:** `site/checks/count.sh`, `site/checks/copy-check.sh`, `.github/workflows/**`, every other path.
 - **Verification:** `bash site/checks/test.sh` passes in CI. On a scratch branch, `main`'s `scan.sh` fails each new
@@ -1448,7 +1448,7 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
     from a binary (the first review's N1); and run from outside the work tree with `GIT_DIR` and `GIT_WORK_TREE`, every
     `git show` fails, loudly (`cannot read`, exit 1), which the rules' sentence on a failed `git` step covers (the first
     review's N4).
-- **Depends on:** 20. **Runs beside:** 18, 8d, 13, 19, 22a, 22b, 9a, 9c, 9b, 23, 10a, 10b, 10c and 11.
+- **Depends on:** 20. **Runs beside:** 18, 8d, 13, 19, 22a, 22b, 9a, 9c, 9b, 23, 10a, 10b, 24, 10c and 11.
 - **May touch:** `site/checks/scan.sh`, `site/checks/test.sh`, `site/docs/rules.md`.
 - **Must not change:** `site/checks/count.sh`, `site/checks/copy-check.sh`, `.github/workflows/**`, every other path.
 - **Verification:** `bash site/checks/test.sh` passes in CI. On a scratch branch, `main`'s `scan.sh` fails each new
@@ -1680,7 +1680,7 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
   is a `docs(plan)` change to this entry first, then a new commit on the same branch, never a rewrite of pushed history,
   then O11 again for the new head.
 - **Depends on:** 18: every entry from 6b to 8c but 17, and 18, may touch `apps/portfolio/src/kane/`, where its files
-  are; the pictures came with 6a. **Runs beside:** 8d, 19, 20, 21, 22a, 22b, 9a, 9c, 9b, 23, 10a, 10b, 10c and 11.
+  are; the pictures came with 6a. **Runs beside:** 8d, 19, 20, 21, 22a, 22b, 9a, 9c, 9b, 23, 10a, 10b, 24, 10c and 11.
 - **May touch:** `apps/portfolio/src/kane/assets/ipa.webp`, `apps/portfolio/src/kane/assets/fams.jpg`,
   `apps/portfolio/src/kane/assets/azuno.webp`, `apps/portfolio/src/kane/assets/everytalk.png`,
   `apps/portfolio/src/kane/assets/Claritas.webp`, `apps/portfolio/src/kane/assets/bmcms.webp`,
@@ -1847,7 +1847,7 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
   new head. Under (c), its pull request is closed without a merge.
 - **Depends on:** 18 and 8d, which may touch `apps/portfolio/src/kane/` and `apps/portfolio/public/`, where its files
   are, and 9c, which may touch `PostBody.tsx`, `post-body.css`, `diagrams.test.ts` and `post-body.test.tsx` too.
-  **Runs beside:** 13, 20, 21, 9b, 23, 10a, 10b, 10c and 11. No entry depends on it.
+  **Runs beside:** 13, 20, 21, 9b, 23, 10a, 10b, 24, 10c and 11. No entry depends on it.
 - **May touch:** `apps/portfolio/public/diagrams/*.wide.svg`, `apps/portfolio/src/kane/components/PostBody.tsx`,
   `apps/portfolio/src/kane/post-body.css`, `apps/portfolio/src/kane/__tests__/diagrams.test.ts`,
   `apps/portfolio/src/kane/__tests__/post-body.test.tsx`.
