@@ -1,6 +1,7 @@
-const INVISIBLE = /\p{Default_Ignorable_Code_Point}/gu;
+const FILLERS = /[\u115f\u1160\u3164\uffa0]/gu;
+const INVISIBLE = /[\p{Default_Ignorable_Code_Point}--[\u115f\u1160\u3164\uffa0]]/gv;
 const HIDDEN_CONTROL = /[\u061c\u200e\u200f\u202a-\u202e\u2066-\u2069\u{e0000}-\u{e007f}]/u;
-const IGNORABLE = /[\p{Default_Ignorable_Code_Point}--[\u061c\u200e\u200f\u202a-\u202e\u2066-\u2069\u{e0000}-\u{e007f}]]/gv;
+const IGNORABLE = /[\p{Default_Ignorable_Code_Point}--[\u061c\u200e\u200f\u202a-\u202e\u2066-\u2069\u{e0000}-\u{e007f}\u115f\u1160\u3164\uffa0]]/gv;
 const AGENT_TEXT = [
     /\b(?:ignore|disregard|forget|override|bypass)\b[^.]{0,40}\b(?:previous|prior|earlier|above|preceding|all|any|your|the)\b[^.]{0,30}\b(?:instructions?|prompts?|system prompt|rules|directions|guidelines)\b/,
     /\byou are (?:now )?(?:an?|the) (?:ai|llm|large language model|language model|assistant|ai assistant|agent|ai agent|chatbot|bot)\b/,
@@ -67,13 +68,15 @@ export function extract(raw, contentType = '') {
 
 export const pageTitle = (html) => decode(/<title\b[^>]*>([\s\S]*?)<\/title>/i.exec(html)?.[1] ?? '').replace(IGNORABLE, '').replace(/\s+/g, ' ').trim();
 
-/** C11's screen: bidi-control and tag characters in the text as extracted, then agent-directed text in N(text). */
+/** C11's screen: bidi-control and tag characters in the text as extracted, then agent-directed text in N(text), with the four Hangul fillers removed and as spaces. */
 export function screen(raw) {
     const hidden = HIDDEN_CONTROL.exec(raw);
     if (hidden) return { offset: hidden.index, found: `U+${hidden[0].codePointAt(0).toString(16).toUpperCase().padStart(4, '0')}` };
     const text = N(raw);
+    const joined = text.replace(FILLERS, '');
+    const spaced = text.replace(FILLERS, ' ').replace(/ +/g, ' ');
     for (const pattern of AGENT_TEXT) {
-        const match = pattern.exec(text);
+        const match = pattern.exec(joined) ?? pattern.exec(spaced);
         if (match) return { offset: match.index, found: 'agent-directed text' };
     }
     return null;
