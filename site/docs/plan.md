@@ -2426,6 +2426,37 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
   check on the English. Thresholds start from [the writer study](writer-study.md)'s values and are set from dry runs.
   10a's refusal of a title, an excerpt, a tag or an author's name, over its limit or holding a character 10a
   refuses (a C0 control or U+007F, U+2028 or U+2029, a direction control), runs on the Vietnamese post too.
+  - **What the reviews of 10a leave to this entry** ([#46](https://github.com/KaneNguyen03/kanenguyen-site/pull/46)):
+    - **Two quadratic shapes, closed before the writer is scheduled**
+      ([the first confirmation of #46](https://github.com/KaneNguyen03/kanenguyen-site/pull/46#pullrequestreview-6521720902),
+      N-b): text extraction still takes quadratic time on an opening tag whose name runs on with no `>`
+      (`site/writer/lib/text.mjs:46`), and feed parsing does the same on unclosed items (`:95`). In that review's
+      local run on `967ee47f`, in a container at a load of 7.89, a 40 KB run took 4.8 s, "so a hostile 5 MB page
+      could stall a stage for hours", and 80 KB of unclosed items took 0.36 s. 10b closes both, each with a test.
+    - **Three limits of 10a's checks** ([`site/docs/writer.md`](writer.md), "Limits"): a zero-width character in
+      place of each space (U+200B, U+2060, or U+00AD, or another default-ignorable character, such as U+034F), which
+      glues an agent-directed phrase into one word that the screen passes
+      ([the second confirmation of #46](https://github.com/KaneNguyen03/kanenguyen-site/pull/46#pullrequestreview-6521881173),
+      N-f, with U+034F from the third's N-g); a phrase with a Hangul filler inside one word and another in place of a space elsewhere, which the screen
+      passes too
+      ([the third confirmation of #46](https://github.com/KaneNguyen03/kanenguyen-site/pull/46#pullrequestreview-6522118387),
+      N-g); and a candidate's own references heading in the other language's word, or with punctuation, which C09
+      lets through, so the post shows two headings (the first review of #46, N5). The second and third confirmations
+      give N-f and N-g to this entry. 10b closes each of the three, or says why it stays a limit. Any change there
+      keeps in view that `N` is read by C09 as well as by the screen: by `words()` (`site/writer/lib/text.mjs:32`),
+      which feeds C09's word counts, and by C09's title, heading and hygiene rules (`site/writer/lib/checks.mjs:206`,
+      `:230`, `:264`)
+      ([the fourth confirmation of #46](https://github.com/KaneNguyen03/kanenguyen-site/pull/46#pullrequestreview-6522518144),
+      item 4). In 10a a change of `N` for the screen's sake moved C09 twice: at `967ee47f`, where `N` began to remove
+      every default-ignorable character, C09's hygiene rule began to refuse a phrase of its list with U+00AD inside a
+      word, which it had passed; and at `d3a3b6a3`, where `N` kept the four Hangul fillers, C09 passed four
+      candidates that `967ee47f` refused (the third confirmation, S2‴). `e8bc7aed` gave `N` back its form of
+      `967ee47f`, and the screen a normalisation of its own (`NK`, `text.mjs:30`).
+    - **Cases 10a's checks pass and the site refuses** (the first review of #46, N16): blank text, an empty table row,
+      a list of more than 100 items and the site's own per-field limits, which the key's draft route refuses with 400
+      (`apps/portfolio/worker/routes/blog-writer.ts:189`) and its publish with 422 (`:385`); and a code share that
+      C09 rounds before it compares it, so 0.404 passes 0.4 (`site/writer/lib/checks.mjs:239-240`). 10b says for
+      each whether a check takes it.
 - **Depends on:** 10a.
 - **Waits for Kane:** cannot merge before O4's thresholds. O8 is answered: the second model is Claude Haiku 5.5, capped
   at USD 5 a month (K34).
