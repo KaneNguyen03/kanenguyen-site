@@ -50,11 +50,11 @@ evidence behind each is in [what the trial settled](trial-findings.md) (F and R 
 | 24   | 11  | `docs(ops): deploy and cutover runbook`                                                   | 10c, 5     | 13, 19, 20, 21 |
 
 Entries that wait for Kane ([Open for Kane](decisions.md#open-for-kane)): 10b cannot start before O8, nor merge before
-O4's thresholds; 10c cannot merge before O9 and O20; 11 cannot merge before O5, O7 and O15; 19 cannot merge before O19,
-which shows Kane its wide drawings once they exist. O1, O2, O3, O13, O14, O16, O17 and O18 are answered (K22 to K26,
-and K28 to K32), and so is O4's first half, the sources (K33), so 8d, 9a and 10a wait for none, and 8c for none at
-`a17be069`; a later commit to 8c that changes how a diagram looks waits for his look again (8c). 13 cannot merge before
-O11, which asks Kane about its pictures once they exist, as K18 says he sees them before the merge.
+O4's thresholds; 10c cannot merge before O9 and O20; 11 cannot merge before O5, O7, O15 and O21; 19 cannot merge
+before O19, which shows Kane its wide drawings once they exist. O1, O2, O3, O13, O14, O16, O17 and O18 are answered
+(K22 to K26, and K28 to K32), and so is O4's first half, the sources (K33), so 8d, 9a and 10a wait for none, and 8c for
+none at `a17be069`; a later commit to 8c that changes how a diagram looks waits for his look again (8c). 13 cannot
+merge before O11, which asks Kane about its pictures once they exist, as K18 says he sees them before the merge.
 
 Only the three in step 5, then 12 and 6b, then 16 and 17, then 18 and 8d, then 13 with each of 8d to 11, 19 with 13
 and with each of 9b to 11, 22a with 18, 22b and 13, 22b with 8d and 13, 23 with each of 9c, 19, 9b, 10a and 10b, 20
@@ -2188,7 +2188,7 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
     measured 1,566,486 bytes for a post content of 261,823 bytes with apostrophes, which `quote()` doubles, and doubles
     twice for the translation, quoted inside and again as the joined list: 78% of D1's documented 2,000,000-byte limit
     for a string or a row; the statement's text was 1,624 bytes against 100 KB. Measured on a local D1 only, not on a
-    real D1; 11's live checks publish the largest post on the real D1.
+    real D1; 11 tries it on the real D1 only if Kane's answer to O21 allows it.
 - **Depends on:** 9a, and 9c, after which its boundary takes the three blocks again.
 - **May touch:** `apps/portfolio/worker/**`, `apps/portfolio/ottabase/**`, `apps/portfolio/db/**`.
 - **Must not change:** `packages/**`, `apps/portfolio/src/**`.
@@ -2560,8 +2560,8 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
     and still sent its old `X-Org-Id` until it reloaded.
 - **Depends on:** 10c, and 5's result. **Runs beside:** 13, which must be merged before the first production deploy;
   19, 20 and 21.
-- **Waits for Kane:** cannot merge before O5 (who deploys), O7 (when the old hosting goes) and O15 (upstream's
-  `e3ffde69`). O6 is answered: the Free plan (K15).
+- **Waits for Kane:** cannot merge before O5 (who deploys), O7 (when the old hosting goes), O15 (upstream's
+  `e3ffde69`) and O21 (a test post on the deployed site). O6 is answered: the Free plan (K15).
 - **May touch:** `site/docs/runbook.md`, `site/docs/README.md`, `apps/portfolio/wrangler.jsonc`.
 - **Must not change:** every other path.
 - **Verification:** the reviewer follows the runbook on a fresh local database with local flags in place of
@@ -2577,10 +2577,12 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
     build: the files service stores an upload in an R2 bucket (`apps/portfolio/ottabase/files.ts:52`), answers 503
     when the bucket is missing (`packages/ottaupload/src/server/files.ts:436-440`), and `apps/portfolio/wrangler.jsonc`
     binds none (C6). So on the deployed site the check is expected to answer 503 too; it records what it answers.
-  - The largest writer post the routes take, published on the real D1: a post and its Vietnamese translation, each
-    sent at the routes' 256 KiB limit (`apps/portfolio/worker/routes/blog-writer.ts:36`), with apostrophes in both.
-    Both go live. The review of #44 measured this publish's fingerprint at 1,566,486 bytes on a local D1 only (9b;
-    N6), so it also checks a bound value of that size on the real D1. The post is then taken down as above.
+  - The largest writer post the routes take, published on the real D1: run only if Kane's answer to O21 says so, and
+    in the way his answer says. Until then it is a named limit: the review of #44 measured this publish's fingerprint
+    at 1,566,486 bytes on a local D1 only (9b; N6), and no run has bound a value of that size on the real D1. What the
+    check would do: a post and its Vietnamese translation, each sent at the routes' 256 KiB limit
+    (`apps/portfolio/worker/routes/blog-writer.ts:36`), with apostrophes in both, are published, both go live, and the
+    post is then taken down as above.
   - The writer's first publishes on two UTC days in a row: the second is not refused by the day's limit. No run of
     the review of #44 crossed a real UTC midnight; it set the day's boundary with stored times.
   - The first writer post's items in `/rss.xml` and `/vi/rss.xml`, read in a feed reader: what it shows as the
