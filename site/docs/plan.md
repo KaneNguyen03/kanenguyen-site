@@ -2045,6 +2045,51 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
   - **For the coordinator:** when the pull request opens, screenshots of the three blocks go to Kane on the tracking
     item. His answer is not a condition of the merge, since no public page shows them until a writer post does
     (coordinator).
+  - **The accessed date, stored and not shown**
+    ([the review of #42](https://github.com/KaneNguyen03/kanenguyen-site/pull/42#pullrequestreview-6513081106), N4):
+    every writer reference carries the day it was read, which C09 asks for and the gate sets, not the model
+    ([the writer study](writer-study.md), C09 and "The model does not choose … the references' access dates"). The
+    framework writes it as "(accessed …)", in English in both languages
+    (`packages/ottarenderer/src/components/References.tsx:67`), and 9c's stylesheet hides it
+    (`apps/portfolio/src/kane/post-body.css:282-284`). The study does not ask for it to be shown. The review judged
+    hiding it better than showing English on `/vi`, which would make the two languages differ; showing it in the
+    page's own language would need a renderer of the site's own. In the review's local run, the date stayed only in
+    the page's `textContent`: `innerText`, a selection and a copy left it out, and the accessibility tree had no node
+    holding "accessed".
+  - **Limits of the framework's renderer, named, not fixed here** (the review of #42, from its local run on
+    `7b318cf5`, not a deployed site):
+    - **Class names in a stored `style` or `language`** (N1): the references renderer puts the stored `style` into
+      the block's `class` unchecked (`References.tsx:97`), and the code renderer does the same with a code block's
+      `language` (`packages/ui-code-highlight/src/CodeBlock.tsx:205`, `:215`). The key cannot send class names there
+      (9b), but a row written by SQL or in the admin can: in the review's run a references `style` of
+      `numbered fixed inset-0 z-50 bg-paper overflow-auto text-4xl` covered the whole viewport at 390 and 1440 px,
+      over every header link, and a code `language` holding the same classes did the same, a path the page had before
+      9c. A named limit of the page.
+    - **Wrong types stop the whole body** (N2): the references renderer calls `item.url?.trim()` and renders the
+      fields as React children (`References.tsx:88`, `:45-70`), so a stored block of the wrong types throws: in the
+      review's run, `items` as a string or an object, an item that is `null`, `url` as a number or an array, and
+      `title` as an object each did. Kane's `BodyBoundary` (`apps/portfolio/src/kane/pages/BlogPostPage.tsx:35-50`)
+      contains the throw and shows only "The body of this post could not load. Reload the page to try again." in place
+      of the whole body; the header stays, and a reload does not help. The page did so before 9c too: a table block
+      with `content: 5` gives the same line. The key cannot send these shapes, since 9b's boundary checks each field
+      (`apps/portfolio/worker/lib/blog-writer.ts:134-148`, `:187-190`). A `note` of `0` prints `0`.
+    - **A refused address stays a link** (N3): an address the framework's `sanitizeUrl` refuses becomes `href="#"`
+      (`packages/utils/src/sanitize.ts:351-389`), and a reference's link keeps `target="_blank"`
+      (`References.tsx:49-65`), so it can still be clicked and opens the post again in a new tab; with no title, its
+      text shows the raw address. In the review's run this held for `javascript:` (in any case, after spaces, with a
+      tab inside), `data:`, `vbscript:`, `//host`, `/\host` and a bare `example.com/x`; no script ran and no request
+      left. Some addresses stay live links: `http:`, relative ones (`/blog`, `../up`, `#frag`), `mailto:`, and https
+      with a user part, shown as `user:secret@example.com/…` when there is no title. The page's paragraph links have
+      the same allowlist. The key sends only https addresses with a host (9b), and 10a narrows them further.
+    - **"Reference n", in English** (N5): the references renderer puts `aria-label="Reference n"` on a plain `span`,
+      in English in both languages (`References.tsx:41`). In the review's run Chromium exposed it as a `generic` named
+      "Reference 1", while Playwright's `ariaSnapshot` read `[1]`. What a screen reader says will vary, and CSS cannot
+      change it.
+  - **What its tests do not catch, a named limit** (the review of #42, N6): two wrong changes passed 9c's tests in
+    the review's run, and only its live run caught them. The delimiter drawn as a bare `<hr />` in the map: the
+    delimiter test (`apps/portfolio/src/kane/__tests__/post-body.test.tsx:168-177`) checks only the role and the
+    text, so `.otta-delimiter--star` then styles nothing. And the warning's triangle drawn in the card's own colour,
+    `var(--paper-2)`: no test reads that rule (`apps/portfolio/src/kane/post-body.css:233-236`).
 - **Depends on:** 9a, whose boundary refuses the three. **Runs beside:** 13, 20, 21 and 23. 9b and 19 start after
   it: 9b takes the three again once the page shows them, and 19 may touch `PostBody.tsx`, `post-body.css`,
   `diagrams.test.ts` and `post-body.test.tsx` too.
@@ -2081,6 +2126,13 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
     which 9a's first head had for them
     ([the first review of #39](https://github.com/KaneNguyen03/kanenguyen-site/pull/39#pullrequestreview-6511098749),
     S1; C28).
+  - **The references block's `style`, and a code block's `language`, at the boundary**
+    ([the review of #42](https://github.com/KaneNguyen03/kanenguyen-site/pull/42#pullrequestreview-6513081106), N1):
+    on `main` at `0483b550` the boundary takes a references block's `style` only as `numbered` or `footnote`
+    (`apps/portfolio/worker/lib/blog-writer.ts:188`), and a code block's `language` only as 1 to 32 lowercase letters,
+    digits and `+#.-`, the first a letter or a digit (`:168-170`), at the draft (`:253`) and again at publish
+    (`apps/portfolio/worker/routes/blog-writer.ts:383`). Only a row written by SQL or in the admin can hold class
+    names there, a named limit of the page (9c).
   - **A limit on drafts:** nothing caps them today, and one address can write about 145 MB an hour, against the Free
     plan's 500 MB a database (the first review of #39, N2). At most 10 drafts created by the writer in one UTC day,
     the day the publish limit uses (`apps/portfolio/worker/routes/blog-writer.ts:155-156`); the next is refused. The
@@ -2233,11 +2285,16 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
 - **Delivers:** `site/writer/`, Node's standard library only (C18):
   - the allow-list of sources, each with its host, path pattern, feed and licence class, started from the blog-job
     study's list ([the writer study](writer-study.md); the list itself is Kane's answer to O4). It is where links
-    narrow: today 9a's boundary takes an https link with a user part, to an IP address, in punycode, and `https:///x`,
-    since it asks a link for the `https:` scheme and a host only (`apps/portfolio/worker/lib/blog-writer.ts:42-49`;
-    live in
+    narrow. On `main` at `0483b550`, after 9b, the boundary takes an https address with a user part, to an IP address,
+    in punycode, and `https:///x`, alike in a link of inline text (a paragraph, a list item, a quote's caption, a
+    warning's message) and in a reference's address, since it asks each only for the `https:` scheme and a host
+    (`apps/portfolio/worker/lib/blog-writer.ts:47-54`, read for a link at `:40` and `:77`, for a reference's address
+    at `:140`; for 9a's links, live in
     [the first review of #39](https://github.com/KaneNguyen03/kanenguyen-site/pull/39#pullrequestreview-6511098749),
-    N5);
+    N5). The page then shows such an address as a live link, a user part included
+    ([the review of #42](https://github.com/KaneNguyen03/kanenguyen-site/pull/42#pullrequestreview-6513081106), N3).
+    The writer study's C01 refuses user info, a port and a fragment; 10a holds that, since neither the boundary nor
+    the page does;
   - discovery (items at most 48 hours old, nothing repeated) and fetching (HTTPS GET, allow-listed paths only, private
     addresses refused, size and time caps);
   - the candidate post as a strict JSON format, in the block types the boundary takes once 9b is merged: 9a's six,
