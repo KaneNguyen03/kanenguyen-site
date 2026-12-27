@@ -56,8 +56,8 @@ shows Kane its wide drawings once they exist. O1, O2, O3, O13, O14, O16, O17 and
 to K32), and so are O4's first half, the sources (K33), and O8, the second model and its budget (K34), so 8d, 9a and
 10a wait for none, and 8c for none at `a17be069`; a later commit to 8c that changes how a diagram looks waits for his
 look again (8c). O20, the fetcher's name, is answered too (K37), so 10c no longer waits for it; 24, which Kane's
-answers K35 and K36 call for, waits for none. 13 cannot merge before O11, which asks Kane about its pictures once they exist, as K18 says he sees
-them before the merge.
+answers K35 and K36 call for, waits for none. 13 cannot merge before O11, which asks Kane about its pictures once they
+exist, as K18 says he sees them before the merge.
 
 Only the three in step 5, then 12 and 6b, then 16 and 17, then 18 and 8d, then 13 with each of 8d to 11, 19 with 13
 and with each of 9b to 11, 22a with 18, 22b and 13, 22b with 8d and 13, 23 with each of 9c, 19, 9b, 10a and 10b, 20
@@ -2534,16 +2534,16 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
       robots.txt, which the fetcher reads before its first request to a host in a stage (`:219`), only on a host the
       list names (`:76`);
     - a count a day, which this entry states in `site/docs/writer.md` and its Verification shows. The investigation
-      counted about 12 requests a day: 8 to `api.github.com` for one `discover`, its robots.txt, which answered 404 and
-      counted against the 60 an hour, and the seven lists; and at most 4 to `github.com` for one `fetch` of the top
-      three, its robots.txt and three release pages. Only the answers from `api.github.com` carried GitHub's
+      counted at most 12 requests a day: 8 to `api.github.com` for one `discover`, its robots.txt, which answered 404
+      and counted against the 60 an hour, and the seven lists; and at most 4 to `github.com` for one `fetch` of the
+      top three, its robots.txt and three release pages. Only the answers from `api.github.com` carried GitHub's
       rate-limit headers. The fetch stage may be given more addresses, up to the run's 15 documents
       (`site/writer/dry-run.mjs:66`, `:69`), and 10c's gate, which fetches again every address a post cites and the
       primary source's feed (10c), adds its own.
   - **No contributor is named** (K36). Release texts name people: "Thanks @..." lines, and commit authors' names in
-    parentheses (the investigation's samples). GitHub's Acceptable Use Policies, section 8: "If you collect any personal
-    information from the Service, you agree that you will only use that personal information for the purpose for
-    which that User has authorized it." This entry adds the smallest check the code can hold: a post's prose, outside
+    parentheses (the investigation's samples). GitHub's Acceptable Use Policies, section 8, "Privacy", read with the
+    pages below: "If you collect any personal information from the Service, you agree that you will only use that
+    personal information for the purpose for which that User has authorized it." This entry adds the smallest check the code can hold: a post's prose, outside
     its code blocks, holds no `@name` handle that the text of a release it cites holds; the builder says how the check
     tells a handle from an npm scope, such as `@cloudflare/`, or a decorator. A name without a handle, such as a commit
     author's name in parentheses, passes that check, and stays a named limit in `site/docs/writer.md`, "Limits".
