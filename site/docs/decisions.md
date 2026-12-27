@@ -593,6 +593,15 @@ What the coordinator adds (coordinator):
   credential, cites each release's own page, and leaves TypeScript and workerd off. The caps in option (a)'s text, 50
   words a quotation and 100 from one source, are check C04's for the "repository licence" class
   ([the writer study](writer-study.md), "CHECK C04"), which entry 10b builds.
+- The account was loose on one point: section 7 of the Acceptable Use Policies holds the word "only" once, inside the
+  researchers' item ("only if any publications resulting from that research are open access"). What the section does
+  not say is that its two reasons, research and archiving, are the only uses of information from the Service
+  ([plan](plan.md) entry 24, "Section 7, and why this entry exists"); and "about 12 a day" is the investigation's count
+  for one discover and one fetch of the top three; entry 24 gives what adds to it.
+- The text above K36's question said that only GitHub can settle which reading holds. The investigation's report names
+  a second way, a lawyer advising Kane, and says it is his call which to rely on: "GitHub could settle it (its support,
+  or its legal team). So could a lawyer advising Kane. It is Kane's call which to rely on." (the investigation's report
+  of 27 December 2026, "What I could not settle, and who could", item 1).
 - K37 answers O20 with its option (a), which O20's row recommended, and the row leaves Open for Kane. The string the
   fetcher sends is the coordinator's (C34): entry 24 sets it, and 10c no longer waits for O20.
 - K38: the key is Kane's, as K34 records, and for 10b's dry runs it lives in a file on the build machine that he writes
