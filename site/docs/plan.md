@@ -2535,9 +2535,24 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
       folder's `manifest.json`, and a record left in its `robots.json` can decide C01 for a host that no stage of the
       run read
       ([the first confirmation of #46](https://github.com/KaneNguyen03/kanenguyen-site/pull/46#pullrequestreview-6521720902),
-      N-a). C03, the primary source's freshness against its feed, stays unbuilt, which the study allows by calling it
-      switchable: the gate then does not hold the primary source to the 48-hour window, from which discovery takes its
-      items (`site/writer/lib/checks.mjs:312`).
+      N-a).
+    - **C03, on the gate's own fetch** (coordinator, 28 December 2026): 10c builds C03 as
+      [the writer study](writer-study.md) defines it ("CHECK C03, freshness"): the primary source's feed, as the gate's
+      re-fetch brings it, has an item whose link is the candidate's `primary_source_url`, published or updated at most
+      48 hours before the run starts, and first seen at most 48 hours ago. Why: the re-fetch already brings that feed,
+      and the study's rule is that code, not the model, decides what is new ("PIPELINE 3 of 12"). Without C03 at the
+      gate, a candidate can name as its primary source an allow-listed page that is not among the items discovery
+      found, and nothing holds it to the 48-hour window: on `main` the checks are given the manifest and the robots
+      records, read only the stored copies the manifest names, and read no feed and no list of discovery's items
+      (`site/writer/dry-run.mjs:92`; `site/writer/lib/checks.mjs:162`, `:273`), and the fetch stage fetches any
+      allow-listed address it is given (`site/writer/dry-run.mjs:66`). Besides the feed, the study's C03 reads
+      `state/seen.jsonl`. 10a keeps a `seen.jsonl` of another kind, in the work folder and not in the gate's state: one
+      line for each run whose candidate passed C00, with the run's date and its primary source's address and area,
+      written by the check stage (`site/writer/dry-run.mjs:105-108`) and read by discovery to skip an address an earlier
+      run used and to rotate areas (`:37-38`, `:54`). It records no time at which a feed's item was first seen. 10c
+      adds that record, in the gate's own state, for C03's "first seen" rule. On `main`,
+      `site/writer/lib/checks.mjs:312` and [`site/docs/writer.md`](writer.md) ("The checks") say that no entry builds
+      C03; 10c changes both.
     - **What it checked is what it sends** (the first review of #46, N16): 10a's draft stage reads `candidate.json`
       again after `check` (`site/writer/dry-run.mjs:117`). 10c's gate sends exactly what it checked.
     - **The environment the writer runs in** (the first confirmation of #46, N-d): `NODE_OPTIONS` can carry
