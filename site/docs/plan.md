@@ -2053,7 +2053,7 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
     (`packages/ottarenderer/src/components/References.tsx:67`), and 9c's stylesheet hides it
     (`apps/portfolio/src/kane/post-body.css:282-284`). The study does not ask for it to be shown. The review judged
     hiding it better than showing English on `/vi`, which would make the two languages differ; showing it in the
-    page's own language would need a renderer of the site's own. In the review's local run, the date stayed only in
+    page's own language would need a renderer of the site's own. In the review's local run on `7b318cf5`, the date stayed only in
     the page's `textContent`: `innerText`, a selection and a copy left it out, and the accessibility tree had no node
     holding "accessed".
   - **Limits of the framework's renderer, named, not fixed here** (the review of #42, from its local run on
@@ -2175,12 +2175,12 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
     post row is then compared with no report. Only raw SQL can write such a row: the framework's translation route
     refuses it (`packages/ottablog/src/router/handlers.ts:1183-1184`), and the key's translation is always the
     Vietnamese one of an English post (`apps/portfolio/worker/routes/blog-writer.ts:246-248`, `:255`). In the
-    review's local run, with a report stored, an `en` row copied from the post by SQL and the post's title then
+    review's local run on `ba7b3026`, with a report stored, an `en` row copied from the post by SQL and the post's title then
     changed by SQL, publish answered 200; the page showed the copied row's reported title, and the feeds, which read
     the post row (`apps/portfolio/worker/lib/kane-feeds.ts:107`), would show the changed one.
   - **An excerpt sent empty is stored as absent** (the review of #44, N5): the boundary turns it into no excerpt
     (`apps/portfolio/worker/lib/blog-writer.ts:258`), so the blog API answers `"excerpt":null` for it, where 9a's route
-    stored `''` and answered `""`. In the review's local run the page's description and the feed item were the same
+    stored `''` and answered `""`. In the review's local run on `ba7b3026` the page's description and the feed item were the same
     on both. Only writer posts are affected.
   - **The fingerprint's size** (the review of #44, N6): publish binds into its write batch a fingerprint of the post,
     its translations, its tags and its report as it read them (`apps/portfolio/worker/routes/blog-writer.ts:44-52`,
@@ -2190,8 +2190,9 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
     (`apps/portfolio/worker/routes/blog-writer.ts:148-152`), can hold up to the framework's 512 KB
     (`packages/ottablog/src/types.ts:417-418`): with half its characters three-byte letters and half apostrophes, about
     1.70 MB by the arithmetic of [the review of
-    #45](https://github.com/KaneNguyen03/kanenguyen-site/pull/45#pullrequestreview-6520964128), not measured. The review
-    measured 1,566,486 bytes for a post content of 261,823 bytes with apostrophes, which `quote()` doubles, and doubles
+    #45](https://github.com/KaneNguyen03/kanenguyen-site/pull/45#pullrequestreview-6520964128), not measured.
+    In its local run on `ba7b3026` the review measured 1,566,486 bytes for a post content of 261,823 bytes with
+    apostrophes, which `quote()` doubles, and doubles
     twice for the translation, quoted inside and again as the joined list: 78% of D1's documented 2,000,000-byte limit
     for a string or a row; the statement's text was 1,624 bytes against 100 KB. Measured on a local D1 only, not on a
     real D1; 11 tries it on the real D1 only if Kane's answer to O21 allows it.
@@ -2443,7 +2444,7 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
       `NOT_A_DRAFT` where the edit left the post no longer a draft, as a publish or a delete in the admin does (`:429`),
       and `CHANGED` for any other change (`:430`).
       [The review of #44](https://github.com/KaneNguyen03/kanenguyen-site/pull/44#pullrequestreview-6519615806) timed
-      nineteen kinds of edit into that gap in its local run, and each was refused with nothing live (item 3). Columns
+      nineteen kinds of edit into that gap in its local run on `ba7b3026`, and each was refused with nothing live (item 3). Columns
       only the admin writes, footnotes, categories, series and `meta`, are outside it; none of Kane's pages shows them
       (the same review, the author's choice 4). Kane can edit a writer post that is still a draft, in Platform scope
       (23).
@@ -2529,7 +2530,7 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
     translating and tagging a draft still work: only the two report routes and the publish read or write the table
     (`apps/portfolio/worker/routes/blog-writer.ts:51`, `:59`, `:93-100`), and an error there answers 500
     (`:174-180`). [The review of #44](https://github.com/KaneNguyen03/kanenguyen-site/pull/44#pullrequestreview-6519615806)
-    found this on a local database set up without it (N2).
+    found this on a local database set up without it, on `ba7b3026` (N2).
   - Watch the database's size, and delete stale writer drafts (the review of #44, N4). By that review's count, C29's ten
     drafts a day, each keeping a post of up to the framework's 512 KB (with a chunked body), a translation and a report
     of up to 256 KiB, with nothing removing old drafts, come to about 8 MB a day with `Content-Length` bodies and about
@@ -2558,13 +2559,13 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
     Platform, where the site's posts are, needs no stored choice." (the review of #43, N1.) It rests on the code: the
     scope is stored through a helper that drops a failed write (`packages/ui/components/ui/hooks.ts:170-179`), a
     browser that cannot store it reads none (`apps/portfolio/src/lib/auth.ts:30-32`), and a platform admin with none
-    starts in Platform scope (`:97`). In that review's local run, with the storage write made to throw, a pick of the
+    starts in Platform scope (`:97`). In that review's local run at `5afdda70`, with the storage write made to throw, a pick of the
     workspace was back to Platform within 6 seconds, and after a reload.
   - "After changing the scope in one tab, reload the other admin tabs." (the review of #43, N4.) It rests on the
     code: the organization menu's label follows the stored scope across tabs (`packages/ui/components/ui/hooks.ts:200`),
     but the API calls send the scope the tab holds in memory (`apps/portfolio/src/lib/api.ts:58-63`), which the
     session root sets again when the session changes (`apps/portfolio/src/lib/auth.ts:124-149`), and across tabs it
-    listens only for the session's own key (`:162-163`). In that review's local run another tab showed the new label
+    listens only for the session's own key (`:162-163`). In that review's local run at `5afdda70` another tab showed the new label
     and still sent its old `X-Org-Id` until it reloaded.
 - **Depends on:** 10c, and 5's result. **Runs beside:** 13, which must be merged before the first production deploy;
   19, 20 and 21.
@@ -2587,7 +2588,7 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
     binds none (C6). So on the deployed site the check is expected to answer 503 too; it records what it answers.
   - The largest writer post the routes take, published on the real D1: run only if Kane's answer to O21 says so, and
     in the way his answer says. Until then it is a named limit: the review of #44 measured a fingerprint of 1,566,486
-    bytes on a local D1 only, for a post and a translation each sent at 256 KiB with apostrophes (9b; N6), and no run
+    bytes on a local D1 at `ba7b3026` only, for a post and a translation each sent at 256 KiB with apostrophes (9b; N6), and no run
     has bound a value of that size on the real D1. What the check would do: a post sent without `Content-Length`, its
     content near the framework's 512 KB of UTF-8, half three-byte letters such as ế and half apostrophes, and its
     Vietnamese translation at the routes' 256 KiB of apostrophes (`apps/portfolio/worker/routes/blog-writer.ts:36`,
