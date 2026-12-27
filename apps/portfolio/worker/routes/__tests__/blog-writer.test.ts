@@ -772,7 +772,11 @@ describe('the check report', () => {
         expect((await call(`/api/blog-writer/posts/${id}/report`, { key: `${KEY}x` })).status).toBe(401);
         const published = await publish(id);
         expect(published.status).toBe(200);
+        const kept = () => d1.prepare('SELECT * FROM writer_check_reports WHERE post_id = ?').bind(id).first();
+        const before = await kept();
+        expect(before).toMatchObject({ passed: 1, report: expect.stringContaining(marker) });
         expect((await storeReport(id, { passed: false, contentSha256, report: {} })).status).toBe(409);
+        expect(await kept()).toEqual(before);
         const viSlug = await d1.prepare('SELECT slug FROM post_translations WHERE post_id = ?').bind(id).first<string>('slug');
         const paths = [
             `/api/blog/posts/by-slug/${published.body.slug}`,
