@@ -46,15 +46,17 @@ evidence behind each is in [what the trial settled](trial-findings.md) (F and R 
 | 20   | 9b  | `feat(writer-api): translations, tags and the kept check report`                          | 9a, 9c     | 13, 19, 20, 21, 23 |
 | 21   | 10a | `feat(writer): sources, candidate format, structural checks and a dry run`                | 9b         | 13, 19, 20, 21, 23 |
 | 22   | 10b | `feat(writer): content checks against the sources, in both languages`                     | 10a        | 13, 19, 20, 21, 23 |
-| 23   | 10c | `feat(writer): the AI line, publishing, and the scheduled start`                          | 10b, 23    | 13, 19, 20, 21 |
-| 24   | 11  | `docs(ops): deploy and cutover runbook`                                                   | 10c, 5     | 13, 19, 20, 21 |
+| 23   | 24  | `feat(writer): GitHub releases through the REST API`                                      | 10b        | 13, 19, 20, 21 |
+| 24   | 10c | `feat(writer): the AI line, publishing, and the scheduled start`                          | 24, 23     | 13, 19, 20, 21 |
+| 25   | 11  | `docs(ops): deploy and cutover runbook`                                                   | 10c, 5     | 13, 19, 20, 21 |
 
 Entries that wait for Kane ([Open for Kane](decisions.md#open-for-kane)): 10b cannot merge before O4's thresholds;
 10c cannot merge before O9; 11 cannot merge before O5, O7, O15 and O21; 19 cannot merge before O19, which
 shows Kane its wide drawings once they exist. O1, O2, O3, O13, O14, O16, O17 and O18 are answered (K22 to K26, and K28
 to K32), and so are O4's first half, the sources (K33), and O8, the second model and its budget (K34), so 8d, 9a and
 10a wait for none, and 8c for none at `a17be069`; a later commit to 8c that changes how a diagram looks waits for his
-look again (8c). O20, the fetcher's name, is answered too (K37), so 10c no longer waits for it. 13 cannot merge before O11, which asks Kane about its pictures once they exist, as K18 says he sees
+look again (8c). O20, the fetcher's name, is answered too (K37), so 10c no longer waits for it; 24, which Kane's
+answers K35 and K36 call for, waits for none. 13 cannot merge before O11, which asks Kane about its pictures once they exist, as K18 says he sees
 them before the merge.
 
 Only the three in step 5, then 12 and 6b, then 16 and 17, then 18 and 8d, then 13 with each of 8d to 11, 19 with 13
@@ -71,7 +73,9 @@ are its own; 22a starts after 8d and 22b after 18, and 9a after both, since it m
 after 9c, since 9b takes those blocks again once the page shows them, and 19 may touch `PostBody.tsx`,
 `post-body.css`, `diagrams.test.ts` and `post-body.test.tsx` too. 23's first step is done, and its fix may touch
 only `apps/portfolio/src/lib/auth.ts` and `apps/portfolio/src/lib/__tests__/`, so it no longer waits for 9b: it starts
-after 9a, whose writer post its Verification lists. 10c starts after 23.
+after 9a, whose writer post its Verification lists. 10c starts after 23. 24 starts after 10b, since both may touch
+`site/writer/**` and `site/docs/writer.md`, and 10c starts after 24, so that 10c's gate, which fetches again every
+address a post cites, is built with 24's seven GitHub sources in the list (coordinator).
 13 starts after 18 because every entry from 6b to 8c but 17, and 18, may
 touch `apps/portfolio/src/kane/`, where its files are. It has until 11's first production deploy to finish, so its wait
 for Kane holds up no other entry. That deploy is public at once, at the Worker's `workers.dev` address
@@ -165,6 +169,11 @@ production before 13 is merged. The site goes live in 11; the writer's scheduled
     and 10a to 11, so it no longer comes after 9b: it comes after 9a, whose writer post its Verification lists, and
     runs beside 9c, 19, 9b, 10a and 10b, and beside 13, 20 and 21. 10c depends on 23, since its "for Kane to read or
     delete in the admin" rests on it for the default.
+- **24 is new**, from Kane's answers K35 and K36: the writer reads the releases of seven GitHub repositories through
+  GitHub's REST API. It takes the next free number, as 16 to 23 did. Its paths, `site/writer/**` and
+  `site/docs/writer.md`, are 10b's and 10c's, so it comes after 10b, and 10c now depends on it, so that 10c's gate,
+  which fetches again every address a post cites, is built with these sources in the list (coordinator). Its paths are
+  outside every glob of 13, 19, 20 and 21, so it runs beside each of them.
 
 ## The entries
 
@@ -2473,6 +2482,146 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
   thresholds in the comment.
 - **Size:** about 600 (estimate).
 
+### 24. `feat(writer): GitHub releases through the REST API`
+
+- **Delivers:** in `site/writer/`, Node's standard library only (C18), the releases of seven of the nine repositories of
+  the "repository licence" class, read through GitHub's REST API: Kane asked for a legitimate way to read them (K35),
+  and chose to use them with a link and a short quotation only (K36).
+  - **Discovery through GitHub's REST API, beside the feed parser.** Each of the seven entries' `feed` becomes the
+    repository's release list in GitHub's REST API, `https://api.github.com/repos/{owner}/{repo}/releases`, with a
+    `per_page` this entry sets, read with no credential. On `main`, discovery fetches each enabled entry's `feed` as a
+    feed (`site/writer/dry-run.mjs:43-48`), only at that exact address (`site/writer/lib/fetch.mjs:74`), and
+    `parseFeed` reads only `<item>` and `<entry>` elements (`site/writer/lib/text.mjs:95`), so the API's JSON answer
+    would give no item. This entry adds a reader of the release list beside `parseFeed`, chosen by a field of the
+    entry: a release's name or tag, `html_url`, `published_at` and `body` give the item's title, address, date and
+    summary, and the 48-hour window, the screen and the skip of an address already used then work as they do
+    (`site/writer/lib/discover.mjs:11-30`). An answer that is not a release list gives no item and a note, not a
+    stopped stage.
+  - **The seven entries switched on.** Each reads `https://api.github.com/repos/{owner}/{repo}/releases` to discover,
+    and a post cites the release's own page, `https://github.com/{owner}/{repo}/releases/tag/{tag}`, fetched as a
+    document under C01's rule (`site/writer/lib/fetch.mjs:68`): React (`react/react`), NestJS (`nestjs/nest`), Vitest
+    (`vitest-dev/vitest`), Playwright (`microsoft/playwright`), Jest (`jestjs/jest`), workers-sdk
+    (`cloudflare/workers-sdk`) and Node (`nodejs/node`).
+  - **TypeScript and workerd stay off**, each entry with a new `reason`: TypeScript's release text points only to npm
+    and, for a beta or a release candidate, to Microsoft's DevBlogs, a "link plus short quotation" source of
+    [the writer study](writer-study.md), a group Kane did not choose (K33); workerd's is only a link to a comparison
+    page, whose path `github.com/robots.txt` disallows (below). Both rest on the investigation's reading of five
+    releases of each, on 27 December 2026.
+  - **Two fixes of the allow-list**, which the investigation found. React's repository is now `react/react`: GitHub's
+    API answered `facebook/react`'s release list with a 301, and the fetcher refuses a feed that redirects, since every
+    hop must be the entry's exact `feed` (`site/writer/lib/fetch.mjs:74`, `:216`), so the entry's `feed` and `path`
+    name `react/react`. A workers-sdk tag can hold a slash, as `%40cloudflare/vite-plugin%401.72.4` does, which its
+    `path` on `main`, `/cloudflare/workers-sdk/releases/tag/[A-Za-z0-9._@%-]+`, cannot match, so its `path` takes one.
+  - **The fetcher's name.** `user_agent` in `site/writer/config.json`, `writer-fetcher/0.1` on `main` (`:2`), becomes
+    `kanenguyen-writer/1.0 (+https://kanenguyen.com)`, from Kane's answer to O20 (K37) and the coordinator's choice of
+    the string (C34), since GitHub asks every API request to name who sends it (below). On `main` a test asserts that
+    the name holds no `@`, no `http:` or `https:`, no `.com` and no `kane` (`site/writer/test/fetch.test.mjs:121`);
+    this entry replaces it with a test that the name is C34's string. The name robots.txt is read for is the part
+    before the first `/` (`site/writer/lib/fetch.mjs:91`), `kanenguyen-writer`, which no group of
+    `github.com/robots.txt` names, so its `User-agent: *` group applies.
+  - **What keeps the use inside Kane's answer (K36):**
+    - one request at a time: each stage waits for each answer before it sends the next request
+      (`site/writer/dry-run.mjs:43-45`, `:67-75`), as GitHub asks: "To avoid exceeding secondary rate limits, you
+      should make requests serially instead of concurrently."
+      ([Best practices for using the REST API](https://docs.github.com/en/rest/using-the-rest-api/best-practices-for-using-the-rest-api),
+      read at 20:37 UTC on 27 December 2026);
+    - no token: the fetcher's headers hold no credential (`site/writer/lib/fetch.mjs:142`), and this entry adds none;
+    - nothing beyond the release lists, the release pages and the two hosts' robots.txt: the dry run's stages fetch
+      only feeds and documents (`site/writer/dry-run.mjs:45`, `:75`), a feed only at an enabled entry's exact `feed`
+      and a document only where it matches an enabled entry's `path` (`site/writer/lib/fetch.mjs:68`, `:74`), and
+      robots.txt, which the fetcher reads before its first request to a host in a stage (`:219`), only on a host the
+      list names (`:76`);
+    - a count a day, which this entry states in `site/docs/writer.md` and its Verification shows. The investigation
+      counted about 12 requests a day: 8 to `api.github.com` for one `discover`, its robots.txt, which answered 404 and
+      counted against the 60 an hour, and the seven lists; and at most 4 to `github.com` for one `fetch` of the top
+      three, its robots.txt and three release pages. Only the answers from `api.github.com` carried GitHub's
+      rate-limit headers. The fetch stage may be given more addresses, up to the run's 15 documents
+      (`site/writer/dry-run.mjs:66`, `:69`), and 10c's gate, which fetches again every address a post cites and the
+      primary source's feed (10c), adds its own.
+  - **No contributor is named** (K36). Release texts name people: "Thanks @..." lines, and commit authors' names in
+    parentheses (the investigation's samples). GitHub's Acceptable Use Policies, section 8: "If you collect any personal
+    information from the Service, you agree that you will only use that personal information for the purpose for
+    which that User has authorized it." This entry adds the smallest check the code can hold: a post's prose, outside
+    its code blocks, holds no `@name` handle that the text of a release it cites holds; the builder says how the check
+    tells a handle from an npm scope, such as `@cloudflare/`, or a decorator. A name without a handle, such as a commit
+    author's name in parentheses, passes that check, and stays a named limit in `site/docs/writer.md`, "Limits".
+  - **Quotation caps.** These sources are of the "repository licence" class (`"licence_class": "repo"` in
+    `site/writer/allowlist.json`), whose caps in check C04 are 50 words a quotation and 100 a source
+    ([the writer study](writer-study.md), "CHECK C04"). 10b builds C04, and the cap on overlap with each source; this
+    entry adds no cap of its own.
+  - `site/docs/writer.md`: the sources, seven on and two off and why; the fetcher's name; GitHub's limit and what the
+    writer does when it is reached; the count a day; and the named limit above.
+  - **GitHub's rules this entry holds**, each page read at 20:37 UTC on 27 December 2026, with one plain request and no
+    credential:
+    - The `User-Agent`: "All API requests must include a valid `User-Agent` header. The `User-Agent` header identifies
+      the user or application that is making the request." "GitHub recommends using your GitHub username, or the name
+      of your application, for the `User-Agent` header value. This allows GitHub to contact you if there are
+      problems." "Requests with no `User-Agent` header will be rejected. If you provide an invalid `User-Agent` header,
+      you will receive a `403 Forbidden` response."
+      ([Getting started with the REST API](https://docs.github.com/en/rest/using-the-rest-api/getting-started-with-the-rest-api),
+      "User-Agent".) This entry sends C34's name.
+    - The limit with no credential: "You can make unauthenticated requests if you are only fetching public data.
+      Unauthenticated requests are associated with the originating IP address, not with the user or application that
+      made the request." "The primary rate limit for unauthenticated requests is 60 requests per hour." "If you exceed
+      your primary rate limit, you will receive a `403` or `429` response, and the `x-ratelimit-remaining` header will
+      be `0`. You should not retry your request until after the time specified by the `x-ratelimit-reset` header."
+      ([Rate limits for the REST API](https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api).)
+      The 60 belong to the address, so anything else on the build machine that reads GitHub's API with no credential
+      shares them. The fetcher marks a host that answers 403 or 429 refused, asks it nothing more in the run, and
+      retries nothing (`site/writer/lib/fetch.mjs:220`, `:230`; `site/writer/dry-run.mjs:32-35`), and discovery goes
+      on with the other feeds (`site/writer/dry-run.mjs:49-51`).
+    - Automated bulk activity: GitHub's Acceptable Use Policies, section 4, "Spam and Inauthentic Activity on GitHub",
+      say "We do not allow content or activity on GitHub that is:", and list among others "using our servers for any
+      form of excessive automated bulk activity, to place undue burden on our servers through automated means". Its
+      Terms of Service, H, "API Terms": "Abuse or excessively frequent requests to GitHub via the API may result in
+      the temporary or permanent suspension of your Account's access to the API. GitHub, in our sole discretion, will
+      determine abuse or excessive usage of the API."
+      ([Acceptable Use Policies](https://docs.github.com/en/site-policy/acceptable-use-policies/github-acceptable-use-policies);
+      [Terms of Service](https://docs.github.com/en/site-policy/github-terms/github-terms-of-service), effective 27
+      April 2026.) Neither sets a number. That about 12 requests a day, one at a time, is not "excessive automated bulk
+      activity" is the investigation's judgement, not GitHub's words (coordinator).
+    - Section 7, and why this entry exists. Section 7 of the Acceptable Use Policies, "Information Usage
+      Restrictions", opens "You may use information from our Service for the following reasons, regardless of whether
+      the information was scraped, collected through our API, or obtained otherwise:" and lists two: "Researchers may
+      use public, non-personal information from the Service for research purposes, only if any publications resulting
+      from that research are open access." and "Archivists may use public information from the Service for archival
+      purposes." It does not say that these are the only uses. The Terms of Service, D.8, "Public Repositories and
+      Lawful Access": "Unless specifically set forth herein, these Terms do not restrict lawful access to or use of the
+      contents of public repositories by third parties, or by GitHub or its Affiliates." Read strictly, section 7's
+      list is the whole of what a User may do with information from GitHub, and a blog writer is neither research nor
+      archiving; read narrowly, it grants two uses, forbids spam, and leaves the rest to D.8, under which a link and a
+      short quotation are allowed. The words fit both readings, as the coordinator's account in K36's text says. Kane
+      chose to use the releases, with a link and a short quotation only (K36), and that is why this entry exists. The
+      risk that remains is his, and the seven entries can be switched off in `site/writer/allowlist.json`
+      (`enabled: false`), as K36's text said.
+  - **`github.com/robots.txt`**, read at the same time (30,190 bytes): its `User-agent: *` group (line 618) holds
+    `Disallow: /*.atom$` (line 656) and `Disallow: /*/*/compare/*` (line 829), and no line of the file names
+    `releases`. Run through the writer's own `robotsAllows` (`site/writer/lib/fetch.mjs:90-115`) with C34's name, it
+    allows `/nestjs/nest/releases/tag/v12.7.6`, `/react/react/releases/tag/v19.3.1`,
+    `/cloudflare/workers-sdk/releases/tag/%40cloudflare/vite-plugin%401.72.4` and
+    `/nodejs/node/releases/tag/v26.15.1`, and disallows `/microsoft/TypeScript/releases.atom` and
+    `/cloudflare/workerd/compare/v1.20261222.1...v1.20261223.1`.
+- **Depends on:** 10b: both may touch `site/writer/**` and `site/docs/writer.md`. **Runs beside:** 13, 19, 20 and 21:
+  its paths are outside every glob of theirs ([the check](#checking-the-may-touch-globs)). 10c waits for this entry's
+  merge, so that 10c's gate, which fetches again every address a post cites, is built with these sources in the list
+  (coordinator).
+- **Waits for Kane:** nothing: K35 and K36 are why it exists, and K37 answers O20, the fetcher's name it sets.
+- **May touch:** `site/writer/**`, `site/docs/writer.md`.
+- **Must not change:** `apps/**`, `packages/**`.
+- **Verification:** unit tests on made-up API answers, run by the CI step 10a adds: a release list gives its items; a
+  release whose `html_url` is off the list is skipped; a workers-sdk tag with a slash matches its entry; an answer that
+  is not a release list gives no item and a note; the window applies to `published_at`; the handle check fails a post
+  that names a handle a cited release holds; the fetcher's name is C34's string. Live: one dry run that reads the real
+  API for the seven repositories with no credential, its report showing the `x-ratelimit-*` headers GitHub returns on
+  each answer and how many requests each host got, and that takes one release through the checks to a draft on a local
+  Worker, not a deployed site; and the robots verdict for each address it reads, `api.github.com`'s and `github.com`'s
+  robots.txt included. That dry run makes no call to the second model: it runs every check that needs no model call
+  and reports the second model's check as not run, because Kane's answer on the key (K38) is for 10b's dry runs, which
+  the question he answered named, and a real call there would need a new answer of his (coordinator).
+- **Size:** about 120 (estimate: the investigation's sketch of a reader beside `parseFeed`, the seven entries and
+  their tests; it did not count the handle check or the fetcher's name). 10a's estimate was about 550, and it merged at
+  2,165 hand-written lines, about four times as many (10a, "Size"); this estimate is read with that in mind.
+
 ### 10c. `feat(writer): the AI line, publishing, and the scheduled start`
 
 - **Delivers:**
@@ -2571,8 +2720,9 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
       redirects, each answered after 15 s, took one call 75 s in that review's local run on `cce433ea`; and the draft
       stage sends the key to `127.0.0.1` on whatever port it is given, since it cannot tell a Worker from another local
       listener. 10c's scheduled start answers both: how long a run may take, and where the key may go.
-- **Depends on:** 10b, and 23, which makes Platform scope the admin's default, where its "for Kane to read or delete in
-  the admin" holds.
+- **Depends on:** 24, which comes after 10b, so that the gate, which fetches again every address a post cites, is built
+  with 24's seven GitHub sources in the list (coordinator); and 23, which makes Platform scope the admin's default,
+  where its "for Kane to read or delete in the admin" holds.
 - **Waits for Kane:** cannot merge before O9 (the message's channel). O20 is answered: the fetcher's `User-Agent` is a
   name with the site's address (K37), which 24 sets (coordinator; C34). O1 is answered: the agent's name is
   `Kane's AI Writer` (K31, K32). O2 is answered: the draft (K22).
@@ -2750,13 +2900,13 @@ python3 -I - site/docs/plan.md <<'EOF'
 import fnmatch, re, subprocess, sys
 text = open(sys.argv[1], encoding="utf-8").read()
 order = ["1", "2", "3", "4", "12", "6a", "6b", "7a", "7b", "14", "15a", "15b", "8a", "8b", "16", "17", "8c", "20", "18",
-         "8d", "21", "13", "22a", "22b", "9a", "9c", "23", "19", "9b", "10a", "10b", "10c", "11"]
+         "8d", "21", "13", "22a", "22b", "9a", "9c", "23", "19", "9b", "10a", "10b", "24", "10c", "11"]
 together = [("12", "6a"), ("12", "6b"), ("16", "17"), ("18", "8d"), ("22a", "18"), ("22a", "22b"), ("22b", "8d")]
 together += [("23", "9c"), ("23", "9b"), ("23", "10a"), ("23", "10b")]
-together += [("13", e) for e in ("8d", "22a", "22b", "9a", "9c", "9b", "23", "10a", "10b", "10c", "11")]
-together += [("19", e) for e in ("13", "9b", "23", "10a", "10b", "10c", "11")]
-together += [("20", e) for e in ("8c", "18", "8d", "13", "19", "9a", "9c", "9b", "23", "10a", "10b", "10c", "11")]
-together += [("21", e) for e in ("18", "8d", "13", "19", "22a", "22b", "9a", "9c", "9b", "23", "10a", "10b", "10c", "11")]
+together += [("13", e) for e in ("8d", "22a", "22b", "9a", "9c", "9b", "23", "10a", "10b", "24", "10c", "11")]
+together += [("19", e) for e in ("13", "9b", "23", "10a", "10b", "24", "10c", "11")]
+together += [("20", e) for e in ("8c", "18", "8d", "13", "19", "9a", "9c", "9b", "23", "10a", "10b", "24", "10c", "11")]
+together += [("21", e) for e in ("18", "8d", "13", "19", "22a", "22b", "9a", "9c", "9b", "23", "10a", "10b", "24", "10c", "11")]
 git = subprocess.run(["git", "ls-files"], capture_output=True, text=True, check=True).stdout.split()
 template = [p.replace("apps/otta-web/", "apps/portfolio/", 1) for p in git if p.startswith("apps/otta-web/")]
 created = {
