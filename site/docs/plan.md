@@ -49,12 +49,12 @@ evidence behind each is in [what the trial settled](trial-findings.md) (F and R 
 | 23   | 10c | `feat(writer): the AI line, publishing, and the scheduled start`                          | 10b, 23    | 13, 19, 20, 21 |
 | 24   | 11  | `docs(ops): deploy and cutover runbook`                                                   | 10c, 5     | 13, 19, 20, 21 |
 
-Entries that wait for Kane ([Open for Kane](decisions.md#open-for-kane)): 10a cannot merge before O4; 10b cannot start
-before O8, nor merge before O4's thresholds; 10c cannot merge before O9; 11 cannot merge before O5, O7 and O15; 19
-cannot merge before O19, which shows Kane its wide drawings once they exist. O1, O2, O3, O13, O14, O16, O17 and O18 are
-answered (K22 to K26, and K28 to K32), so 8d and 9a wait for none, and 8c for none at `a17be069`; a later commit to 8c
-that changes how a diagram looks waits for his look again (8c). 13
-cannot merge before O11, which asks Kane about its pictures once they exist, as K18 says he sees them before the merge.
+Entries that wait for Kane ([Open for Kane](decisions.md#open-for-kane)): 10b cannot start before O8, nor merge before
+O4's thresholds; 10c cannot merge before O9 and O20; 11 cannot merge before O5, O7, O15 and O21; 19 cannot merge
+before O19, which shows Kane its wide drawings once they exist. O1, O2, O3, O13, O14, O16, O17 and O18 are answered
+(K22 to K26, and K28 to K32), and so is O4's first half, the sources (K33), so 8d, 9a and 10a wait for none, and 8c for
+none at `a17be069`; a later commit to 8c that changes how a diagram looks waits for his look again (8c). 13 cannot
+merge before O11, which asks Kane about its pictures once they exist, as K18 says he sees them before the merge.
 
 Only the three in step 5, then 12 and 6b, then 16 and 17, then 18 and 8d, then 13 with each of 8d to 11, 19 with 13
 and with each of 9b to 11, 22a with 18, 22b and 13, 22b with 8d and 13, 23 with each of 9c, 19, 9b, 10a and 10b, 20
@@ -2045,6 +2045,51 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
   - **For the coordinator:** when the pull request opens, screenshots of the three blocks go to Kane on the tracking
     item. His answer is not a condition of the merge, since no public page shows them until a writer post does
     (coordinator).
+  - **The accessed date, stored and not shown**
+    ([the review of #42](https://github.com/KaneNguyen03/kanenguyen-site/pull/42#pullrequestreview-6513081106), N4):
+    every writer reference carries the day it was read, which C09 asks for and the gate sets, not the model
+    ([the writer study](writer-study.md), C09 and "The model does not choose … the references' access dates"). The
+    framework writes it as "(accessed …)", in English in both languages
+    (`packages/ottarenderer/src/components/References.tsx:67`), and 9c's stylesheet hides it
+    (`apps/portfolio/src/kane/post-body.css:282-284`). The study does not ask for it to be shown. The review judged
+    hiding it better than showing English on `/vi`, which would make the two languages differ; showing it in the
+    page's own language would need a renderer of the site's own. In the review's local run on `7b318cf5`, the date stayed only in
+    the page's `textContent`: `innerText`, a selection and a copy left it out, and the accessibility tree had no node
+    holding "accessed".
+  - **Limits of the framework's renderer, named, not fixed here** (the review of #42, from its local run on
+    `7b318cf5`, not a deployed site):
+    - **Class names in a stored `style` or `language`** (N1): the references renderer puts the stored `style` into
+      the block's `class` unchecked (`References.tsx:97`), and the code renderer does the same with a code block's
+      `language` (`packages/ui-code-highlight/src/CodeBlock.tsx:205`, `:215`). The key cannot send class names there
+      (9b), but a row written by SQL or in the admin can: in the review's run a references `style` of
+      `numbered fixed inset-0 z-50 bg-paper overflow-auto text-4xl` covered the whole viewport at 390 and 1440 px,
+      over every header link, and a code `language` holding the same classes did the same, a path the page had before
+      9c. A named limit of the page.
+    - **Wrong types stop the whole body** (N2): the references renderer calls `item.url?.trim()` and renders the
+      fields as React children (`References.tsx:88`, `:45-70`), so a stored block of the wrong types throws: in the
+      review's run, `items` as a string or an object, an item that is `null`, `url` as a number or an array, and
+      `title` as an object each did. Kane's `BodyBoundary` (`apps/portfolio/src/kane/pages/BlogPostPage.tsx:35-50`)
+      contains the throw and shows only "The body of this post could not load. Reload the page to try again." in place
+      of the whole body; the header stays, and a reload does not help. The page did so before 9c too: a table block
+      with `content: 5` gives the same line. The key cannot send these shapes, since 9b's boundary checks each field
+      (`apps/portfolio/worker/lib/blog-writer.ts:134-148`, `:187-190`). A `note` of `0` prints `0`.
+    - **A refused address stays a link** (N3): an address the framework's `sanitizeUrl` refuses becomes `href="#"`
+      (`packages/utils/src/sanitize.ts:351-389`), and a reference's link keeps `target="_blank"`
+      (`References.tsx:49-65`), so it can still be clicked and opens the post again in a new tab; with no title, its
+      text shows the raw address. In the review's run this held for `javascript:` (in any case, after spaces, with a
+      tab inside), `data:`, `vbscript:`, `//host`, `/\host` and a bare `example.com/x`; no script ran and no request
+      left. Some addresses stay live links: `http:`, relative ones (`/blog`, `../up`, `#frag`), `mailto:`, and https
+      with a user part, shown as `user:secret@example.com/…` when there is no title. The page's paragraph links have
+      the same allowlist. The key sends only https addresses with a host (9b), and 10a narrows them further.
+    - **"Reference n", in English** (N5): the references renderer puts `aria-label="Reference n"` on a plain `span`,
+      in English in both languages (`References.tsx:41`). In the review's run Chromium exposed it as a `generic` named
+      "Reference 1", while Playwright's `ariaSnapshot` read `[1]`. What a screen reader says will vary, and CSS cannot
+      change it.
+  - **What its tests do not catch, a named limit** (the review of #42, N6): two wrong changes passed 9c's tests in
+    the review's run, and only its live run caught them. The delimiter drawn as a bare `<hr />` in the map: the
+    delimiter test (`apps/portfolio/src/kane/__tests__/post-body.test.tsx:168-177`) checks only the role and the
+    text, so `.otta-delimiter--star` then styles nothing. And the warning's triangle drawn in the card's own colour,
+    `var(--paper-2)`: no test reads that rule (`apps/portfolio/src/kane/post-body.css:233-236`).
 - **Depends on:** 9a, whose boundary refuses the three. **Runs beside:** 13, 20, 21 and 23. 9b and 19 start after
   it: 9b takes the three again once the page shows them, and 19 may touch `PostBody.tsx`, `post-body.css`,
   `diagrams.test.ts` and `post-body.test.tsx` too.
@@ -2074,13 +2119,24 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
     removed only on a post the caller may manage, with a term that exists
     ([#22's files comment](https://github.com/KaneNguyen03/kanenguyen-site/pull/22#issuecomment-7996034583), "What
     later entries will meet"). So the key, or its caller, must be able to link a tag to a writer post, and a new tag
-    needs a caller who may create one, which only a platform administrator is: 9b says whether the key creates tags or
-    uses only those that exist. A translation goes live only through a caller that may publish, as 9a's post does.
+    needs a caller who may create one, which only a platform administrator is. On `main` at `0483b550` the key uses
+    only tags that exist and creates none: it looks up each slug it is sent among the tags of type `post` with no
+    organization in the site's app, refuses an unknown one with 422 `UNKNOWN_TAG`, and writes links only
+    (`apps/portfolio/worker/routes/blog-writer.ts:282-296`; coordinator,
+    [decisions](decisions.md#the-coordinators-choices-kane-may-change-any), C32). A translation goes live only through
+    a caller that may publish, as 9a's post does.
   - **The three blocks again, after 9c:** once 9c is merged, the boundary takes `warning`, `delimiter` and
     `references` again, with the checks commit `994be60c` removed from `apps/portfolio/worker/lib/blog-writer.ts`,
     which 9a's first head had for them
     ([the first review of #39](https://github.com/KaneNguyen03/kanenguyen-site/pull/39#pullrequestreview-6511098749),
     S1; C28).
+  - **The references block's `style`, and a code block's `language`, at the boundary**
+    ([the review of #42](https://github.com/KaneNguyen03/kanenguyen-site/pull/42#pullrequestreview-6513081106), N1):
+    on `main` at `0483b550` the boundary takes a references block's `style` only as `numbered` or `footnote`
+    (`apps/portfolio/worker/lib/blog-writer.ts:188`), and a code block's `language` only as 1 to 32 lowercase letters,
+    digits and `+#.-`, the first a letter or a digit (`:168-170`), at the draft (`:253`) and again at publish
+    (`apps/portfolio/worker/routes/blog-writer.ts:383`). Only a row written by SQL or in the admin can hold class
+    names there, a named limit of the page (9c).
   - **A limit on drafts:** nothing caps them today, and one address can write about 145 MB an hour, against the Free
     plan's 500 MB a database (the first review of #39, N2). At most 10 drafts created by the writer in one UTC day,
     the day the publish limit uses (`apps/portfolio/worker/routes/blog-writer.ts:155-156`); the next is refused. The
@@ -2112,6 +2168,34 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
   - **A named limit, not work:** the route's own "only a draft" check
     (`apps/portfolio/worker/routes/blog-writer.ts:138`) has no test of its own: removed alone, the guard inside the
     batch (`:31`, read back at `:178`) gives the same 409 and writes no version (the confirmation review of #39, N12).
+  - **A named limit, not work: a translation row in the post's own language**
+    ([the review of #44](https://github.com/KaneNguyen03/kanenguyen-site/pull/44#pullrequestreview-6519615806), N3).
+    On `main` at `0483b550` publish keys each language's hash by the row's language
+    (`apps/portfolio/worker/routes/blog-writer.ts:371-386`), so such a row takes the post's place in the hash, and the
+    post row is then compared with no report. Only raw SQL can write such a row: the framework's translation route
+    refuses it (`packages/ottablog/src/router/handlers.ts:1183-1184`), and the key's translation is always the
+    Vietnamese one of an English post (`apps/portfolio/worker/routes/blog-writer.ts:246-248`, `:255`). In the
+    review's local run on `ba7b3026`, with a report stored, an `en` row copied from the post by SQL and the post's title then
+    changed by SQL, publish answered 200; the page showed the copied row's reported title, and the feeds, which read
+    the post row (`apps/portfolio/worker/lib/kane-feeds.ts:107`), would show the changed one.
+  - **An excerpt sent empty is stored as absent** (the review of #44, N5): the boundary turns it into no excerpt
+    (`apps/portfolio/worker/lib/blog-writer.ts:258`), so the blog API answers `"excerpt":null` for it, where 9a's route
+    stored `''` and answered `""`. In the review's local run on `ba7b3026` the page's description and the feed item were the same
+    on both. Only writer posts are affected.
+  - **The fingerprint's size** (the review of #44, N6): publish binds into its write batch a fingerprint of the post,
+    its translations, its tags and its report as it read them (`apps/portfolio/worker/routes/blog-writer.ts:44-52`,
+    `:60`, `:404`, `:411`): up to about 1.7 MB, the post's and the translation's stored columns, each quoted: the review
+    of #44 measured about 1.57 MB for a post and a translation each sent at 256 KiB with apostrophes, and a post sent
+    without `Content-Length`, whose length the route then counts in UTF-16 units
+    (`apps/portfolio/worker/routes/blog-writer.ts:148-152`), can hold up to the framework's 512 KB
+    (`packages/ottablog/src/types.ts:417-418`): with half its characters three-byte letters and half apostrophes, about
+    1.70 MB by the arithmetic of [the review of
+    #45](https://github.com/KaneNguyen03/kanenguyen-site/pull/45#pullrequestreview-6520964128), not measured.
+    In its local run on `ba7b3026` the review measured 1,566,486 bytes for a post content of 261,823 bytes with
+    apostrophes, which `quote()` doubles, and doubles
+    twice for the translation, quoted inside and again as the joined list: 78% of D1's documented 2,000,000-byte limit
+    for a string or a row; the statement's text was 1,624 bytes against 100 KB. Measured on a local D1 only, not on a
+    real D1; 11 tries it on the real D1 only if Kane's answer to O21 allows it.
 - **Depends on:** 9a, and 9c, after which its boundary takes the three blocks again.
 - **May touch:** `apps/portfolio/worker/**`, `apps/portfolio/ottabase/**`, `apps/portfolio/db/**`.
 - **Must not change:** `packages/**`, `apps/portfolio/src/**`.
@@ -2140,9 +2224,10 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
      to the coordinator. The coordinator's reading of that report, each fact as the code on `main` at `6e161851`
      has it, which differs from `62ab73b0` only under `site/docs/` (coordinator):
      - The admin opens in the scope of Kane's own organization, his workspace, because a session always holds one:
-       every sign-in gives his account a workspace (`apps/portfolio/worker/lib/auth-utils.ts:171-178`), the session
-       takes the organization he chose, or else his earliest (`packages/auth/src/session-store.ts:281-293`), and the
-       app's security context takes the session's (`apps/portfolio/worker/lib/auth-utils.ts:415-418`). Only a
+       every sign-in makes sure his account has a workspace, and makes one when it has none
+       (`apps/portfolio/worker/lib/auth-utils.ts:171-178`; `apps/portfolio/worker/lib/user-provisioning.ts:263-264`),
+       the session takes the organization he chose, or else his earliest (`packages/auth/src/session-store.ts:281-293`),
+       and the app's security context takes the session's (`apps/portfolio/worker/lib/auth-utils.ts:415-418`). Only a
        Platform pick his browser holds changes that (`apps/portfolio/src/lib/auth.ts:96-99`; below).
      - The site's posts, his five and the writer's, have no organization (`apps/portfolio/db/posts.ts:98`, `:115`;
        `apps/portfolio/worker/routes/blog-writer.ts:112`): they are the platform's posts. The posts' access rule gives
@@ -2157,18 +2242,21 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
        platform value in `X-Org-Id` (`apps/portfolio/src/ottabase/components/layout/ControlsSection.tsx:15-21`;
        `apps/portfolio/src/lib/api.ts:278-280`), and the security context then has no organization
        (`auth-utils.ts:412-425`). In the local run, list, open, edit, delete and the translations route all worked
-       there on `main`, with no change. The browser keeps the pick across reloads, and drops it when Kane signs out
-       (`apps/portfolio/src/lib/auth.ts:137-143`, `:155-163`; `packages/auth/src/react-hooks.ts:231-242`); it does
-       not follow him to another device, since the server keeps no "Platform" choice (`ControlsSection.tsx:32`).
+       there on `main`, with no change. The browser keeps the pick across reloads, and drops it whenever the app clears
+       his session in that browser: at sign-out, on a 401 that ends the session, or after a password change
+       (`apps/portfolio/src/lib/auth.ts:137-143` and `:155-169` at `6e161851`, which are `:134-140` and `:152-166` on
+       `main` since 23's fix; `apps/portfolio/src/lib/api.ts:212`, `:221`;
+       `apps/portfolio/src/pages/user/PasswordCard.tsx:70`; `packages/auth/src/react-hooks.ts:64-76`, `:231-242`); it
+       does not follow him to another device, since the server keeps no "Platform" choice (`ControlsSection.tsx:32`).
      - A post created or imported in the admin while it is in the workspace's scope gets that organization
-       (`registry.ts:229`, `packages/ottaorm/src/rls/engine.ts:380-391`; `handlers.ts:2965-2966`). It is public, since
+       (`registry.ts:229`, `packages/ottaorm/src/rls/engine.ts:380-391`; `handlers.ts:2966-2967`). It is public, since
        in platform mode the blog's lists do not filter by organization (`handlers.ts:748-752`, `:1767`, `:1773`); but
        it is not among the site's posts in the admin's Platform list (`registry.ts:210-213`), and its translation,
        which takes the post's organization (`handlers.ts:1193-1199`), is left out of the Vietnamese list, which takes
        only translations with no organization (`handlers.ts:1965`, `:510-514`).
      - The ways tried, in the local run, with their results as the report gives them:
        - A0, no change: Kane picks Platform, and every action works. The report counts one pick per browser; the code
-         drops the pick when he signs out (above), so it is one pick per browser after each sign-in.
+         drops the pick whenever the app clears his session in that browser (above), so he picks again after each.
        - A1, a platform admin with no stored choice starts in Platform scope: one line in `resolveEffectiveOrgId`
          (`apps/portfolio/src/lib/auth.ts:97`) and one test. In a fresh browser the admin opened in Platform scope and
          listed the site's posts, a pick of the workspace held across a reload, and the public pages answered as
@@ -2184,8 +2272,30 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
   2. **The fix: A1**, the coordinator's choice, of 26 December 2026; Kane may change it (coordinator;
      [decisions](decisions.md#the-coordinators-choices-kane-may-change-any), C31). In `resolveEffectiveOrgId`
      (`apps/portfolio/src/lib/auth.ts:97`), a platform admin whose browser holds no choice starts in Platform scope,
-     as one whose browser holds "Platform" does on `main`. A choice the browser holds still wins, and no server code
-     changes. A2' and B1 are not taken, for the reasons above.
+     as one whose browser holds "Platform" does on `main`. A browser that holds a value keeps what `main` did before
+     23: "Platform" if it holds that, else the session's organization, which a pick in the menu also sets
+     (`auth.ts:96-99`; `apps/portfolio/src/ottabase/components/layout/ControlsSection.tsx:32-33`). While he has one
+     organization, a pick of the workspace lasts until the app clears his session in that browser; after that, and in
+     a browser that holds no pick, the admin opens in Platform scope.
+     No server code changes. A2' and B1 are not taken, for the reasons above.
+     - **Pages that set the scope themselves** (the reviews of
+       [#41](https://github.com/KaneNguyen03/kanenguyen-site/pull/41#pullrequestreview-6512293806), N6, and of
+       [#43](https://github.com/KaneNguyen03/kanenguyen-site/pull/43#pullrequestreview-6514107438), N3): an
+       organization's settings page and its members page store that organization as the scope when they open
+       (`apps/portfolio/src/pages/admin/access/organizations/OrganizationSettingsPage.tsx:65-70`,
+       `OrganizationMembersPage.tsx:69-74`); the registration page stores a new organization only once it creates one
+       (`OrganizationRegistrationPage.tsx:79-82`, `:114`), not when it opens. After any of them the admin is out of
+       Platform scope, in an organization's (his workspace's, in each case of the review of #43's local run), until
+       Kane picks Platform or the app clears his session in that browser. They are the template's pages, and this entry
+       leaves them as they are.
+     - **A named limit of its test, not fixed here** (the review of #43, N2): the test's second line, an account with
+       `platformAdmin: false` and no permissions (`apps/portfolio/src/lib/__tests__/auth.test.ts:40`), does not
+       separate a platform admin from an org admin, or from an account whose session omits the flag. In that review's
+       local run at `5afdda70` the test still passed, 6 of 6, with the condition written as
+       `(isPlatformAdmin(user) && storedOrgId === PLATFORM_ORG_SENTINEL) || (isOrgAdmin(user) && storedOrgId === null)`,
+       and as `user?.platformAdmin !== false && (storedOrgId === PLATFORM_ORG_SENTINEL || storedOrgId === null)`.
+       Today no such account can sign in (K10), and the server ignores the platform value in `X-Org-Id` from anyone
+       but a platform admin (`apps/portfolio/worker/lib/auth-utils.ts:412-413`).
 - **Depends on:** 9a, whose route makes the writer post this entry's Verification lists. **Runs beside:** 9c, 19,
   9b, 10a, 10b, 13, 20 and 21: its two paths are outside every glob of theirs
   ([the check](#checking-the-may-touch-globs)). 10c waits for this entry's merge, since its "for Kane to read or delete
@@ -2200,24 +2310,35 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
   one pick. A request with no session is refused as on `main`. Kane's public pages answer as on `main`. And two
   things the first step did not run: the writer's switch turned off and on in the admin's blog settings under
   Platform scope; and each other admin page that follows the active organization opens under Platform scope without
-  an error, each named.
+  an error, each named, the three that set the scope themselves among them (above).
 - **Size:** about 10 (estimate: the first step's patch changes one line and adds a test of four lines; the doc comment
   above the function describes the line it changes).
 
 ### 10a. `feat(writer): sources, candidate format, structural checks and a dry run`
 
 - **Delivers:** `site/writer/`, Node's standard library only (C18):
-  - the allow-list of sources, each with its host, path pattern, feed and licence class, started from the blog-job
-    study's list ([the writer study](writer-study.md); the list itself is Kane's answer to O4). It is where links
-    narrow: today 9a's boundary takes an https link with a user part, to an IP address, in punycode, and `https:///x`,
-    since it asks a link for the `https:` scheme and a host only (`apps/portfolio/worker/lib/blog-writer.ts:42-49`;
-    live in
+  - the allow-list of sources, each with its host, path pattern, feed and licence class. It holds the sources of two
+    licence classes only, open licence and repository licence, as [the writer study](writer-study.md)'s paragraph
+    "Carried from the survey: sources and licence classes" lists them: Kane chose group 1 (K33), which the item's
+    text named source by source, as K33 records.
+    Every other source of the study stays out of the list. It is where links narrow. On `main` at
+    `0483b550`, after 9b, the boundary takes an https address with a user part, to an IP address, in punycode, and
+    `https:///x`, alike in a link of inline text (a paragraph, a list item, a quote's caption, a warning's message) and
+    in a reference's address, since it asks each only for the `https:` scheme and a host
+    (`apps/portfolio/worker/lib/blog-writer.ts:47-54`, read for a link at `:40` and `:77`, for a reference's address
+    at `:140`; for 9a's links, live in
     [the first review of #39](https://github.com/KaneNguyen03/kanenguyen-site/pull/39#pullrequestreview-6511098749),
-    N5);
+    N5). The page then shows such an address as a live link, a user part included
+    ([the review of #42](https://github.com/KaneNguyen03/kanenguyen-site/pull/42#pullrequestreview-6513081106), N3).
+    The writer study's C01 refuses user info, a port and a fragment; 10a holds that, since neither the boundary nor
+    the page does;
   - discovery (items at most 48 hours old, nothing repeated) and fetching (HTTPS GET, allow-listed paths only, private
-    addresses refused, size and time caps);
+    addresses refused, size and time caps). The fetcher's `User-Agent` is a value of the config: as 10a builds it, a
+    generic name with no person's name, no address and no contact; 10c sets it from Kane's answer to O20
+    (coordinator);
   - the candidate post as a strict JSON format, in the block types the boundary takes once 9b is merged: 9a's six,
-    and the three 9b takes again (9c);
+    and the three 9b takes again (9c); its tags only slugs of the site's existing tags for posts, since the key links
+    only those and creates none (C32);
   - the structural checks: format, every link on the allow-list and fetched in this run with 200, structure and
     length, and a screen of source text for instructions aimed at the agent. The screen's look for bidi-control and
     tag characters reads the extracted text before normalization removes them: as copied in
@@ -2232,17 +2353,31 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
     and N6);
   - a dry run that runs everything against a local Worker and publishes nothing; this entry has no publish code;
   - `site/docs/writer.md`, and its line in the [index](README.md).
+  - **A heading before the references block** (coordinator;
+    [decisions](decisions.md#the-coordinators-choices-kane-may-change-any), C33): a reader sees a level-2 heading
+    directly before the references block of a writer post, "References" in an English post and "Nguồn tham khảo" in a
+    Vietnamese one, two values of the writer's config. Whether the candidate carries the heading and a check holds it,
+    or the checking script adds it, is 10a's to choose and report. The coordinator's choice, of 27 December 2026; Kane
+    may change it. The block has no heading of its own (`packages/ottarenderer/src/components/References.tsx:96-103`;
+    [the review of #42](https://github.com/KaneNguyen03/kanenguyen-site/pull/42#pullrequestreview-6513081106), N7). The same review
+    measured the `line` delimiter's 1 px hairline at 1.6:1 in the light theme and 1.73:1 in the dark one, against 5.2:1
+    and 6.2:1 for star and dash, on a local build of `7b318cf5`; the key sends a delimiter only as `{}`
+    (`apps/portfolio/worker/lib/blog-writer.ts:186`), which draws star.
   - **The writer's diagrams (K30):** the writer's posts carry no diagram. Kane's answer to O18 is
     "Chưa có hình, tính sau" (no pictures yet; to be worked out later), so C10 stays as it is: the writer sends no
     images, and the candidate format has no image block. No entry plans a way for the writer's diagrams to reach the
     site; if one is planned later, it is a new entry, as K30's option said.
 - **Depends on:** 9b.
-- **Waits for Kane:** cannot merge before O4 (the source list) is answered. O18 is answered: no diagrams (K30).
+- **Waits for Kane:** nothing: the source list is answered (K33), and so is O18: no diagrams (K30).
 - **May touch:** `site/writer/**`, `site/docs/writer.md`, `site/docs/README.md`, `.github/workflows/site-ci.yml`.
 - **Must not change:** `apps/**`, `packages/**`.
 - **Verification:** unit tests, `site/writer/**/*.test.mjs` on Node's own runner, which this entry adds to CI as the step
   `node --test "site/writer/**/*.test.mjs"`: a good candidate passes, and each broken one fails exactly its check. Live: three dry
-  runs on three days' real feeds, their reports in the comment.
+  runs on the real feeds, their reports in the comment. How the three days are taken is the coordinator's reading, of
+  27 December 2026 (coordinator): each run takes the 48-hour window of a different day, on the real feeds; the feeds
+  may all be fetched on one day, with each run's date given to the run as an argument; no machine's clock is set. A
+  window with no new item is a result, reported as such. What this does not show: a feed that changes or fails between
+  days, which the dry runs of 10b and the scheduled runs meet.
 - **Size:** about 550 (estimate, from the check definitions in [the writer study](writer-study.md)).
 
 ### 10b. `feat(writer): content checks against the sources, in both languages`
@@ -2276,6 +2411,13 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
     ([#22's files comment](https://github.com/KaneNguyen03/kanenguyen-site/pull/22#issuecomment-7996034583), "What
     later entries will meet"), so the key 10c sends must put a post and its translation live as 9a and 9b say; a
     passing run leaves the post `published`, not a draft or a 403.
+  - The script sends one translation call at a time, never two at once
+    ([the review of #44](https://github.com/KaneNguyen03/kanenguyen-site/pull/44#pullrequestreview-6519615806), N1).
+    Two at once, for one post or for one slug on two posts, can answer 500 `BLOG_WRITER_FAILED`: the route checks the
+    slug before it inserts (`apps/portfolio/worker/routes/blog-writer.ts:249-257`), so both calls pass the check, and
+    the framework takes the loser's insert error as a conflict only when its message names one
+    (`packages/ottablog/src/ottaorm-models/PostTranslation.ts:678-700`). In the review's local run on `ba7b3026` that
+    was 3 of 10 rounds for one post and 1 of 5 for one slug, 422 or 409 otherwise, and never a second row.
   - One message to Kane per run, quiet days included, where O9 says.
   - Stopping: the file `STOP` in the state folder of the writer's installed copy. It belongs to the checking script's
     OS user; that user, the coordinator and Kane can create it, the writing agent's user cannot. The script reads it
@@ -2286,9 +2428,10 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
     `wrangler secret put` of a new key and the same key into the checking script's key file, done by whoever O5 names for
     production, never from a worktree.
   - A failed day: the post stays a draft with its report, for Kane to read or delete in the admin. That holds once the
-    admin is in Platform scope, where the site's posts are (23): it rests on 23 for the default, and, where 23 is not
-    yet deployed, on Kane's pick of "Platform" in the organization menu. In his workspace's scope, where the admin
-    opens on `main` unless the browser holds that pick, it lists none of the site's posts and cannot delete one
+    admin is in Platform scope, where the site's posts are (23): it rests on 23 for the default (C31), and, where 23
+    is not yet deployed, on Kane's pick of "Platform" in the organization menu. In his workspace's scope, where a
+    build without 23 opens the admin unless the browser holds that pick, it lists none of the site's posts and cannot
+    delete one
     ([the first review of #39](https://github.com/KaneNguyen03/kanenguyen-site/pull/39#pullrequestreview-6511098749),
     N1; 23). The writer does not try it again, that day or later (its topic stays blocked), and it does not count
     against the one-post-a-day limit, which counts publishes only (9a).
@@ -2297,18 +2440,24 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
       is on, its name, its description and its config, which holds the AI line; while it is off, the row with
       `enabled: false`, its plugin id in place of its name, and no description or config
       (`packages/ottablog/src/router/handlers.ts:927-936`, `:1026`; N4).
-    - An edit by Kane between the publish's check and its batch would publish content the check did not read: the
-      batch copies the post as it is when the batch runs (`apps/portfolio/worker/routes/blog-writer.ts:26-38`,
-      `:133-165`; N6). It matters whenever Kane edits a writer post that is still a draft, which he can do on `main`
-      today, in Platform scope (23).
+    - An edit by Kane between the publish's check and its batch (N6): on `main` at `0483b550`, since 9b, the batch
+      goes ahead only while the post, its translations, its tags and its report read as they did at the check
+      (`apps/portfolio/worker/routes/blog-writer.ts:44-52`, `:63-71`), and refuses it otherwise with 409:
+      `NOT_A_DRAFT` where the edit left the post no longer a draft, as a publish or a delete in the admin does (`:429`),
+      and `CHANGED` for any other change (`:430`).
+      [The review of #44](https://github.com/KaneNguyen03/kanenguyen-site/pull/44#pullrequestreview-6519615806) timed
+      nineteen kinds of edit into that gap in its local run on `ba7b3026`, and each was refused with nothing live (item 3). Columns
+      only the admin writes, footnotes, categories, series and `meta`, are outside it; none of Kane's pages shows them
+      (the same review, the author's choice 4). Kane can edit a writer post that is still a draft, in Platform scope
+      (23).
   - The scheduled start: the scheduler starts the writing agent on the build server (K2) from an installed copy of a
     merged commit, never a worktree, as its own OS user, with the site key readable only by the checking script's user
     ([the writer study](writer-study.md)'s two-user split). Creating those users is a root action on the build server: Kane's, asked
     first. The scheduler entry is created switched off; 11 switches it on after the cutover.
 - **Depends on:** 10b, and 23, which makes Platform scope the admin's default, where its "for Kane to read or delete in
   the admin" holds.
-- **Waits for Kane:** cannot merge before O9 (the message's channel). O1 is answered: the agent's name is
-  `Kane's AI Writer` (K31, K32). O2 is answered: the draft (K22).
+- **Waits for Kane:** cannot merge before O9 (the message's channel) and O20 (the fetcher's `User-Agent`). O1 is
+  answered: the agent's name is `Kane's AI Writer` (K31, K32). O2 is answered: the draft (K22).
 - **May touch:** `site/writer/**`, `site/docs/writer.md`.
 - **Must not change:** `apps/**`, `packages/**`.
 - **Verification:** CI, with the unit tests run by the step 10a adds. Live, against a local Worker: a passing run publishes one post with the AI line
@@ -2320,6 +2469,7 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
 
 - **Delivers:** `site/docs/runbook.md`, and its line in the [index](README.md): the resources (D1, KV, the
   rate-limiter ids, the Worker), the secrets and build variables, first setup through 4's SQL, the five posts' import, the agent's author record (`apps/portfolio/db/agent-author.sql` from 9a, K29),
+  the writer's report table (`apps/portfolio/db/migrations/0001-writer-check-reports.sql` from 9b, after `init.sql`),
   the deploy command, the custom domain in `apps/portfolio/wrangler.jsonc`, moving `kanenguyen.com`'s name servers to
   Cloudflare (only Kane can, at the registrar), switching the writer's schedule on, retiring the old hosting once the
   new site has served as long as O7 says, and rollback for each step (the previous Worker version; the old name servers
@@ -2372,31 +2522,97 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
   - It changes the agent's name with one `UPDATE` of the record's name: `users.name` of the record whose `id` is
     `ai-writer` (`apps/portfolio/db/agent-author.sql:1-2`).
   - It takes a writer post down by deleting or archiving it, never by setting it back to a draft. The day counts
-    writer posts live now (`apps/portfolio/worker/routes/blog-writer.ts:33`), so a post set back to a draft no longer
-    counts: another writer post can go live that day, and the key can publish this one again, that day or a later one
-    (`:31`)
+    writer posts live now (`apps/portfolio/worker/routes/blog-writer.ts:70` on `main` at `0483b550`), so a post set
+    back to a draft no longer counts: another writer post can go live that day, and the key can publish this one
+    again, that day or a later one (`:68`)
     ([the first review of #39](https://github.com/KaneNguyen03/kanenguyen-site/pull/39#pullrequestreview-6511098749),
     N9).
+  - It applies 9b's `apps/portfolio/db/migrations/0001-writer-check-reports.sql` after `init.sql`. Without it the
+    key's report routes and its publish answer a bare 500 `BLOG_WRITER_FAILED` and publish nothing, while creating,
+    translating and tagging a draft still work: only the two report routes and the publish read or write the table
+    (`apps/portfolio/worker/routes/blog-writer.ts:51`, `:59`, `:93-100`), and an error there answers 500
+    (`:174-180`). [The review of #44](https://github.com/KaneNguyen03/kanenguyen-site/pull/44#pullrequestreview-6519615806)
+    found this on a local database set up without it, on `ba7b3026` (N2).
+  - Watch the database's size, and delete stale writer drafts (the review of #44, N4). By that review's count, C29's ten
+    drafts a day, each keeping a post of up to the framework's 512 KB (with a chunked body), a translation and a report
+    of up to 256 KiB, with nothing removing old drafts, come to up to about 8 MB a day with `Content-Length` bodies and about
+    13 MB chunked: the Free plan's 500 MB a database in roughly six weeks, instead of the 145 MB an hour one address
+    could write before C29's cap. A deleted draft leaves its kept report: nothing in the site's code deletes from that
+    table, whose only writer is the report route (`apps/portfolio/worker/routes/blog-writer.ts:93-96`), and the table
+    declares no foreign key to posts, so deleting a post leaves its row
+    (`apps/portfolio/db/migrations/0001-writer-check-reports.sql`).
   - The admin's scope (23): the organization menu, in the header above the admin, offers "Platform" to Kane, a
     platform admin. Platform is the scope of the site's posts, his five and the writer's, which have no organization;
-    in his workspace's scope the admin lists none of them. Under 23 the admin opens in Platform scope unless the
+    in his workspace's scope the admin lists none of them. Under 23 (C31) the admin opens in Platform scope unless the
     browser holds another pick.
   - In the admin, posts are created and imported in Platform scope. A post created or imported in the workspace's
     scope gets the workspace's organization: it is public, but it is not among the site's posts in the admin's
     Platform list, and its translation is left out of the Vietnamese list (23).
-  - A browser that opened the admin before 23 was deployed, and has not signed out since, keeps the scope it held
-    then: where that is the workspace's, Kane picks Platform there once.
+  - A browser that was signed in to the site before 23 was deployed, and in which the app has not cleared his session
+    since, keeps the scope it held then: where that is the workspace's, Kane picks Platform there once. The app clears
+    it at sign-out, on a 401 that ends the session, and after a password change (23).
+  - Opening an organization's settings or members page switches the admin to that organization; pick Platform again
+    after it (23; [the review of #41](https://github.com/KaneNguyen03/kanenguyen-site/pull/41#pullrequestreview-6512293806),
+    N6). "After visiting an organization's settings or members page, check that the header reads Platform before you
+    create or edit posts." Creating an organization switches it too. Both rest on 23's facts on those pages, and on
+    [the review of #43](https://github.com/KaneNguyen03/kanenguyen-site/pull/43#pullrequestreview-6514107438) (N3),
+    whose local run at `5afdda70` found the blog list in the workspace's scope after either page, also after a reload,
+    and after creating an organization, until one pick of Platform.
+  - "If the admin will not stay in your workspace, the browser is blocking site storage. Use one that allows it.
+    Platform, where the site's posts are, needs no stored choice." (the review of #43, N1.) It rests on the code: the
+    scope is stored through a helper that drops a failed write (`packages/ui/components/ui/hooks.ts:170-179`), a
+    browser that cannot store it reads none (`apps/portfolio/src/lib/auth.ts:30-32`), and a platform admin with none
+    starts in Platform scope (`:97`). In that review's local run at `5afdda70`, with the storage write made to throw, a pick of the
+    workspace was back to Platform within 6 seconds, and after a reload.
+  - "After changing the scope in one tab, reload the other admin tabs." (the review of #43, N4.) It rests on the
+    code: the organization menu's label follows the stored scope across tabs (`packages/ui/components/ui/hooks.ts:200`),
+    but the API calls send the scope the tab holds in memory (`apps/portfolio/src/lib/api.ts:58-63`), which the
+    session root sets again when the session changes (`apps/portfolio/src/lib/auth.ts:124-149`), and across tabs it
+    listens only for the session's own key (`:162-163`). In that review's local run at `5afdda70` another tab showed the new label
+    and still sent its old `X-Org-Id` until it reloaded.
 - **Depends on:** 10c, and 5's result. **Runs beside:** 13, which must be merged before the first production deploy;
   19, 20 and 21.
-- **Waits for Kane:** cannot merge before O5 (who deploys), O7 (when the old hosting goes) and O15 (upstream's
-  `e3ffde69`). O6 is answered: the Free plan (K15).
+- **Waits for Kane:** cannot merge before O5 (who deploys), O7 (when the old hosting goes), O15 (upstream's
+  `e3ffde69`) and O21 (a test post on the deployed site). O6 is answered: the Free plan (K15).
 - **May touch:** `site/docs/runbook.md`, `site/docs/README.md`, `apps/portfolio/wrangler.jsonc`.
 - **Must not change:** every other path.
 - **Verification:** the reviewer follows the runbook on a fresh local database with local flags in place of
   `--remote`, through first setup, the posts' import and the first sign-in; every secret it names is read by the code
   (`grep`); every forward step has its rollback; the first production deploy names 13's merge and the sorted audit as
   its preconditions.
-  The real run is done by whoever O5 names, after merge.
+  The real run is done by whoever O5 names, after merge. The runbook lists the live checks that run makes on the
+  deployed site, each recorded with its result:
+  - A media file uploaded in the admin: which organization it lands in, and whether the public site shows it. By the
+    code, an upload takes the session's organization in either scope and never reads `X-Org-Id`
+    (`apps/portfolio/worker/routes/files.ts:53-71`). The review of #43 could not run it on its local build: the
+    upload answered 503 `STORAGE_UNAVAILABLE` in both scopes (N5). The reason is in the code, not only in the local
+    build: the files service stores an upload in an R2 bucket (`apps/portfolio/ottabase/files.ts:52`), answers 503
+    when the bucket is missing (`packages/ottaupload/src/server/files.ts:436-440`), and `apps/portfolio/wrangler.jsonc`
+    binds none (C6). So on the deployed site the check is expected to answer 503 too; it records what it answers.
+  - The largest writer post the routes take, published on the real D1: run only if Kane's answer to O21 says so, and
+    in the way his answer says. Until then it is a named limit: the review of #44 measured a fingerprint of 1,566,486
+    bytes on a local D1 at `ba7b3026` only, for a post and a translation each sent at 256 KiB with apostrophes (9b; N6), and no run
+    has bound a value of that size on the real D1. What the check would do: a post sent without `Content-Length`, its
+    content near the framework's 512 KB of UTF-8, half three-byte letters such as ế and half apostrophes, and its
+    Vietnamese translation at the routes' 256 KiB of apostrophes (`apps/portfolio/worker/routes/blog-writer.ts:36`,
+    `:148-152`; `packages/ottablog/src/types.ts:417-418`), are published, both go live, and the post is then taken down
+    as above.
+  - The writer's first publishes on two UTC days in a row, recorded when they happen after the schedule is switched
+    on: the second is not refused by the day's limit.
+    No run of the review of #44 crossed a real UTC midnight; it set the day's boundary with stored times.
+  - The first writer post's items in `/rss.xml` and `/vi/rss.xml`, read in a feed reader: what it shows as the
+    item's author, which the feed writes as the agent's address and its name (`apps/portfolio/worker/lib/kane-feeds.ts:105`,
+    `:143`; C30). The review of #44 did not check it.
+  - That post in the admin, in Platform scope: it opens with its translation and its tags. The review of #44 did not
+    check it.
+  - Two points that review could not run are not live checks. The batch as one transaction on the real D1: showing
+    it needs a statement made to fail inside the batch, as the review's trigger did, and the runbook puts no trigger
+    in the production database; 9b's test runs the publish batch in a transaction with such a trigger
+    (`apps/portfolio/worker/routes/__tests__/blog-writer.test.ts:517-538`), as Cloudflare's reference says D1 runs a
+    batch whose writes "commit or roll back together"
+    ([D1 Database, `batch()`](https://developers.cloudflare.com/d1/worker-api/d1-database/#batch), read on 27 December
+    2026). And D1's own error text: of the key's routes, only the translation route's answer to two calls at once
+    rests on it (`packages/ottablog/src/ottaorm-models/PostTranslation.ts:678-700`), and 10c does not send two at once.
 - **Size:** a document, plus a few lines of configuration.
 
 ## Checking the "May touch" globs
