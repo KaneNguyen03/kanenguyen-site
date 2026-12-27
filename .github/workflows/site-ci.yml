@@ -27,6 +27,8 @@ jobs:
         with:
           node-version-file: .nvmrc
           package-manager-cache: false
+      - name: writer tests
+        run: node --test "site/writer/**/*.test.mjs"
       - name: pnpm from packageManager
         run: npm install -g "$(node -p "require('./package.json').packageManager")" && node --version && pnpm --version
       - name: install
