@@ -2439,7 +2439,9 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
       (`packages/ottablog/src/router/handlers.ts:927-936`, `:1026`; N4).
     - An edit by Kane between the publish's check and its batch (N6): on `main` at `0483b550`, since 9b, the batch
       goes ahead only while the post, its translations, its tags and its report read as they did at the check
-      (`apps/portfolio/worker/routes/blog-writer.ts:44-52`, `:63-71`), and answers 409 `CHANGED` otherwise (`:430`).
+      (`apps/portfolio/worker/routes/blog-writer.ts:44-52`, `:63-71`), and refuses it otherwise with 409:
+      `NOT_A_DRAFT` where the edit left the post no longer a draft, as a publish or a delete in the admin does (`:429`),
+      and `CHANGED` for any other change (`:430`).
       [The review of #44](https://github.com/KaneNguyen03/kanenguyen-site/pull/44#pullrequestreview-6519615806) timed
       nineteen kinds of edit into that gap in its local run, and each was refused with nothing live (item 3). Columns
       only the admin writes, footnotes, categories, series and `meta`, are outside it; none of Kane's pages shows them
