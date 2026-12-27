@@ -96,24 +96,28 @@ function result(id, name, failures, measured, limit) {
     return { id, status: failures.length ? 'fail' : 'pass', measured, limit, failures: failures.map((f) => `${id} ${name ? `${name}: ` : ''}${f}`) };
 }
 
+const CAPS = { header: { text: 300 }, warning: { title: 300 }, references: { title: 500, authors: 500, note: 500, id: 64, url: 2048, year: 16, accessedDate: 32 }, code: { code: 20_000 } };
+const OPTIONAL = { quote: ['caption'], warning: ['title'], table: ['content'], references: ['authors', 'note'] };
+
 function* fields(blocks) {
     for (const [i, block] of blocks.entries()) {
         const at = `/blocks/${i}/data`;
         const d = block.data;
-        for (const key of INLINE[block.type] ?? []) if (d[key] !== undefined) yield { at: `${at}/${key}`, text: d[key], inline: true, block };
-        for (const key of PLAIN[block.type] ?? []) yield { at: `${at}/${key}`, text: d[key], inline: false, block };
+        const field = (path, key, text, more) => ({ at: `${at}/${path}`, text, block, cap: CAPS[block.type]?.[key], required: !OPTIONAL[block.type]?.includes(key), ...more });
+        for (const key of INLINE[block.type] ?? []) if (d[key] !== undefined) yield field(key, key, d[key], { inline: true });
+        for (const key of PLAIN[block.type] ?? []) yield field(key, key, d[key], { inline: false });
         if (block.type === 'list') {
             const items = function* (list, path) {
                 for (const [j, item] of list.entries()) {
-                    yield { at: `${path}/${j}/content`, text: item.content, inline: true, block };
+                    yield field(`${path}/${j}/content`, 'content', item.content, { inline: true });
                     if (item.items) yield* items(item.items, `${path}/${j}/items`);
                 }
             };
-            yield* items(d.items, `${at}/items`);
+            yield* items(d.items, 'items');
         }
-        if (block.type === 'table') for (const [r, row] of d.content.entries()) for (const [c, cell] of row.entries()) yield { at: `${at}/content/${r}/${c}`, text: cell, inline: false, block };
-        if (block.type === 'code') yield { at: `${at}/code`, text: d.code, code: true, block };
-        if (block.type === 'references') for (const [j, item] of d.items.entries()) for (const k of ['title', 'authors', 'note']) if (item[k] !== undefined) yield { at: `${at}/items/${j}/${k}`, text: item[k], inline: false, block };
+        if (block.type === 'table') for (const [r, row] of d.content.entries()) for (const [c, cell] of row.entries()) yield field(`content/${r}/${c}`, 'content', cell, { inline: false });
+        if (block.type === 'code') yield field('code', 'code', d.code, { code: true });
+        if (block.type === 'references') for (const [j, item] of d.items.entries()) for (const k of ['title', 'authors', 'note']) if (item[k] !== undefined) yield field(`items/${j}/${k}`, k, item[k], { inline: false });
     }
 }
 
@@ -227,8 +231,10 @@ function c09(candidate, content, ctx) {
     const refs = blocks.flatMap((b, i) => (b.type === 'references' ? [i] : []));
     rule('references blocks', refs.length === 1 && refs[0] === blocks.length - 1 ? 'one, last' : `${refs.length} at ${refs.join(', ')}`, refs.length === 1 && refs[0] === blocks.length - 1, 'exactly one, last');
     const heading = ctx.config.references_heading[candidate.language];
-    const headings = blocks.flatMap((b, i) => (b.type === 'header' && N(b.data.text) === N(heading) ? [i] : []));
-    rule('references heading', headings.map((i) => `${blocks[i].data.level}@${i}`).join(', ') || 'none', headings.length === 1 && blocks[headings[0]].data.level === 2 && headings[0] === refs[0] - 1, `one level-2 "${heading}" directly before the references`);
+    const either = Object.values(ctx.config.references_heading).map((h) => words(h).join(' '));
+    const headings = blocks.flatMap((b, i) => (b.type === 'header' && either.includes(words(b.data.text).join(' ')) ? [i] : []));
+    const before = blocks[headings[0] - 1]?.type === 'header' ? `, a header at ${headings[0] - 1} before it` : '';
+    rule('references heading', (headings.map((i) => `${blocks[i].data.level}@${i}`).join(', ') || 'none') + before, headings.length === 1 && blocks[headings[0]].data.level === 2 && headings[0] === refs[0] - 1 && !before, `one level-2 "${heading}" directly before the references, in neither language's words elsewhere, after a block other than a header`);
     const items = refs.length ? blocks[refs[0]].data.items : [];
     rule('references items', items.length, within(items.length, t.references), t.references.join(' to '));
     const fetchedOn = (url) => (manifestRow(url, ctx)?.fetched_at ?? ctx.run_id).slice(0, 10);
@@ -236,19 +242,26 @@ function c09(candidate, content, ctx) {
     rule('access dates', stale.join(', ') || 'the fetch dates', !stale.length, 'the UTC date each document was fetched in this run');
     const code = blocks.filter((b) => b.type === 'code');
     const codeChars = code.reduce((n, b) => n + chars(b.data.code), 0);
-    const share = Math.round((codeChars / Math.max(1, all.reduce((n, f) => n + chars(f.code ? f.text : stripTags(f.text)), 0))) * 100) / 100;
-    rule('code share', share, share <= t.code_share, `${t.code_share} or less`);
+    const share = codeChars / Math.max(1, all.reduce((n, f) => n + chars(f.code ? f.text : stripTags(f.text)), 0));
+    rule('code share', Math.round(share * 10_000) / 10_000, share <= t.code_share, `${t.code_share} or less`);
     rule('code blocks', code.length, code.length <= t.code_blocks, `${t.code_blocks} or fewer`);
     const lines = Math.max(0, ...code.map((b) => b.data.code.split('\n').length));
     rule('code lines', lines, lines <= t.code_lines, `${t.code_lines} or fewer in a block`);
     const tables = blocks.filter((b) => b.type === 'table').map((b) => [b.data.content.length, Math.max(0, ...b.data.content.map((r) => r.length))]);
-    rule('tables', tables.map((s) => s.join('x')).join(', ') || 'none', tables.every(([r, c]) => r >= 1 && r <= t.table_rows && c >= 1 && c <= t.table_columns), `1 to ${t.table_rows} rows of 1 to ${t.table_columns} cells`);
+    const emptyRows = blocks.some((b) => b.type === 'table' && b.data.content.some((row) => !row.length));
+    rule('tables', (tables.map((s) => s.join('x')).join(', ') || 'none') + (emptyRows ? ', an empty row' : ''), !emptyRows && tables.every(([r, c]) => r >= 1 && r <= t.table_rows && c >= 1 && c <= t.table_columns), `1 to ${t.table_rows} rows of 1 to ${t.table_columns} cells`);
     const depth = (list, d) => Math.max(d, ...list.map((item) => (item.items?.length ? depth(item.items, d + 1) : d)));
+    const widest = (list) => Math.max(list.length, ...list.map((item) => widest(item.items ?? [])));
     const lists = blocks.filter((b) => b.type === 'list');
     const deepest = Math.max(0, ...lists.map((b) => depth(b.data.items, 1)));
     rule('list depth', deepest, deepest <= t.list_depth && lists.every((b) => b.data.items.length), `1 to ${t.list_depth}, no empty list`);
-    const long = all.filter((f) => chars(f.text) > t.field_characters).map((f) => f.at);
-    rule('field length', long.join(', ') || 'none', !long.length, `${t.field_characters} characters a field`);
+    const listItems = Math.max(0, ...lists.map((b) => widest(b.data.items)));
+    rule('list items', listItems, listItems <= t.list_items, `${t.list_items} or fewer in a list`);
+    const refFields = blocks.flatMap((b, i) => (b.type === 'references' ? b.data.items.flatMap((item, j) => ['id', 'url', 'year', 'accessedDate'].filter((k) => item[k] !== undefined).map((k) => ({ at: `/blocks/${i}/data/items/${j}/${k}`, text: item[k], cap: CAPS.references[k] }))) : []));
+    const long = [...all, ...refFields].filter((f) => f.text.length > (f.cap ?? t.field_characters)).map((f) => f.at);
+    rule('field length', long.join(', ') || 'none', !long.length, `${t.field_characters} UTF-16 units a field, and the site's own caps: ${JSON.stringify(CAPS)}`);
+    const blank = all.filter((f) => f.required && !f.text.trim()).map((f) => f.at);
+    rule('blank text', blank.join(', ') || 'none', !blank.length, 'none in a field the site requires');
     const markup = all.flatMap((f) => {
         if (f.code) return [];
         const tags = f.text.match(/<[^>]*>?/g) ?? [];

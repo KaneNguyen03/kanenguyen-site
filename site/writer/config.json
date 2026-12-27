@@ -30,6 +30,7 @@
     "table_rows": 12,
     "table_columns": 6,
     "list_depth": 3,
+    "list_items": 100,
     "field_characters": 10000
   },
   "hygiene": ["as an ai", "system prompt", "ignore previous", "lorem ipsum", "[insert", "{{", "todo:", "placeholder"]

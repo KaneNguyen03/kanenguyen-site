@@ -145,6 +145,16 @@ const BROKEN = [
     ['C12', 'a title with tag characters', retitle('A made-up widget release moves the \u{e0041}\u{e0042}cost of cold starts'), /\/title: U\+E0041/],
     ['C12', 'an excerpt with tag characters', set('excerpt', `${'e'.repeat(90)}\u{e0041}\u{e0042}`), /\/excerpt: U\+E0041/],
     ['C12', 'an author\'s name with a left-to-right mark', (c) => (block('r1', c).data.items[0].authors = 'alpha\u200e team'), /items\/0\/authors: U\+200E/],
+    ['C09', 'the candidate writing the heading in the other language\'s words', (c) => c.blocks.splice(13, 0, { id: 'rh', type: 'header', data: { text: 'Nguồn tham khảo', level: 2 } }), /references heading: 2@13, 2@15/],
+    ['C09', 'the candidate writing the heading with punctuation', (c) => c.blocks.splice(13, 0, { id: 'rh', type: 'header', data: { text: 'References:', level: 2 } }), /references heading: 2@13, 2@15/],
+    ['C09', 'a header directly before the references', (c) => c.blocks.splice(14, 0, { id: 'hs', type: 'header', data: { text: 'Sources', level: 3 } }), /references heading: 2@15, a header at 14 before it/],
+    ['C09', 'blank text', (c) => (block('l1', c).data.items[0].content = '   '), /blank text: \/blocks\/3\/data\/items\/0\/content/],
+    ['C09', 'an empty table row', (c) => block('t1', c).data.content.push([]), /tables: 4x2, an empty row/],
+    ['C09', 'a list of 101 items', (c) => (block('l1', c).data.items = Array.from({ length: 101 }, () => ({ content: 'Widget 2.0 is out.' }))), /list items: 101 \(allowed 100 or fewer in a list\)/],
+    ['C09', 'a reference\'s year over the site\'s 16 characters', (c) => (block('r1', c).data.items[1].year = '2026 and earlier'.padEnd(17, '.')), /field length: \/blocks\/15\/data\/items\/1\/year/],
+    ['C09', 'a paragraph of 5,001 characters past the site\'s 10,000 UTF-16 units', (c) => (block('p4', c).data.text += ` ${'\u{1f600}'.repeat(5_001)}`), /field length: \/blocks\/12\/data\/text/],
+    ['C09', 'a header over the site\'s 300 characters', (c) => (block('h1', c).data.text = `What changed ${'x'.repeat(300)}`), /field length: \/blocks\/1\/data\/text/],
+    ['C09', 'a references note over the site\'s 500 characters', (c) => (block('r1', c).data.items[0].note = `CC BY 4.0 ${'n'.repeat(500)}`), /field length: \/blocks\/15\/data\/items\/0\/note/],
 ];
 
 for (const [id, name, mutate, message] of BROKEN) {
@@ -190,6 +200,16 @@ test('the checks report id, status, what they measured and the limit', () => {
     assert.equal(c09.measured['excerpt characters'], 26);
     assert.equal(c09.limit.excerpt_min, 80);
     assert.equal(report.run_id, RUN);
+});
+
+test('C09 compares the code share unrounded: a share of 0.4025 fails 0.4', () => {
+    const pad = (k) => (c) => (block('c1', c).data.code += `\n// ${'x'.repeat(k)}`);
+    const share = verdict(pad(0)).report.checks.find((c) => c.id === 'C09').measured['code share'];
+    const code = block('c1', goodCandidate()).data.code.length + 4;
+    const other = (code * (1 - share)) / share;
+    const { failed, messages } = verdict(pad(Math.ceil((0.4025 * other) / 0.5975) - code));
+    assert.deepEqual(failed, ['C09'], messages.join('\n'));
+    assert.match(messages.join('\n'), /code share: 0\.40[0-4]\d \(allowed 0\.4 or less\)/);
 });
 
 test('the outline is read by role, whatever order its keys are written in', () => {
