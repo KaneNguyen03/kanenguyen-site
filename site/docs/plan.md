@@ -2523,6 +2523,29 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
     merged commit, never a worktree, as its own OS user, with the site key readable only by the checking script's user
     ([the writer study](writer-study.md)'s two-user split). Creating those users is a root action on the build server: Kane's, asked
     first. The scheduler entry is created switched off; 11 switches it on after the cutover.
+  - **What the reviews of 10a leave to this entry** ([#46](https://github.com/KaneNguyen03/kanenguyen-site/pull/46)):
+    - **The gate's own re-fetch** ([the writer study](writer-study.md), "PIPELINE 8 of 12, freeze and re-fetch";
+      [the first review of #46](https://github.com/KaneNguyen03/kanenguyen-site/pull/46#pullrequestreview-6521397434),
+      N13): the checking script freezes the candidate with its sha256, then itself fetches every address the candidate
+      cites and the primary source's feed, and only the documents it fetched count as fetched in this run. No entry
+      built it before this one. On `main` the check stage reads `manifest.json` and `robots.json` from the same work
+      folder as the other stages (`site/writer/dry-run.mjs:91-92`), so C02's "fetched in this run" rests on that
+      folder's `manifest.json`, and a record left in its `robots.json` can decide C01 for a host that no stage of the
+      run read
+      ([the first confirmation of #46](https://github.com/KaneNguyen03/kanenguyen-site/pull/46#pullrequestreview-6521720902),
+      N-a). C03, the primary source's freshness against its feed, stays unbuilt, which the study allows by calling it
+      switchable: the gate then does not hold the primary source to the 48-hour window, from which discovery takes its
+      items (`site/writer/lib/checks.mjs:312`).
+    - **What it checked is what it sends** (the first review of #46, N16): 10a's draft stage reads `candidate.json`
+      again after `check` (`site/writer/dry-run.mjs:117`). 10c's gate sends exactly what it checked.
+    - **The environment the writer runs in** (the first confirmation of #46, N-d): `NODE_OPTIONS` can carry
+      `--import`, the test stub's or any module's, so whoever sets the run's environment sets its transport. 10c's
+      scheduled start sets the environment the writer runs in.
+    - **Two limits of 10a that the scheduled start meets** (the first review of #46, N2 and N15;
+      [`site/docs/writer.md`](writer.md), "Limits"): the 20-second cap is per request, not per address, so five
+      redirects, each answered after 15 s, took one call 75 s in that review's local run on `cce433ea`; and the draft
+      stage sends the key to `127.0.0.1` on whatever port it is given, since it cannot tell a Worker from another local
+      listener. 10c's scheduled start answers both: how long a run may take, and where the key may go.
 - **Depends on:** 10b, and 23, which makes Platform scope the admin's default, where its "for Kane to read or delete in
   the admin" holds.
 - **Waits for Kane:** cannot merge before O9 (the message's channel) and O20 (the fetcher's `User-Agent`). O1 is
