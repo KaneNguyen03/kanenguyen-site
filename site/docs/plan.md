@@ -49,12 +49,13 @@ evidence behind each is in [what the trial settled](trial-findings.md) (F and R 
 | 23   | 10c | `feat(writer): the AI line, publishing, and the scheduled start`                          | 10b, 23    | 13, 19, 20, 21 |
 | 24   | 11  | `docs(ops): deploy and cutover runbook`                                                   | 10c, 5     | 13, 19, 20, 21 |
 
-Entries that wait for Kane ([Open for Kane](decisions.md#open-for-kane)): 10b cannot start before O8, nor merge before
-O4's thresholds; 10c cannot merge before O9 and O20; 11 cannot merge before O5, O7, O15 and O21; 19 cannot merge
-before O19, which shows Kane its wide drawings once they exist. O1, O2, O3, O13, O14, O16, O17 and O18 are answered
-(K22 to K26, and K28 to K32), and so is O4's first half, the sources (K33), so 8d, 9a and 10a wait for none, and 8c for
-none at `a17be069`; a later commit to 8c that changes how a diagram looks waits for his look again (8c). 13 cannot
-merge before O11, which asks Kane about its pictures once they exist, as K18 says he sees them before the merge.
+Entries that wait for Kane ([Open for Kane](decisions.md#open-for-kane)): 10b cannot merge before O4's thresholds;
+10c cannot merge before O9 and O20; 11 cannot merge before O5, O7, O15 and O21; 19 cannot merge before O19, which
+shows Kane its wide drawings once they exist. O1, O2, O3, O13, O14, O16, O17 and O18 are answered (K22 to K26, and K28
+to K32), and so are O4's first half, the sources (K33), and O8, the second model and its budget (K34), so 8d, 9a and
+10a wait for none, and 8c for none at `a17be069`; a later commit to 8c that changes how a diagram looks waits for his
+look again (8c). 13 cannot merge before O11, which asks Kane about its pictures once they exist, as K18 says he sees
+them before the merge.
 
 Only the three in step 5, then 12 and 6b, then 16 and 17, then 18 and 8d, then 13 with each of 8d to 11, 19 with 13
 and with each of 9b to 11, 22a with 18, 22b and 13, 22b with 8d and 13, 23 with each of 9c, 19, 9b, 10a and 10b, 20
@@ -2139,13 +2140,14 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
     names there, a named limit of the page (9c).
   - **A limit on drafts:** nothing caps them today, and one address can write about 145 MB an hour, against the Free
     plan's 500 MB a database (the first review of #39, N2). At most 10 drafts created by the writer in one UTC day,
-    the day the publish limit uses (`apps/portfolio/worker/routes/blog-writer.ts:155-156`); the next is refused. The
+    the day the publish limit uses (`apps/portfolio/worker/routes/blog-writer.ts:117`, `:406`); the next is refused. The
     limit and its number are the coordinator's choice, of 26 December 2026 (coordinator;
     [decisions](decisions.md#the-coordinators-choices-kane-may-change-any), C29).
   - **Slugs:** a slug's uniqueness is also checked against translation slugs, and a slug the routes reserve, `index`
-    at least, is refused. Today the route checks posts only (`apps/portfolio/worker/routes/blog-writer.ts:100`,
-    `packages/ottablog/src/slug-utils.ts:35-54`). In the first review of #39 (N3) a draft took the slug of Kane's
-    Vietnamese translation, and a translation whose slug a post holds is not saved
+    at least, is refused. The route checks posts (`apps/portfolio/worker/routes/blog-writer.ts:200`,
+    `packages/ottablog/src/slug-utils.ts:35-54`); since 9b it also checks translation slugs
+    (`apps/portfolio/worker/routes/blog-writer.ts:201`, `:249`). In the first review of #39 (N3) a draft took the slug
+    of Kane's Vietnamese translation, and a translation whose slug a post holds is not saved
     (`packages/ottablog/src/ottaorm-models/PostTranslation.ts:615-630`, `:716`); and `/blog/index` answered 307 to
     `/blog` while the sitemap and the feed listed it.
   - **The feeds name the agent:** a writer post's item in the feeds names the agent as its author (K14); Kane's own
@@ -2191,7 +2193,7 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
     (`packages/ottablog/src/types.ts:417-418`): with half its characters three-byte letters and half apostrophes, about
     1.70 MB by the arithmetic of [the review of
     #45](https://github.com/KaneNguyen03/kanenguyen-site/pull/45#pullrequestreview-6520964128), not measured.
-    In its local run on `ba7b3026` the review measured 1,566,486 bytes for a post content of 261,823 bytes with
+    In its local run on `ba7b3026` the review of #44 measured 1,566,486 bytes for a post content of 261,823 bytes with
     apostrophes, which `quote()` doubles, and doubles
     twice for the translation, quoted inside and again as the joined list: 78% of D1's documented 2,000,000-byte limit
     for a string or a row; the statement's text was 1,624 bytes against 100 KB. Measured on a local D1 only, not on a
@@ -2337,8 +2339,12 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
     generic name with no person's name, no address and no contact; 10c sets it from Kane's answer to O20
     (coordinator);
   - the candidate post as a strict JSON format, in the block types the boundary takes once 9b is merged: 9a's six,
-    and the three 9b takes again (9c); its tags only slugs of the site's existing tags for posts, since the key links
-    only those and creates none (C32);
+    and the three 9b takes again (9c); its `tags` 1 to 5 tag slugs of 40 characters at most, which 10a checks for
+    their number, their shape and their length only (the writer's checks C09 and C12): whether the site has each is
+    the site's check, since the key refuses an unknown slug with 422 `UNKNOWN_TAG` (C32), and the dry run's draft is
+    then left without tags
+    ([the first review of #46](https://github.com/KaneNguyen03/kanenguyen-site/pull/46#pullrequestreview-6521397434),
+    N6);
   - the structural checks: format, every link on the allow-list and fetched in this run with 200, structure and
     length, and a screen of source text for instructions aimed at the agent. The screen's look for bidi-control and
     tag characters reads the extracted text before normalization removes them: as copied in
@@ -2350,7 +2356,8 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
     each into the first HTML as it is: 10,000-character values gave a 448,691-byte page and took the injector 15.4 ms,
     against 0.6 ms for a plain post, and an override reorders how a title shows
     ([#20's first review](https://github.com/KaneNguyen03/kanenguyen-site/pull/20#pullrequestreview-6480677390), N5
-    and N6);
+    and N6). In the writer this check is called C12, and it is not decision C12 (the first review of #46, N9;
+    [`site/docs/writer.md`](writer.md), "The checks");
   - a dry run that runs everything against a local Worker and publishes nothing; this entry has no publish code;
   - `site/docs/writer.md`, and its line in the [index](README.md).
   - **A heading before the references block** (coordinator;
@@ -2367,6 +2374,32 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
     "Chưa có hình, tính sau" (no pictures yet; to be worked out later), so C10 stays as it is: the writer sends no
     images, and the candidate format has no image block. No entry plans a way for the writer's diagrams to reach the
     site; if one is planned later, it is a new entry, as K30's option said.
+  - **As merged ([#46](https://github.com/KaneNguyen03/kanenguyen-site/pull/46)):**
+    - The allow-list, `site/writer/allowlist.json`, holds eighteen entries, and six are enabled: React's docs and blog
+      (`react-dev`), web.dev (`web-dev`), Chrome for Developers' blog (`chrome-blog`), the V8 blog (`v8-blog`),
+      PostgreSQL's release notes (`postgresql-release-notes`) and arXiv cs.SE (`arxiv-cs-se`). The twelve others are
+      off, each for the reason its entry gives, read on 27 December 2026: the Cloudflare docs and changelog, whose
+      feed announces 10,780,414 bytes, past the fetcher's 5 MB cap, and which has no other feed in the study; the
+      WHATWG blog, whose licence page as the entry names it, the blog's home page, states no licence, only a Copyright
+      link; the RFC Editor, whose licence page names the Trust Legal Provisions and links them as a PDF, but does not
+      itself state the grant of unmodified, attributed excerpts that the study quotes; and all nine repository-licence
+      sources, the GitHub release feeds, because `github.com/robots.txt` disallows `/*.atom$` for every agent of its
+      `User-agent: *` group, so their feeds cannot be read.
+    - What to do about those nine is with Kane: on 27 December 2026 he asked for a legitimate way to read GitHub's
+      releases to be found and reported to him, and the report is with him (coordinator).
+    - The three dry runs, the author's, ran in a container on the code of `42b43c17` against a local Worker, not a
+      deployed site, with the feeds read on 27 December 2026 and each run given its window's date;
+      [the first review of #46](https://github.com/KaneNguyen03/kanenguyen-site/pull/46#pullrequestreview-6521397434)
+      confirms them against the author's verification comment (item 9):
+      - The window of 15 December: the six enabled feeds answered 200, three items were found, three documents were
+        fetched, each with 200 and past the screen, every check of 10a passed with `passed` false, and the draft
+        stage's four calls answered 201, 200, 200 and 200.
+      - The window of 17 December: the six feeds answered 200, two items were found, three documents were fetched,
+        each with 200 and past the screen, C02 and C09 failed with `passed` false, and the draft stage's four calls
+        answered 201, 200, 200 and 200.
+      - The window of 27 December: the six feeds answered 200 and held no new item, a result reported as such, with
+        nothing fetched, no candidate and no call to the Worker.
+    - Its named limits are in [`site/docs/writer.md`](writer.md), "Limits".
 - **Depends on:** 9b.
 - **Waits for Kane:** nothing: the source list is answered (K33), and so is O18: no diagrams (K30).
 - **May touch:** `site/writer/**`, `site/docs/writer.md`, `site/docs/README.md`, `.github/workflows/site-ci.yml`.
@@ -2378,7 +2411,13 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
   may all be fetched on one day, with each run's date given to the run as an argument; no machine's clock is set. A
   window with no new item is a result, reported as such. What this does not show: a feed that changes or fails between
   days, which the dry runs of 10b and the scheduled runs meet.
-- **Size:** about 550 (estimate, from the check definitions in [the writer study](writer-study.md)).
+- **Size:** about 550 (estimate, from the check definitions in [the writer study](writer-study.md)). It merged at
+  2,165 hand-written lines, as `site/checks/count.sh` counts them on its branch against `main` before its merge
+  ([the fourth confirmation of #46](https://github.com/KaneNguyen03/kanenguyen-site/pull/46#pullrequestreview-6522518144),
+  item 6): code 984, tests 905, the allow-list and the config 274, and CI 2, summed per path as `count.sh` sums them.
+  Why, in the first review of #46's words at 1,793 lines (N8): "the estimate counted the check definitions only, and
+  the entry also asks for the fetcher, robots.txt, extraction, discovery and the dry run". 10b's and 10c's estimates,
+  below, are read with this in mind.
 
 ### 10b. `feat(writer): content checks against the sources, in both languages`
 
@@ -2389,8 +2428,45 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
   check on the English. Thresholds start from [the writer study](writer-study.md)'s values and are set from dry runs.
   10a's refusal of a title, an excerpt, a tag or an author's name, over its limit or holding a character 10a
   refuses (a C0 control or U+007F, U+2028 or U+2029, a direction control), runs on the Vietnamese post too.
+  - **What the reviews of 10a leave to this entry** ([#46](https://github.com/KaneNguyen03/kanenguyen-site/pull/46)).
+    The second and third confirmations give N-f and N-g to this entry; every other item here, and what 10b does with
+    each, is the coordinator's reading of the reviews (coordinator):
+    - **Two quadratic shapes, closed before the writer is scheduled**
+      ([the first confirmation of #46](https://github.com/KaneNguyen03/kanenguyen-site/pull/46#pullrequestreview-6521720902),
+      N-b): text extraction still takes quadratic time on an opening tag whose name runs on with no `>`
+      (`site/writer/lib/text.mjs:46`), and feed parsing does the same on unclosed items (`:95`). In that review's
+      local run on `967ee47f`, in a container at a load of 7.89, a 40 KB run took 4.8 s, "so a hostile 5 MB page
+      could stall a stage for hours", and 80 KB of unclosed items took 0.36 s. 10b closes both, each with a test.
+    - **Three limits of 10a's checks** ([`site/docs/writer.md`](writer.md), "Limits"): a zero-width character in
+      place of each space (U+200B, U+2060, or U+00AD, or another default-ignorable character, such as U+034F), which
+      glues an agent-directed phrase into one word that the screen passes
+      ([the second confirmation of #46](https://github.com/KaneNguyen03/kanenguyen-site/pull/46#pullrequestreview-6521881173),
+      N-f, with U+034F from the third's N-g); a phrase with a Hangul filler inside one word and another in place of a
+      space elsewhere, which the screen passes too
+      ([the third confirmation of #46](https://github.com/KaneNguyen03/kanenguyen-site/pull/46#pullrequestreview-6522118387),
+      N-g); and a candidate's own references heading in the other language's word, or with punctuation, which C09
+      lets through, so the post shows two headings (the first review of #46, N5). The second and third confirmations
+      give N-f and N-g to this entry. 10b closes each of the three, or says why it stays a limit. Any change there
+      keeps in view that `N` is read by C09 as well as by the screen: by `words()` (`site/writer/lib/text.mjs:32`),
+      which feeds C09's word counts, and by C09's title, heading and hygiene rules (`site/writer/lib/checks.mjs:206`,
+      `:230`, `:264`)
+      ([the fourth confirmation of #46](https://github.com/KaneNguyen03/kanenguyen-site/pull/46#pullrequestreview-6522518144),
+      item 4). In 10a a change of `N` for the screen's sake moved C09 twice: at `967ee47f`, where `N` began to remove
+      every default-ignorable character, C09's hygiene rule began to refuse a phrase of its list with U+00AD inside a
+      word, which it had passed; and at `d3a3b6a3`, where `N` kept the four Hangul fillers, C09 passed four
+      candidates that `967ee47f` refused (the third confirmation, S2‴). `e8bc7aed` gave `N` back its form of
+      `967ee47f`, and the screen a normalisation of its own (`NK`, `text.mjs:30`).
+    - **What 10a's checks let through** (the first review of #46, N16): blank text, an empty table row, a list of more
+      than 100 items and the site's own per-field limits, which the key's draft route then refuses with 400
+      (`apps/portfolio/worker/routes/blog-writer.ts:189`) and its publish with 422 (`:385`); and a code share that C09
+      rounds to two places before it compares it with 0.4, so 0.404 passes (`site/writer/lib/checks.mjs:239-240`),
+      which the site has no rule on. 10b says for each whether a check takes it. On `main`, `site/docs/writer.md`
+      ("Limits") says that the site refuses all five with 422, the code share among them: it is wrong there in the two
+      ways this sentence gives, and 10b corrects it (coordinator).
 - **Depends on:** 10a.
-- **Waits for Kane:** cannot start before O8 (the second model and its budget), nor merge before O4's thresholds.
+- **Waits for Kane:** cannot merge before O4's thresholds. O8 is answered: the second model is Claude Haiku 5.5, capped
+  at USD 5 a month (K34). The key is Kane's, and where it lives for 10b's dry runs is settled with him when 10b is
+  briefed (K34, coordinator).
 - **May touch:** `site/writer/**`, `site/docs/writer.md`.
 - **Must not change:** `apps/**`, `packages/**`.
 - **Verification:** unit tests per check, as in 10a, run by the CI step 10a adds; dry runs with the new checks, their measured values against the
@@ -2454,6 +2530,47 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
     merged commit, never a worktree, as its own OS user, with the site key readable only by the checking script's user
     ([the writer study](writer-study.md)'s two-user split). Creating those users is a root action on the build server: Kane's, asked
     first. The scheduler entry is created switched off; 11 switches it on after the cutover.
+  - **What the reviews of 10a leave to this entry** ([#46](https://github.com/KaneNguyen03/kanenguyen-site/pull/46)).
+    No review gives these to 10c by name: the first review's N13 reports that #46's author gave the re-fetch to 10c,
+    and the fourth confirmation calls a throwaway key for dry runs operational, for 10c and 11. Which entry delivers
+    each, and how, is the coordinator's reading of the reviews (coordinator):
+    - **The gate's own re-fetch** ([the writer study](writer-study.md), "PIPELINE 8 of 12, freeze and re-fetch";
+      [the first review of #46](https://github.com/KaneNguyen03/kanenguyen-site/pull/46#pullrequestreview-6521397434),
+      N13): the checking script freezes the candidate with its sha256, then itself fetches every address the candidate
+      cites and the primary source's feed, and only the documents it fetched count as fetched in this run. No entry
+      built it before this one. On `main` the check stage reads `manifest.json` and `robots.json` from the same work
+      folder as the other stages (`site/writer/dry-run.mjs:91-92`), so C02's "fetched in this run" rests on that
+      folder's `manifest.json`, and a record left in its `robots.json` can decide C01 for a host that no stage of the
+      run read; C02 then refuses that link, unless the folder's `manifest.json` is forged too
+      ([the first confirmation of #46](https://github.com/KaneNguyen03/kanenguyen-site/pull/46#pullrequestreview-6521720902),
+      N-a).
+    - **C03, on the gate's own fetch** (coordinator, 28 December 2026): 10c builds C03 as
+      [the writer study](writer-study.md) defines it ("CHECK C03, freshness"): the primary source's feed, as the gate's
+      re-fetch brings it, has an item whose link is the candidate's `primary_source_url`, published or updated at most
+      48 hours before the run starts, and first seen at most 48 hours ago. Why: the re-fetch already brings that feed,
+      and the study's rule is that code, not the model, decides what is new ("PIPELINE 3 of 12"). Without C03 at the
+      gate, a candidate can name as its primary source an allow-listed page that is not among the items discovery
+      found, and nothing holds it to the 48-hour window: on `main` the checks are given the manifest and the robots
+      records, read only the stored copies the manifest names, and read no feed and no list of discovery's items
+      (`site/writer/dry-run.mjs:92`; `site/writer/lib/checks.mjs:162`, `:273`), and the fetch stage fetches any
+      allow-listed address it is given (`site/writer/dry-run.mjs:66`). Besides the feed, the study's C03 reads
+      `state/seen.jsonl`. 10a keeps a `seen.jsonl` of another kind, in the work folder and not in the gate's state: one
+      line each time the check stage passes a candidate's C00, with the run's date and its primary source's address and
+      area, written by the check stage (`site/writer/dry-run.mjs:105-108`) and read by discovery, for a run of another
+      date, to skip an address already used and to rotate areas (`:37-38`, `:54`). It records no time at which a feed's
+      item was first seen. 10c adds that record, in the gate's own state, for C03's "first seen" rule. On `main`,
+      `site/writer/lib/checks.mjs:312` and [`site/docs/writer.md`](writer.md) ("The checks") say that no entry builds
+      C03; 10c changes both.
+    - **What it checked is what it sends** (the first review of #46, N16): 10a's draft stage reads `candidate.json`
+      again after `check` (`site/writer/dry-run.mjs:117`). 10c's gate sends exactly what it checked.
+    - **The environment the writer runs in** (the first confirmation of #46, N-d): `NODE_OPTIONS` can carry
+      `--import`, the test stub's or any module's, so whoever sets the run's environment sets its transport. 10c's
+      scheduled start sets the environment the writer runs in.
+    - **Two limits of 10a that the scheduled start meets** (the first review of #46, N2 and N15;
+      [`site/docs/writer.md`](writer.md), "Limits"): the 20-second cap is per request, not per address, so five
+      redirects, each answered after 15 s, took one call 75 s in that review's local run on `cce433ea`; and the draft
+      stage sends the key to `127.0.0.1` on whatever port it is given, since it cannot tell a Worker from another local
+      listener. 10c's scheduled start answers both: how long a run may take, and where the key may go.
 - **Depends on:** 10b, and 23, which makes Platform scope the admin's default, where its "for Kane to read or delete in
   the admin" holds.
 - **Waits for Kane:** cannot merge before O9 (the message's channel) and O20 (the fetcher's `User-Agent`). O1 is
