@@ -40,11 +40,26 @@ export const decode = (s) =>
             : (NAMED[e.toLowerCase()] ?? whole),
     );
 
+const TOKENS = /<!--[\s\S]*?(?:-->|$)|<!\[CDATA\[[\s\S]*?(?:\]\]>|$)|<[!?][^>]*>|<(\/?)([a-zA-Z][a-zA-Z0-9:-]*)(?![a-zA-Z0-9:-])((?:[^<>"']|"[^"]*"|'[^']*')*)>|[^<]+|</g;
+
+function* tokensOf(html) {
+    const cut = html.lastIndexOf('>') + 1;
+    let last = '';
+    for (const match of html.slice(0, cut).matchAll(TOKENS)) {
+        last = match[0];
+        yield match;
+    }
+    const tail = html.slice(cut);
+    if (!tail) return;
+    if (last.startsWith('<!--') && !last.endsWith('-->')) yield [`<!--${tail}`];
+    else if (last.startsWith('<![CDATA[') && !last.endsWith(']]>')) yield [`<![CDATA[${tail}`];
+    else for (const match of tail.matchAll(/<!--[\s\S]*|<!\[CDATA\[[\s\S]*|[^<]+|</g)) yield match;
+}
+
 export function htmlToText(html) {
     const out = [];
     let skip = null;
-    const tokens = /<!--[\s\S]*?(?:-->|$)|<!\[CDATA\[[\s\S]*?(?:\]\]>|$)|<[!?][^>]*>|<(\/?)([a-zA-Z][a-zA-Z0-9:-]*)((?:[^<>"']|"[^"]*"|'[^']*')*)>|[^<]+|</g;
-    for (const [token, close, rawName = '', attrs = ''] of html.matchAll(tokens)) {
+    for (const [token, close, rawName = '', attrs = ''] of tokensOf(html)) {
         const name = rawName.toLowerCase();
         const opens = !close && !VOID.has(name) && !/\/\s*$/.test(attrs);
         if (skip) {
@@ -70,7 +85,17 @@ export function extract(raw, contentType = '') {
     return /html|xml/.test(contentType) ? htmlToText(body) : body;
 }
 
-export const pageTitle = (html) => decode(/<title\b[^>]*>([\s\S]*?)<\/title>/i.exec(html)?.[1] ?? '').replace(IGNORABLE, '').replace(/\s+/g, ' ').trim();
+function firstElement(s, name, flags = '') {
+    const start = new RegExp(`<${name}\\b`, `g${flags}`).exec(s);
+    const gt = start ? s.indexOf('>', start.index) : -1;
+    if (gt < 0) return null;
+    const close = new RegExp(`</${name}>`, `g${flags}`);
+    close.lastIndex = gt + 1;
+    const end = close.exec(s);
+    return end ? s.slice(gt + 1, end.index) : null;
+}
+
+export const pageTitle = (html) => decode(firstElement(html, 'title', 'i') ?? '').replace(IGNORABLE, '').replace(/\s+/g, ' ').trim();
 
 /** C11's screen: bidi-control and tag characters in the text as extracted, then agent-directed text in N(text), with the four Hangul fillers removed and as spaces. */
 export function screen(raw) {
@@ -86,15 +111,58 @@ export function screen(raw) {
     return null;
 }
 
+function* elements(xml) {
+    const starts = /<(item|entry)\b/g;
+    const closed = new Set();
+    for (let m; (m = starts.exec(xml)); ) {
+        if (closed.has(m[1])) continue;
+        const gt = xml.indexOf('>', m.index);
+        if (gt < 0) return;
+        const end = xml.indexOf(`</${m[1]}>`, gt + 1);
+        if (end < 0) {
+            closed.add(m[1]);
+            continue;
+        }
+        yield xml.slice(gt + 1, end);
+        starts.lastIndex = end + m[1].length + 3;
+    }
+}
+
+function linkTag(body) {
+    const groups = [];
+    for (let m, re = /<link\b/g; (m = re.exec(body)); ) {
+        if (groups.length && m.index < groups.at(-1).gt) {
+            groups.at(-1).starts.push(m.index);
+            continue;
+        }
+        const gt = body.indexOf('>', m.index);
+        if (gt < 0) break;
+        groups.push({ gt, starts: [m.index] });
+    }
+    const last = (re, from, to) => {
+        let at = -1;
+        for (const m of body.slice(from, to).matchAll(re)) at = from + m.index;
+        return at;
+    };
+    for (const { gt, starts } of groups) if (/\brel=["']alternate["']/.test(body.slice(starts[0], gt))) return body.slice(starts[0], gt + 1);
+    for (const { gt, starts } of groups) {
+        const rel = last(/\brel=/g, starts[0], gt);
+        const href = last(/\bhref=/g, starts[0], gt);
+        const s = starts.find((at) => at > rel && at < href);
+        if (s !== undefined) return body.slice(s, gt + 1);
+    }
+    return undefined;
+}
+
 export function parseFeed(xml) {
     const text = (s) => {
         const cdata = /^\s*<!\[CDATA\[([\s\S]*?)\]\]>\s*$/.exec(s);
         return cdata ? cdata[1] : decode(s);
     };
     const items = [];
-    for (const [, , body] of xml.matchAll(/<(item|entry)\b[^>]*>([\s\S]*?)<\/\1>/g)) {
-        const field = (name) => text(new RegExp(`<${name}\\b[^>]*>([\\s\\S]*?)</${name}>`).exec(body)?.[1] ?? '');
-        const link = /<link\b[^>]*\brel=["']alternate["'][^>]*>/.exec(body)?.[0] ?? /<link\b(?![^>]*\brel=)[^>]*\bhref=[^>]*>/.exec(body)?.[0];
+    for (const body of elements(xml)) {
+        const field = (name) => text(firstElement(body, name) ?? '');
+        const link = linkTag(body);
         items.push({
             title: field('title').trim(),
             url: (link ? decode(/\bhref=["']([^"']*)["']/.exec(link)?.[1] ?? '') : field('link')).trim(),
@@ -103,4 +171,62 @@ export function parseFeed(xml) {
         });
     }
     return items;
+}
+
+/** `html.replace(/<[^>]*>/g, ' ')`, in linear time. */
+export function untag(html) {
+    let plain = '';
+    let at = 0;
+    for (let lt = html.indexOf('<'); lt >= 0; lt = html.indexOf('<', at)) {
+        const gt = html.indexOf('>', lt);
+        if (gt < 0) break;
+        plain += `${html.slice(at, lt)} `;
+        at = gt + 1;
+    }
+    return plain + html.slice(at);
+}
+
+/** The links `text.matchAll(/<a\b[^>]*?\bhref\s*=\s*["']?([^"'\s>]+)/gi)` finds, in linear time: a start that finds no href fails for every later start before the same '>'. */
+export function* hrefs(text) {
+    const link = /<a\b[^>]*?\bhref\s*=\s*["']?([^"'\s>]+)/iy;
+    const starts = /<a\b/gi;
+    let failedTo = -1;
+    for (let m; (m = starts.exec(text)); ) {
+        if (m.index < failedTo) continue;
+        link.lastIndex = m.index;
+        const found = link.exec(text);
+        if (found) {
+            yield found;
+            starts.lastIndex = link.lastIndex;
+        } else if ((failedTo = text.indexOf('>', m.index)) < 0) return;
+    }
+}
+
+/** The number of matches of `/[^\s@<>"]+@[^\s@<>"]+\.[a-z]{2,}/gi`, counted in linear time. */
+export function emailCount(s) {
+    const C = /[^\s@<>"]/;
+    const letter = (i) => /[a-z]/i.test(s[i] ?? '');
+    let count = 0;
+    for (let i = 0; i < s.length; ) {
+        while (i < s.length && !C.test(s[i])) i++;
+        let j = i;
+        while (j < s.length && C.test(s[j])) j++;
+        if (j === i || s[j] !== '@') {
+            i = Math.max(j, i + 1);
+            continue;
+        }
+        let e = j + 1;
+        while (e < s.length && C.test(s[e])) e++;
+        let dot = -1;
+        for (let d = e - 3; d > j + 1 && dot < 0; d--) if (s[d] === '.' && letter(d + 1) && letter(d + 2)) dot = d;
+        if (dot < 0) {
+            i = j + 1;
+            continue;
+        }
+        let end = dot + 1;
+        while (end < e && letter(end)) end++;
+        count += 1;
+        i = end;
+    }
+    return count;
 }

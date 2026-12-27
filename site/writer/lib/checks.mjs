@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { matchEntry, robotsVerdict } from './fetch.mjs';
-import { extract, N, NK, pageTitle, screen, words } from './text.mjs';
+import { emailCount, extract, hrefs, N, NK, pageTitle, screen, untag, words } from './text.mjs';
 
 const S = 'string';
 const B = 'boolean';
@@ -117,14 +117,14 @@ function* fields(blocks) {
     }
 }
 
-const stripTags = (s) => s.replace(/<[^>]*>/g, ' ');
+const stripTags = untag;
 const PROSE_TYPES = new Set(['paragraph', 'header', 'list', 'table', 'warning']);
 const prose = (blocks) => [...fields(blocks)].filter((f) => PROSE_TYPES.has(f.block.type)).map((f) => stripTags(f.text)).join('\n');
 
 export function citedUrls(candidate) {
     const urls = [{ at: '/primary_source_url', url: candidate.primary_source_url }];
     for (const f of fields(candidate.blocks)) {
-        if (f.inline) for (const m of f.text.matchAll(/<a\b[^>]*?\bhref\s*=\s*["']?([^"'\s>]+)/gi)) urls.push({ at: f.at, url: m[1].replaceAll('&amp;', '&') });
+        if (f.inline) for (const m of hrefs(f.text)) urls.push({ at: f.at, url: m[1].replaceAll('&amp;', '&') });
     }
     for (const [i, b] of candidate.blocks.entries()) if (b.type === 'references') for (const [j, item] of b.data.items.entries()) urls.push({ at: `/blocks/${i}/data/items/${j}/url`, url: item.url });
     return urls;
@@ -259,8 +259,8 @@ function c09(candidate, content, ctx) {
     const texts = [candidate.title, candidate.excerpt, ...all.filter((f) => !f.code).map((f) => f.text.replace(/<a href="[^"]*">/g, ' '))].map(stripTags);
     const bare = texts.flatMap((s) => s.match(/\b(?:https?:\/\/|www\.)\S+/gi) ?? []);
     rule('bare URLs', bare.join(', ') || 'none', !bare.length, 'none');
-    const emails = texts.flatMap((s) => s.match(/[^\s@<>"]+@[^\s@<>"]+\.[a-z]{2,}/gi) ?? []);
-    rule('email addresses', emails.length, !emails.length, 'none');
+    const emails = texts.reduce((n, s) => n + emailCount(s), 0);
+    rule('email addresses', emails, !emails, 'none');
     const hygiene = ctx.config.hygiene.filter((phrase) => texts.some((s) => N(s).includes(phrase)));
     rule('hygiene', hygiene.join(', ') || 'none', !hygiene.length, 'none of the hygiene list');
     return result('C09', 'structure', failures, measured, Object.fromEntries(Object.entries(t).filter(([k]) => k !== 'file_bytes')));
