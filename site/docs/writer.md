@@ -61,7 +61,9 @@ the scheduled writer sends is a question for Kane). Before each request, and aga
 A body is refused past 5 MB, announced or as it arrives, and a request past 20 s, lookup included. A redirect's body is
 not read: its answer is closed at once. Only `identity` encoding is asked for and taken. A host that answers 403, 429 or
 5xx, to robots.txt or to any request, is not asked again in the run: the stages carry it from one to the next in
-`refused.json`. Nothing is retried.
+`refused.json`. A host whose 403, 429 or 5xx answer is itself refused (a compressed or oversized body, or no full answer
+in 20 s) is not marked refused, and may be asked again. A stage that stops before its end does not save the hosts it
+found refused. Nothing is retried.
 
 Which addresses may be fetched is the allow-list's. The rest has no switch: no config value, environment variable or
 argument turns off the public-address rule, robots.txt, the caps or the redirect checks. The fetcher's tests replace
@@ -107,7 +109,7 @@ and its failures in the study's form, `<id> <name>: <what>: <measured> (allowed 
 | C01   | Every link: the primary, every `<a href>`, every references item | A link not in canonical form, not https, with a user part, a port or a fragment, with a query its entry does not allow, matching no enabled entry or more than one; a licence class off the list; a path the host's robots.txt, read in this run, disallows.                                                                                                                                                                                         |
 | C02   | The run's manifest and stored copies          | A link not fetched in this run, answered other than 200, redirected (cite the final address), of another content type, under 200 bytes or over 5 MB, or whose stored copy no longer matches its hash; fewer than 2 or more than 8 cited documents.                                                                                                                                                                                                                      |
 | C09   | The composed content                          | 10 to 80 blocks, 600 to 1,400 words of prose, a title of 30 characters or more and other than the primary source's, the slug derived from the title, an excerpt of 80 or more, 1 to 5 tags, unique block ids, a first paragraph of 30 to 90 words, 3 to 8 level-2 headers, the outline's sections read by role, `what_changed`, `example` and `tradeoffs`, in that order, with 80 words each and a code block in the example's, one references block last with the heading before it and 2 to 8 items, each accessed on the UTC date its document was fetched in this run, code at most 40% of the characters in at most 6 blocks of 80 lines, tables of at most 12 rows of 6 cells, lists at most 3 deep, no field over the site's 10,000 characters, inline markup only `<a href>`, `<b>`, `<i>` and `<code>` and none in plain fields, no bare URL, no email address, nothing of the hygiene list. |
-| C11   | Each cited source's stored copy, its page title included; the candidate | A bidi-control or tag character in the text as extracted, read before N removes them; a strong phrase aimed at an agent in N(text). N removes every default-ignorable character, and extraction does too, except the bidi-control and tag characters the screen looks for. Phrases are read in every text of the candidate, the title, the excerpt and the authors included; the characters of those three are C12's. |
+| C11   | Each cited source's stored copy, its page title included; the candidate | A bidi-control or tag character in the text as extracted, read before N removes them; a strong phrase aimed at an agent in N(text). N removes every default-ignorable character but the four Hangul fillers (U+115F, U+1160, U+3164, U+FFA0), which show as a blank; the screen reads the phrases in N with the fillers removed and in N with them as spaces, and either match trips. Extraction and page titles remove the same characters as N, except the bidi-control and tag characters, which they keep for the screen. Phrases are read in every text of the candidate, the title, the excerpt and the authors included; the characters of those three are C12's. |
 | C12   | Title, excerpt, each tag, each author's name  | Past its limit (90, 200, 40, 100 characters) or holding a C0 control, U+007F, U+0085, U+2028 or U+2029, a bidi control (U+061C, U+200E, U+200F, U+202A to U+202E, U+2066 to U+2069) or a tag character (U+E0000 to U+E007F); a tag that is not a slug. |
 
 Where the study's checks overlap, one check owns each rule, so a broken candidate fails exactly one: the schema's
@@ -159,3 +161,11 @@ Known, measured in the review of 27 December 2026, and left as they are:
   stage reads `candidate.json` again after `check`, and does not save a draft's id before its next call; an interrupted
   fetch can leave a stale `.txt`; an impossible calendar date ends in a stack trace, with no request made; the local
   Worker's requests have no time limit.
+- A record left in `robots.json` for a host that no stage of the run read still decides C01 for a link on it. C02 then
+  refuses that link, since none of that host's documents was fetched in the run. A stage that meets a host already
+  refused saves that host's robots.txt as unreadable over an earlier stage's record, so C01 then refuses links to
+  documents the host gave before.
+- Extraction still takes quadratic time on an opening tag whose name runs on, with no `>`. A 40 KB run took 4.8 s, so a
+  hostile 5 MB page could stall a stage for hours. Feed parsing does the same on unclosed items: 80 KB took 0.36 s.
+- `NODE_OPTIONS` can carry `--import`, the test stub's or any module's: whoever sets the run's environment sets its
+  transport. The stub itself reaches no host.
