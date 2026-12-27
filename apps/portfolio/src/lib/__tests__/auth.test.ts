@@ -33,4 +33,10 @@ describe('resolveEffectiveOrgId', () => {
         const user = { platformAdmin: false, organizationId: 'org-session', activeOrganizationId: null };
         expect(resolveEffectiveOrgId(user, true, 'org-stale')).toBe('org-session');
     });
+
+    it('starts a platform admin with nothing stored in Platform scope, over the session org; nobody else', () => {
+        const user = { platformAdmin: true, organizationId: 'org-own', activeOrganizationId: 'org-own' };
+        expect(resolveEffectiveOrgId(user, true, null)).toBe('platform');
+        expect(resolveEffectiveOrgId({ ...user, platformAdmin: false }, true, null)).toBe('org-own');
+    });
 });
