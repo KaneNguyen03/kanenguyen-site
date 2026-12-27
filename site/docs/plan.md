@@ -2140,13 +2140,14 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
     names there, a named limit of the page (9c).
   - **A limit on drafts:** nothing caps them today, and one address can write about 145 MB an hour, against the Free
     plan's 500 MB a database (the first review of #39, N2). At most 10 drafts created by the writer in one UTC day,
-    the day the publish limit uses (`apps/portfolio/worker/routes/blog-writer.ts:155-156`); the next is refused. The
+    the day the publish limit uses (`apps/portfolio/worker/routes/blog-writer.ts:117`, `:406`); the next is refused. The
     limit and its number are the coordinator's choice, of 26 December 2026 (coordinator;
     [decisions](decisions.md#the-coordinators-choices-kane-may-change-any), C29).
   - **Slugs:** a slug's uniqueness is also checked against translation slugs, and a slug the routes reserve, `index`
-    at least, is refused. Today the route checks posts only (`apps/portfolio/worker/routes/blog-writer.ts:100`,
-    `packages/ottablog/src/slug-utils.ts:35-54`). In the first review of #39 (N3) a draft took the slug of Kane's
-    Vietnamese translation, and a translation whose slug a post holds is not saved
+    at least, is refused. The route checks posts (`apps/portfolio/worker/routes/blog-writer.ts:200`,
+    `packages/ottablog/src/slug-utils.ts:35-54`); since 9b it also checks translation slugs
+    (`apps/portfolio/worker/routes/blog-writer.ts:201`, `:249`). In the first review of #39 (N3) a draft took the slug
+    of Kane's Vietnamese translation, and a translation whose slug a post holds is not saved
     (`packages/ottablog/src/ottaorm-models/PostTranslation.ts:615-630`, `:716`); and `/blog/index` answered 307 to
     `/blog` while the sitemap and the feed listed it.
   - **The feeds name the agent:** a writer post's item in the feeds names the agent as its author (K14); Kane's own
@@ -2192,7 +2193,7 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
     (`packages/ottablog/src/types.ts:417-418`): with half its characters three-byte letters and half apostrophes, about
     1.70 MB by the arithmetic of [the review of
     #45](https://github.com/KaneNguyen03/kanenguyen-site/pull/45#pullrequestreview-6520964128), not measured.
-    In its local run on `ba7b3026` the review measured 1,566,486 bytes for a post content of 261,823 bytes with
+    In its local run on `ba7b3026` the review of #44 measured 1,566,486 bytes for a post content of 261,823 bytes with
     apostrophes, which `quote()` doubles, and doubles
     twice for the translation, quoted inside and again as the joined list: 78% of D1's documented 2,000,000-byte limit
     for a string or a row; the statement's text was 1,624 bytes against 100 KB. Measured on a local D1 only, not on a
