@@ -451,6 +451,47 @@ What the coordinator adds (coordinator):
 - Neither question had been written as a row of Open for Kane first, so rule 1 of
   [questions for Kane](rules.md#questions-for-kane) was skipped for them, as for K17, K18, K20, K21 and K27.
 
+His answer of 27 December 2026 to the first half of O4, the question entry 10a waited on. The question is the
+coordinator's wording, as it was put to him; the choice is Kane's.
+
+| #   | Date        | Question (the coordinator's)                               | Kane's choice                               | English gloss                                        |
+| --- | ----------- | ---------------------------------------------------------- | ------------------------------------------- | ---------------------------------------------------- |
+| K33 | 27 Dec 2026 | "Writer được lấy tin từ những nhóm nguồn nào để viết bài?" | "Chỉ nhóm 1: giấy phép mở và repo mã nguồn" | Only group 1: open licences and source repositories. |
+
+The question in English: from which groups of sources may the writer take its news, to write its posts? It was asked
+on the project's tracking item at 17:12 on 27 December 2026, UTC+7, and he answered there at 17:13. The text above it
+said that 10a builds its list of sources from the answer and cannot merge without it, that the choice is his because
+the posts go out under his site's name and each source has its own terms for reusing its content, and that the second
+half of O4 was not asked: "Nửa sau của câu O4 (các ngưỡng kiểm tra) tôi chưa hỏi: nó cần số đo từ các lần chạy thử
+của mục 10b, lúc đó tôi mới hỏi." (the second half of O4, the check thresholds, I have not asked: it needs the
+measurements of 10b's trial runs, and I ask it then). It named each group's sources. The options, each a label with no
+detail of its own, quoted as the item showed them, with an English gloss after each; the recommendation was the
+coordinator's:
+
+| #   | Options shown | Recommended |
+| --- | ------------- | ----------- |
+| K33 | (a) "Chỉ nhóm 1: giấy phép mở và repo mã nguồn": only group 1, open licences and source repositories; (b) "Nhóm 1 và nhóm 2 (thêm nguồn chỉ dẫn link, trích ngắn)": groups 1 and 2, adding the sources that are only linked to and quoted briefly; (c) "Cả ba nhóm": all three groups | (a) |
+
+What the coordinator adds (coordinator):
+
+- K33 answers the first half of O4 with its option (a), which O4's row recommended ("(a) to start"), and the item too:
+  "Đề xuất của tôi (chỉ là đề xuất): bắt đầu với chỉ nhóm 1. Danh sách nằm trong một file cấu hình, nên sau vài tuần
+  chạy thử anh mở thêm nhóm 2 bằng một PR nhỏ là được." (my recommendation, only a recommendation: start with group 1
+  only; the list is in a configuration file, so after a few weeks of trial runs he can open group 2 too with a small
+  pull request).
+- Group 1 is the [writer study](writer-study.md)'s "open licence" and "repository licence" sources, as its paragraph
+  "Carried from the survey: sources and licence classes" lists them: under an open licence, React docs and blog,
+  Cloudflare docs and changelog, web.dev and the Chrome blog, the V8 blog, the WHATWG blog, PostgreSQL release notes,
+  RFC text and arXiv metadata; under a repository licence, the GitHub release feeds of TypeScript, React, NestJS,
+  Vitest, Playwright, Jest, workerd, workers-sdk and Node core. No other source is in it.
+- The item's groups 2 and 3 split the study's "link plus short quotation" sources in two: its group 3, the sources
+  whose terms restrict automated use, held the Cloudflare blog, OpenAI and Anthropic, and its group 2 the rest of them,
+  with MDN and the TC39 proposals as links only. That split is the coordinator's reading of the study's sources 9, 18
+  and 29, not the study's own grouping. He chose neither group.
+- How: plan entry 10a, whose allow-list holds the sources of those two classes only; every other source of the study
+  stays out of it. O4 stays open for its second half, the check thresholds, which wait for the values 10b's dry runs
+  measure.
+
 ### The Free-plan test's records, 17 Dec 2026
 
 Entry 5 ran on 17 December 2026, from 02:34 to 05:13 UTC, with the checkout's Wrangler 4.145.0 and on the
@@ -583,7 +624,7 @@ recommendation.
 
 | #  | Question                                                                                         | Options                                                                                                                                                                         | Recommendation (the coordinator's)                                                                                                                                                                                           | Asked                       | Waits                                                                 |
 | -- | ------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------- | --------------------------------------------------------------------- |
-| O4 | Which sources may the writer use, and the check thresholds its dry runs settle                   | From [the writer study](writer-study.md)'s list: (a) open and repository licences only; (b) also sources that allow a link and a short quotation; (c) also sources whose terms restrict automated use. Thresholds: the values 10b's dry runs measure. | (a) to start, and the thresholds 10b measures.                                                                                                                                                                               | When 10a is briefed         | 10a cannot merge (sources); 10b cannot merge (thresholds)            |
+| O4 | The check thresholds the writer's dry runs settle; the sources are answered (K33)                | The values 10b's dry runs measure.                                                                                                                                              | The thresholds 10b measures.                                                                                                                                                                                                 | After 10b's dry runs        | 10b cannot merge (thresholds)                                         |
 | O5 | Who runs the production deploy and the cutover?                                                  | (a) Kane, following 11's runbook; (b) the coordinator, with a token Kane creates for it and his go-ahead for each run.                                                         | (a): his standing rule 3 says agents never deploy, and K9 covers the Free-plan test only.                                                                                                                                   | When 11 is briefed          | 11 cannot merge                                                       |
 | O7 | When is the old hosting retired?                                                                 | (a) a set number of days after the new site has served without a rollback; (b) at once after the cutover; (c) kept as a fallback.                                             | (a), 14 days.                                                                                                                                                                                                                | When 11 is briefed          | 11 cannot merge                                                       |
 | O8 | Which second model checks the writer's posts (10b), and its monthly budget?                     | (a) a cheaper model of the same vendor, with a monthly cap; (b) a model of another vendor, more independent but with another key and account; (c) none: no second-model check, so the other checks decide alone. | Claude Haiku 5.5, capped at USD 5 a month: the blog-job study prices the whole daily job at about USD 0.26 a month on that model (`studies/blog-job-research.json`, summary).                                                | When 10b is briefed         | 10b cannot start                                                      |

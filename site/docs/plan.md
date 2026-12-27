@@ -49,10 +49,10 @@ evidence behind each is in [what the trial settled](trial-findings.md) (F and R 
 | 23   | 10c | `feat(writer): the AI line, publishing, and the scheduled start`                          | 10b, 23    | 13, 19, 20, 21 |
 | 24   | 11  | `docs(ops): deploy and cutover runbook`                                                   | 10c, 5     | 13, 19, 20, 21 |
 
-Entries that wait for Kane ([Open for Kane](decisions.md#open-for-kane)): 10a cannot merge before O4; 10b cannot start
-before O8, nor merge before O4's thresholds; 10c cannot merge before O9; 11 cannot merge before O5, O7 and O15; 19
+Entries that wait for Kane ([Open for Kane](decisions.md#open-for-kane)): 10b cannot start before O8, nor merge before
+O4's thresholds; 10c cannot merge before O9; 11 cannot merge before O5, O7 and O15; 19
 cannot merge before O19, which shows Kane its wide drawings once they exist. O1, O2, O3, O13, O14, O16, O17 and O18 are
-answered (K22 to K26, and K28 to K32), so 8d and 9a wait for none, and 8c for none at `a17be069`; a later commit to 8c
+answered (K22 to K26, and K28 to K32), and so is O4's first half, the sources (K33), so 8d, 9a and 10a wait for none, and 8c for none at `a17be069`; a later commit to 8c
 that changes how a diagram looks waits for his look again (8c). 13
 cannot merge before O11, which asks Kane about its pictures once they exist, as K18 says he sees them before the merge.
 
@@ -2309,9 +2309,10 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
 ### 10a. `feat(writer): sources, candidate format, structural checks and a dry run`
 
 - **Delivers:** `site/writer/`, Node's standard library only (C18):
-  - the allow-list of sources, each with its host, path pattern, feed and licence class, started from the blog-job
-    study's list ([the writer study](writer-study.md); the list itself is Kane's answer to O4). It is where links
-    narrow. On `main` at `0483b550`, after 9b, the boundary takes an https address with a user part, to an IP address,
+  - the allow-list of sources, each with its host, path pattern, feed and licence class. It holds the sources of two
+    licence classes only, open licence and repository licence, as [the writer study](writer-study.md)'s paragraph
+    "Carried from the survey: sources and licence classes" lists them: Kane's answer to O4's first half (K33), which
+    names each. Every other source of the study stays out of the list. It is where links narrow. On `main` at `0483b550`, after 9b, the boundary takes an https address with a user part, to an IP address,
     in punycode, and `https:///x`, alike in a link of inline text (a paragraph, a list item, a quote's caption, a
     warning's message) and in a reference's address, since it asks each only for the `https:` scheme and a host
     (`apps/portfolio/worker/lib/blog-writer.ts:47-54`, read for a link at `:40` and `:77`, for a reference's address
@@ -2345,7 +2346,7 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
     images, and the candidate format has no image block. No entry plans a way for the writer's diagrams to reach the
     site; if one is planned later, it is a new entry, as K30's option said.
 - **Depends on:** 9b.
-- **Waits for Kane:** cannot merge before O4 (the source list) is answered. O18 is answered: no diagrams (K30).
+- **Waits for Kane:** nothing: the source list is answered (K33), and so is O18: no diagrams (K30).
 - **May touch:** `site/writer/**`, `site/docs/writer.md`, `site/docs/README.md`, `.github/workflows/site-ci.yml`.
 - **Must not change:** `apps/**`, `packages/**`.
 - **Verification:** unit tests, `site/writer/**/*.test.mjs` on Node's own runner, which this entry adds to CI as the step
