@@ -2413,9 +2413,10 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
 - **Size:** about 550 (estimate, from the check definitions in [the writer study](writer-study.md)). It merged at
   2,165 hand-written lines, as `site/checks/count.sh` counts them on its branch against `main` before its merge
   ([the fourth confirmation of #46](https://github.com/KaneNguyen03/kanenguyen-site/pull/46#pullrequestreview-6522518144),
-  item 6): code 984, tests 905, the allow-list and the config 274, and CI 2, summed per path as `count.sh` sums them. Why, in the first review of #46's words at 1,793 lines (N8): "the estimate counted the
-  check definitions only, and the entry also asks for the fetcher, robots.txt, extraction, discovery and the dry run".
-  10b's and 10c's estimates, below, are read with this in mind.
+  item 6): code 984, tests 905, the allow-list and the config 274, and CI 2, summed per path as `count.sh` sums them.
+  Why, in the first review of #46's words at 1,793 lines (N8): "the estimate counted the check definitions only, and
+  the entry also asks for the fetcher, robots.txt, extraction, discovery and the dry run". 10b's and 10c's estimates,
+  below, are read with this in mind.
 
 ### 10b. `feat(writer): content checks against the sources, in both languages`
 
@@ -2437,8 +2438,8 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
       place of each space (U+200B, U+2060, or U+00AD, or another default-ignorable character, such as U+034F), which
       glues an agent-directed phrase into one word that the screen passes
       ([the second confirmation of #46](https://github.com/KaneNguyen03/kanenguyen-site/pull/46#pullrequestreview-6521881173),
-      N-f, with U+034F from the third's N-g); a phrase with a Hangul filler inside one word and another in place of a space elsewhere, which the screen
-      passes too
+      N-f, with U+034F from the third's N-g); a phrase with a Hangul filler inside one word and another in place of a
+      space elsewhere, which the screen passes too
       ([the third confirmation of #46](https://github.com/KaneNguyen03/kanenguyen-site/pull/46#pullrequestreview-6522118387),
       N-g); and a candidate's own references heading in the other language's word, or with punctuation, which C09
       lets through, so the post shows two headings (the first review of #46, N5). The second and third confirmations
