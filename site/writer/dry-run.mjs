@@ -4,6 +4,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { NOT_BUILT, runChecks } from './lib/checks.mjs';
+import { checker } from './lib/model.mjs';
 import { discover, keepDocument } from './lib/discover.mjs';
 import { fetchUrl, matchEntry, newRun } from './lib/fetch.mjs';
 import { coverSha256, localSite } from './lib/site.mjs';
@@ -14,12 +15,12 @@ const config = JSON.parse(read('config.json'));
 const entries = JSON.parse(read('allowlist.json')).entries;
 const { positionals, values: opt } = parseArgs({
     allowPositionals: true,
-    options: { date: { type: 'string' }, work: { type: 'string' }, url: { type: 'string', multiple: true, default: [] }, site: { type: 'string' }, 'key-file': { type: 'string' } },
+    options: { date: { type: 'string' }, work: { type: 'string' }, url: { type: 'string', multiple: true, default: [] }, site: { type: 'string' }, 'key-file': { type: 'string' }, 'checker-key-file': { type: 'string' } },
 });
 const stage = positionals[0];
 const dayStart = Date.parse(`${opt.date}T00:00:00Z`);
 if (!['discover', 'fetch', 'check', 'draft'].includes(stage) || !opt.work || !/^\d{4}-\d{2}-\d{2}$/.test(opt.date ?? '') || new Date(dayStart).toISOString().slice(0, 10) !== opt.date || dayStart > Date.now()) {
-    console.error('usage: node site/writer/dry-run.mjs <discover|fetch|check|draft> --date YYYY-MM-DD (today or earlier) --work <folder> [--url <address>]... [--site http://127.0.0.1:<port>/ --key-file <file>]');
+    console.error('usage: node site/writer/dry-run.mjs <discover|fetch|check|draft> --date YYYY-MM-DD (today or earlier) --work <folder> [--url <address>]... [--checker-key-file <file>] [--site http://127.0.0.1:<port>/ --key-file <file>]');
     process.exit(2);
 }
 const runId = opt.date;
@@ -87,9 +88,24 @@ async function fetchStage() {
     for (const [host, r] of Object.entries(run.robots)) console.log(`robots ${host}: ${r.status}${r.error ? ` ${safe(r.error)}` : ''}`);
 }
 
-function checkStage() {
+function history() {
+    const dates = [...new Set(seen.map((s) => s.date))].filter((date) => /^\d{4}-\d{2}-\d{2}$/.test(date) && date < runId);
+    return dates.map((date) => {
+        try {
+            return { date, candidate: JSON.parse(readFileSync(join(opt.work, date, 'candidate.json'), 'utf8')) };
+        } catch (error) {
+            return { date, problem: error.message };
+        }
+    });
+}
+
+async function checkStage() {
     const manifest = load('manifest.json', { run_id: runId, documents: [], refused: [] });
-    const result = runChecks(readFileSync(join(dir, 'candidate.json')), { config, entries, run_id: runId, dir, manifest, robots: load('robots.json', {}) });
+    const published = Object.fromEntries((load('candidates.json', { items: [] }).items ?? []).map((item) => [item.url, item.published]));
+    const ask = opt['checker-key-file'] ? checker(opt['checker-key-file'], config.checker) : null;
+    const log = (call) => appendFileSync(join(dir, 'checker-calls.jsonl'), `${JSON.stringify(call)}\n`);
+    const ctx = { config, entries, run_id: runId, dir, manifest, robots: load('robots.json', {}), published, history: history(), ask, log };
+    const result = await runChecks(readFileSync(join(dir, 'candidate.json')), ctx);
     const hash = (...files) => createHash('sha256').update(Buffer.concat(files.map(read))).digest('hex');
     const report = {
         run_id: runId,
@@ -98,7 +114,7 @@ function checkStage() {
         passed: false,
         checks: result.checks,
         not_built: NOT_BUILT,
-        checks_sha256: hash('lib/checks.mjs', 'lib/fetch.mjs', 'lib/text.mjs'),
+        checks_sha256: hash('lib/checks.mjs', 'lib/content.mjs', 'lib/claims.mjs', 'lib/model.mjs', 'lib/fetch.mjs', 'lib/text.mjs'),
         config_sha256: hash('config.json', 'allowlist.json'),
     };
     save('report.json', report);
@@ -108,22 +124,29 @@ function checkStage() {
         appendFileSync(seenFile, `${JSON.stringify({ date: runId, url: result.candidate.primary_source_url, area })}\n`);
     }
     for (const c of report.checks) console.log(`${c.id} ${c.status}${c.failures.length ? `\n  ${c.failures.map(safe).join('\n  ')}` : ''}`);
-    console.log(`the checks of 10a ${report.built_checks_pass ? 'pass' : 'do not pass'}; passed: false, since C03 to C08 and C10 are not built`);
+    const calls = result.checks.find((c) => c.id === 'C06b')?.measured;
+    for (const call of [...(calls?.calls ?? []), ...(calls?.vi?.calls ?? [])]) console.log(`checker ${call.language} attempt ${call.attempt}: ${call.http_status ?? 'no answer'} ${call.stop_reason ?? ''} ${JSON.stringify(call.usage)} USD ${call.usd?.toFixed(6) ?? '0'} (${safe(call.outcome ?? '')})`);
+    console.log(`the checks of 10a and 10b ${report.built_checks_pass ? 'pass' : 'do not pass'}; passed: false, since C03, C08 and C10 are not built`);
 }
 
 async function draftStage() {
     const report = load('report.json', null);
     if (report?.checks[0].status !== 'pass') throw new Error('nothing is sent: C00 did not pass');
     const candidate = JSON.parse(readFileSync(join(dir, 'candidate.json'), 'utf8'));
+    const { translation } = candidate;
     const content = load('content.json', null);
     const site = localSite(opt.site ?? '', readFileSync(opt['key-file'] ?? '', 'utf8').trim());
-    const calls = [await site.createDraft({ title: candidate.title, slug: candidate.slug, excerpt: candidate.excerpt, language: candidate.language, content })];
+    const calls = [await site.createDraft({ title: candidate.title, slug: candidate.slug, excerpt: candidate.excerpt, language: candidate.language, content: content.en })];
     if (calls[0].status === 201) {
         const { id, slug } = calls[0].answer;
+        calls.push(await site.translate(id, { title: translation.title, slug: translation.slug, excerpt: translation.excerpt, content: content.vi }));
+        const viSlug = calls[1].status === 201 ? calls[1].answer.slug : null;
         calls.push(await site.putTags(id, candidate.tags));
-        const tags = calls[1].status === 200 ? calls[1].answer.tags : [];
-        const sha = coverSha256(id, candidate.language, { slug, title: candidate.title.trim(), excerpt: candidate.excerpt.trim(), content, seoMeta: null }, tags);
-        calls.push(await site.putReport(id, { passed: false, contentSha256: { [candidate.language]: sha }, report }));
+        const tags = calls[2].status === 200 ? calls[2].answer.tags : [];
+        const cover = (language, v) => coverSha256(id, language, { ...v, title: v.title.trim(), excerpt: v.excerpt.trim(), seoMeta: null }, tags);
+        const sha = { en: cover('en', { slug, title: candidate.title, excerpt: candidate.excerpt, content: content.en }) };
+        if (viSlug) sha.vi = cover('vi', { slug: viSlug, title: translation.title, excerpt: translation.excerpt, content: content.vi });
+        calls.push(await site.putReport(id, { passed: false, contentSha256: sha, report }));
         calls.push(await site.getReport(id));
     }
     save('site.json', calls);

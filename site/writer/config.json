@@ -31,7 +31,29 @@
     "table_columns": 6,
     "list_depth": 3,
     "list_items": 100,
+    "example_sentences": 2,
+    "tradeoff_sentences": 3,
     "field_characters": 10000
   },
-  "hygiene": ["as an ai", "system prompt", "ignore previous", "lorem ipsum", "[insert", "{{", "todo:", "placeholder"]
+  "hygiene": ["as an ai", "system prompt", "ignore previous", "lorem ipsum", "[insert", "{{", "todo:", "placeholder"],
+  "quotes": {
+    "caps": { "open": [80, 150], "repo": [50, 100], "quote-only": [40, 60], "link-only": [0, 0] },
+    "inline_words": 6,
+    "post_share": 0.1,
+    "source_share": 0.2
+  },
+  "overlap": { "ngram": 5, "per_source": 0.1, "all_sources": 0.15, "longest_run": 11, "code_line_chars": 20, "code_share": 0.5 },
+  "claims": { "quote_words": 5, "navigational_words": 20, "sourced_share": 0.5 },
+  "repeats": { "primary_days": 365, "topic_days": 180, "cited_days": 90, "title_days": 180, "title_jaccard": 0.6, "prose_days": 180, "prose_overlap": 0.1, "area_last": 7, "area_max": 3 },
+  "checker": {
+    "model": "claude-haiku-5-5",
+    "effort": "medium",
+    "max_tokens": 32000,
+    "timeout_ms": 300000,
+    "retry_after_max_s": 120,
+    "prices": [
+      { "max_prompt_tokens": 100000, "input": 0.1, "output": 0.5 },
+      { "input": 0.5, "output": 2.5 }
+    ]
+  }
 }

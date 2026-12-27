@@ -1,6 +1,8 @@
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { c06b } from './claims.mjs';
+import { c04, c05, c06a, c07, indexOf, sentencesOf, sourceDocument } from './content.mjs';
 import { matchEntry, robotsVerdict } from './fetch.mjs';
 import { emailCount, extract, hrefs, N, NK, pageTitle, screen, untag, words } from './text.mjs';
 
@@ -28,7 +30,7 @@ const DATA = {
 const BLOCK = obj({ id: { pattern: /^[A-Za-z0-9_-]{1,64}$/ }, type: oneOf(...Object.keys(DATA)), data: 'data' });
 const CANDIDATE = obj({
     run_id: S,
-    language: oneOf('en', 'vi'),
+    language: oneOf('en'),
     title: S,
     slug: S,
     excerpt: S,
@@ -37,6 +39,7 @@ const CANDIDATE = obj({
     writer_model: S,
     outline: obj({ what_changed: S, example: S, tradeoffs: S }),
     blocks: each(BLOCK),
+    translation: obj({ language: oneOf('vi'), title: S, slug: S, excerpt: S, blocks: each(BLOCK) }),
 });
 const INLINE = { paragraph: ['text'], warning: ['message'], quote: ['caption'] };
 const PLAIN = { header: ['text'], quote: ['text'], warning: ['title'] };
@@ -92,8 +95,14 @@ function c00(bytes, ctx) {
     return { result: result('C00', 'schema', errors, { bytes: bytes.length, errors: errors.length }, limit), candidate: errors.length ? null : candidate };
 }
 
-function result(id, name, failures, measured, limit) {
-    return { id, status: failures.length ? 'fail' : 'pass', measured, limit, failures: failures.map((f) => `${id} ${name ? `${name}: ` : ''}${f}`) };
+function result(id, name, failures, measured, limit, language = 'en') {
+    return { id, status: failures.length ? 'fail' : 'pass', measured, limit, failures: failures.map((f) => `${id} ${name ? `${name}: ` : ''}${language === 'en' ? '' : `${language}: `}${f}`) };
+}
+
+function both(en, vi) {
+    const failures = [...en.failures, ...vi.failures];
+    const status = [en, vi].some((r) => r.status === 'error') ? 'error' : failures.length ? 'fail' : 'pass';
+    return { id: en.id, status, measured: { ...en.measured, vi: vi.measured }, limit: en.limit, failures };
 }
 
 const CAPS = { header: { text: 300 }, warning: { title: 300 }, references: { title: 500, authors: 500, note: 500, id: 64, url: 2048, year: 16, accessedDate: 32 }, code: { code: 20_000 } };
@@ -144,14 +153,14 @@ function c01(candidate, ctx) {
         else if (!ctx.config.licence_classes.includes(entry.licence_class)) failures.push(`licence: source ${entry.id} has no licence class`);
         else if (!robots || !robotsVerdict(robots, ctx.config.user_agent, new URL(url).pathname + new URL(url).search)) failures.push(`robots: ${url} is disallowed${robots ? '' : ' (no robots.txt fetched in this run)'}`);
     }
-    return result('C01', null, failures, { urls: urls.length, violations: failures.length }, { violations: 0 });
+    return result('C01', null, failures, { urls: urls.length, violations: failures.length }, { violations: 0 }, candidate.language);
 }
 
 export function manifestRow(url, ctx) {
     return ctx.manifest.documents.find((d) => d.final_url === url) ?? ctx.manifest.documents.find((d) => d.url === url);
 }
 
-function c02(candidate, ctx) {
+function c02(candidate, ctx, table) {
     const failures = [];
     const { min_bytes: min, max_bytes: max } = ctx.config;
     const distinct = [...new Set(citedUrls(candidate).map((u) => u.url))];
@@ -167,7 +176,12 @@ function c02(candidate, ctx) {
     }
     const [low, high] = ctx.config.structure.cited;
     if (distinct.length < low || distinct.length > high) failures.push(`sources: ${distinct.length} cited, need ${low} to ${high}`);
-    return result('C02', null, failures, { cited: distinct.length, violations: failures.length }, { cited: [low, high], status: 200, bytes: [min, max] });
+    const references = candidate.blocks.find((b) => b.type === 'references')?.data.items ?? [];
+    if (table) {
+        for (const item of references) if (!table.quoted.has(item.url)) failures.push(`unused reference: ${item.url}`);
+        for (const url of table.quoted) if (!references.some((item) => item.url === url)) failures.push(`evidence source not in the references: ${url}`);
+    }
+    return result('C02', null, failures, { cited: distinct.length, violations: failures.length }, { cited: [low, high], status: 200, bytes: [min, max] }, candidate.language);
 }
 
 export function slugify(title) {
@@ -191,7 +205,7 @@ function sectionsOf(blocks) {
     return sections;
 }
 
-function c09(candidate, content, ctx) {
+function c09(candidate, content, ctx, table) {
     const t = ctx.config.structure;
     const failures = [];
     const measured = {};
@@ -228,6 +242,14 @@ function c09(candidate, content, ctx) {
     }
     const example = sections.get(candidate.outline.example) ?? [];
     rule('example code blocks', example.filter((b) => b.type === 'code').length, example.some((b) => b.type === 'code'), '1 or more');
+    if (table) {
+        const roles = sectionBlocks(candidate);
+        const count = (role, kinds) => sentencesOf(candidate).filter((s) => roles[role].has(s.block) && kinds.includes(table.kinds.get(s.id))).length;
+        const examples = count('example', ['example']);
+        const tradeoffs = count('tradeoffs', ['analysis', 'example']);
+        rule('example sentences', examples, examples >= t.example_sentences, `${t.example_sentences} or more of kind example in the example section`);
+        rule('tradeoff sentences', tradeoffs, tradeoffs >= t.tradeoff_sentences, `${t.tradeoff_sentences} or more of kind analysis or example in the tradeoffs section`);
+    } else measured['sentence kinds'] = 'not read: C06b gave no table';
     const refs = blocks.flatMap((b, i) => (b.type === 'references' ? [i] : []));
     rule('references blocks', refs.length === 1 && refs[0] === blocks.length - 1 ? 'one, last' : `${refs.length} at ${refs.join(', ')}`, refs.length === 1 && refs[0] === blocks.length - 1, 'exactly one, last');
     const heading = ctx.config.references_heading[candidate.language];
@@ -276,21 +298,22 @@ function c09(candidate, content, ctx) {
     rule('email addresses', emails, !emails, 'none');
     const hygiene = ctx.config.hygiene.filter((phrase) => texts.some((s) => N(s).includes(phrase)));
     rule('hygiene', hygiene.join(', ') || 'none', !hygiene.length, 'none of the hygiene list');
-    return result('C09', 'structure', failures, measured, Object.fromEntries(Object.entries(t).filter(([k]) => k !== 'file_bytes')));
+    return result('C09', 'structure', failures, measured, Object.fromEntries(Object.entries(t).filter(([k]) => k !== 'file_bytes')), candidate.language);
 }
 
 function c11(candidate, ctx) {
     const failures = [];
-    const sources = [...new Set(citedUrls(candidate).map((u) => u.url))].map((url) => manifestRow(url, ctx)).filter((row) => row?.file);
+    const sources = [...new Set(postsOf(candidate).flatMap(citedUrls).map((u) => u.url))].map((url) => manifestRow(url, ctx)).filter((row) => row?.file);
     for (const row of new Set(sources)) {
         const raw = readFileSync(join(ctx.dir, row.file), 'utf8');
         const hit = screen(`${pageTitle(raw, true)}\n${extract(raw, row.content_type, true)}`);
         if (hit) failures.push(`source ${row.n} contains agent-directed text at offset ${hit.offset} (${hit.found})`);
     }
     const strings = [];
-    const oneLine = [candidate.title, candidate.excerpt];
-    const { title, excerpt, tags, ...rest } = candidate;
-    JSON.stringify(rest, (key, v) => (key === 'authors' ? (oneLine.push(v), undefined) : (typeof v === 'string' && strings.push(v), v)));
+    const { title, excerpt, tags, translation, ...rest } = candidate;
+    const { title: viTitle, excerpt: viExcerpt, ...viRest } = translation;
+    const oneLine = [title, excerpt, viTitle, viExcerpt];
+    JSON.stringify({ ...rest, viRest }, (key, v) => (key === 'authors' ? (oneLine.push(v), undefined) : (typeof v === 'string' && strings.push(v), v)));
     const hit = screen([...strings, ...oneLine.map(NK)].join('\n'));
     if (hit) failures.push(`the candidate contains agent-directed text at offset ${hit.offset} (${hit.found})`);
     return result('C11', 'screen', failures, { sources: new Set(sources).size, matches: failures.length }, { matches: 0 });
@@ -309,7 +332,7 @@ function c12(candidate, ctx) {
     check('/excerpt', candidate.excerpt, L.excerpt);
     candidate.tags.forEach((tag, i) => check(`/tags/${i}`, tag, L.tag, true));
     candidate.blocks.forEach((b, i) => b.type === 'references' && b.data.items.forEach((item, j) => check(`/blocks/${i}/data/items/${j}/authors`, item.authors, L.author)));
-    return result('C12', 'one-line', failures, { violations: failures.length }, L);
+    return result('C12', 'one-line', failures, { violations: failures.length }, L, candidate.language);
 }
 
 /** The heading before the references block is the script's, not the writer's: its words are config values, one per language. */
@@ -321,28 +344,109 @@ export function compose(candidate, config) {
 }
 
 export const NOT_BUILT = {
-    C02: ['every references item used as evidence by a sentence, and every evidence source in the references (C06b): 10b'],
-    C03: ['freshness of the primary against its feed: no entry builds it; discovery keeps items of the last 48 hours'],
-    C04: ['quotations: 10b'],
-    C05: ['overlap with the sources: 10b'],
-    C06a: ['hard tokens: 10b'],
-    C06b: ['the second model\'s claim table: 10b'],
-    C07: ['repeats within a window: 10b'],
+    C03: ['freshness of the primary against its feed, on the gate\'s own re-fetch: 10c'],
     C08: ['an executed example: no entry (C18)'],
     C09: [
         'the example section holds the checked code block: the checked part needs C08 (C18); here, a code block',
-        'example sentences in the example section, and analysis or example sentences in the tradeoffs section: 10b',
         'SEO description of 80 to 160 characters: the site takes none',
     ],
     C10: ['the AI line: 10c'],
 };
 
-/** Every check of 10a on a candidate's bytes; `ctx` holds `config`, `entries`, `run_id`, `dir`, `manifest` and `robots`. */
-export function runChecks(bytes, ctx) {
+/** The English post, and the Vietnamese one, which shares its run, primary source, tags and outline. */
+export function postsOf(candidate) {
+    const { translation, ...en } = candidate;
+    return [en, { ...en, ...translation }];
+}
+
+function sourcesOf(post, ctx, cache) {
+    const out = [];
+    for (const url of new Set(citedUrls(post).map((u) => u.url))) {
+        const row = manifestRow(url, ctx);
+        if (!row?.file || row.status !== 200) continue;
+        if (!cache.has(row.file)) {
+            const raw = readFileSync(join(ctx.dir, row.file), 'utf8');
+            const entry = matchEntry(row.final_url, ctx.entries).entry ?? {};
+            const document = sourceDocument(raw, row.content_type, { publisher: entry.publisher, published: ctx.published?.[row.final_url] });
+            const index = indexOf(N(document));
+            cache.set(row.file, { id: `d${row.n}`, url: row.final_url, entry, document, index, words: words(index.T).length, code: extract(raw, row.content_type).replace(/\s+/g, ' ') });
+        }
+        if (!out.includes(cache.get(row.file))) out.push(cache.get(row.file));
+    }
+    return out;
+}
+
+function sectionBlocks(post) {
+    const out = {};
+    const headers = post.blocks.flatMap((b, i) => (b.type === 'header' && b.data.level === 2 ? [i] : []));
+    for (const [role, id] of Object.entries(post.outline)) {
+        const at = post.blocks.findIndex((b) => b.id === id && b.type === 'header' && b.data.level === 2);
+        const end = headers.find((h) => h > at) ?? post.blocks.length;
+        out[role] = new Set(at < 0 ? [] : Array.from({ length: end - at - 1 }, (_, k) => at + 1 + k));
+    }
+    return out;
+}
+
+async function c06bBoth(posts, sourcesFor, ctx, writerModel) {
+    const per = [];
+    for (const post of posts) {
+        if (per.some((r) => r.error)) {
+            per.push({ language: post.language, error: 'not run, since the English post\'s check could not run' });
+            continue;
+        }
+        const r = await c06b(post, sentencesOf(post), sourcesFor(post), { ...ctx, writer_model: writerModel });
+        per.push({ language: post.language, ...r });
+    }
+    const tag = (r) => `C06b ${r.language === 'en' ? '' : `${r.language}: `}`;
+    const failures = per.flatMap((r) => (r.error ? [`${tag(r)}${r.error}`] : r.failures.map((f) => `${tag(r)}${f}`)));
+    const measured = (r) => (r.error ? { error: r.error, calls: r.calls ?? [] } : { ...r.measured, calls: r.calls });
+    return {
+        tables: per.map((r) => r.table ?? null),
+        result: {
+            id: 'C06b',
+            status: per.some((r) => r.error) ? 'error' : failures.length ? 'fail' : 'pass',
+            measured: { ...measured(per[0]), vi: measured(per[1]) },
+            limit: { ...ctx.config.claims, model: ctx.config.checker.model },
+            failures,
+        },
+    };
+}
+
+/**
+ * Every check of 10a and 10b on a candidate's bytes: the English post, and the Vietnamese one under `vi`, through
+ * every check but C05 and C07, which read the English one. `ctx` holds `config`, `entries`, `run_id`, `dir`,
+ * `manifest`, `robots`, and for 10b `published` (address to publication time), `history` (earlier runs), `ask` (the
+ * second model's client, or none) and `log` (each call to it).
+ */
+export async function runChecks(bytes, ctx) {
     const { result: schema, candidate } = c00(bytes, ctx);
-    const ids = ['C01', 'C02', 'C09', 'C11', 'C12'];
+    const ids = ['C01', 'C02', 'C04', 'C05', 'C06a', 'C06b', 'C07', 'C09', 'C11', 'C12'];
     if (!candidate) return { run_id: ctx.run_id, checks: [schema, ...ids.map((id) => ({ id, status: 'not run', failures: [`${id}: not run, C00 failed`] }))] };
-    const content = compose(candidate, ctx.config);
-    const checks = [schema, c01(candidate, ctx), c02(candidate, ctx), c09(candidate, content, ctx), c11(candidate, ctx), c12(candidate, ctx)];
-    return { run_id: ctx.run_id, checks, content, candidate };
+    const posts = postsOf(candidate);
+    const [en, vi] = posts;
+    const cache = new Map();
+    const sourcesFor = (post) => sourcesOf(post, ctx, cache);
+    const content = (post) => compose(post, ctx.config);
+    const run = (id, name, f, limit) => (post) => {
+        const { failures, measured } = f(post);
+        return result(id, name, failures, measured, limit, post.language);
+    };
+    const pair = (f) => both(f(en), f(vi));
+    const c04Run = run('C04', null, (p) => c04(p, new Map(sourcesFor(p).map((s) => [s.url, s])), ctx.config), ctx.config.quotes);
+    const claims = await c06bBoth(posts, sourcesFor, ctx, candidate.writer_model);
+    const table = (p) => claims.tables[p === en ? 0 : 1];
+    const checks = [
+        schema,
+        pair((p) => c01(p, ctx)),
+        pair((p) => c02(p, ctx, table(p))),
+        pair(c04Run),
+        run('C05', null, (p) => c05(p, sourcesFor(p), ctx.config), ctx.config.overlap)(en),
+        pair(run('C06a', null, (p) => c06a(p, sourcesFor(p)), { ungrounded: 0 })),
+        claims.result,
+        run('C07', null, (p) => c07(p, ctx.history ?? [], ctx), ctx.config.repeats)(en),
+        pair((p) => c09(p, content(p), ctx, table(p))),
+        c11(candidate, ctx),
+        pair((p) => c12(p, ctx)),
+    ];
+    return { run_id: ctx.run_id, checks, content: { en: content(en), vi: content(vi) }, candidate };
 }
