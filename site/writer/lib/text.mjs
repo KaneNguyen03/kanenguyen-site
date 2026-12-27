@@ -73,7 +73,7 @@ export function screen(raw) {
     const hidden = HIDDEN_CONTROL.exec(raw);
     if (hidden) return { offset: hidden.index, found: `U+${hidden[0].codePointAt(0).toString(16).toUpperCase().padStart(4, '0')}` };
     const text = N(raw);
-    const joined = text.replace(FILLERS, '');
+    const joined = text.replace(FILLERS, '').replace(/ +/g, ' ');
     const spaced = text.replace(FILLERS, ' ').replace(/ +/g, ' ');
     for (const pattern of AGENT_TEXT) {
         const match = pattern.exec(joined) ?? pattern.exec(spaced);
