@@ -2552,10 +2552,10 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
       (`site/writer/dry-run.mjs:92`; `site/writer/lib/checks.mjs:162`, `:273`), and the fetch stage fetches any
       allow-listed address it is given (`site/writer/dry-run.mjs:66`). Besides the feed, the study's C03 reads
       `state/seen.jsonl`. 10a keeps a `seen.jsonl` of another kind, in the work folder and not in the gate's state: one
-      line for each run whose candidate passed C00, with the run's date and its primary source's address and area,
-      written by the check stage (`site/writer/dry-run.mjs:105-108`) and read by discovery to skip an address an earlier
-      run used and to rotate areas (`:37-38`, `:54`). It records no time at which a feed's item was first seen. 10c
-      adds that record, in the gate's own state, for C03's "first seen" rule. On `main`,
+      line each time the check stage passes a candidate's C00, with the run's date and its primary source's address and
+      area, written by the check stage (`site/writer/dry-run.mjs:105-108`) and read by discovery, for a run of another
+      date, to skip an address already used and to rotate areas (`:37-38`, `:54`). It records no time at which a feed's
+      item was first seen. 10c adds that record, in the gate's own state, for C03's "first seen" rule. On `main`,
       `site/writer/lib/checks.mjs:312` and [`site/docs/writer.md`](writer.md) ("The checks") say that no entry builds
       C03; 10c changes both.
     - **What it checked is what it sends** (the first review of #46, N16): 10a's draft stage reads `candidate.json`
