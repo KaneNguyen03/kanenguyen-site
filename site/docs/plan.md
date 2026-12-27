@@ -2577,8 +2577,9 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
     keeps only each feed's status and bytes (`site/writer/dry-run.mjs:47`).
   - `site/docs/writer.md`: the sources, seven on and two off and why; the fetcher's name; GitHub's limit and what the
     writer does when it is reached; the count a day; and the named limit above.
-  - **GitHub's rules this entry holds**, each page read at 20:37 UTC on 27 December 2026, with one plain request and no
-    credential:
+  - **GitHub's rules this entry holds**, each page read for
+    [#49](https://github.com/KaneNguyen03/kanenguyen-site/pull/49) at 20:37 UTC on 27 December 2026, with one plain
+    request and no credential:
     - The `User-Agent`: "All API requests must include a valid `User-Agent` header. The `User-Agent` header identifies
       the user or application that is making the request." "GitHub recommends using your GitHub username, or the name
       of your application, for the `User-Agent` header value. This allows GitHub to contact you if there are
