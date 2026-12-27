@@ -2140,8 +2140,9 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
      to the coordinator. The coordinator's reading of that report, each fact as the code on `main` at `6e161851`
      has it, which differs from `62ab73b0` only under `site/docs/` (coordinator):
      - The admin opens in the scope of Kane's own organization, his workspace, because a session always holds one:
-       every sign-in gives his account a workspace (`apps/portfolio/worker/lib/auth-utils.ts:171-178`), the session
-       takes the organization he chose, or else his earliest (`packages/auth/src/session-store.ts:281-293`), and the
+       every sign-in makes sure his account has a workspace, and makes one when it has none
+       (`apps/portfolio/worker/lib/auth-utils.ts:171-178`; `apps/portfolio/worker/lib/user-provisioning.ts:263-264`), the
+       session takes the organization he chose, or else his earliest (`packages/auth/src/session-store.ts:281-293`), and the
        app's security context takes the session's (`apps/portfolio/worker/lib/auth-utils.ts:415-418`). Only a
        Platform pick his browser holds changes that (`apps/portfolio/src/lib/auth.ts:96-99`; below).
      - The site's posts, his five and the writer's, have no organization (`apps/portfolio/db/posts.ts:98`, `:115`;
@@ -2157,18 +2158,21 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
        platform value in `X-Org-Id` (`apps/portfolio/src/ottabase/components/layout/ControlsSection.tsx:15-21`;
        `apps/portfolio/src/lib/api.ts:278-280`), and the security context then has no organization
        (`auth-utils.ts:412-425`). In the local run, list, open, edit, delete and the translations route all worked
-       there on `main`, with no change. The browser keeps the pick across reloads, and drops it when Kane signs out
-       (`apps/portfolio/src/lib/auth.ts:137-143`, `:155-163`; `packages/auth/src/react-hooks.ts:231-242`); it does
-       not follow him to another device, since the server keeps no "Platform" choice (`ControlsSection.tsx:32`).
+       there on `main`, with no change. The browser keeps the pick across reloads, and drops it whenever the app clears
+       his session in that browser: at sign-out, on a 401 that ends the session, or after a password change
+       (`apps/portfolio/src/lib/auth.ts:137-143` and `:155-169` at `6e161851`, which are `:134-140` and `:152-166` on
+       `main` since 23's fix; `apps/portfolio/src/lib/api.ts:212`, `:221`;
+       `apps/portfolio/src/pages/user/PasswordCard.tsx:70`; `packages/auth/src/react-hooks.ts:64-76`, `:231-242`); it
+       does not follow him to another device, since the server keeps no "Platform" choice (`ControlsSection.tsx:32`).
      - A post created or imported in the admin while it is in the workspace's scope gets that organization
-       (`registry.ts:229`, `packages/ottaorm/src/rls/engine.ts:380-391`; `handlers.ts:2965-2966`). It is public, since
+       (`registry.ts:229`, `packages/ottaorm/src/rls/engine.ts:380-391`; `handlers.ts:2966-2967`). It is public, since
        in platform mode the blog's lists do not filter by organization (`handlers.ts:748-752`, `:1767`, `:1773`); but
        it is not among the site's posts in the admin's Platform list (`registry.ts:210-213`), and its translation,
        which takes the post's organization (`handlers.ts:1193-1199`), is left out of the Vietnamese list, which takes
        only translations with no organization (`handlers.ts:1965`, `:510-514`).
      - The ways tried, in the local run, with their results as the report gives them:
        - A0, no change: Kane picks Platform, and every action works. The report counts one pick per browser; the code
-         drops the pick when he signs out (above), so it is one pick per browser after each sign-in.
+         drops the pick whenever the app clears his session in that browser (above), so he picks again after each.
        - A1, a platform admin with no stored choice starts in Platform scope: one line in `resolveEffectiveOrgId`
          (`apps/portfolio/src/lib/auth.ts:97`) and one test. In a fresh browser the admin opened in Platform scope and
          listed the site's posts, a pick of the workspace held across a reload, and the public pages answered as
@@ -2184,8 +2188,20 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
   2. **The fix: A1**, the coordinator's choice, of 26 December 2026; Kane may change it (coordinator;
      [decisions](decisions.md#the-coordinators-choices-kane-may-change-any), C31). In `resolveEffectiveOrgId`
      (`apps/portfolio/src/lib/auth.ts:97`), a platform admin whose browser holds no choice starts in Platform scope,
-     as one whose browser holds "Platform" does on `main`. A choice the browser holds still wins, and no server code
-     changes. A2' and B1 are not taken, for the reasons above.
+     as one whose browser holds "Platform" does on `main`. A browser that holds a value keeps what `main` did before
+     23: "Platform" if it holds that, else the session's organization, which a pick in the menu also sets
+     (`auth.ts:96-99`; `apps/portfolio/src/ottabase/components/layout/ControlsSection.tsx:32-33`). A pick of the
+     workspace lasts until the app clears his session in that browser; after that, and in any other browser, the
+     admin opens in Platform scope. No server code changes. A2' and B1 are not taken, for the reasons above.
+     - **Pages that set the scope themselves** (the reviews of
+       [#41](https://github.com/KaneNguyen03/kanenguyen-site/pull/41#pullrequestreview-6512293806), N6, and of
+       [#43](https://github.com/KaneNguyen03/kanenguyen-site/pull/43#pullrequestreview-6514107438), N3): an
+       organization's settings page and its members page store that organization as the scope when they open
+       (`apps/portfolio/src/pages/admin/access/organizations/OrganizationSettingsPage.tsx:65-70`,
+       `OrganizationMembersPage.tsx:69-74`); the registration page stores a new organization only once it creates one
+       (`OrganizationRegistrationPage.tsx:79-82`, `:114`), not when it opens. After any of them the admin stays in that
+       organization's scope until Kane picks Platform or the app clears his session in that browser. They are the
+       template's pages, and this entry leaves them as they are.
 - **Depends on:** 9a, whose route makes the writer post this entry's Verification lists. **Runs beside:** 9c, 19,
   9b, 10a, 10b, 13, 20 and 21: its two paths are outside every glob of theirs
   ([the check](#checking-the-may-touch-globs)). 10c waits for this entry's merge, since its "for Kane to read or delete
@@ -2200,7 +2216,7 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
   one pick. A request with no session is refused as on `main`. Kane's public pages answer as on `main`. And two
   things the first step did not run: the writer's switch turned off and on in the admin's blog settings under
   Platform scope; and each other admin page that follows the active organization opens under Platform scope without
-  an error, each named.
+  an error, each named, the three that set the scope themselves among them (above).
 - **Size:** about 10 (estimate: the first step's patch changes one line and adds a test of four lines; the doc comment
   above the function describes the line it changes).
 
@@ -2286,9 +2302,10 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
     `wrangler secret put` of a new key and the same key into the checking script's key file, done by whoever O5 names for
     production, never from a worktree.
   - A failed day: the post stays a draft with its report, for Kane to read or delete in the admin. That holds once the
-    admin is in Platform scope, where the site's posts are (23): it rests on 23 for the default, and, where 23 is not
-    yet deployed, on Kane's pick of "Platform" in the organization menu. In his workspace's scope, where the admin
-    opens on `main` unless the browser holds that pick, it lists none of the site's posts and cannot delete one
+    admin is in Platform scope, where the site's posts are (23): it rests on 23 for the default (C31), and, where 23
+    is not yet deployed, on Kane's pick of "Platform" in the organization menu. In his workspace's scope, where a
+    build without 23 opens the admin unless the browser holds that pick, it lists none of the site's posts and cannot
+    delete one
     ([the first review of #39](https://github.com/KaneNguyen03/kanenguyen-site/pull/39#pullrequestreview-6511098749),
     N1; 23). The writer does not try it again, that day or later (its topic stays blocked), and it does not count
     against the one-post-a-day limit, which counts publishes only (9a).
@@ -2379,13 +2396,17 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
     N9).
   - The admin's scope (23): the organization menu, in the header above the admin, offers "Platform" to Kane, a
     platform admin. Platform is the scope of the site's posts, his five and the writer's, which have no organization;
-    in his workspace's scope the admin lists none of them. Under 23 the admin opens in Platform scope unless the
+    in his workspace's scope the admin lists none of them. Under 23 (C31) the admin opens in Platform scope unless the
     browser holds another pick.
   - In the admin, posts are created and imported in Platform scope. A post created or imported in the workspace's
     scope gets the workspace's organization: it is public, but it is not among the site's posts in the admin's
     Platform list, and its translation is left out of the Vietnamese list (23).
-  - A browser that opened the admin before 23 was deployed, and has not signed out since, keeps the scope it held
-    then: where that is the workspace's, Kane picks Platform there once.
+  - A browser that was signed in to the site before 23 was deployed, and in which the app has not cleared his session
+    since, keeps the scope it held then: where that is the workspace's, Kane picks Platform there once. The app clears
+    it at sign-out, on a 401 that ends the session, and after a password change (23).
+  - Opening an organization's settings or members page switches the admin to that organization; pick Platform again
+    after it (23; [the review of #41](https://github.com/KaneNguyen03/kanenguyen-site/pull/41#pullrequestreview-6512293806),
+    N6).
 - **Depends on:** 10c, and 5's result. **Runs beside:** 13, which must be merged before the first production deploy;
   19, 20 and 21.
 - **Waits for Kane:** cannot merge before O5 (who deploys), O7 (when the old hosting goes) and O15 (upstream's
