@@ -6,6 +6,7 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 import { compose, runChecks, slugify } from '../lib/checks.mjs';
 import { tokenize } from '../lib/content.mjs';
+import { words } from '../lib/text.mjs';
 import { keepDocument } from '../lib/discover.mjs';
 import { config, entries, goodCandidate, RUN, text, world } from './fixtures.mjs';
 import { standInClient } from './stand-in.mjs';
@@ -54,7 +55,7 @@ const studyShareJustUnder = (cl) => {
 const withConfig = (key, values) => more(() => ({ config: { ...config, [key]: { ...config[key], ...values } } }));
 const earlier = (...runs) => more(() => ({ history: runs.map(([date, change]) => ({ date, candidate: change ? Object.assign(goodCandidate(), change) : undefined, problem: change ? undefined : 'not JSON' })) }));
 const OTHER = { primary_source_url: 'https://alpha.example/notes/older', title: 'Notes on garden tools and the weather in spring', blocks: [] };
-const ALL = ['C00', 'C01', 'C02', 'C04', 'C05', 'C06a', 'C06b', 'C07', 'C09', 'C11', 'C12'];
+const ALL = ['C00', 'C01', 'C02', 'C04', 'C05', 'C06a', 'C06b', 'C07', 'C09', 'C11', 'C12', 'C13'];
 const check = (report, id) => report.checks.find((c) => c.id === id);
 
 test('the good candidate passes every check of 10a and 10b in both languages, and the heading before the references is the script\'s', async () => {
@@ -464,3 +465,92 @@ for (const [name, sentence] of cases) {
         assert.deepEqual(failed, ['C11'], messages.join('\n'));
     });
 }
+
+const RELEASE = 'https://beta.example/r/2.0';
+const releaseEntries = entries.map((e) => (e.id === 'beta' ? { ...e, format: 'github-releases' } : e));
+const asRelease = (text, extra = {}) => ({
+    more: (w) => {
+        if (text) w.rewrite(1, text);
+        return { entries: releaseEntries, ...extra };
+    },
+});
+const say = (id, words) => (c) => (block(id, c).data.text += ` ${words}`);
+const HELD = 'Thanks @alice-dev for the fix, and @cloudflare for the review.';
+
+for (const [name, mutate, at] of [
+    ['in a paragraph', say('p1', 'Thanks to @alice-dev for the fix.'), /^C13 handles: \/blocks\/2\/data\/text: names a handle that release d2 holds$/],
+    ['in the Vietnamese post', vi(say('p1', 'Cảm ơn @alice-dev đã sửa lỗi.')), /^C13 handles: vi: \/blocks\/2\/data\/text: names a handle/],
+    ['in a list item', (c) => (block('l1', c).data.items[0].content += ' Thanks to @alice-dev for the fix.'), /\/blocks\/3\/data\/items\/0\/content: names a handle/],
+    ['in a code span of the prose', say('p1', 'Thanks to <code>@alice-dev</code> for the fix.'), /\/blocks\/2\/data\/text: names a handle/],
+    ['in capitals', say('p1', 'Thanks to @Alice-Dev for the fix.'), /names a handle/],
+    ['with a zero-width space inside it', say('p1', 'Thanks to @alice\u200b-dev for the fix.'), /names a handle/],
+    ['with a fullwidth at sign', say('p1', 'Thanks to \uff20alice-dev for the fix.'), /names a handle/],
+    ['in a quote\'s caption', (c) => (block('q1', c).data.caption = '<a href="https://beta.example/r/2.0">Beta</a>, by @alice-dev'), /\/blocks\/11\/data\/caption: names a handle/],
+]) {
+    test(`C13 fails a post that names a handle a cited release holds: ${name}`, async () => {
+        const { failed, messages } = await verdict(mutate, null, asRelease(HELD));
+        assert.ok(failed.includes('C13'), messages.join('\n'));
+        assert.ok(messages.some((m) => at.test(m)), messages.join('\n'));
+    });
+}
+
+for (const [name, mutate, text] of [
+    ['a handle inside a code block', (c) => (block('c1', c).data.code += '\n// thanks @alice-dev'), HELD],
+    ['an npm scope, which a slash follows', say('p1', 'The plugin is <code>@cloudflare/vite-plugin</code> now.'), HELD],
+    ['a decorator, which a parenthesis follows', say('p1', 'Mark it <code>@Alice-dev()</code> once.'), HELD],
+    ['an email address, which a letter precedes', say('p1', 'Write to dev@alice-dev.test for it.'), HELD],
+    ['a name without its handle', say('p1', 'Alice Dev fixed it.'), `${HELD} (Alice Dev)`],
+    ['a handle no cited release holds', say('p1', 'Thanks to @bob for the fix.'), HELD],
+    ['what the release holds as a scope, a decorator or an address, named as a handle', say('p1', 'Thanks to @cloudflare, @injectable and @alice for it.'), 'Use @cloudflare/vite-plugin with @Injectable() and write to dev@alice.test.'],
+]) {
+    test(`C13 does not refuse ${name}`, async () => {
+        const { report } = await verdict(mutate, null, asRelease(text));
+        assert.equal(check(report, 'C13').status, 'pass', check(report, 'C13').failures.join('\n'));
+    });
+}
+
+test('C13 reads only the releases a post cites: a handle held by a source of another kind passes', async () => {
+    const { report } = await verdict((c, w) => {
+        say('p1', 'Thanks to @alice-dev for the fix.')(c);
+        w.rewrite(0, HELD);
+    }, null, asRelease(null));
+    assert.equal(check(report, 'C13').status, 'pass');
+    assert.deepEqual(check(report, 'C13').measured, { releases: 1, handles: 0, named: 0, vi: { releases: 1, handles: 0, named: 0 } });
+});
+
+const CHANGELOG = Array.from({ length: 60 }, (_, i) => `fix(core${i}): the loader keeps one read per key in made-up module number ${i} (#${4000 + i})`).join('. ');
+
+test('a release\'s text through 10b\'s checks: a correct post about it passes every check, its handles and long changelog included', async () => {
+    const { failed, messages, report } = await verdict(undefined, null, asRelease(`${HELD} ${CHANGELOG}. v2.4.1 is out.`));
+    assert.deepEqual(failed, [], messages.join('\n'));
+    assert.ok(check(report, 'C13').measured.handles >= 2);
+});
+
+test('a release\'s text through C04: 50 words quoted from it pass the repository class, 51 fail', async () => {
+    const cut = (n) => CHANGELOG.split(' ').map((_, k, all) => all.slice(0, k + 1).join(' ')).find((q) => words(q).length === n);
+    const quote = (n) => (c) => { for (const post of [c, c.translation]) block('q1', post).data.text = cut(n); };
+    const ok = await verdict(quote(50), null, asRelease(CHANGELOG));
+    assert.equal(check(ok.report, 'C04').status, 'pass', ok.messages.join('\n'));
+    const over = await verdict(quote(51), null, asRelease(CHANGELOG));
+    assert.match(over.messages.join('\n'), /C04 cap: 51 words in one quotation from d2 \(class repo, cap 50\)/);
+});
+
+test('a release\'s text through C05: twelve words copied from its changelog in the prose fail', async () => {
+    const copied = await verdict(say('p4', 'Here the loader keeps one read per key in made-up module number 7 too.'), null, asRelease(CHANGELOG));
+    assert.ok(copied.failed.includes('C05'), copied.messages.join('\n'));
+});
+
+test('a release\'s text through C06a: published_at grounds its UTC date, and a version it does not hold fails', async () => {
+    const date = (en, vi) => (c) => {
+        block('w1', c).data.message = block('w1', c).data.message.replace('18 December 2026', en);
+        block('w1', c.translation).data.message = block('w1', c.translation).data.message.replace('18 tháng 12 năm 2026', vi);
+    };
+    const nineteenth = date('19 December 2026', '19 tháng 12 năm 2026');
+    const at = (published) => asRelease(null, { published: { [RELEASE]: published } });
+    assert.equal(check((await verdict(nineteenth, null, at('2026-12-19T13:33:22.000Z'))).report, 'C06a').status, 'pass');
+    assert.equal(check((await verdict(nineteenth, null, at('2026-12-18T23:30:00.000Z'))).report, 'C06a').status, 'fail');
+    assert.equal(check((await verdict(nineteenth, null, asRelease(null))).report, 'C06a').status, 'fail');
+    const version = say('p4', 'The fix ships in v2.4.1 for everyone.');
+    assert.equal(check((await verdict(version, null, asRelease('v2.4.1 is out.'))).report, 'C06a').status, 'pass');
+    assert.match(check((await verdict(version, null, asRelease('v2.4.0 is out.'))).report, 'C06a').failures.join('\n'), /ungrounded: 2\.4\.1 /);
+});
