@@ -594,3 +594,9 @@ for (const [name, mutate] of [
     });
 }
 
+for (const [language, mutate, prefix] of [['en', say('p1', 'Thanks to &#x40zoe-dev for the fix.'), 'C13 handles: '], ['vi', vi(say('p1', 'Cảm ơn &#x40zoe-dev đã sửa lỗi.')), 'C13 handles: vi: ']]) {
+    test(`C13 reads a hex character reference with no semicolon: &#x40zoe-dev (${language})`, async () => {
+        const { messages } = await verdict(mutate, null, asRelease('Thanks @zoe-dev for the fix.'));
+        assert.ok(messages.includes(`${prefix}/blocks/2/data/text: names a handle that release d2 holds`), messages.join('\n'));
+    });
+}
