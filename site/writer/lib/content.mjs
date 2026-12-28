@@ -29,10 +29,44 @@ const REFS = [
     [new RegExp(`${B}rfc ?(\\d{1,5})${E}`, 'giu'), (m) => `rfc${m[1]}`],
     [new RegExp(`(?<![\\p{L}\\p{N}&#])#(\\d+)${E}`, 'gu'), (m) => `#${m[1]}`],
 ];
-const UNIT = '%|ms|µs|us|ns|s|secs?|seconds?|mins?|minutes?|h|hrs?|hours?|days?|weeks?|months?|years?|kb|mb|gb|tb|kib|mib|gib|bytes?|b|x|×|px|em|rem|fps|hz|khz|mhz|ghz|k|giây|phút|giờ|ngày|tuần|tháng|năm|lần|byte|triệu|nghìn|tỷ';
+const UNITS = {
+    ms: ['ms', 'msec', 'msecs', 'millisecond', 'milliseconds', 'mili giây'],
+    'µs': ['µs', 'us', 'microsecond', 'microseconds', 'micro giây'],
+    ns: ['ns', 'nanosecond', 'nanoseconds', 'nano giây'],
+    s: ['s', 'sec', 'secs', 'second', 'seconds', 'giây'],
+    min: ['min', 'mins', 'minute', 'minutes', 'phút'],
+    h: ['h', 'hr', 'hrs', 'hour', 'hours', 'giờ'],
+    day: ['day', 'days', 'ngày'],
+    week: ['week', 'weeks', 'tuần'],
+    month: ['month', 'months', 'tháng'],
+    year: ['year', 'years', 'năm'],
+    '%': ['%', 'percent', 'per cent', 'phần trăm'],
+    byte: ['b', 'byte', 'bytes'],
+    kb: ['kb', 'kilobyte', 'kilobytes'],
+    mb: ['mb', 'megabyte', 'megabytes'],
+    gb: ['gb', 'gigabyte', 'gigabytes'],
+    tb: ['tb', 'terabyte', 'terabytes'],
+    kib: ['kib'],
+    mib: ['mib'],
+    gib: ['gib'],
+    x: ['x', '×', 'lần'],
+    px: ['px'],
+    em: ['em'],
+    rem: ['rem'],
+    fps: ['fps'],
+    hz: ['hz'],
+    khz: ['khz'],
+    mhz: ['mhz'],
+    ghz: ['ghz'],
+    thousand: ['k', 'thousand', 'thousands', 'nghìn', 'ngàn'],
+    million: ['million', 'millions', 'triệu'],
+    billion: ['billion', 'billions', 'tỷ', 'tỉ'],
+};
+const UNIT_OF = new Map(Object.entries(UNITS).flatMap(([unit, spellings]) => spellings.map((spelling) => [spelling.normalize('NFKC'), unit])));
+const UNIT = [...UNIT_OF.keys()].sort((a, b) => b.length - a.length).map((u) => u.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replaceAll(' ', '\\s+')).join('|');
 const NUMBER = {
-    en: new RegExp(`${B}(v?)(\\d{1,3}(?:,\\d{3})+(?![\\d])|\\d+(?:\\.\\d+)*)(?:\\s?(${UNIT}))?${E}`, 'giu'),
-    vi: new RegExp(`${B}(v?)(\\d{1,3}(?:\\.\\d{3})+(?![\\d.])|\\d+(?:,\\d+)?(?:\\.\\d+)*)(?:\\s?(${UNIT}))?${E}`, 'giu'),
+    en: new RegExp(`${B}(v?)(\\d{1,3}(?:,\\d{3})+(?![\\d])|\\d+(?:\\.\\d+)*)(?:\\s?(${UNIT})(?!\\s*\\d))?${E}`, 'giu'),
+    vi: new RegExp(`${B}(v?)(\\d{1,3}(?:\\.\\d{3})+(?![\\d.])|\\d+(?:,\\d+)?(?:\\.\\d+)*)(?:\\s?(${UNIT})(?!\\s*\\d))?${E}`, 'giu'),
 };
 const WORD = /[\p{L}\p{N}]+(?:[._+-][\p{L}\p{N}]+)*/gu;
 const blank = (s, m) => s.slice(0, m.index) + ' '.repeat(m[0].length) + s.slice(m.index + m[0].length);
@@ -57,9 +91,10 @@ function dateKeys(m, order, all) {
 }
 
 /**
- * The hard tokens of a text, as keys: dates (`d:`), numbers and versions (`n:`), CVE, RFC and issue references (`r:`),
- * words with a digit or a capital letter that does not start the text (`w:`). In `source` mode every number counts,
- * a date also gives its month, its day and month, its year and month, and a month's name alone gives its month.
+ * The hard tokens of a text, as keys: dates (`d:`), numbers and versions (`n:`, with the unit of UNITS that follows,
+ * as `n:12 min`), CVE, RFC and issue references (`r:`), words with a digit or a capital letter that does not start the
+ * text (`w:`). In `source` mode every number counts, a number with a unit also gives the number alone, a date also
+ * gives its month, its day and month, its year and month, and a month's name alone gives its month.
  */
 export function tokenize(text, language = 'en', { source = false } = {}) {
     let s = text.normalize('NFKC');
@@ -78,7 +113,11 @@ export function tokenize(text, language = 'en', { source = false } = {}) {
     for (const [re, key] of REFS) for (const m of s.matchAll(re)) (add(`r:${key(m)}`, m), (s = blank(s, m)));
     for (const m of s.matchAll(NUMBER[language] ?? NUMBER.en)) {
         const value = canonical(m[2], language);
-        if (source || m[1] || m[3] || value.includes('.') || value.replace(/\D/g, '').length >= 2) add(`n:${value}`, m);
+        const unit = m[3] && UNIT_OF.get(m[3].toLowerCase().replace(/\s+/g, ' '));
+        if (source || m[1] || m[3] || value.includes('.') || value.replace(/\D/g, '').length >= 2) {
+            if (source || !unit) add(`n:${value}`, m);
+            if (unit) add(`n:${value} ${unit}`, m);
+        }
         s = blank(s, m);
     }
     if (!source) {

@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { compose, runChecks, slugify } from '../lib/checks.mjs';
+import { tokenize } from '../lib/content.mjs';
 import { keepDocument } from '../lib/discover.mjs';
 import { config, entries, goodCandidate, RUN, text, world } from './fixtures.mjs';
 import { standInClient } from './stand-in.mjs';
@@ -186,6 +187,8 @@ const BROKEN = [
     ['C06a', 'an invented name', (c) => (block('p1', c).data.text += ' It also runs in Firefox now.'), /C06a ungrounded: firefox in b2\.s\d+/],
     ['C06a', 'an invented API name in a code span', (c) => (block('p1', c).data.text += ' Call <code>useMagic</code> to warm it.'), /C06a ungrounded: usemagic in b2\.s\d+/],
     ['C06a', 'an invented lower-case API name in a code span', (c) => (block('p1', c).data.text += ' Call <code>cache.flush</code> when you want to empty the whole store at once.'), /C06a ungrounded: cache\.flush in b2\.s\d+/],
+    ['C06a', 'a number whose unit no source gives with it', (c) => (block('p1', c).data.text += ' A warm entry now stays for 12 seconds in Widget 2.0.'), /C06a ungrounded: 12 s in b2\.s\d+ appears in no fetched source/],
+    ['C06a', 'vi: a number whose unit no source gives with it', vi((t) => (block('p1', t).data.text += ' Một mục ấm nay được giữ 12 giây trong Widget 2.0.')), /C06a vi: ungrounded: 12 s in b2\.s\d+ appears in no fetched source/],
     ['C06a', 'vi: an invented number', vi((t) => (block('p1', t).data.text += ' Bộ đệm giữ tối đa 4096 mục trong Widget 2.0.')), /C06a vi: ungrounded: 4096 in b2\.s\d+/],
     ['C06b', 'a sentence labelled unsupported', () => {}, /C06b unsupported: b\d+\.s\d+ /, edit('en', (cl) => (cl.find(alphaOnly).verdict = 'unsupported'))],
     ['C06b', 'a sentence labelled contradicted', () => {}, /C06b contradicted: b\d+\.s\d+ by d1/, edit('en', (cl) => (cl.find(alphaOnly).verdict = 'contradicted'))],
@@ -289,6 +292,21 @@ test('C09 compares the code share unrounded: a share of 0.4025 fails 0.4', async
     const { failed, messages } = await verdict(pad(k));
     assert.deepEqual(failed, ['C09'], messages.join('\n'));
     assert.match(messages.join('\n'), /code share: 0\.40[0-4]\d \(allowed 0\.4 or less\)/);
+});
+
+test('a number with a unit grounds on the same number with the same unit, however either language spells it', async () => {
+    assert.deepEqual(['12 minutes', '12 phút', '12 min', '40 milliseconds', '40 ms', '40 mili giây', '90 giây', '90 seconds', '7 MB', '12 widgets'].map((s) => tokenize(s, s.match(/[à-ỹ]/) ? 'vi' : 'en').map((t) => t.key)), [['n:12 min'], ['n:12 min'], ['n:12 min'], ['n:40 ms'], ['n:40 ms'], ['n:40 ms'], ['n:90 s'], ['n:90 s'], ['n:7 mb'], ['n:12']]);
+    assert.deepEqual(tokenize('for 12 minutes', 'en', { source: true }).map((t) => t.key), ['n:12', 'n:12 min']);
+    const source = (w) => w.rewrite(0, 'A cold read of the store takes 40 milliseconds, and a warm one stays free for 90 seconds.');
+    for (const [language, sentence] of [['en', 'A cold read of the store takes 40 ms in Widget 2.0.'], ['vi', 'Một lần đọc kho khi lạnh mất 40 mili giây trong Widget 2.0.'], ['en', 'A warm read stays free for 90 s in Widget 2.0.'], ['vi', 'Một lần đọc ấm không tốn gì trong 90 giây ở Widget 2.0.']]) {
+        const { failed, messages } = await verdict((c, w) => { source(w); block('p1', language === 'en' ? c : c.translation).data.text += ` ${sentence}`; });
+        assert.deepEqual(failed, [], `${sentence}\n${messages.join('\n')}`);
+    }
+});
+
+test('a word after a number that is not on the list of units is no unit: the number is bare, and any source number of the same value grounds it', async () => {
+    const { failed, messages } = await verdict((c) => (block('p1', c).data.text += ' The cache now keeps 12 widgets warm in Widget 2.0.'));
+    assert.deepEqual(failed, [], messages.join('\n'));
 });
 
 test('a quotation is not counted as copying: C05 reads the prose without it', async () => {

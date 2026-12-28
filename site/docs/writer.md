@@ -140,7 +140,14 @@ each has an id such as `b7.s2`, `b3.i0.1.s1` or `title.s1`. A hard token is a da
 ISO, or day/month/year in a Vietnamese post), a number of two digits or more, with a decimal point or a unit (written
 as an English number in an English post, with `.` for thousands and `,` for decimals in a Vietnamese one), a version, a
 CVE, RFC or issue reference, a word with a digit in it, a name (a word with a capital letter after its first, or one
-with a capital first that does not start its sentence), and the content of a code span. T(source) is N of the stored
+with a capital first that does not start its sentence), and the content of a code span. A number's unit is part of
+its token when it is on the closed list `UNITS` of `lib/content.mjs`, which gives each unit its spellings in both
+languages: ms, msec, millisecond and mili giây are one unit, s, sec, second and giây another; then µs, ns, min (phút), h
+(hr, hour, giờ), day (ngày), week (tuần), month (tháng), year (năm), % (percent, per cent, phần trăm), byte (b), kb,
+mb, gb, tb, kib, mib, gib, x (×, lần), px, em, rem, fps, hz, khz, mhz, ghz, thousand (k, nghìn, ngàn), million
+(triệu) and billion (tỷ, tỉ), English words also in the plural. A number with a unit is grounded only by the same
+number with the same unit, a bare number by the same number with any unit or none. A word after a number that is not
+on the list is no unit, and the number is bare; so is a unit word followed by a number, as in "năm 2026". T(source) is N of the stored
 copy's title, its entry's publisher, the item's publication date from the feed in ISO and in long form, and its
 extracted text. In T, a date also gives its year and month, its day and month and its month, and every number counts.
 
@@ -239,6 +246,7 @@ Known, and left as they are:
 - The code of a code block is checked for copying (C05), not for invented names: no example is executed (C18), and
   C06a reads the sentences. A name in a code span of the prose must be found in a source.
 - A name is found by its capital letter: a name that starts a sentence, and one written in lower case, are not hard
-  tokens. A unit is not compared, only its number.
+  tokens. A unit is compared only through its list: a unit off the list leaves its number bare, and a number at
+  another scale or in words (10k and 10,000, twelve and 12) is not read as the same.
 - C07 reads the runs of the work folder, each counted as a post, since nothing is published yet; 10c's ledger of
   published posts is not there.
