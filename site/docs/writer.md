@@ -139,7 +139,7 @@ each quote's caption and each reference's title and note, the note less the lice
 followed by a space and a capital letter or a digit, never inside a code span, with a short list of abbreviations;
 each has an id such as `b7.s2`, `b3.i0.1.s1`, `title.s1`, `b11.c.s1` (a caption) or `b15.r0.n.s1` (a note). A hard token is a date (in English or Vietnamese words,
 ISO, or day/month/year in a Vietnamese post), a number of two digits or more, with a decimal point or a unit (written
-as an English number in an English post, with `.` for thousands and `,` for decimals in a Vietnamese one), a version, a
+as an English number in an English post, with `.` for thousands and `,` for decimals in a Vietnamese one; 1,234.56 and 1.234,56 are each one number), a version, a
 CVE, RFC or issue reference, a word with a digit in it, a name (a word with a capital letter after its first, or one
 with a capital first that does not start its sentence), and the content of a code span. A number's unit is part of
 its token when it is on the closed list `UNITS` of `lib/content.mjs`, which gives each unit its spellings in both

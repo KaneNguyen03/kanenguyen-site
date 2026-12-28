@@ -65,15 +65,15 @@ const UNITS = {
 const UNIT_OF = new Map(Object.entries(UNITS).flatMap(([unit, spellings]) => spellings.map((spelling) => [spelling.normalize('NFKC'), unit])));
 const UNIT = [...UNIT_OF.keys()].sort((a, b) => b.length - a.length).map((u) => u.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replaceAll(' ', '\\s+')).join('|');
 const NUMBER = {
-    en: new RegExp(`${B}(v?)(\\d{1,3}(?:,\\d{3})+(?![\\d])|\\d+(?:\\.\\d+)*)(?:\\s?(${UNIT})(?!\\s*\\d))?${E}`, 'giu'),
-    vi: new RegExp(`${B}(v?)(\\d{1,3}(?:\\.\\d{3})+(?![\\d.])|\\d+(?:,\\d+)?(?:\\.\\d+)*)(?:\\s?(${UNIT})(?!\\s*\\d))?${E}`, 'giu'),
+    en: new RegExp(`${B}(v?)(\\d{1,3}(?:,\\d{3})+(?:\\.\\d+)?(?!\\d)|\\d+(?:\\.\\d+)*)(?:\\s?(${UNIT})(?!\\s*\\d))?${E}`, 'giu'),
+    vi: new RegExp(`${B}(v?)(\\d{1,3}(?:\\.\\d{3})+(?:,\\d+)?(?!\\d|\\.\\d)|\\d+(?:,\\d+)?(?:\\.\\d+)*)(?:\\s?(${UNIT})(?!\\s*\\d))?${E}`, 'giu'),
 };
 const WORD = /[\p{L}\p{N}]+(?:[._+-][\p{L}\p{N}]+)*/gu;
 const blankEach = (s, re, f) => s.replace(re, (...args) => (f(Object.assign(args.slice(0, -2), { index: args.at(-2) })), ' '.repeat(args[0].length)));
 
 function canonical(raw, language) {
-    if (language === 'vi') return /^\d{1,3}(?:\.\d{3})+$/.test(raw) ? raw.replaceAll('.', '') : raw.replace(',', '.');
-    return /^\d{1,3}(?:,\d{3})+$/.test(raw) ? raw.replaceAll(',', '') : raw;
+    if (language === 'vi') return /^\d{1,3}(?:\.\d{3})+(?:,\d+)?$/.test(raw) ? raw.replaceAll('.', '').replace(',', '.') : raw.replace(',', '.');
+    return /^\d{1,3}(?:,\d{3})+(?:\.\d+)?$/.test(raw) ? raw.replaceAll(',', '') : raw;
 }
 
 function dateKeys(m, order, all) {

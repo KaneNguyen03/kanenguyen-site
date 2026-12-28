@@ -206,6 +206,8 @@ const BROKEN = [
     ['C06a', 'an invented number in a table cell', (c) => (block('t1', c).data.content[1][1] = '4096'), /C06a ungrounded: 4096 in b9\.r1c1\.s1 appears in no fetched source/],
     ['C06a', 'an invented number in the excerpt', (c) => (c.excerpt += ' Widget 2.0 keeps up to 4096 entries.'), /C06a ungrounded: 4096 in excerpt\.s2 appears in no fetched source/],
     ['C06a', 'a code span found in a source only inside a longer word', (c) => (block('p1', c).data.text += ' The loader now calls <code>coalesce</code> on each read.'), /C06a ungrounded: coalesce in b2\.s\d+ appears in no fetched source/],
+    ['C06a', 'a grouped decimal whose parts a source gives only apart', (c, w) => { w.rewrite(0, 'The store holds 1234 keys in 56 shards.'); block('p1', c).data.text += ' Widget 2.0 reads 1,234.56 keys a second.'; }, /C06a ungrounded: 1234\.56 in b2\.s\d+ appears in no fetched source/],
+    ['C06a', 'vi: a grouped decimal whose parts a source gives only apart', vi((t, w) => { w.rewrite(0, 'The store holds 1234 keys in 56 shards.'); block('p1', t).data.text += ' Widget 2.0 đọc 1.234,56 khóa mỗi giây.'; }), /C06a vi: ungrounded: 1234\.56 in b2\.s\d+ appears in no fetched source/],
     ['C06a', 'vi: an invented number', vi((t) => (block('p1', t).data.text += ' Bộ đệm giữ tối đa 4096 mục trong Widget 2.0.')), /C06a vi: ungrounded: 4096 in b2\.s\d+/],
     ['C06b', 'a sentence labelled unsupported', () => {}, /C06b unsupported: b\d+\.s\d+ /, edit('en', (cl) => (cl.find(alphaOnly).verdict = 'unsupported'))],
     ['C06b', 'a sentence labelled contradicted', () => {}, /C06b contradicted: b\d+\.s\d+ by d1/, edit('en', (cl) => (cl.find(alphaOnly).verdict = 'contradicted'))],
@@ -323,6 +325,15 @@ test('a number with a unit grounds on the same number with the same unit, howeve
     const source = (w) => w.rewrite(0, 'A cold read of the store takes 40 milliseconds, and a warm one stays free for 90 seconds.');
     for (const [language, sentence] of [['en', 'A cold read of the store takes 40 ms in Widget 2.0.'], ['vi', 'Một lần đọc kho khi lạnh mất 40 mili giây trong Widget 2.0.'], ['en', 'A warm read stays free for 90 s in Widget 2.0.'], ['vi', 'Một lần đọc ấm không tốn gì trong 90 giây ở Widget 2.0.']]) {
         const { failed, messages } = await verdict((c, w) => { source(w); block('p1', language === 'en' ? c : c.translation).data.text += ` ${sentence}`; });
+        assert.deepEqual(failed, [], `${sentence}\n${messages.join('\n')}`);
+    }
+});
+
+test('a grouped decimal is one number, in either language\'s way of writing it, and grounds on the same number written plainly', async () => {
+    assert.deepEqual(tokenize('1,234.56 and 1,234').map((t) => t.key), ['n:1234.56', 'n:1234']);
+    assert.deepEqual(tokenize('1.234,56 và 1.234, rồi 1.234.5.', 'vi').map((t) => t.key), ['n:1234.56', 'n:1234', 'n:1.234.5']);
+    for (const [language, sentence] of [['en', 'Widget 2.0 reads 1,234.56 keys a second.'], ['vi', 'Widget 2.0 đọc 1.234,56 khóa mỗi giây.']]) {
+        const { failed, messages } = await verdict((c, w) => { w.rewrite(0, 'The store reads 1234.56 keys a second.'); block('p1', language === 'en' ? c : c.translation).data.text += ` ${sentence}`; });
         assert.deepEqual(failed, [], `${sentence}\n${messages.join('\n')}`);
     }
 });
