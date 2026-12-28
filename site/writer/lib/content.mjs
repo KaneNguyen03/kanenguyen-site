@@ -69,7 +69,7 @@ const NUMBER = {
     vi: new RegExp(`${B}(v?)(\\d{1,3}(?:\\.\\d{3})+(?![\\d.])|\\d+(?:,\\d+)?(?:\\.\\d+)*)(?:\\s?(${UNIT})(?!\\s*\\d))?${E}`, 'giu'),
 };
 const WORD = /[\p{L}\p{N}]+(?:[._+-][\p{L}\p{N}]+)*/gu;
-const blank = (s, m) => s.slice(0, m.index) + ' '.repeat(m[0].length) + s.slice(m.index + m[0].length);
+const blankEach = (s, re, f) => s.replace(re, (...args) => (f(Object.assign(args.slice(0, -2), { index: args.at(-2) })), ' '.repeat(args[0].length)));
 
 function canonical(raw, language) {
     if (language === 'vi') return /^\d{1,3}(?:\.\d{3})+$/.test(raw) ? raw.replaceAll('.', '') : raw.replace(',', '.');
@@ -110,16 +110,15 @@ export function tokenize(text, language = 'en', { source = false } = {}) {
             return ' '.repeat(m[0].length);
         });
     }
-    for (const [re, key] of REFS) for (const m of s.matchAll(re)) (add(`r:${key(m)}`, m), (s = blank(s, m)));
-    for (const m of s.matchAll(NUMBER[language] ?? NUMBER.en)) {
+    for (const [re, key] of REFS) s = blankEach(s, re, (m) => add(`r:${key(m)}`, m));
+    s = blankEach(s, NUMBER[language] ?? NUMBER.en, (m) => {
         const value = canonical(m[2], language);
         const unit = m[3] && UNIT_OF.get(m[3].toLowerCase().replace(/\s+/g, ' '));
         if (source || m[1] || m[3] || value.includes('.') || value.replace(/\D/g, '').length >= 2) {
             if (source || !unit) add(`n:${value}`, m);
             if (unit) add(`n:${value} ${unit}`, m);
         }
-        s = blank(s, m);
-    }
+    });
     if (!source) {
         const first = text.normalize('NFKC').match(WORD)?.[0] ? text.normalize('NFKC').search(WORD) : -1;
         for (const m of s.matchAll(WORD)) {

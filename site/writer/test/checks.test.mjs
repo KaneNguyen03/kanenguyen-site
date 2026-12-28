@@ -347,6 +347,17 @@ test('what a reply says is cut to 80 characters where the report writes it, and 
     assert.ok(stop.messages.every((m) => m.length < 200) && check(stop.report, 'C06b').measured.calls.every((call) => call.stop_reason.length === 80));
 });
 
+test('a source of 1 MB of numbers and references is read in one pass', (t) => {
+    const unit = '12 34 #5 rfc 6 1.5 ms ';
+    const text = unit.repeat(Math.ceil(1_048_576 / unit.length)).slice(0, 1_048_576);
+    const started = performance.now();
+    const n = tokenize(text, 'en', { source: true }).length;
+    const ms = performance.now() - started;
+    t.diagnostic(`1 MB of numbers and references in source mode: ${Math.round(ms)} ms (bound 8000 ms)`);
+    assert.equal(n, 238_313);
+    assert.ok(ms < 8000, `1 MB took ${Math.round(ms)} ms (bound 8000 ms)`);
+});
+
 test('a quotation is not counted as copying: C05 reads the prose without it', async () => {
     const quote = 'a warm entry lives in the Widget cache for 12 minutes, and only';
     const { failed, messages } = await verdict((c) => (block('p1', c).data.text += ` The notes say "${quote}"`));
