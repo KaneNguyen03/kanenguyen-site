@@ -4,6 +4,9 @@ import net from 'node:net';
 
 export class Refusal extends Error {}
 
+/** GitHub's REST API asks for these two headers: https://docs.github.com/en/rest/using-the-rest-api/getting-started-with-the-rest-api */
+export const GITHUB_API = { host: 'api.github.com', headers: { Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2026-03-10' } };
+
 const V4_NOT_PUBLIC = [
     [[0, 0, 0, 0], 8], [[10, 0, 0, 0], 8], [[100, 64, 0, 0], 10], [[127, 0, 0, 0], 8], [[169, 254, 0, 0], 16],
     [[172, 16, 0, 0], 12], [[192, 0, 0, 0], 24], [[192, 0, 2, 0], 24], [[192, 88, 99, 0], 24], [[192, 168, 0, 0], 16],
@@ -139,7 +142,7 @@ function talk(url, address, config, signal) {
             path: url.pathname + url.search,
             agent: false,
             signal,
-            headers: { Host: url.host, 'User-Agent': config.user_agent, Accept: '*/*', 'Accept-Encoding': 'identity' },
+            headers: { Host: url.host, 'User-Agent': config.user_agent, Accept: '*/*', 'Accept-Encoding': 'identity', ...(url.hostname === GITHUB_API.host ? GITHUB_API.headers : {}) },
         });
         const stop = (error) => {
             req.destroy(error);
@@ -205,6 +208,34 @@ async function robotsFor(hostname, run) {
     return run.robots[hostname];
 }
 
+const HOUR = 3_600_000;
+const DAY = 86_400_000;
+
+function heldUntil(run, hostname) {
+    const until = Math.min(run.waitUntil[hostname] ?? 0, run.now() + DAY);
+    if (run.waitUntil[hostname] > until) run.waitUntil[hostname] = until;
+    return until;
+}
+
+/**
+ * GitHub's rule for a client it limits (https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api):
+ * no request before `x-ratelimit-reset` once `x-ratelimit-remaining` is 0, none for `retry-after` seconds, and at least
+ * a minute after a 403 or a 429. The latest of these is kept in `run.waitUntil`, which the stages carry from run to run.
+ * GitHub's window is an hour, so a reset counts as at most an hour away; a `retry-after` counts as at most a day.
+ */
+function holdOff(run, hostname, answer) {
+    const h = answer.headers;
+    const now = run.now();
+    const refused = answer.status === 403 || answer.status === 429;
+    const until = Math.max(
+        heldUntil(run, hostname),
+        h['x-ratelimit-remaining'] === '0' && /^\d{1,12}$/.test(h['x-ratelimit-reset'] ?? '') ? Math.min(Number(h['x-ratelimit-reset']) * 1000, now + HOUR) : 0,
+        /^\d{1,9}$/.test(h['retry-after'] ?? '') ? now + Math.min(Number(h['retry-after']) * 1000, DAY) : 0,
+        refused ? now + 60_000 : 0,
+    );
+    if (until > now) run.waitUntil[hostname] = until;
+}
+
 /**
  * One GET, with every hop checked again: the address's kind (`document`, `feed`, `licence`, `robots`) against the
  * allow-list, the host's robots.txt, and a public address for the name. `run` holds `entries`, `config`, `robots`
@@ -218,9 +249,21 @@ export async function fetchUrl(href, kind, run) {
         const url = new URL(current);
         const robots = kind === 'robots' ? null : await robotsFor(url.hostname, run);
         if (run.refusedHosts.has(url.hostname)) throw new Refusal(`${url.hostname} refused an earlier request in this run`);
+        const held = heldUntil(run, url.hostname);
+        if (held > run.now()) throw new Refusal(`${url.hostname} asked for no request before ${new Date(held).toISOString()}`);
         if (robots?.error) throw new Refusal(`${current}: its robots.txt could not be read: ${robots.error}`);
         if (robots && !robotsVerdict(robots, run.config.user_agent, url.pathname + url.search)) throw new Refusal(`${current} is disallowed by robots.txt`);
-        const answer = await exchange(url, run.config);
+        const sent = { at: new Date().toISOString(), kind, url: current };
+        let answer;
+        try {
+            answer = await exchange(url, run.config);
+        } catch (error) {
+            run.answers.push({ ...sent, error: error.message });
+            throw error;
+        }
+        const limits = Object.fromEntries(Object.entries(answer.headers).filter(([k]) => k.startsWith('x-ratelimit-') || k === 'retry-after'));
+        run.answers.push({ ...sent, status: answer.status, bytes: answer.body.length, ...limits });
+        holdOff(run, url.hostname, answer);
         if (answer.status >= 300 && answer.status < 400 && answer.headers.location) {
             if (redirects.length >= run.config.max_redirects) throw new Refusal(`${href} redirects more than ${run.config.max_redirects} times`);
             redirects.push(current);
@@ -232,4 +275,4 @@ export async function fetchUrl(href, kind, run) {
     }
 }
 
-export const newRun = (entries, config) => ({ entries, config, robots: {}, refusedHosts: new Set() });
+export const newRun = (entries, config) => ({ entries, config, robots: {}, refusedHosts: new Set(), waitUntil: {}, answers: [], now: () => Date.now() });

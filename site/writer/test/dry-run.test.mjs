@@ -154,3 +154,67 @@ test('the draft stage sends the English post, then its Vietnamese translation, t
     assert.deepEqual(Object.keys(report.contentSha256), ['en', 'vi']);
     assert.equal(report.passed, false);
 });
+
+const API = 'https://api.github.com';
+const list = (repo) => `${API}/repos/${repo}/releases?per_page=10`;
+const LISTS = ['react/react', 'nestjs/nest', 'vitest-dev/vitest', 'microsoft/playwright', 'jestjs/jest', 'cloudflare/workers-sdk', 'nodejs/node'].map(list);
+const limits = (remaining, reset = '1798394400') => ({ 'content-type': 'application/json', 'x-ratelimit-limit': '60', 'x-ratelimit-remaining': String(remaining), 'x-ratelimit-used': String(60 - remaining), 'x-ratelimit-reset': reset, 'x-ratelimit-resource': 'core' });
+const releases = (tag, published = '2026-12-20T10:00:00Z') => JSON.stringify([{ html_url: `https://github.com/nestjs/nest/releases/tag/${tag}`, tag_name: tag, name: tag, draft: false, prerelease: false, published_at: published, body: 'Made-up notes.' }]);
+
+test('the discover stage reads the seven release lists with one request each, GitHub\'s headers to its API only, and reports each answer\'s x-ratelimit headers and each host\'s count', () => {
+    const work = workFolder();
+    const answers = Object.fromEntries(LISTS.map((u, i) => [u, { status: 200, headers: limits(58 - i), body: i === 1 ? releases('v12.7.6') : '[]' }]));
+    answers[`${API}/robots.txt`] = { status: 404, headers: limits(59), body: '{"message":"Not Found"}' };
+    const r = stage(work, ['discover'], answers);
+    assert.equal(r.status, 0, r.out);
+    assert.deepEqual(r.urls.filter((u) => u.startsWith(API)), [`${API}/robots.txt`, ...LISTS]);
+    assert.match(r.out, /^requests to api\.github\.com: 8$/m);
+    assert.match(r.out, /^request https:\/\/api\.github\.com\/repos\/nestjs\/nest\/releases\?per_page=10: 200 limit=60 remaining=57 used=3 reset=1798394400 resource=core$/m);
+    assert.match(r.out, /top 1: nestjs-releases 2026-12-20T10:00:00\.000Z https:\/\/github\.com\/nestjs\/nest\/releases\/tag\/v12\.7\.6/);
+    const logged = readFileSync(join(work, DATE, 'requests.jsonl'), 'utf8').trim().split('\n').map((l) => JSON.parse(l));
+    assert.equal(logged.find((a) => a.url === LISTS[1])['x-ratelimit-remaining'], '57');
+    for (const q of r.requests) {
+        const github = q.url.startsWith(API);
+        assert.equal(q.headers.Accept, github ? 'application/vnd.github+json' : '*/*', q.url);
+        assert.equal(q.headers['X-GitHub-Api-Version'], github ? '2026-03-10' : undefined, q.url);
+        assert.equal(q.headers['User-Agent'], 'kanenguyen-writer/1.0 (+https://kanenguyen.com)');
+        assert.deepEqual(Object.keys(q.headers).filter((h) => /authorization|cookie/i.test(h)), []);
+    }
+});
+
+for (const [name, answer, line] of [
+    ['a 410', { status: 410, body: '{"message":"Gone"}' }, /^feed nestjs-releases: 410, \d+ bytes, answered 410: no item$/m],
+    ['a 404', { status: 404, body: '{"message":"Not Found"}' }, /^feed nestjs-releases: 404, \d+ bytes, answered 404: no item$/m],
+    ['a redirect', { status: 301, headers: { location: `${API}/repositories/1/releases?per_page=10` } }, /^feed nestjs-releases: refused: .*repositories\/1\/releases\?per_page=10 is not an allowed feed address$/m],
+    ['HTML', { status: 200, body: '<html><body>Unicorn</body></html>' }, /^feed nestjs-releases: not JSON: no item$/m],
+    ['an error object', { status: 200, body: '{"message":"Not Found"}' }, /^feed nestjs-releases: not a release list: object: no item$/m],
+    ['a list of something else', { status: 200, body: '[{"name":"v1","commit":{}}]' }, /^feed nestjs-releases: not a release list: item 0 is not a release: no item$/m],
+]) {
+    test(`the discover stage goes on past ${name} from the API, with no item and a note`, () => {
+        const r = stage(workFolder(), ['discover'], { [LISTS[1]]: answer, [LISTS[2]]: { status: 200, body: '[]' } });
+        assert.equal(r.status, 0, r.out);
+        assert.match(r.out, line);
+        assert.deepEqual(r.urls.filter((u) => u.startsWith(API)), [`${API}/robots.txt`, ...LISTS], r.out);
+        assert.doesNotMatch(r.out, /top 1: nestjs/);
+    });
+}
+
+for (const [name, answer] of [
+    ['a 403 at the rate limit', { status: 403, headers: limits(0, String(Math.floor(Date.now() / 1000) + 3600)), body: '{"message":"API rate limit exceeded"}' }],
+    ['a 429 with retry-after', { status: 429, headers: { 'retry-after': '600' }, body: '{"message":"secondary rate limit"}' }],
+]) {
+    test(`after ${name}, the API is asked nothing more: not in the run, and not by a later run before GitHub's time`, () => {
+        const work = workFolder();
+        const r = stage(work, ['discover'], { [LISTS[0]]: answer });
+        assert.equal(r.status, 0, r.out);
+        assert.deepEqual(r.urls.filter((u) => u.startsWith(API)), [`${API}/robots.txt`, LISTS[0]]);
+        assert.match(r.out, /feed nestjs-releases: refused: api\.github\.com refused an earlier request in this run/);
+        assert.match(r.out, /^requests to api\.github\.com: 2$/m);
+        assert.ok(JSON.parse(readFileSync(join(work, 'wait.json'), 'utf8'))['api.github.com'] > Date.now() + 500_000);
+        writeFileSync(join(work, DATE, 'refused.json'), '[]');
+        writeFileSync(join(work, 'net-discover.log'), '');
+        const later = stage(work, ['discover'], {});
+        assert.deepEqual(later.urls.filter((u) => u.startsWith(API)), [], later.out);
+        assert.match(later.out, /feed react-releases: refused: api\.github\.com asked for no request before/);
+    });
+}

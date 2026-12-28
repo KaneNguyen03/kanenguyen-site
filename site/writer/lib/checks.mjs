@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { c06b } from './claims.mjs';
 import { c04, c05, c06a, c07, indexOf, sentencesOf, sourceDocument } from './content.mjs';
 import { matchEntry, robotsVerdict } from './fetch.mjs';
-import { emailCount, extract, hrefs, N, NK, pageTitle, screen, untag, words } from './text.mjs';
+import { decode, emailCount, extract, hrefs, N, NK, pageTitle, screen, untag, words } from './text.mjs';
 
 const S = 'string';
 const B = 'boolean';
@@ -130,7 +130,7 @@ function* fields(blocks) {
     }
 }
 
-const stripTags = untag;
+const stripTags = (html) => untag(html);
 const PROSE_TYPES = new Set(['paragraph', 'header', 'list', 'table', 'warning']);
 const prose = (blocks) => [...fields(blocks)].filter((f) => PROSE_TYPES.has(f.block.type)).map((f) => stripTags(f.text)).join('\n');
 
@@ -335,6 +335,21 @@ function c12(candidate, ctx) {
     return result('C12', 'one-line', failures, { violations: failures.length }, L, candidate.language);
 }
 
+const HANDLE = /(?<![\p{L}\p{N}_.+\-/@])@([a-z0-9](?:-?[a-z0-9]){0,38})(?![\p{L}\p{N}_/(@-])/gu;
+const asShown = (html) =>
+    decode(untag(html, '').replace(/&commat;/g, '@').replace(/&#([0-9]{1,10})(?![0-9;])/g, '&#$1;').replace(/&#x([0-9a-f]{1,8})(?![0-9a-f;])/gi, '&#x$1;'));
+export const handles = (s) => new Set([...N(s).matchAll(HANDLE)].map((m) => m[1]));
+
+function c13(post, sources) {
+    const failures = [];
+    const releases = sources.filter((s) => s.entry.format === 'github-releases').map((s) => ({ id: s.id, held: handles(s.document) }));
+    const texts = [['/title', post.title], ['/excerpt', post.excerpt], ...[...fields(post.blocks)].filter((f) => !f.code).map((f) => [f.at, f.inline ? `${asShown(f.text)}\n${stripTags(f.text)}` : stripTags(f.text)])];
+    for (const [at, text] of texts) {
+        for (const name of handles(text)) for (const r of releases) if (r.held.has(name)) failures.push(`${at}: names a handle that release ${r.id} holds`);
+    }
+    return { failures, measured: { releases: releases.length, handles: releases.reduce((n, r) => n + r.held.size, 0), named: failures.length } };
+}
+
 /** The heading before the references block is the script's, not the writer's: its words are config values, one per language. */
 export function compose(candidate, config) {
     const at = candidate.blocks.findIndex((b) => b.type === 'references');
@@ -420,7 +435,7 @@ async function c06bBoth(posts, sourcesFor, ctx, writerModel) {
  */
 export async function runChecks(bytes, ctx) {
     const { result: schema, candidate } = c00(bytes, ctx);
-    const ids = ['C01', 'C02', 'C04', 'C05', 'C06a', 'C06b', 'C07', 'C09', 'C11', 'C12'];
+    const ids = ['C01', 'C02', 'C04', 'C05', 'C06a', 'C06b', 'C07', 'C09', 'C11', 'C12', 'C13'];
     if (!candidate) return { run_id: ctx.run_id, checks: [schema, ...ids.map((id) => ({ id, status: 'not run', failures: [`${id}: not run, C00 failed`] }))] };
     const posts = postsOf(candidate);
     const [en, vi] = posts;
@@ -447,6 +462,7 @@ export async function runChecks(bytes, ctx) {
         pair((p) => c09(p, content(p), ctx, table(p))),
         c11(candidate, ctx),
         pair((p) => c12(p, ctx)),
+        pair(run('C13', 'handles', (p) => c13(p, sourcesFor(p)), { named: 0 })),
     ];
     return { run_id: ctx.run_id, checks, content: { en: content(en), vi: content(vi) }, candidate };
 }

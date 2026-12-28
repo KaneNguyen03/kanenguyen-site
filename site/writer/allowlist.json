@@ -127,72 +127,72 @@
       "licence_name": "Apache-2.0",
       "licence_url": "https://github.com/microsoft/TypeScript/blob/main/LICENSE.txt",
       "enabled": false,
-      "reason": "github.com's robots.txt disallows /*.atom$ for every agent of its User-agent: * group, so the release feed cannot be read (read 27 December 2026)"
+      "reason": "its release text points only to npm and, for a beta or a release candidate, to Microsoft's DevBlogs, a \"link plus short quotation\" source of the writer study, a group Kane did not choose (K33); read in five releases on 27 December 2026"
     },
     {
       "id": "react-releases",
       "host": "github.com",
-      "path": "/facebook/react/releases/tag/[A-Za-z0-9._-]+",
-      "feed": "https://github.com/facebook/react/releases.atom",
+      "path": "/react/react/releases/tag/[A-Za-z0-9._-]+",
+      "feed": "https://api.github.com/repos/react/react/releases?per_page=10",
+      "format": "github-releases",
       "publisher": "React team",
       "area": "frontend",
       "licence_class": "repo",
       "licence_name": "MIT",
-      "licence_url": "https://github.com/facebook/react/blob/main/LICENSE",
-      "enabled": false,
-      "reason": "github.com's robots.txt disallows /*.atom$ for every agent of its User-agent: * group, so the release feed cannot be read (read 27 December 2026)"
+      "licence_url": "https://github.com/react/react/blob/main/LICENSE",
+      "enabled": true
     },
     {
       "id": "nestjs-releases",
       "host": "github.com",
       "path": "/nestjs/nest/releases/tag/[A-Za-z0-9._-]+",
-      "feed": "https://github.com/nestjs/nest/releases.atom",
+      "feed": "https://api.github.com/repos/nestjs/nest/releases?per_page=10",
+      "format": "github-releases",
       "publisher": "NestJS maintainers",
       "area": "backend",
       "licence_class": "repo",
       "licence_name": "MIT",
       "licence_url": "https://github.com/nestjs/nest/blob/master/LICENSE",
-      "enabled": false,
-      "reason": "github.com's robots.txt disallows /*.atom$ for every agent of its User-agent: * group, so the release feed cannot be read (read 27 December 2026)"
+      "enabled": true
     },
     {
       "id": "vitest-releases",
       "host": "github.com",
       "path": "/vitest-dev/vitest/releases/tag/[A-Za-z0-9._-]+",
-      "feed": "https://github.com/vitest-dev/vitest/releases.atom",
+      "feed": "https://api.github.com/repos/vitest-dev/vitest/releases?per_page=10",
+      "format": "github-releases",
       "publisher": "Vitest team",
       "area": "testing",
       "licence_class": "repo",
       "licence_name": "MIT",
       "licence_url": "https://github.com/vitest-dev/vitest/blob/main/LICENSE",
-      "enabled": false,
-      "reason": "github.com's robots.txt disallows /*.atom$ for every agent of its User-agent: * group, so the release feed cannot be read (read 27 December 2026)"
+      "enabled": true
     },
     {
       "id": "playwright-releases",
       "host": "github.com",
       "path": "/microsoft/playwright/releases/tag/[A-Za-z0-9._-]+",
-      "feed": "https://github.com/microsoft/playwright/releases.atom",
+      "feed": "https://api.github.com/repos/microsoft/playwright/releases?per_page=10",
+      "format": "github-releases",
       "publisher": "Microsoft",
       "area": "testing",
       "licence_class": "repo",
       "licence_name": "Apache-2.0",
       "licence_url": "https://github.com/microsoft/playwright/blob/main/LICENSE",
-      "enabled": false,
-      "reason": "github.com's robots.txt disallows /*.atom$ for every agent of its User-agent: * group, so the release feed cannot be read (read 27 December 2026)"
+      "enabled": true
     },
     {
       "id": "jest-releases",
       "host": "github.com",
       "path": "/jestjs/jest/releases/tag/[A-Za-z0-9._-]+",
-      "feed": "https://github.com/jestjs/jest/releases.atom",
+      "feed": "https://api.github.com/repos/jestjs/jest/releases?per_page=10",
+      "format": "github-releases",
       "publisher": "Jest project",
       "area": "testing",
       "licence_class": "repo",
       "licence_name": "MIT",
       "licence_url": "https://github.com/jestjs/jest/blob/main/LICENSE",
-      "enabled": false,
-      "reason": "github.com's robots.txt disallows /*.atom$ for every agent of its User-agent: * group, so the release feed cannot be read (read 27 December 2026)"
+      "enabled": true
     },
     {
       "id": "workerd-releases",
@@ -205,33 +205,33 @@
       "licence_name": "Apache-2.0",
       "licence_url": "https://github.com/cloudflare/workerd/blob/main/LICENSE",
       "enabled": false,
-      "reason": "github.com's robots.txt disallows /*.atom$ for every agent of its User-agent: * group, so the release feed cannot be read (read 27 December 2026)"
+      "reason": "its release text is only a link to a comparison page, whose path github.com's robots.txt disallows (Disallow: /*/*/compare/*); read in five releases on 27 December 2026"
     },
     {
       "id": "workers-sdk-releases",
       "host": "github.com",
-      "path": "/cloudflare/workers-sdk/releases/tag/[A-Za-z0-9._@%-]+",
-      "feed": "https://github.com/cloudflare/workers-sdk/releases.atom",
+      "path": "/cloudflare/workers-sdk/releases/tag/[A-Za-z0-9._@%-]+(?:/[A-Za-z0-9._@%-]+)?",
+      "feed": "https://api.github.com/repos/cloudflare/workers-sdk/releases?per_page=10",
+      "format": "github-releases",
       "publisher": "Cloudflare",
       "area": "cloudflare",
       "licence_class": "repo",
       "licence_name": "Apache-2.0",
       "licence_url": "https://github.com/cloudflare/workers-sdk/blob/main/LICENSE-APACHE",
-      "enabled": false,
-      "reason": "github.com's robots.txt disallows /*.atom$ for every agent of its User-agent: * group, so the release feed cannot be read (read 27 December 2026)"
+      "enabled": true
     },
     {
       "id": "node-releases",
       "host": "github.com",
       "path": "/nodejs/node/releases/tag/[A-Za-z0-9._-]+",
-      "feed": "https://github.com/nodejs/node/releases.atom",
+      "feed": "https://api.github.com/repos/nodejs/node/releases?per_page=10",
+      "format": "github-releases",
       "publisher": "Node.js project",
       "area": "backend",
       "licence_class": "repo",
       "licence_name": "MIT, with third-party notices",
       "licence_url": "https://github.com/nodejs/node/blob/main/LICENSE",
-      "enabled": false,
-      "reason": "github.com's robots.txt disallows /*.atom$ for every agent of its User-agent: * group, so the release feed cannot be read (read 27 December 2026)"
+      "enabled": true
     }
   ]
 }

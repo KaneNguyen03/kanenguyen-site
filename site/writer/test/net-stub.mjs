@@ -15,9 +15,9 @@ const fake = (scheme) => (options, onResponse) => {
     req.end = (body) =>
         queueMicrotask(() => {
             const url = `${scheme}://${options.headers.Host ?? `${options.host}:${options.port}`}${options.path}`;
-            appendFileSync(scenario.log, `${JSON.stringify({ method: options.method, url, ...(body === undefined ? {} : { body: String(body) }) })}\n`);
+            appendFileSync(scenario.log, `${JSON.stringify({ method: options.method, url, headers: options.headers, ...(body === undefined ? {} : { body: String(body) }) })}\n`);
             const answer = scenario.answers[url] ?? (url.endsWith('/robots.txt') ? { status: 404 } : { status: 200, body: page });
-            const res = Object.assign(Readable.from([Buffer.from(answer.body ?? '')]), { statusCode: answer.status, headers: { 'content-type': 'text/html' } });
+            const res = Object.assign(Readable.from([Buffer.from(answer.body ?? '')]), { statusCode: answer.status, headers: { 'content-type': 'text/html', ...answer.headers } });
             onResponse?.(res);
             req.emit('response', res);
         });

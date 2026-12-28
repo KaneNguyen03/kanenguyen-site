@@ -187,14 +187,42 @@ export function parseFeed(xml) {
     return items;
 }
 
-/** `html.replace(/<[^>]*>/g, ' ')`, in linear time. */
-export function untag(html) {
+const isRelease = (r) =>
+    !!r && typeof r === 'object' && typeof r.html_url === 'string' && typeof r.tag_name === 'string' && typeof r.draft === 'boolean' && typeof r.prerelease === 'boolean' &&
+    (r.published_at === null || typeof r.published_at === 'string') && [r.name, r.body].every((v) => v === undefined || v === null || typeof v === 'string');
+
+/** Why a release is not news: a draft, flagged a prerelease, or a tag whose version, after its last `@`, has a semantic-versioning prerelease part. */
+export function notNews(release) {
+    if (release.draft) return 'a draft';
+    if (release.prerelease) return 'flagged a prerelease';
+    if (/^v?\d+(?:\.\d+)*-/i.test(release.tag_name.slice(release.tag_name.lastIndexOf('@') + 1))) return 'a prerelease tag';
+    return null;
+}
+
+/** A release list of GitHub's REST API, as items; an answer that is not one gives no item and a note. */
+export function parseReleases(json) {
+    let list;
+    try {
+        list = JSON.parse(json);
+    } catch {
+        return { items: [], note: 'not JSON' };
+    }
+    if (!Array.isArray(list)) return { items: [], note: `not a release list: ${list === null ? 'null' : typeof list}` };
+    const bad = list.findIndex((r) => !isRelease(r));
+    if (bad >= 0) return { items: [], note: `not a release list: item ${bad} is not a release` };
+    return {
+        items: list.map((r) => ({ title: (r.name?.trim() || r.tag_name).trim(), url: r.html_url, date: r.published_at ?? '', summary: r.body ?? '', notNews: notNews(r) })),
+    };
+}
+
+/** `html.replace(/<[^>]*>/g, gap)`, in linear time. */
+export function untag(html, gap = ' ') {
     let plain = '';
     let at = 0;
     for (let lt = html.indexOf('<'); lt >= 0; lt = html.indexOf('<', at)) {
         const gt = html.indexOf('>', lt);
         if (gt < 0) break;
-        plain += `${html.slice(at, lt)} `;
+        plain += `${html.slice(at, lt)}${gap}`;
         at = gt + 1;
     }
     return plain + html.slice(at);
