@@ -2823,7 +2823,8 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
       stage sends the key to `127.0.0.1` on whatever port it is given, since it cannot tell a Worker from another local
       listener. 10c's scheduled start answers both: how long a run may take, and where the key may go.
 - **Depends on:** 24, which comes after 10b, so that the gate, which fetches again every address a post cites, is built
-  with 24's seven GitHub sources in the list (coordinator); and 23, which makes Platform scope the admin's default,
+  with 24's seven GitHub sources in the list (coordinator); 25, so that nothing can be published under thresholds Kane
+  has not set (coordinator); and 23, which makes Platform scope the admin's default,
   where its "for Kane to read or delete in the admin" holds.
 - **Waits for Kane:** cannot merge before O9 (the message's channel). O20 is answered: the fetcher's `User-Agent` is a
   name with the site's address (K37), which 24 sets (coordinator; C34). O1 is answered: the agent's name is
