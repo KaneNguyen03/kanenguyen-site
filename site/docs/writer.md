@@ -111,12 +111,14 @@ code reads.
 
 **GitHub's limit, and the count a day.** With no credential, GitHub allows 60 requests an hour, counted for the address
 they come from, so anything else on the build machine that reads GitHub's API with no credential shares them. One
-`discover` sends 8 requests to `api.github.com`: its robots.txt, which answers 404 and still counts, and the seven
-release lists, one each, in turn. One `fetch` of the top three sends at most 4 to `github.com`: its robots.txt and three
-release pages, which carry no rate-limit header. So a day of one `discover` and one `fetch` sends GitHub at most 12
-requests. The fetch stage may be given more addresses, up to its 15 documents. Each answer's `x-ratelimit-*` headers are
-written in the stage's output and in `requests.jsonl`. When the limit is reached, GitHub answers 403 or 429: the host is
-refused for the run and held off as above, discovery goes on with the other feeds, and nothing is retried.
+`discover` sends 8 requests to `api.github.com` when no answer redirects: its robots.txt, which answers 404 and still
+counts, and the seven release lists, one each, in turn; each redirect, at most 5 for an address, adds one. One `fetch`
+of the top three sends at most 4 to `github.com` when no answer redirects: its robots.txt and three release pages, which
+carry no rate-limit header; each redirect, at most 5 for an address, adds one. So a day of one `discover` and one
+`fetch` sends GitHub at most 12 requests when nothing redirects. The fetch stage may be given more addresses, up to its
+15 documents. Each answer's `x-ratelimit-*` headers are written in the stage's output and in `requests.jsonl`. When the
+limit is reached, GitHub answers 403 or 429: the host is refused for the run and held off as above, discovery goes on
+with the other feeds, and nothing is retried.
 
 ## The candidate
 
@@ -198,7 +200,8 @@ counts.
 
 **Handles, C13.** Release texts name people ("Thanks @…"), and GitHub's Acceptable Use Policies, section 8, limit the
 use of personal information to what the user authorized. A handle is `@` and a login, a letter or digit, then up to 38
-letters, digits or single hyphens, read after N, so in any letter case, with invisible characters removed and a
+more letters or digits, each of which may have one hyphen before it (so at most 39 letters and digits, and 77
+characters with its hyphens), read after N, so in any letter case, with invisible characters removed and a
 fullwidth `＠` read as `@`; logins are compared without case. It is not a handle when a letter, a digit, `_`, `.`, `+`,
 `-`, `/` or `@` stands before the `@`, as in an email address, or when a letter, a digit, `_`, `-`, `/`, `(` or `@`
 stands after the login, as after an npm scope (`@cloudflare/vite-plugin`) or a decorator called with its parentheses
@@ -382,6 +385,9 @@ Known, and left as they are:
   code span too; in a code block it passes.
 - C13 finds a handle only as `@` and its login: written with a letter of another script in place of a Latin one (a
   Cyrillic `а`), with a space after the `@`, or spelled out ("alice-dev at GitHub"), it passes.
+- C13 passes a handle with an em dash, which N reads as `-`, or a `/` right before its `@` (`—@alice-dev`,
+  `x/@alice-dev`), or with `_` or `-` after its login (`@alice-dev_`, `@alice-dev-`); and one written
+  with a named character reference the extraction does not know, such as one that gives a letter.
 - C13 reads a release's stored page as extracted: a handle anywhere in the page's text counts as held, GitHub's own
   page text included.
 - A release's date is its `published_at` in UTC: C06a grounds the UTC day, so a release published at 23:30 UTC on
@@ -392,5 +398,11 @@ Known, and left as they are:
 - GitHub's limit belongs to the build machine's address, not to the writer: another program there that reads GitHub's
   API with no credential can use it up, and the writer then meets a 403 or a 429 on its first request.
 - `wait.json` is the work folder's: a run in another folder does not see it.
+- Two runs at once in one folder can each have a request in flight, and each writes back `wait.json` as it read it, so
+  the later can drop the other's hold.
+- A `wait.json` that is not JSON or is cut short stops every stage, `check` and `draft` included, until a person removes
+  it; one that holds `null` refuses every request; a hold that is a string of digits counts as that time, within the
+  day, and any other value holds nothing.
+- A hold is a time of the clock: a clock set back between runs stretches it by that much, within the caps.
 - C07 reads the runs of the work folder, each counted as a post, since nothing is published yet; 10c's ledger of
   published posts is not there.
