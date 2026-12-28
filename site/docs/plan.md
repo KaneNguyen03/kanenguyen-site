@@ -2679,13 +2679,13 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
   - three dry runs of the writer with the real second model, Claude Haiku 5.5 (K34), against a local Worker, not a
     deployed site, each report giving every measured value beside its threshold;
   - Kane's answer to O4, the thresholds, which the coordinator asks once the three reports exist. It is recorded as a K
-    row by a `docs(plan)` pull request before this entry's merges, since [the rules](rules.md#questions-for-kane) record
+    row by a `docs(plan)` pull request before this entry merges, since [the rules](rules.md#questions-for-kane) record
     each answer of his through one (step 3), and this entry may not touch `site/docs/decisions.md`;
   - the checks' thresholds in `site/writer/config.json` set to what he answers;
   - a fix, with its test, for anything the first real replies show that the stand-in could not.
-  - **What the real runs are known to decide**, each the finding of a review of
+  - **What the real runs are known to decide**, the first three each the finding of a review of
     [#48](https://github.com/KaneNguyen03/kanenguyen-site/pull/48), which builds 10b and is not merged, at the head
-    that review read, and not a fact about merged code:
+    that review read, and the last its author's report; none is a fact about merged code:
     - whether the reply's model name equals the name C06b compares it with: C06b needs the reply's `model` to be
       `claude-haiku-5-5` exactly, and "If the provider answers with a dated id, every post fails. The first real call
       will show it." ([the first review of #48](https://github.com/KaneNguyen03/kanenguyen-site/pull/48#pullrequestreview-6525764802),
@@ -2694,10 +2694,10 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
       `navigational`, C06b refuses the post, and labelled `sourced`, it needs a quotation of 5 or more words
       ([the re-review of #48](https://github.com/KaneNguyen03/kanenguyen-site/pull/48#pullrequestreview-6528437671),
       N-a, at `fe3b0b6b`);
-    - how often the unit rule and the names rule refuse a good post: the re-review's L2 lists good posts the unit rule
-      refused, among them a Vietnamese time word after a version ("Widget 2.0 lần này") and "40 minutes" against a
-      source's "40-minute"; the first review's N8 finds that the names rule refuses a post that names something no
-      cited source names, and a correct date written "Dec. 18";
+    - how often the unit rule and the names rule refuse a good post: the re-review's L2, at `fe3b0b6b`, lists good
+      posts the unit rule refused, among them a Vietnamese time word after a version ("Widget 2.0 lần này") and "40
+      minutes" against a source's "40-minute"; the first review's N8, at `528bda0e`, finds that the names rule refuses
+      a post that names something no cited source names, and a correct date written "Dec. 18";
     - the stand-in runs' own results, as #48's author reports them: in the three dry runs, checked again at `7ac48012`
       with the stand-in and no model call, two are refused by C07's area rule ("web-platform is the previous post's
       area"), and one, of 17 December, has C06b's sourced and example sentences at 38.2%, under its 50%; the
