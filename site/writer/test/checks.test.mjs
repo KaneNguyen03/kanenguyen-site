@@ -554,3 +554,17 @@ test('a release\'s text through C06a: published_at grounds its UTC date, and a v
     assert.equal(check((await verdict(version, null, asRelease('v2.4.1 is out.'))).report, 'C06a').status, 'pass');
     assert.match(check((await verdict(version, null, asRelease('v2.4.0 is out.'))).report, 'C06a').failures.join('\n'), /ungrounded: 2\.4\.1 /);
 });
+
+for (const form of ['@<b>alice-dev</b>', '@<i></i>alice-dev', '&#64;alice-dev', '&commat;alice-dev', '@&#97;lice-dev', '&#64alice-dev']) {
+    for (const [language, mutate, prefix] of [['en', say('p1', `Thanks to ${form} for the fix.`), 'C13 handles: '], ['vi', vi(say('p1', `Cảm ơn ${form} đã sửa lỗi.`)), 'C13 handles: vi: ']]) {
+        test(`C13 reads an inline field as an HTML view shows it: ${form} (${language})`, async () => {
+            const { messages } = await verdict(mutate, null, asRelease(HELD));
+            assert.ok(messages.includes(`${prefix}/blocks/2/data/text: names a handle that release d2 holds`), messages.join('\n'));
+        });
+    }
+}
+
+test('C13 also reads an inline field with a space where a tag was: a code span followed by a slash is still refused', async () => {
+    const { messages } = await verdict(say('p1', 'Thanks to <code>@alice-dev</code>/x for it.'), null, asRelease(HELD));
+    assert.ok(messages.includes('C13 handles: /blocks/2/data/text: names a handle that release d2 holds'), messages.join('\n'));
+});

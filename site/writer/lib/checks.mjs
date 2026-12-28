@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { c06b } from './claims.mjs';
 import { c04, c05, c06a, c07, indexOf, sentencesOf, sourceDocument } from './content.mjs';
 import { matchEntry, robotsVerdict } from './fetch.mjs';
-import { emailCount, extract, hrefs, N, NK, pageTitle, screen, untag, words } from './text.mjs';
+import { decode, emailCount, extract, hrefs, N, NK, pageTitle, screen, untag, words } from './text.mjs';
 
 const S = 'string';
 const B = 'boolean';
@@ -336,12 +336,14 @@ function c12(candidate, ctx) {
 }
 
 const HANDLE = /(?<![\p{L}\p{N}_.+\-/@])@([a-z0-9](?:-?[a-z0-9]){0,38})(?![\p{L}\p{N}_/(@-])/gu;
+const asShown = (html) =>
+    decode(untag(html, '').replace(/&commat;/g, '@').replace(/&#([0-9]{1,10})(?![0-9;])/g, '&#$1;').replace(/&#x([0-9a-f]{1,8})(?![0-9a-f;])/gi, '&#x$1;'));
 export const handles = (s) => new Set([...N(s).matchAll(HANDLE)].map((m) => m[1]));
 
 function c13(post, sources) {
     const failures = [];
     const releases = sources.filter((s) => s.entry.format === 'github-releases').map((s) => ({ id: s.id, held: handles(s.document) }));
-    const texts = [['/title', post.title], ['/excerpt', post.excerpt], ...[...fields(post.blocks)].filter((f) => !f.code).map((f) => [f.at, stripTags(f.text)])];
+    const texts = [['/title', post.title], ['/excerpt', post.excerpt], ...[...fields(post.blocks)].filter((f) => !f.code).map((f) => [f.at, f.inline ? `${asShown(f.text)}\n${stripTags(f.text)}` : stripTags(f.text)])];
     for (const [at, text] of texts) {
         for (const name of handles(text)) for (const r of releases) if (r.held.has(name)) failures.push(`${at}: names a handle that release ${r.id} holds`);
     }

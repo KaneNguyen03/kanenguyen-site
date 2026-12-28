@@ -215,14 +215,14 @@ export function parseReleases(json) {
     };
 }
 
-/** `html.replace(/<[^>]*>/g, ' ')`, in linear time. */
-export function untag(html) {
+/** `html.replace(/<[^>]*>/g, gap)`, in linear time. */
+export function untag(html, gap = ' ') {
     let plain = '';
     let at = 0;
     for (let lt = html.indexOf('<'); lt >= 0; lt = html.indexOf('<', at)) {
         const gt = html.indexOf('>', lt);
         if (gt < 0) break;
-        plain += `${html.slice(at, lt)} `;
+        plain += `${html.slice(at, lt)}${gap}`;
         at = gt + 1;
     }
     return plain + html.slice(at);
