@@ -1,9 +1,10 @@
 # The writer
 
 The writer is the code that will put one post a day on the site, written by an agent from public sources and published
-with no person reading it first ([plan](plan.md) entries 10a, 10b, 24 and 10c; [the writer study](writer-study.md)). This
-page describes what entries 10a, 10b and 24 built in [`site/writer/`](../writer/): the sources it may read, GitHub's
-releases among them through its REST API, the code that finds and fetches them, the format of a candidate post in both languages, the checks that hold it to its sources, a
+with no person reading it first ([plan](plan.md) entries 10a, 10b, 24 and 10c;
+[the writer study](writer-study.md)). This page describes what entries 10a, 10b and 24 built in
+[`site/writer/`](../writer/): the sources it may read, GitHub's releases among them through its REST API, the code that
+finds and fetches them, the format of a candidate post in both languages, the checks that hold it to its sources, a
 second model that labels its sentences, and a dry run that publishes nothing. Node's standard library only (C18), on
 the Node version `.nvmrc` names. Only the check stage calls a model, and only with a key file it is given.
 
@@ -51,12 +52,12 @@ its `reason`.
 
 **GitHub's releases** (Kane's answers K35 and K36: read them in a legitimate way, and use them with a link and a short
 quotation only). github.com's robots.txt disallows the release feeds (`/*.atom$`), so a release entry's `feed` is the
-repository's release list in GitHub's REST API, `https://api.github.com/repos/{owner}/{repo}/releases?per_page=10`,
-and its `format`, `github-releases`, has discovery read it as JSON in place of a feed. A post cites the release's own
-page, `https://github.com/{owner}/{repo}/releases/tag/{tag}`, which robots.txt allows and the fetch stage fetches as any
+repository's release list in GitHub's REST API, `https://api.github.com/repos/{owner}/{repo}/releases?per_page=10`, and
+its `format`, `github-releases`, has discovery read it as JSON in place of a feed. A post cites the release's own page,
+`https://github.com/{owner}/{repo}/releases/tag/{tag}`, which robots.txt allows and the fetch stage fetches as any
 document. React's repository is `react/react`: GitHub's API answers `facebook/react`'s list with a redirect, which the
-fetcher refuses for a feed. workers-sdk's `path` takes one slash in a tag, as `%40cloudflare/vite-plugin%401.72.4` holds.
-The seven entries are switched off by `enabled: false` in `allowlist.json`.
+fetcher refuses for a feed. workers-sdk's `path` takes one slash in a tag, as `%40cloudflare/vite-plugin%401.72.4`
+holds. The seven entries are switched off by `enabled: false` in `allowlist.json`.
 
 An entry's `path` is a regular expression the whole path must match; `query`, when present, one the whole query must
 match. A feed is fetched only at its entry's `feed`, a licence page only at its `licence_url`, and robots.txt only on a
@@ -67,9 +68,9 @@ host the list names.
 `fetchUrl` makes one HTTPS GET, one request at a time, with the `User-Agent` of `config.json`,
 `kanenguyen-writer/1.0 (+https://kanenguyen.com)`: a name with the site's address, the form Kane chose (K37), in the
 string the coordinator chose (C34). robots.txt is read for the part before its first `/`, `kanenguyen-writer`. Every
-request sends `Host`, that `User-Agent`, `Accept: */*` and `Accept-Encoding: identity`, and no credential or cookie;
-a request to `api.github.com` sends `Accept: application/vnd.github+json` in place of `Accept: */*`, and
-`X-GitHub-Api-Version: 2026-03-10`, the version GitHub's page named as latest on 28 December 2026
+request sends `Host`, that `User-Agent`, `Accept: */*`, `Accept-Encoding: identity` and Node's own `Connection: close`,
+and no credential or cookie; a request to `api.github.com` sends `Accept: application/vnd.github+json` in place of
+`Accept: */*`, and `X-GitHub-Api-Version: 2026-03-10`, the version GitHub's page named as latest on 28 December 2026
 ([getting started with the REST API](https://docs.github.com/en/rest/using-the-rest-api/getting-started-with-the-rest-api)).
 Before each request, and again for each redirect (at most 5):
 
@@ -88,14 +89,14 @@ Before each request, and again for each redirect (at most 5):
 A body is refused past 5 MB, announced or as it arrives, and a request past 20 s, lookup included. A redirect's body is
 not read: its answer is closed at once. Only `identity` encoding is asked for and taken. A host that answers 403, 429 or
 5xx, to robots.txt or to any request, is not asked again in the run: the stages carry it from one to the next in
-`refused.json`. Beyond the run, the fetcher keeps GitHub's rule for a client it limits
-([rate limits for the REST API](https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api)), for
-every host: an answer whose `x-ratelimit-remaining` is 0 means no request to that host before its `x-ratelimit-reset`, a
-`retry-after` none for that many seconds, and a 403 or a 429 none for at least a minute; the latest of these is kept in
-the work folder's `wait.json`, which every stage of every run reads, and a request to the host before then is refused
-unsent, its robots.txt's included. A host whose 403, 429 or 5xx answer is itself refused (a compressed or oversized body, or no full answer
-in 20 s) is not marked refused, and may be asked again. A stage that stops before its end does not save the hosts it
-found refused. Nothing is retried.
+`refused.json`. Beyond the run, the fetcher keeps GitHub's rule for a client it limits ([rate limits for the REST
+API](https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api)), for every host: an answer whose
+`x-ratelimit-remaining` is 0 means no request to that host before its `x-ratelimit-reset`, a `retry-after` none for that
+many seconds, and a 403 or a 429 none for at least a minute; the latest of these is kept in the work folder's
+`wait.json`, which every stage of every run reads, and a request to the host before then is refused unsent, its
+robots.txt's included. A host whose 403, 429 or 5xx answer is itself refused (a compressed or oversized body, or no full
+answer in 20 s) is not marked refused, and may be asked again. A stage that stops before its end does not save the hosts
+it found refused. Nothing is retried.
 
 Which addresses may be fetched is the allow-list's. The rest has no switch: no config value, environment variable or
 argument of the writer's own turns off the public-address rule, robots.txt, the caps or the redirect checks (Node's own
@@ -142,11 +143,12 @@ composed content, so the heading counts as one block, one level-2 header and its
 
 ## The checks
 
-The ids are the writer study's (C00 to C11) and the writer's own (C12, from 10a; C13, from 24): they are not the decisions of the same numbers
-in [decisions](decisions.md). Each check writes its id, its status (`pass`, `fail`, `error` when it could not run, or
-`not run` when C00 failed), what it measured and its limits, and its failures in the study's form,
-`<id> <name>: <what>: <measured> (allowed <limit>)`. A check that runs on both posts writes the English post's measures
-and, under `vi`, the Vietnamese one's; a failure of the Vietnamese post says `vi:` after the check's name.
+The ids are the writer study's (C00 to C11) and the writer's own (C12, from 10a; C13, from 24): they are not the
+decisions of the same numbers in [decisions](decisions.md). Each check writes its id, its status (`pass`, `fail`,
+`error` when it could not run, or `not run` when C00 failed), what it measured and its limits, and its failures in the
+study's form, `<id> <name>: <what>: <measured> (allowed <limit>)`. A check that runs on both posts writes the English
+post's measures and, under `vi`, the Vietnamese one's; a failure of the Vietnamese post says `vi:` after the check's
+name.
 
 | Check | Reads | Posts | Refuses |
 | ----- | ----- | ----- | ------- |
@@ -265,10 +267,11 @@ node site/writer/dry-run.mjs draft    --date 2026-12-27 --work <folder> --site h
   release's item is its name, or its tag when it has none, its `html_url`, its `published_at`, on which the window is
   read, and its `body`. A release is not news when GitHub flags it a draft or a prerelease, or when its tag's version,
   the part after its last `@`, starts with a semantic-versioning prerelease part, a hyphen after the version
-  (`v27.0.0-alpha.0.5.0`); a hyphen in a package's name (`@cloudflare/vite-plugin@1.72.4`) is not one. An answer that
-  is not a release list, an error object, HTML or a list of something else, gives no item and a note, and so does an
-  answer other than 200, a redirect among them, which the fetcher refuses; the stage goes on with the next feed. It it ranks them by an area other
-  than the last run's, then newest first, and keeps the top 3. It never sets the clock: the date is an argument.
+  (`v27.0.0-alpha.0.5.0`); a hyphen in a package's name (`@cloudflare/vite-plugin@1.72.4`) is not one. An answer that is
+  not a release list, an error object, HTML or a list of something else, gives no item and a note, and so does an answer
+  other than 200, a redirect among them, which the fetcher refuses; the stage goes on with the next feed. It ranks them
+  by an area other than the last run's, then newest first, and keeps the top 3. It never sets the clock: the date is an
+  argument.
 - `discover` and `fetch` write each request they sent, its status and its `x-ratelimit-*` and `retry-after` headers,
   in their output and in `requests.jsonl`, with the count for each host.
 - `fetch` fetches the top 3, or the addresses given, at most 15 documents a run, refused attempts counted. Each copy is stored as `sources/<n>.raw`;
@@ -282,8 +285,8 @@ node site/writer/dry-run.mjs draft    --date 2026-12-27 --work <folder> --site h
   `GET /api/blog-writer/posts/:id/report`. The writer's code holds no publish route.
 
 The keys are read from the files given, and written nowhere. The folder keeps the feeds and release lists, the copies,
-the manifest, `robots.json`, `refused.json`, `wait.json`, `requests.jsonl`, the candidate, the report, the second model's calls and the site's answers; none of it
-belongs in this repository.
+the manifest, `robots.json`, `refused.json`, `wait.json`, `requests.jsonl`, the candidate, the report, the second
+model's calls and the site's answers; none of it belongs in this repository.
 
 ## Limits
 
