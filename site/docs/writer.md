@@ -139,7 +139,8 @@ each quote's caption and each reference's title and note, the note less the lice
 C06b's 50% share and C09's section counts leave out. They are split by code at `.`, `!` or `?`
 followed by a space and a capital letter or a digit, never inside a code span, with a short list of abbreviations;
 each has an id such as `b7.s2`, `b3.i0.1.s1`, `title.s1`, `b11.c.s1` (a caption) or `b15.r0.n.s1` (a note). A hard token is a date (in English or Vietnamese words,
-ISO, or day/month/year in a Vietnamese post), a number of two digits or more, with a decimal point or a unit (written
+ISO, or with slashes: day/month/year in a Vietnamese post, either way round in an English post, as `d:2026-01-02 or
+2026-02-01`, grounded by a source date of either day and month), a number of two digits or more, with a decimal point or a unit (written
 as an English number in an English post, with `.` for thousands and `,` for decimals in a Vietnamese one; 1,234.56 and 1.234,56 are each one number), a version, a
 CVE, RFC or issue reference, a word with a digit in it, a name (a word with a capital letter after its first, or one
 with a capital first that does not start its sentence), and the content of a code span. A number's unit is part of
@@ -151,7 +152,7 @@ mb, gb, tb, kib, mib, gib, x (×, lần), px, em, rem, fps, hz, khz, mhz, ghz, t
 number with the same unit, a bare number by the same number with any unit or none. A word after a number that is not
 on the list is no unit, and the number is bare; so is a unit word followed by a number, as in "năm 2026". T(source) is N of the stored
 copy's title, its entry's publisher, the item's publication date from the feed in ISO and in long form, and its
-extracted text. In T, a date also gives its year and month, its day and month, its month and its year as a number, and every number
+extracted text. In T, a date written with slashes is read both ways round, and a date also gives its year and month, its day and month, its month and its year as a number, and every number
 counts.
 
 **The second model, C06b** (Kane's answer K34: Claude Haiku 5.5, capped at USD 5 a month). One request a post, English

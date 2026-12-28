@@ -217,6 +217,8 @@ const BROKEN = [
     ['C06a', 'a code span found in a source only inside a longer word', (c) => (block('p1', c).data.text += ' The loader now calls <code>coalesce</code> on each read.'), /C06a ungrounded: coalesce in b2\.s\d+ appears in no fetched source/],
     ['C06a', 'a grouped decimal whose parts a source gives only apart', (c, w) => { w.rewrite(0, 'The store holds 1234 keys in 56 shards.'); block('p1', c).data.text += ' Widget 2.0 reads 1,234.56 keys a second.'; }, /C06a ungrounded: 1234\.56 in b2\.s\d+ appears in no fetched source/],
     ['C06a', 'vi: a grouped decimal whose parts a source gives only apart', vi((t, w) => { w.rewrite(0, 'The store holds 1234 keys in 56 shards.'); block('p1', t).data.text += ' Widget 2.0 đọc 1.234,56 khóa mỗi giây.'; }), /C06a vi: ungrounded: 1234\.56 in b2\.s\d+ appears in no fetched source/],
+    ['C06a', 'an invented date written with slashes, read either way round in an English post', (c) => (block('p1', c).data.text += ' The fix shipped on 1/2/2026.'), /C06a ungrounded: 2026-01-02 or 2026-02-01 in b2\.s\d+ appears in no fetched source/],
+    ['C06a', 'an invented date written with slashes, the same either way round', (c) => (block('p1', c).data.text += ' The fix shipped on 9/9/2026.'), /C06a ungrounded: 2026-09-09 in b2\.s\d+ appears in no fetched source/],
     ['C06a', 'vi: an invented number', vi((t) => (block('p1', t).data.text += ' Bộ đệm giữ tối đa 4096 mục trong Widget 2.0.')), /C06a vi: ungrounded: 4096 in b2\.s\d+/],
     ['C06b', 'a sentence labelled unsupported', () => {}, /C06b unsupported: b\d+\.s\d+ /, edit('en', (cl) => (cl.find(alphaOnly).verdict = 'unsupported'))],
     ['C06b', 'a sentence labelled contradicted', () => {}, /C06b contradicted: b\d+\.s\d+ by d1/, edit('en', (cl) => (cl.find(alphaOnly).verdict = 'contradicted'))],
@@ -346,6 +348,15 @@ test('a grouped decimal is one number, in either language\'s way of writing it, 
     for (const [language, sentence] of [['en', 'Widget 2.0 reads 1,234.56 keys a second.'], ['vi', 'Widget 2.0 đọc 1.234,56 khóa mỗi giây.']]) {
         const { failed, messages } = await verdict((c, w) => { w.rewrite(0, 'The store reads 1234.56 keys a second.'); block('p1', language === 'en' ? c : c.translation).data.text += ` ${sentence}`; });
         assert.deepEqual(failed, [], `${sentence}\n${messages.join('\n')}`);
+    }
+});
+
+test('a date written with slashes in an English post is grounded by a source date in either day-month order', async () => {
+    assert.deepEqual(tokenize('on 1/2/2026').map((t) => t.key), ['d:2026-01-02 or 2026-02-01']);
+    assert.deepEqual(tokenize('ngày 1/2/2026', 'vi').map((t) => t.key), ['d:2026-02-01']);
+    for (const written of ['1/2/2026', '2/1/2026', 'January 2, 2026', '1 February 2026']) {
+        const { failed, messages } = await verdict((c, w) => { w.rewrite(0, `The fix shipped on ${written}.`); block('p1', c).data.text += ' The fix shipped on 1/2/2026.'; });
+        assert.deepEqual(failed, [], `${written}\n${messages.join('\n')}`);
     }
 });
 

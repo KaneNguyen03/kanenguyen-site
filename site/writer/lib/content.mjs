@@ -15,7 +15,7 @@ const DATES = [
     date(`${MONTH} ${DAY},? ${YEAR}`, 'mdy'),
     date(`${DAY} ${MONTH},? ${YEAR}`, 'dmy'),
     date(`(?:ngày )?${DAY} tháng (\\d{1,2}),? (?:năm )?${YEAR}`, 'dmy'),
-    date(`(\\d{1,2})/(\\d{1,2})/${YEAR}`, 'dmy', 'vi'),
+    date(`(\\d{1,2})/(\\d{1,2})/${YEAR}`, 'dmy', 'slash'),
     date(`${MONTH},? ${YEAR}`, 'my'),
     date(`tháng (\\d{1,2})(?:,? năm |/)${YEAR}`, 'my'),
     date(`${MONTH} ${DAY}`, 'md'),
@@ -92,9 +92,10 @@ function dateKeys(m, order, all) {
 }
 
 /**
- * The hard tokens of a text, as keys: dates (`d:`), numbers and versions (`n:`, with the unit of UNITS that follows,
- * as `n:12 min`), CVE, RFC and issue references (`r:`), words with a digit or a capital letter that does not start the
- * text (`w:`). In `source` mode every number counts, a number with a unit also gives the number alone, a date also
+ * The hard tokens of a text, as keys: dates (`d:`; one written d/m/yyyy is read day first in a Vietnamese post, and
+ * either way round in an English post and in a source, as `d:2026-01-02 or 2026-02-01`), numbers and versions (`n:`,
+ * with the unit of UNITS that follows, as `n:12 min`), CVE, RFC and issue references (`r:`), words with a digit or a
+ * capital letter that does not start the text (`w:`). In `source` mode every number counts, a number with a unit also gives the number alone, a date also
  * gives its month, its day and month, its year and month and its year as a number, and a month's name alone gives its
  * month.
  */
@@ -103,12 +104,14 @@ export function tokenize(text, language = 'en', { source = false } = {}) {
     const tokens = [];
     const add = (key, m) => tokens.push({ key, start: m.index, end: m.index + m[0].length });
     for (const { re, order, only } of DATES) {
-        if ((only === 'vi' && language !== 'vi') || (only === 'source' && !source)) continue;
+        if (only === 'source' && !source) continue;
         s = s.replace(re, (...args) => {
             const m = Object.assign(args.slice(0, -2), { index: args.at(-2) });
-            const keys = dateKeys(m, order, source);
-            if (!keys) return m[0];
-            for (const key of source ? keys : keys.slice(0, 1)) add(key, m);
+            const orders = only === 'slash' && (source || language !== 'vi') ? ['dmy', 'mdy'] : [order];
+            const each = orders.map((o) => dateKeys(m, o, source)).filter(Boolean);
+            if (!each.length) return m[0];
+            const keys = source ? [...new Set(each.flat())] : [`d:${[...new Set(each.map((k) => k[0].slice(2)))].sort().join(' or ')}`];
+            for (const key of keys) add(key, m);
             return ' '.repeat(m[0].length);
         });
     }
@@ -165,6 +168,7 @@ export function holds(T, quote) {
 export function grounded(key, index) {
     if (key.startsWith('w:')) return index.words.has(key.slice(2));
     if (key.startsWith('c:')) return hasSpan(index.T, key.slice(2));
+    if (key.startsWith('d:')) return key.slice(2).split(' or ').some((day) => index.keys.has(`d:${day}`));
     return index.keys.has(key);
 }
 
