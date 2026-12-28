@@ -181,6 +181,20 @@ test('only a 200 is an answer, and a reply past 4 MB is a technical failure, rea
     assert.deepEqual(await ask({}), { status: 200, error: 'the reply passed 4194304 bytes', retry: true });
 });
 
+test('a 200 that writes a character of the key as a JSON escape leaves the key in no report and no log line', async (t) => {
+    const logs = [];
+    const message = { type: 'message', role: 'assistant', model: `claude-haiku-5-5 ${KEY}`, content: [{ type: 'text', text: '{}' }], stop_reason: 'end_turn' };
+    const escaped = JSON.stringify(message).replace(KEY, `\\u${KEY.charCodeAt(0).toString(16).padStart(4, '0')}${KEY.slice(1)}`);
+    assert.ok(!escaped.includes(KEY) && JSON.parse(escaped).model.endsWith(KEY));
+    provider(t, [{ body: escaped }, { body: escaped }]);
+    const w = world();
+    const report = await runChecks(Buffer.from(JSON.stringify(goodCandidate())), w.ctx({ ask: checker(keyFile(), config.checker), log: (record) => logs.push(JSON.stringify(record)) }));
+    const c06b = report.checks.find((c) => c.id === 'C06b');
+    assert.deepEqual(c06b.measured.calls.map((call) => call.model), ['claude-haiku-5-5 [key]', 'claude-haiku-5-5 [key]']);
+    assert.equal(logs.length, 2);
+    assert.ok(!JSON.stringify(report).includes(KEY) && !logs.join('\n').includes(KEY));
+});
+
 test('a 429 waits as its answer says, once, then asks again; a wait past the cap, or none given, is an error', async (t) => {
     t.mock.timers.enable({ apis: ['setTimeout'] });
     const seen = provider(t, [{ status: 429, headers: { 'retry-after': '3' }, body: { type: 'error', error: { type: 'rate_limit_error', message: 'slow down' } } }]);
