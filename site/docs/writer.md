@@ -134,9 +134,10 @@ references that read the claim table are C02's, and its two on the sections C09'
 gives no table, they are not read, and C06b's own status, `error`, keeps the post from passing.
 
 **Sentences and hard tokens.** The sentences are the study's: the title, the excerpt, and the prose (paragraphs,
-headers, list items at every depth, table cells, a warning's title and message), split by code at `.`, `!` or `?`
+headers, list items at every depth, table cells, a warning's title and message); and, read by C06a and C06b as well,
+each quote's caption and each reference's title and note, the note less the licence name of its source's entry. They are split by code at `.`, `!` or `?`
 followed by a space and a capital letter or a digit, never inside a code span, with a short list of abbreviations;
-each has an id such as `b7.s2`, `b3.i0.1.s1` or `title.s1`. A hard token is a date (in English or Vietnamese words,
+each has an id such as `b7.s2`, `b3.i0.1.s1`, `title.s1`, `b11.c.s1` (a caption) or `b15.r0.n.s1` (a note). A hard token is a date (in English or Vietnamese words,
 ISO, or day/month/year in a Vietnamese post), a number of two digits or more, with a decimal point or a unit (written
 as an English number in an English post, with `.` for thousands and `,` for decimals in a Vietnamese one), a version, a
 CVE, RFC or issue reference, a word with a digit in it, a name (a word with a capital letter after its first, or one
@@ -243,6 +244,9 @@ Known, and left as they are:
   environment sets its transport, and that is how a dry run without the key uses the stand-in. Neither reaches a host.
 - A sentence the second model labels analysis is checked by code only for its hard tokens (C06a): a claim with none,
   labelled analysis, rests on the model, within the 50% that sourced and example sentences must reach.
+- The second model does not read a reference's authors, year, access date or address, a quote block's own text,
+  which C04 finds verbatim in its source, or a code block other than as an example to quote; code reads the authors
+  (C11, C12) and the addresses (C01, C02).
 - The code of a code block is checked for copying (C05), not for invented names: no example is executed (C18), and
   C06a reads the sentences. A name in a code span of the prose must be found in a source.
 - A name is found by its capital letter: a name that starts a sentence, and one written in lower case, are not hard

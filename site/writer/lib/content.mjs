@@ -183,8 +183,11 @@ function stripInline(html) {
 
 const PROSE = { paragraph: [['text', '']], header: [['text', '']], warning: [['title', '.t'], ['message', '.m']] };
 
-/** The study's sentences of a post: its title, its excerpt and its prose, split by code, each with an id and its code spans. */
-export function sentencesOf(post) {
+/**
+ * The study's sentences of a post: its title, its excerpt, its prose, each quote's caption, and each reference's title
+ * and note less the licence name of the cited source's entry, split by code, each with an id and its code spans.
+ */
+export function sentencesOf(post, sources = []) {
     const out = [];
     const field = (id, html, block) => {
         const { text, codes } = stripInline(html);
@@ -202,6 +205,14 @@ export function sentencesOf(post) {
             items(b.data.items, '');
         }
         if (b.type === 'table') b.data.content.forEach((row, r) => row.forEach((cell, c) => field(`b${i}.r${r}c${c}`, cell, i)));
+        if (b.type === 'quote' && b.data.caption) field(`b${i}.c`, b.data.caption, i);
+        if (b.type !== 'references') continue;
+        for (const [j, item] of b.data.items.entries()) {
+            field(`b${i}.r${j}.t`, item.title, i);
+            const licence = [...sources.values()].find((s) => s.url === item.url)?.entry.licence_name;
+            const name = licence ? new RegExp(licence.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\s+/g, '\\s+'), 'giu') : null;
+            if (item.note) field(`b${i}.r${j}.n`, name ? item.note.replace(name, ' ') : item.note, i);
+        }
     }
     return out;
 }
@@ -372,7 +383,7 @@ export function c05(post, sources, config) {
 export function c06a(post, sources) {
     const failures = [];
     let count = 0;
-    for (const s of sentencesOf(post)) {
+    for (const s of sentencesOf(post, sources)) {
         for (const key of sentenceTokens(s, post.language)) {
             count += 1;
             if (![...sources.values()].some((source) => grounded(key, source.index))) failures.push(`ungrounded: ${key.slice(2)} in ${s.id} appears in no fetched source`);

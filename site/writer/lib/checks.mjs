@@ -394,7 +394,7 @@ async function c06bBoth(posts, sourcesFor, ctx, writerModel) {
             per.push({ language: post.language, error: 'not run, since the English post\'s check could not run' });
             continue;
         }
-        const r = await c06b(post, sentencesOf(post), sourcesFor(post), { ...ctx, writer_model: writerModel });
+        const r = await c06b(post, sentencesOf(post, sourcesFor(post)), sourcesFor(post), { ...ctx, writer_model: writerModel });
         per.push({ language: post.language, ...r });
     }
     const tag = (r) => `C06b ${r.language === 'en' ? '' : `${r.language}: `}`;
