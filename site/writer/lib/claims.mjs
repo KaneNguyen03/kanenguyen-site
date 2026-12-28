@@ -1,4 +1,4 @@
-import { grounded, indexOf, sentenceTokens } from './content.mjs';
+import { grounded, holds, indexOf, sentenceTokens } from './content.mjs';
 import { N, words } from './text.mjs';
 
 const KINDS = ['sourced', 'example', 'analysis', 'navigational'];
@@ -115,7 +115,7 @@ export function verify(post, sentences, claims, sources, config) {
         const found = [];
         for (const e of c.evidence) {
             const text = e.source_id.startsWith('example:') ? examples.get(e.source_id) : byId.get(e.source_id)?.index.T;
-            if (text === undefined || !N(e.quote) || !text.includes(N(e.quote))) failures.push(`evidence not found: ${s.id} quote not in ${e.source_id}`);
+            if (text === undefined || !N(e.quote) || !holds(text, N(e.quote))) failures.push(`evidence not found: ${s.id} quote not in ${e.source_id}`);
             else found.push(e);
         }
         const tokens = sentenceTokens(s, post.language);
@@ -124,8 +124,8 @@ export function verify(post, sentences, claims, sources, config) {
             for (const e of quotes) quoted.add(byId.get(e.source_id).url);
             if (c.verdict === 'n/a') failures.push(`unsupported: ${s.id} is sourced but has no verdict`);
             if (!quotes.some((e) => words(e.quote).length >= t.quote_words)) failures.push(`evidence not found: ${s.id} has no quotation of ${t.quote_words} or more words from a source`);
-            const union = indexOf(N(quotes.map((e) => e.quote).join('\n')));
-            const loose = tokens.filter((key) => !grounded(key, union));
+            const each = quotes.map((e) => indexOf(N(e.quote)));
+            const loose = tokens.filter((key) => !each.some((index) => grounded(key, index)));
             if (loose.length) failures.push(`evidence not found: ${s.id} quotations do not hold ${loose.map((k) => k.slice(2)).join(', ')}`);
         }
         if (c.kind === 'example' && !found.some((e) => examples.has(e.source_id))) failures.push(`evidence not found: ${s.id} quotes no example`);

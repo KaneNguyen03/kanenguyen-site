@@ -150,6 +150,17 @@ const hasSpan = (T, code) => {
     return false;
 };
 
+const inside = (T, i) => {
+    const [a, b, c, d] = [T[i - 2] ?? ' ', T[i - 1] ?? ' ', T[i] ?? ' ', T[i + 1] ?? ' '];
+    return (/[\p{L}\p{N}_]/u.test(b) && /[\p{L}\p{N}_]/u.test(c)) || (/\d/.test(b) && /[.,]/.test(c) && /\d/.test(d)) || (/\d/.test(a) && /[.,]/.test(b) && /\d/.test(c));
+};
+
+/** Whether `quote` is a run of T that begins and ends on a word boundary, never inside a word or a number. */
+export function holds(T, quote) {
+    for (let at = T.indexOf(quote); at >= 0; at = T.indexOf(quote, at + 1)) if (!inside(T, at) && !inside(T, at + quote.length)) return true;
+    return false;
+}
+
 export function grounded(key, index) {
     if (key.startsWith('w:')) return index.words.has(key.slice(2));
     if (key.startsWith('c:')) return hasSpan(index.T, key.slice(2));
@@ -249,12 +260,12 @@ export function c04(post, sources, config) {
         const links = [...(b.data.caption ?? '').matchAll(/<a href="([^"]*)">/g)].map((m) => m[1].replaceAll('&amp;', '&'));
         const source = links.length === 1 ? sources.get(links[0]) : null;
         if (!source) failures.push(`quote: ${b.id} caption links ${links.length === 1 ? `${links[0]}, not a source fetched in this run` : `${links.length} sources (allowed exactly one)`}`);
-        else if (!source.index.T.includes(N(b.data.text))) failures.push(`quote: ${b.id} not found verbatim in ${source.id}`);
+        else if (!holds(source.index.T, N(b.data.text))) failures.push(`quote: ${b.id} not found verbatim in ${source.id}`);
         else found.push({ source, text: b.data.text });
     }
     for (const text of fieldTexts) {
         for (const quote of inlineQuotes(text, q.inline_words)) {
-            const source = [...sources.values()].find((s) => s.index.T.includes(N(quote)));
+            const source = [...sources.values()].find((s) => holds(s.index.T, N(quote)));
             if (!source) failures.push(`quote: "${quote.slice(0, 60)}" not found verbatim in any cited source`);
             else found.push({ source, text: quote });
         }

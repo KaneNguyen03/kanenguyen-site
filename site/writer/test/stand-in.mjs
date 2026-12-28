@@ -3,15 +3,19 @@ import { N, words } from '../lib/text.mjs';
 
 const WORD = /[\p{L}\p{N}]+(?:[._+-][\p{L}\p{N}]+)*/gu;
 
+function whole(T, s) {
+    for (let at = T.indexOf(s); at >= 0; at = T.indexOf(s, at + 1)) {
+        if (!/[\p{L}\p{N}_]/u.test(T[at - 1] ?? ' ') && !/[\p{L}\p{N}_]/u.test(T[at + s.length] ?? ' ')) return [at, at + s.length];
+    }
+    return null;
+}
+
 function spanOf(key, source) {
     if (key.startsWith('w:')) {
         for (const m of source.T.matchAll(WORD)) if (m[0] === key.slice(2) || m[0].split(/[._+-]/).includes(key.slice(2))) return [m.index, m.index + m[0].length];
         return null;
     }
-    if (key.startsWith('c:')) {
-        const at = source.T.indexOf(key.slice(2));
-        return at < 0 ? null : [at, at + key.length - 2];
-    }
+    if (key.startsWith('c:')) return whole(source.T, key.slice(2));
     source.tokens ??= tokenize(source.T, 'en', { source: true });
     const t = source.tokens.find((x) => x.key === key);
     return t ? [t.start, t.end] : null;
@@ -27,8 +31,9 @@ function window(T, [start, end]) {
 
 function label(sentence, language, sources, examples) {
     const keys = [...new Set([...tokenize(sentence.text, language).map((t) => t.key), ...(sentence.code ?? []).map((c) => `c:${N(c)}`)])];
-    const example = examples.find((e) => keys.some((k) => k.startsWith('w:') && e.code.includes(k.slice(2))));
-    if (example) return { id: sentence.id, kind: 'example', verdict: 'supported', evidence: [{ source_id: example.id, quote: keys.find((k) => k.startsWith('w:') && example.code.includes(k.slice(2))).slice(2) }] };
+    const inCode = (e) => keys.find((k) => k.startsWith('w:') && whole(e.code, k.slice(2)));
+    const example = examples.find(inCode);
+    if (example) return { id: sentence.id, kind: 'example', verdict: 'supported', evidence: [{ source_id: example.id, quote: inCode(example).slice(2) }] };
     if (keys.length) {
         const evidence = [];
         for (const key of keys) {
