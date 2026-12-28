@@ -234,7 +234,7 @@ export function sourceDocument(raw, type, { publisher = '', published = '' } = {
     return `${pageTitle(raw)}\n${publisher}\n${long}\n${extract(raw, type)}`;
 }
 
-const quotable = (text) => N(text);
+const quotable = (text) => N(text).replace(/[«»]/g, '"');
 const inlineQuotes = (text, min) => [...quotable(text).matchAll(/"([^"]*)"/g)].map((m) => m[1]).filter((q) => words(q).length >= min);
 
 /** The text of every prose field of a post: paragraphs, headers, list items, table cells, warnings. */
