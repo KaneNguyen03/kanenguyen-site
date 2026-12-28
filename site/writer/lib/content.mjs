@@ -174,7 +174,8 @@ export function sourceDocument(raw, type, { publisher = '', published = '' } = {
     return `${pageTitle(raw)}\n${publisher}\n${long}\n${extract(raw, type)}`;
 }
 
-const inlineQuotes = (text, min) => [...N(text).matchAll(/"([^"]*)"/g)].map((m) => m[1]).filter((q) => words(q).length >= min);
+const quotable = (text) => N(text);
+const inlineQuotes = (text, min) => [...quotable(text).matchAll(/"([^"]*)"/g)].map((m) => m[1]).filter((q) => words(q).length >= min);
 
 /** The text of every prose field of a post: paragraphs, headers, list items, table cells, warnings. */
 export function proseFields(post) {
@@ -293,7 +294,8 @@ function compare(segments, sourceWords, n, hash) {
 export function c05(post, sources, config) {
     const o = config.overlap;
     const failures = [];
-    const segments = proseFields(post).flatMap((text) => N(text).split(/"[^"]*"/).map(words)).filter((ws) => ws.length);
+    const cut = (text) => quotable(text).replace(/"([^"]*)"/g, (all, q) => (words(q).length >= config.quotes.inline_words ? '\u0000' : all)).split('\u0000');
+    const segments = proseFields(post).flatMap((text) => cut(text).map(words)).filter((ws) => ws.length);
     const distinct = new Set(segments.flatMap((ws) => ws.slice(0, Math.max(0, ws.length - o.ngram + 1)).map((_, i) => ws.slice(i, i + o.ngram).join(' '))));
     const total = Math.max(1, distinct.size);
     const union = new Set();
