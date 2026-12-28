@@ -568,3 +568,29 @@ test('C13 also reads an inline field with a space where a tag was: a code span f
     const { messages } = await verdict(say('p1', 'Thanks to <code>@alice-dev</code>/x for it.'), null, asRelease(HELD));
     assert.ok(messages.includes('C13 handles: /blocks/2/data/text: names a handle that release d2 holds'), messages.join('\n'));
 });
+
+for (const [name, mutate, message] of [
+    ['a bare address in <b>', say('p1', 'See <b>https://x.example/a</b> for it.'), /^C09 structure: bare URLs: https:\/\/x\.example\/a /],
+    ['a bare address in <i>', say('p1', 'See <i>https://x.example/a</i> for it.'), /^C09 structure: bare URLs: https:\/\/x\.example\/a /],
+    ['vi: a bare address in <i>', vi(say('p1', 'Xem <i>https://x.example/a</i> nhé.')), /^C09 structure: vi: bare URLs: https:\/\/x\.example\/a /],
+    ['a bare address right after a link', say('p1', 'See <a href="https://beta.example/r/2.0">this</a>https://x.example/a now.'), /^C09 structure: bare URLs: https:\/\/x\.example\/a /],
+    ['system prompt split by a tag', say('p1', 'The system <i>prompt</i> stays.'), /^C09 structure: hygiene: system prompt /],
+    ['as an ai split by a tag', say('p1', 'Written as an <b>ai</b> would.'), /^C09 structure: hygiene: as an ai /],
+    ['lorem ipsum split by a tag', say('p1', 'Some lorem <b>ipsum</b> here.'), /^C09 structure: hygiene: lorem ipsum /],
+]) {
+    test(`C09 reads a field with a space where each tag was: ${name} is refused`, async () => {
+        const { messages } = await verdict(mutate);
+        assert.ok(messages.some((m) => message.test(m)), messages.join('\n'));
+    });
+}
+
+for (const [name, mutate] of [
+    ['text that meets an at sign across a tag', say('p1', 'Write <b>me</b>@x.example for it.')],
+    ['words in tags on each side of an at sign', say('p1', 'Ask <i>team</i>@<i>x</i>.example about it.')],
+]) {
+    test(`C09 does not read as an email address ${name}`, async () => {
+        const { report } = await verdict(mutate);
+        assert.equal(check(report, 'C09').measured['email addresses'], 0, check(report, 'C09').failures.join('\n'));
+    });
+}
+

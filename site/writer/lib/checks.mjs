@@ -130,7 +130,7 @@ function* fields(blocks) {
     }
 }
 
-const stripTags = untag;
+const stripTags = (html) => untag(html);
 const PROSE_TYPES = new Set(['paragraph', 'header', 'list', 'table', 'warning']);
 const prose = (blocks) => [...fields(blocks)].filter((f) => PROSE_TYPES.has(f.block.type)).map((f) => stripTags(f.text)).join('\n');
 
