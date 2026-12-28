@@ -168,3 +168,44 @@ for (const [name, answer, wait] of [
         assert.equal(s.seen.length, 2);
     });
 }
+
+const T = Date.parse('2026-12-28T12:00:00Z');
+const HOUR = 3_600_000;
+const DAY = 86_400_000;
+const held = async (t, answer) => {
+    const s = ownServer(t, (req) => (req.url === '/robots.txt' ? { status: 404 } : { ...answer, body: '[]' }));
+    await s.ready;
+    const run = newRun(entries, config);
+    run.now = () => T;
+    await fetchUrl(byId('nestjs-releases').feed, 'feed', run);
+    return run.waitUntil['api.github.com'];
+};
+
+for (const [name, answer, until] of [
+    ['an x-ratelimit-reset past an hour is held for an hour', { status: 200, headers: { 'x-ratelimit-remaining': '0', 'x-ratelimit-reset': '999999999999' } }, T + HOUR],
+    ['an x-ratelimit-reset within the hour is held to it', { status: 200, headers: { 'x-ratelimit-remaining': '0', 'x-ratelimit-reset': String(T / 1000 + 1800) } }, T + 1_800_000],
+    ['a retry-after of 999999999 seconds is held for a day', { status: 429, headers: { 'retry-after': '999999999' } }, T + DAY],
+    ['a retry-after of a year is held for a day', { status: 429, headers: { 'retry-after': '31536000' } }, T + DAY],
+    ['a retry-after of 120 seconds is held for 120 seconds', { status: 429, headers: { 'retry-after': '120' } }, T + 120_000],
+]) {
+    test(`GitHub's limit, capped: ${name}`, async (t) => {
+        assert.equal(await held(t, answer), until);
+    });
+}
+
+test('GitHub\'s limit, capped: a hold already stored past a day is read as a day, and the host is asked once it ends', async (t) => {
+    const s = ownServer(t, () => ({ status: 200, body: '[]' }));
+    await s.ready;
+    const run = newRun(entries, config);
+    run.now = () => T;
+    run.waitUntil = { 'api.github.com': 999999999999000 };
+    await assert.rejects(fetchUrl(byId('nestjs-releases').feed, 'feed', run), /api\.github\.com asked for no request before 2026-12-29T12:00:00\.000Z/);
+    assert.equal(run.waitUntil['api.github.com'], T + DAY);
+    assert.equal(s.seen.length, 0);
+    const later = newRun(entries, config);
+    later.now = () => T + DAY + 1;
+    later.waitUntil = { ...run.waitUntil };
+    assert.equal((await fetchUrl(byId('nestjs-releases').feed, 'feed', later)).status, 200);
+    assert.equal(s.seen.length, 2);
+});
+

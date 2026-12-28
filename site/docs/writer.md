@@ -94,9 +94,12 @@ API](https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest
 `x-ratelimit-remaining` is 0 means no request to that host before its `x-ratelimit-reset`, a `retry-after` none for that
 many seconds, and a 403 or a 429 none for at least a minute; the latest of these is kept in the work folder's
 `wait.json`, which every stage of every run reads, and a request to the host before then is refused unsent, its
-robots.txt's included. A host whose 403, 429 or 5xx answer is itself refused (a compressed or oversized body, or no full
-answer in 20 s) is not marked refused, and may be asked again. A stage that stops before its end does not save the hosts
-it found refused. Nothing is retried.
+robots.txt's included. A reset counts as at most an hour away, since GitHub's window is an hour, and a `retry-after` as
+at most a day, so that any wait GitHub could mean is kept while the writer, which runs once a day, is never held past
+its next run by one header; a hold stored further ahead is read, and stored again, as a day from now. A host whose 403,
+429 or 5xx answer is itself refused (a compressed or oversized body, or no full answer in 20 s) is not marked refused,
+and may be asked again. A stage that stops before its end does not save the hosts it found refused, nor the holds it
+learned. Nothing is retried.
 
 Which addresses may be fetched is the allow-list's. The rest has no switch: no config value, environment variable or
 argument of the writer's own turns off the public-address rule, robots.txt, the caps or the redirect checks (Node's own

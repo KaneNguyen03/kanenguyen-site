@@ -208,21 +208,32 @@ async function robotsFor(hostname, run) {
     return run.robots[hostname];
 }
 
+const HOUR = 3_600_000;
+const DAY = 86_400_000;
+
+function heldUntil(run, hostname) {
+    const until = Math.min(run.waitUntil[hostname] ?? 0, run.now() + DAY);
+    if (run.waitUntil[hostname] > until) run.waitUntil[hostname] = until;
+    return until;
+}
+
 /**
  * GitHub's rule for a client it limits (https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api):
  * no request before `x-ratelimit-reset` once `x-ratelimit-remaining` is 0, none for `retry-after` seconds, and at least
  * a minute after a 403 or a 429. The latest of these is kept in `run.waitUntil`, which the stages carry from run to run.
+ * GitHub's window is an hour, so a reset counts as at most an hour away; a `retry-after` counts as at most a day.
  */
 function holdOff(run, hostname, answer) {
     const h = answer.headers;
+    const now = run.now();
     const refused = answer.status === 403 || answer.status === 429;
     const until = Math.max(
-        run.waitUntil[hostname] ?? 0,
-        h['x-ratelimit-remaining'] === '0' && /^\d{1,12}$/.test(h['x-ratelimit-reset'] ?? '') ? Number(h['x-ratelimit-reset']) * 1000 : 0,
-        /^\d{1,9}$/.test(h['retry-after'] ?? '') ? Date.now() + Number(h['retry-after']) * 1000 : 0,
-        refused ? Date.now() + 60_000 : 0,
+        heldUntil(run, hostname),
+        h['x-ratelimit-remaining'] === '0' && /^\d{1,12}$/.test(h['x-ratelimit-reset'] ?? '') ? Math.min(Number(h['x-ratelimit-reset']) * 1000, now + HOUR) : 0,
+        /^\d{1,9}$/.test(h['retry-after'] ?? '') ? now + Math.min(Number(h['retry-after']) * 1000, DAY) : 0,
+        refused ? now + 60_000 : 0,
     );
-    if (until > Date.now()) run.waitUntil[hostname] = until;
+    if (until > now) run.waitUntil[hostname] = until;
 }
 
 /**
@@ -238,7 +249,8 @@ export async function fetchUrl(href, kind, run) {
         const url = new URL(current);
         const robots = kind === 'robots' ? null : await robotsFor(url.hostname, run);
         if (run.refusedHosts.has(url.hostname)) throw new Refusal(`${url.hostname} refused an earlier request in this run`);
-        if (run.waitUntil[url.hostname] > Date.now()) throw new Refusal(`${url.hostname} asked for no request before ${new Date(run.waitUntil[url.hostname]).toISOString()}`);
+        const held = heldUntil(run, url.hostname);
+        if (held > run.now()) throw new Refusal(`${url.hostname} asked for no request before ${new Date(held).toISOString()}`);
         if (robots?.error) throw new Refusal(`${current}: its robots.txt could not be read: ${robots.error}`);
         if (robots && !robotsVerdict(robots, run.config.user_agent, url.pathname + url.search)) throw new Refusal(`${current} is disallowed by robots.txt`);
         const sent = { at: new Date().toISOString(), kind, url: current };
@@ -263,4 +275,4 @@ export async function fetchUrl(href, kind, run) {
     }
 }
 
-export const newRun = (entries, config) => ({ entries, config, robots: {}, refusedHosts: new Set(), waitUntil: {}, answers: [] });
+export const newRun = (entries, config) => ({ entries, config, robots: {}, refusedHosts: new Set(), waitUntil: {}, answers: [], now: () => Date.now() });
