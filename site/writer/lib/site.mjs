@@ -7,7 +7,7 @@ export const coverSha256 = (postId, language, v, tags) =>
         .update(JSON.stringify([postId, language, v.slug, v.title, v.excerpt ?? null, v.content ?? null, v.seoMeta ?? null, [...tags].sort()]))
         .digest('hex');
 
-/** The dry run's only way to the site: plain HTTP to 127.0.0.1, and four writer routes, none of which puts a post live. */
+/** The dry run's only way to the site: plain HTTP to 127.0.0.1, and five writer routes, none of which puts a post live. */
 export function localSite(base, key) {
     const url = new URL(base);
     if (url.protocol !== 'http:' || url.hostname !== '127.0.0.1' || !url.port || url.href !== `${url.origin}/`) {
@@ -37,6 +37,7 @@ export function localSite(base, key) {
     const post = (id) => `/api/blog-writer/posts/${encodeURIComponent(id)}`;
     return {
         createDraft: (draft) => call('POST', '/api/blog-writer/posts', draft),
+        translate: (id, version) => call('POST', `${post(id)}/translation`, version),
         putTags: (id, tags) => call('PUT', `${post(id)}/tags`, { tags }),
         putReport: (id, report) => call('PUT', `${post(id)}/report`, report),
         getReport: (id) => call('GET', `${post(id)}/report`),

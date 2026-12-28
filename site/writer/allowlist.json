@@ -35,6 +35,7 @@
       "area": "web-platform",
       "licence_class": "open",
       "licence_name": "CC BY 4.0, code Apache 2.0",
+      "code_licence": "Apache 2.0",
       "licence_url": "https://web.dev/blog/web-platform-11-2026?hl=en",
       "enabled": true
     },
@@ -48,6 +49,7 @@
       "area": "web-platform",
       "licence_class": "open",
       "licence_name": "CC BY 4.0, code Apache 2.0",
+      "code_licence": "Apache 2.0",
       "licence_url": "https://developer.chrome.com/blog/css-wrapped-2026?hl=en",
       "enabled": true
     },
@@ -60,6 +62,7 @@
       "area": "javascript",
       "licence_class": "open",
       "licence_name": "CC BY 3.0, code BSD",
+      "code_licence": "BSD",
       "licence_url": "https://v8.dev/blog",
       "enabled": true
     },

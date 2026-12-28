@@ -17,7 +17,7 @@ export function discover(feeds, { entries, end, hours, seen, lastArea, top }) {
             const at = Date.parse(item.date);
             if (!(at >= start && at <= end)) continue;
             const { entry, problem } = matchEntry(item.url, entries);
-            const hit = screen(`${item.title}\n${htmlToText(item.summary)}`);
+            const hit = screen(`${item.title}\n${htmlToText(item.summary, true)}`);
             if (problem) skipped.push({ url: item.url, why: problem });
             else if (hit) skipped.push({ url: item.url, why: `screen: ${hit.found} at offset ${hit.offset}` });
             else if (!seen.has(item.url) && !found.has(item.url)) {
@@ -40,7 +40,7 @@ export function keepDocument(dir, n, answer, entries) {
     const raw = answer.body.toString('utf8');
     const text = extract(raw, type);
     const title = pageTitle(raw);
-    const hit = answer.status === 200 ? screen(`${title}\n${text}`) : null;
+    const hit = answer.status === 200 ? screen(`${pageTitle(raw, true)}\n${extract(raw, type, true)}`) : null;
     const row = {
         n, url: answer.url, final_url: answer.final_url, redirects: answer.redirects, status: answer.status, content_type: type, bytes: answer.body.length,
         sha256: createHash('sha256').update(answer.body).digest('hex'), file, address: answer.address, fetched_at: new Date().toISOString(),

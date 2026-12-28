@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
-import { goodCandidate } from './fixtures.mjs';
+import { goodCandidate, world } from './fixtures.mjs';
 
 const DATE = '2026-12-20';
 const POST = 'https://react.dev/blog/2026/12/19/a-made-up-post';
@@ -74,5 +74,83 @@ test('the check stage gives C01 the robots.txt records the stages saved: one lin
     writeFileSync(join(work, DATE, 'robots.json'), JSON.stringify({ 'react.dev': { status: 200, text: 'User-agent: *\nAllow: /\n' }, 'web.dev': { status: 200, text: 'User-agent: *\nDisallow: /blog/\n' } }));
     stage(work, ['check']);
     const c01 = JSON.parse(readFileSync(join(work, DATE, 'report.json'), 'utf8')).checks.find((c) => c.id === 'C01');
-    assert.deepEqual([...new Set(c01.failures)], [`C01 robots: ${disallowed} is disallowed`]);
+    assert.deepEqual([...new Set(c01.failures)], [`C01 robots: ${disallowed} is disallowed`, `C01 vi: robots: ${disallowed} is disallowed`]);
+});
+
+const REAL = (candidate) => {
+    const c = JSON.parse(JSON.stringify(candidate).replaceAll('https://alpha.example/notes/widgets-two', POST).replaceAll('https://beta.example/r/2.0', 'https://web.dev/blog/a-made-up-post'));
+    for (const post of [c, c.translation]) post.blocks.find((b) => b.id === 'r1').data.items[1].note = 'CC BY 4.0, code Apache 2.0';
+    return c;
+};
+
+function checkedFolder() {
+    const work = workFolder();
+    const w = world();
+    for (const row of w.manifest.documents) copyFileSync(join(w.dir, row.file), join(work, DATE, row.file));
+    w.manifest.documents[0].url = w.manifest.documents[0].final_url = POST;
+    w.manifest.documents[1].url = w.manifest.documents[1].final_url = 'https://web.dev/blog/a-made-up-post';
+    writeFileSync(join(work, DATE, 'manifest.json'), JSON.stringify(w.manifest));
+    writeFileSync(join(work, DATE, 'robots.json'), JSON.stringify({ 'react.dev': { status: 404, text: '' }, 'web.dev': { status: 404, text: '' } }));
+    writeFileSync(join(work, DATE, 'candidate.json'), JSON.stringify(REAL(goodCandidate())));
+    const key = join(work, 'checker-key');
+    writeFileSync(key, `made-up-test-key-${'k'.repeat(40)}\n`);
+    return { work, key };
+}
+
+test('the check stage runs both posts through every check, the second model through the stand-in, logs each call, and writes the key nowhere', () => {
+    const { work, key } = checkedFolder();
+    const r = spawnSync(process.execPath, ['--import', file('./model-stand-in.mjs'), file('../dry-run.mjs'), 'check', '--date', DATE, '--work', work, '--checker-key-file', key], { encoding: 'utf8', timeout: 30_000 });
+    const report = JSON.parse(readFileSync(join(work, DATE, 'report.json'), 'utf8'));
+    assert.deepEqual(report.checks.filter((c) => c.status !== 'pass').map((c) => `${c.id}: ${c.failures.join(' | ')}`), [], r.stdout + r.stderr);
+    assert.equal(report.passed, false);
+    assert.deepEqual(Object.keys(JSON.parse(readFileSync(join(work, DATE, 'content.json'), 'utf8'))), ['en', 'vi']);
+    const calls = readFileSync(join(work, DATE, 'checker-calls.jsonl'), 'utf8').trim().split('\n').map((line) => JSON.parse(line));
+    assert.deepEqual(calls.map((c) => [c.language, c.attempt, c.http_status, c.stop_reason, c.outcome]), [['en', 1, 200, 'end_turn', 'read'], ['vi', 1, 200, 'end_turn', 'read']]);
+    assert.ok(calls.every((c) => c.usage.input_tokens > 0 && c.usd > 0));
+    assert.match(r.stdout, /checker en attempt 1: 200 end_turn/);
+    const secret = readFileSync(key, 'utf8').trim();
+    for (const name of readdirSync(work, { recursive: true })) if (name !== 'checker-key' && statSync(join(work, name)).isFile()) assert.ok(!readFileSync(join(work, name)).includes(secret), name);
+    assert.ok(!r.stdout.includes(secret) && !r.stderr.includes(secret));
+});
+
+test('the check stage holds every primary source seen.jsonl records for an earlier date, not only that date\'s last candidate\'s', () => {
+    const { work, key } = checkedFolder();
+    const earlier = '2026-12-10';
+    const other = 'https://web.dev/blog/another-made-up-post';
+    mkdirSync(join(work, earlier), { recursive: true });
+    writeFileSync(join(work, earlier, 'candidate.json'), JSON.stringify({ primary_source_url: other, title: 'Notes on garden tools and the weather in spring', blocks: [] }));
+    writeFileSync(join(work, 'seen.jsonl'), [POST, other].map((url) => `${JSON.stringify({ date: earlier, url, area: 'x' })}\n`).join(''));
+    const r = spawnSync(process.execPath, ['--import', file('./model-stand-in.mjs'), file('../dry-run.mjs'), 'check', '--date', DATE, '--work', work, '--checker-key-file', key], { encoding: 'utf8', timeout: 30_000 });
+    const c07 = JSON.parse(readFileSync(join(work, DATE, 'report.json'), 'utf8')).checks.find((c) => c.id === 'C07');
+    assert.deepEqual(c07.failures, [`C07 repeat: ${POST} was used on ${earlier} (seen.jsonl)`], r.stdout + r.stderr);
+});
+
+test('the check stage without a checker key: C06b is an error, which is not a pass, and nothing is asked', () => {
+    const { work } = checkedFolder();
+    const r = spawnSync(process.execPath, ['--import', file('./model-stand-in.mjs'), file('../dry-run.mjs'), 'check', '--date', DATE, '--work', work], { encoding: 'utf8', timeout: 30_000 });
+    const report = JSON.parse(readFileSync(join(work, DATE, 'report.json'), 'utf8'));
+    assert.equal(report.checks.find((c) => c.id === 'C06b').status, 'error', r.stdout);
+    assert.equal(report.built_checks_pass, false);
+    assert.ok(!existsSync(join(work, DATE, 'checker-calls.jsonl')));
+});
+
+test('the draft stage sends the English post, then its Vietnamese translation, tags and a report covering both, to 127.0.0.1 only', () => {
+    const { work, key } = checkedFolder();
+    spawnSync(process.execPath, ['--import', file('./model-stand-in.mjs'), file('../dry-run.mjs'), 'check', '--date', DATE, '--work', work, '--checker-key-file', key], { encoding: 'utf8', timeout: 30_000 });
+    writeFileSync(join(work, 'key'), 'k'.repeat(40));
+    const site = 'http://127.0.0.1:3007/api/blog-writer/posts';
+    const r = stage(work, ['draft', '--site', 'http://127.0.0.1:3007/', '--key-file', join(work, 'key')], {
+        [site]: { status: 201, body: JSON.stringify({ id: 'p1', slug: 'a-made-up-widget-release-moves-the-cost-of-cold-starts' }) },
+        [`${site}/p1/translation`]: { status: 201, body: JSON.stringify({ id: 't1', postId: 'p1', language: 'vi', slug: 'ban-widget-moi-doi-chi-phi-khoi-dong-lanh', status: 'draft' }) },
+        [`${site}/p1/tags`]: { status: 200, body: JSON.stringify({ tags: ['typescript'] }) },
+        [`${site}/p1/report`]: { status: 200, body: JSON.stringify({ id: 'p1', passed: false }) },
+    });
+    assert.deepEqual(r.requests.map((q) => `${q.method} ${q.url}`), [`POST ${site}`, `POST ${site}/p1/translation`, `PUT ${site}/p1/tags`, `PUT ${site}/p1/report`, `GET ${site}/p1/report`], r.out);
+    const [en, vi, , report] = r.requests.map((q) => (q.body ? JSON.parse(q.body) : null));
+    assert.equal(en.language, 'en');
+    assert.equal(en.content.blocks.at(-2).data.text, 'References');
+    assert.deepEqual(Object.keys(vi), ['title', 'slug', 'excerpt', 'content']);
+    assert.equal(vi.content.blocks.at(-2).data.text, 'Nguồn tham khảo');
+    assert.deepEqual(Object.keys(report.contentSha256), ['en', 'vi']);
+    assert.equal(report.passed, false);
 });
