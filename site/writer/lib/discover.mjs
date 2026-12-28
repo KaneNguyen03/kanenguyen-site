@@ -2,20 +2,27 @@ import { createHash } from 'node:crypto';
 import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { matchEntry } from './fetch.mjs';
-import { extract, htmlToText, pageTitle, parseFeed, screen } from './text.mjs';
+import { extract, htmlToText, pageTitle, parseFeed, parseReleases, screen } from './text.mjs';
 
 /**
- * Items of the window [end - hours, end], each on the allow-list, past the screen and not used by an earlier run,
+ * Items of the window [end - hours, end], each news, on the allow-list, past the screen and not used by an earlier run,
  * ranked by area rotation (an area other than the last run's first), then newest first.
  */
 export function discover(feeds, { entries, end, hours, seen, lastArea, top }) {
     const start = end - hours * 3_600_000;
     const found = new Map();
     const skipped = [];
-    for (const { xml } of feeds) {
-        for (const item of parseFeed(xml)) {
+    const notes = [];
+    for (const { entry: from, xml } of feeds) {
+        const read = from?.format === 'github-releases' ? parseReleases(xml) : { items: parseFeed(xml) };
+        if (read.note) notes.push({ entry: from.id, note: read.note });
+        for (const item of read.items) {
             const at = Date.parse(item.date);
             if (!(at >= start && at <= end)) continue;
+            if (item.notNews) {
+                skipped.push({ url: item.url, why: `not news: ${item.notNews}` });
+                continue;
+            }
             const { entry, problem } = matchEntry(item.url, entries);
             const hit = screen(`${item.title}\n${htmlToText(item.summary, true)}`);
             if (problem) skipped.push({ url: item.url, why: problem });
@@ -26,7 +33,7 @@ export function discover(feeds, { entries, end, hours, seen, lastArea, top }) {
         }
     }
     const items = [...found.values()].sort((a, b) => (a.area === lastArea) - (b.area === lastArea) || b.published.localeCompare(a.published));
-    return { window: { start: new Date(start).toISOString(), end: new Date(end).toISOString() }, items, top: items.slice(0, top), skipped };
+    return { window: { start: new Date(start).toISOString(), end: new Date(end).toISOString() }, items, top: items.slice(0, top), skipped, notes };
 }
 
 /**

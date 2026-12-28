@@ -31,9 +31,21 @@ const save = (file, value) => writeFileSync(join(dir, file), `${JSON.stringify(v
 const safe = (s) => String(s).replace(/[^\x20-\x7e]/g, (c) => `\\u{${c.codePointAt(0).toString(16)}}`);
 const run = newRun(entries, config);
 for (const host of load('refused.json', [])) run.refusedHosts.add(host);
+const waitFile = join(opt.work, 'wait.json');
+run.waitUntil = existsSync(waitFile) ? JSON.parse(readFileSync(waitFile, 'utf8')) : {};
 const keep = () => {
     save('robots.json', { ...load('robots.json', {}), ...run.robots });
     save('refused.json', [...run.refusedHosts]);
+    writeFileSync(waitFile, `${JSON.stringify(run.waitUntil, null, 2)}\n`);
+    appendFileSync(join(dir, 'requests.jsonl'), run.answers.map((a) => `${JSON.stringify({ stage, ...a })}\n`).join(''));
+    const hosts = {};
+    for (const a of run.answers) {
+        const host = new URL(a.url).hostname;
+        hosts[host] = (hosts[host] ?? 0) + 1;
+        const limits = Object.entries(a).filter(([k]) => k.startsWith('x-ratelimit-') || k === 'retry-after').map(([k, v]) => `${k.replace('x-ratelimit-', '')}=${safe(v)}`);
+        console.log(`request ${safe(a.url)}: ${a.error ? `no answer: ${safe(a.error)}` : a.status}${limits.length ? ` ${limits.join(' ')}` : ''}`);
+    }
+    for (const [host, n] of Object.entries(hosts)) console.log(`requests to ${host}: ${n}`);
 };
 const seenFile = join(opt.work, 'seen.jsonl');
 const seen = existsSync(seenFile) ? readFileSync(seenFile, 'utf8').split('\n').filter(Boolean).map((line) => JSON.parse(line)).filter((s) => s.date !== runId) : [];
@@ -44,8 +56,8 @@ async function discoverStage() {
     for (const entry of entries.filter((e) => e.enabled)) {
         try {
             const answer = await fetchUrl(entry.feed, 'feed', run);
-            writeFileSync(join(dir, 'feeds', `${entry.id}.xml`), answer.body);
-            feedsRead.push({ entry: entry.id, url: entry.feed, status: answer.status, bytes: answer.body.length });
+            writeFileSync(join(dir, 'feeds', `${entry.id}.${entry.format ? 'json' : 'xml'}`), answer.body);
+            feedsRead.push({ entry: entry.id, url: entry.feed, status: answer.status, bytes: answer.body.length, ...(answer.status === 200 ? {} : { note: `answered ${answer.status}: no item` }) });
             if (answer.status === 200) feeds.push({ entry, xml: answer.body.toString('utf8') });
         } catch (error) {
             feedsRead.push({ entry: entry.id, url: entry.feed, refused: error.message });
@@ -55,7 +67,8 @@ async function discoverStage() {
     const found = discover(feeds, { entries, end, hours: config.window_hours, seen: new Set(seen.map((s) => s.url)), lastArea: seen.at(-1)?.area, top: config.top_candidates });
     save('candidates.json', { run_id: runId, feeds: feedsRead, ...found });
     keep();
-    for (const f of feedsRead) console.log(`feed ${f.entry}: ${f.refused ? `refused: ${safe(f.refused)}` : `${f.status}, ${f.bytes} bytes`}`);
+    for (const f of feedsRead) console.log(`feed ${f.entry}: ${f.refused ? `refused: ${safe(f.refused)}` : `${f.status}, ${f.bytes} bytes${f.note ? `, ${f.note}` : ''}`}`);
+    for (const n of found.notes) console.log(`feed ${n.entry}: ${safe(n.note)}: no item`);
     console.log(`window ${found.window.start} to ${found.window.end}: ${found.items.length} new items, ${found.skipped.length} skipped`);
     for (const s of found.skipped) console.log(`  skipped ${safe(s.url)}: ${safe(s.why)}`);
     for (const [i, c] of found.top.entries()) console.log(`  top ${i + 1}: ${c.entry} ${c.published} ${safe(c.url)}`);
