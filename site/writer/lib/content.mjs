@@ -376,16 +376,17 @@ export function c05(post, sources, config) {
     const notes = post.blocks.find((b) => b.type === 'references')?.data.items ?? [];
     for (const b of post.blocks.filter((x) => x.type === 'code')) {
         const lines = b.data.code.split('\n').map(flat).filter((l) => l.length >= o.code_line_chars);
-        const copied = new Map();
+        const from = new Set();
         let count = 0;
         for (const line of lines) {
-            for (const source of sources.values()) if (source.code.includes(line)) copied.set(line, source);
-            if (copied.has(line)) count += 1;
+            const holders = [...sources.values()].filter((source) => source.code.includes(line));
+            for (const source of holders) from.add(source);
+            if (holders.length) count += 1;
         }
         const share = count / Math.max(1, lines.length);
         measured[`code ${b.id}`] = { lines: lines.length, copied: count };
         if (share > o.code_share) failures.push(`code: ${(share * 100).toFixed(1)}% of the lines of ${b.id} copied from the sources (max ${o.code_share * 100}%)`);
-        for (const source of new Set(copied.values())) {
+        for (const source of from) {
             const note = N(notes.find((item) => item.url === source.url)?.note ?? '');
             if (!source.entry.code_licence || !note.includes(N(source.entry.code_licence))) failures.push(`code licence: ${b.id} copies from ${source.id}, whose code licence is not named in its references note`);
         }
