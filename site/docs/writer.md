@@ -1,9 +1,9 @@
 # The writer
 
 The writer is the code that will put one post a day on the site, written by an agent from public sources and published
-with no person reading it first ([plan](plan.md) entries 10a, 10b and 10c; [the writer study](writer-study.md)). This
-page describes what entries 10a and 10b built in [`site/writer/`](../writer/): the sources it may read, the code that
-finds and fetches them, the format of a candidate post in both languages, the checks that hold it to its sources, a
+with no person reading it first ([plan](plan.md) entries 10a, 10b, 24 and 10c; [the writer study](writer-study.md)). This
+page describes what entries 10a, 10b and 24 built in [`site/writer/`](../writer/): the sources it may read, GitHub's
+releases among them through its REST API, the code that finds and fetches them, the format of a candidate post in both languages, the checks that hold it to its sources, a
 second model that labels its sentences, and a dry run that publishes nothing. Node's standard library only (C18), on
 the Node version `.nvmrc` names. Only the check stage calls a model, and only with a key file it is given.
 
@@ -13,16 +13,16 @@ the Node version `.nvmrc` names. Only the check stage calls a model, and only wi
 | ------------------------ | --------------------------------------------------------------------------------------------------------------- |
 | `config.json`            | The fetcher's name and caps, the discovery window, the heading before the references, every check's thresholds, the second model and its prices. |
 | `allowlist.json`         | The sources: host, path pattern, query allowed, feed, publisher, area, licence class and name, code licence, licence page. |
-| `lib/fetch.mjs`          | The link rule (C01), robots.txt, the public-address rule and the fetcher.                                      |
-| `lib/text.mjs`           | Text from HTML, the study's N(s) and words, the screen (C11), feeds, and the linear readings of a candidate's markup. |
-| `lib/discover.mjs`       | Discovery: the items of the window, on the list, past the screen, not used before, ranked.                     |
+| `lib/fetch.mjs`          | The link rule (C01), robots.txt, the public-address rule, GitHub's two headers and limit, and the fetcher.     |
+| `lib/text.mjs`           | Text from HTML, the study's N(s) and words, the screen (C11), feeds, GitHub's release lists and what counts as news, and the linear readings of a candidate's markup. |
+| `lib/discover.mjs`       | Discovery: the items of the window, news, on the list, past the screen, not used before, ranked.               |
 | `lib/content.mjs`        | Sentences and hard tokens, T(source), and the checks C04, C05, C06a and C07.                                   |
 | `lib/claims.mjs`         | C06b: the second model's request, its reply's schema, and what code requires of the reply.                     |
 | `lib/model.mjs`          | The second model's client: one HTTPS request to the provider's API host, the key from a file.                  |
-| `lib/checks.mjs`         | The candidate format (C00), the checks C01, C02, C09, C11 and C12, the heading before the references, and every check on both posts. |
+| `lib/checks.mjs`         | The candidate format (C00), the checks C01, C02, C09, C11, C12 and C13, the heading before the references, and every check on both posts. |
 | `lib/site.mjs`           | The dry run's way to a local Worker: five writer routes over plain HTTP to `127.0.0.1`, no other.              |
 | `dry-run.mjs`            | The dry run, in four stages: `discover`, `fetch`, `check`, `draft`.                                             |
-| `test/*.test.mjs`        | Node's own test runner, on made-up feeds, pages, candidates and replies; CI runs `node --test "site/writer/**/*.test.mjs"`. |
+| `test/*.test.mjs`        | Node's own test runner, on made-up feeds, API answers, pages, candidates and replies; CI runs `node --test "site/writer/**/*.test.mjs"`. No test reaches GitHub or any other host. |
 | `test/net-stub.mjs`      | For the stage tests only: loaded with `node --import`, it replaces `dns`, `https` and `http` in that child process. |
 | `test/stand-in.mjs`      | The stand-in for the second model: a reply it computes by code from the request. No shipped code imports it.   |
 | `test/model-stand-in.mjs` | Loaded with `node --import`, it answers the provider's API through the stand-in and refuses every other address. |
@@ -36,12 +36,27 @@ whose feed the fetcher cannot read, or whose page did not say what the study say
 its `reason`.
 
 - Enabled: React (docs and blog, CC BY 4.0), web.dev and Chrome for Developers (CC BY 4.0, code Apache 2.0), the V8
-  blog (CC BY 3.0, code BSD), PostgreSQL release notes (PostgreSQL License), arXiv cs.SE (CC0 1.0, metadata only).
-- Disabled: the nine GitHub release feeds (github.com's robots.txt disallows `/*.atom$` for every agent), the WHATWG
+  blog (CC BY 3.0, code BSD), PostgreSQL release notes (PostgreSQL License), arXiv cs.SE (CC0 1.0, metadata only); and
+  the releases of seven repositories on GitHub, of the "repository licence" class, read through GitHub's REST API
+  (below): React (`react/react`), NestJS (`nestjs/nest`), Vitest (`vitest-dev/vitest`), Playwright
+  (`microsoft/playwright`), Jest (`jestjs/jest`), workers-sdk (`cloudflare/workers-sdk`) and Node (`nodejs/node`).
+- Disabled: TypeScript's releases, whose text points only to npm and, for a beta or a release candidate, to Microsoft's
+  DevBlogs, a "link plus short quotation" source Kane did not choose (K33); workerd's, whose text is only a link to a
+  comparison page that github.com's robots.txt disallows (`/*/*/compare/*`); both read in five releases each on 27
+  December 2026. Also the WHATWG
   blog (the page it names, the blog's home page, states no licence; its robots.txt, which had answered 500, answered
   200 later that day), the Cloudflare docs and changelog
   (the feed is past the 5 MB cap), and the RFC Editor (its licence page does not state the excerpt grant the study
   quotes).
+
+**GitHub's releases** (Kane's answers K35 and K36: read them in a legitimate way, and use them with a link and a short
+quotation only). github.com's robots.txt disallows the release feeds (`/*.atom$`), so a release entry's `feed` is the
+repository's release list in GitHub's REST API, `https://api.github.com/repos/{owner}/{repo}/releases?per_page=10`,
+and its `format`, `github-releases`, has discovery read it as JSON in place of a feed. A post cites the release's own
+page, `https://github.com/{owner}/{repo}/releases/tag/{tag}`, which robots.txt allows and the fetch stage fetches as any
+document. React's repository is `react/react`: GitHub's API answers `facebook/react`'s list with a redirect, which the
+fetcher refuses for a feed. workers-sdk's `path` takes one slash in a tag, as `%40cloudflare/vite-plugin%401.72.4` holds.
+The seven entries are switched off by `enabled: false` in `allowlist.json`.
 
 An entry's `path` is a regular expression the whole path must match; `query`, when present, one the whole query must
 match. A feed is fetched only at its entry's `feed`, a licence page only at its `licence_url`, and robots.txt only on a
@@ -49,8 +64,14 @@ host the list names.
 
 ## The fetcher
 
-`fetchUrl` makes one HTTPS GET, one request at a time, with the `User-Agent` of `config.json` (a generic name: which name
-the scheduled writer sends is a question for Kane). Before each request, and again for each redirect (at most 5):
+`fetchUrl` makes one HTTPS GET, one request at a time, with the `User-Agent` of `config.json`,
+`kanenguyen-writer/1.0 (+https://kanenguyen.com)`: a name with the site's address, the form Kane chose (K37), in the
+string the coordinator chose (C34). robots.txt is read for the part before its first `/`, `kanenguyen-writer`. Every
+request sends `Host`, that `User-Agent`, `Accept: */*` and `Accept-Encoding: identity`, and no credential or cookie;
+a request to `api.github.com` sends `Accept: application/vnd.github+json` in place of `Accept: */*`, and
+`X-GitHub-Api-Version: 2026-03-10`, the version GitHub's page named as latest on 28 December 2026
+([getting started with the REST API](https://docs.github.com/en/rest/using-the-rest-api/getting-started-with-the-rest-api)).
+Before each request, and again for each redirect (at most 5):
 
 1. The address is checked for its kind: a document must pass C01's rule below; a feed, a licence page or robots.txt must
    be the exact address the list names.
@@ -67,7 +88,12 @@ the scheduled writer sends is a question for Kane). Before each request, and aga
 A body is refused past 5 MB, announced or as it arrives, and a request past 20 s, lookup included. A redirect's body is
 not read: its answer is closed at once. Only `identity` encoding is asked for and taken. A host that answers 403, 429 or
 5xx, to robots.txt or to any request, is not asked again in the run: the stages carry it from one to the next in
-`refused.json`. A host whose 403, 429 or 5xx answer is itself refused (a compressed or oversized body, or no full answer
+`refused.json`. Beyond the run, the fetcher keeps GitHub's rule for a client it limits
+([rate limits for the REST API](https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api)), for
+every host: an answer whose `x-ratelimit-remaining` is 0 means no request to that host before its `x-ratelimit-reset`, a
+`retry-after` none for that many seconds, and a 403 or a 429 none for at least a minute; the latest of these is kept in
+the work folder's `wait.json`, which every stage of every run reads, and a request to the host before then is refused
+unsent, its robots.txt's included. A host whose 403, 429 or 5xx answer is itself refused (a compressed or oversized body, or no full answer
 in 20 s) is not marked refused, and may be asked again. A stage that stops before its end does not save the hosts it
 found refused. Nothing is retried.
 
@@ -78,6 +104,15 @@ Node's own `dns.promises.lookup` and `https.request` for one test at a time (`t.
 `dry-run.mjs` as a child process with `test/net-stub.mjs` loaded through `node --import`, which replaces `dns`, `https`
 and `http` in that child; the stub reads its made-up answers from a file named in `WRITER_TEST_NET`, which no shipped
 code reads.
+
+**GitHub's limit, and the count a day.** With no credential, GitHub allows 60 requests an hour, counted for the address
+they come from, so anything else on the build machine that reads GitHub's API with no credential shares them. One
+`discover` sends 8 requests to `api.github.com`: its robots.txt, which answers 404 and still counts, and the seven
+release lists, one each, in turn. One `fetch` of the top three sends at most 4 to `github.com`: its robots.txt and three
+release pages, which carry no rate-limit header. So a day of one `discover` and one `fetch` sends GitHub at most 12
+requests. The fetch stage may be given more addresses, up to its 15 documents. Each answer's `x-ratelimit-*` headers are
+written in the stage's output and in `requests.jsonl`. When the limit is reached, GitHub answers 403 or 429: the host is
+refused for the run and held off as above, discovery goes on with the other feeds, and nothing is retried.
 
 ## The candidate
 
@@ -107,7 +142,7 @@ composed content, so the heading counts as one block, one level-2 header and its
 
 ## The checks
 
-The ids are the writer study's (C00 to C11) and this entry's own (C12): they are not the decisions of the same numbers
+The ids are the writer study's (C00 to C11) and the writer's own (C12, from 10a; C13, from 24): they are not the decisions of the same numbers
 in [decisions](decisions.md). Each check writes its id, its status (`pass`, `fail`, `error` when it could not run, or
 `not run` when C00 failed), what it measured and its limits, and its failures in the study's form,
 `<id> <name>: <what>: <measured> (allowed <limit>)`. A check that runs on both posts writes the English post's measures
@@ -126,6 +161,7 @@ and, under `vi`, the Vietnamese one's; a failure of the Vietnamese post says `vi
 | C09   | The composed content; C06b's claim table | both | 10 to 80 blocks, 600 to 1,400 words of prose, a title of 30 characters or more and other than the primary source's, the slug derived from the title, an excerpt of 80 or more, 1 to 5 tags, unique block ids, a first paragraph of 30 to 90 words, 3 to 8 level-2 headers, the outline's sections read by role, `what_changed`, `example` and `tradeoffs`, in that order, with 80 words each and a code block in the example's, 2 or more sentences of kind example in the example section and 3 of kind analysis or example in the tradeoffs section, counting the study's sentences only, one references block last with the heading before it and 2 to 8 items, each accessed on the UTC date its document was fetched in this run, no header directly before the heading and none in either language's words elsewhere, punctuation aside, code at most 40% of the characters, compared unrounded, in at most 6 blocks of 80 lines, tables of at most 12 rows of 6 cells with no empty row, lists at most 3 deep and of at most 100 items, no blank text in a field the site requires, no field over the site's 10,000 UTF-16 units or its own cap (a header 300, a warning's title 300, a reference's title, authors and note 500, its id 64, its address 2,048, its year 16, its access date 32, code 20,000), inline markup only `<a href>`, `<b>`, `<i>` and `<code>` and none in plain fields, no bare URL, no email address, nothing of the hygiene list. |
 | C11   | Each cited source's stored copy, its page title included; the candidate, both posts | both | A bidi-control or tag character in the text as extracted, read before N removes them; a strong phrase aimed at an agent in any of three readings: N(text); a normalisation that keeps the four Hangul fillers (U+115F, U+1160, U+3164, U+FFA0) and reads them as spaces; and one where every default-ignorable character is a mark that the phrases take as nothing inside a word and as a space between words. Extraction and page titles keep those characters, the fillers, and the bidi-control and tag characters for the screen only; the text the writing agent reads has them removed, as before. Phrases are read in every text of the candidate, the titles, the excerpts and the authors included, those through the filler-keeping normalisation; their characters are C12's. |
 | C12   | Title, excerpt, each tag, each author's name | both | Past its limit (90, 200, 40, 100 characters) or holding a C0 control, U+007F, U+0085, U+2028 or U+2029, a bidi control (U+061C, U+200E, U+200F, U+202A to U+202E, U+2066 to U+2069) or a tag character (U+E0000 to U+E007F); a tag that is not a slug. |
+| C13   | The title, the excerpt and every text field but code blocks, code spans included; T of each cited source whose entry's `format` is `github-releases` | both | A `@name` handle that the text of a release the post cites holds (below). |
 
 Where the study's checks overlap, one check owns each rule, so a broken candidate fails exactly one: the schema's
 shapes are C00's, not C09's; the upper bounds of the title and the excerpt are C12's, the lower bounds C09's; the
@@ -154,6 +190,16 @@ on the list is no unit, and the number is bare; so is a unit word followed by a 
 copy's title, its entry's publisher, the item's publication date from the feed in ISO and in long form, and its
 extracted text. In T, a date written with slashes is read both ways round, and a date also gives its year and month, its day and month, its month and its year as a number, and every number
 counts.
+
+**Handles, C13.** Release texts name people ("Thanks @…"), and GitHub's Acceptable Use Policies, section 8, limit the
+use of personal information to what the user authorized. A handle is `@` and a login, a letter or digit, then up to 38
+letters, digits or single hyphens, read after N, so in any letter case, with invisible characters removed and a
+fullwidth `＠` read as `@`; logins are compared without case. It is not a handle when a letter, a digit, `_`, `.`, `+`,
+`-`, `/` or `@` stands before the `@`, as in an email address, or when a letter, a digit, `_`, `-`, `/`, `(` or `@`
+stands after the login, as after an npm scope (`@cloudflare/vite-plugin`) or a decorator called with its parentheses
+(`@Injectable()`). Both texts are read by the same rule: a release's `@cloudflare/vite-plugin` gives no handle, so a
+post's `@cloudflare` passes it. Code blocks are not read, so a handle inside one passes; a code span in the prose is
+read. The failure names the field and the release, not the handle.
 
 **The second model, C06b** (Kane's answer K34: Claude Haiku 5.5, capped at USD 5 a month). One request a post, English
 then Vietnamese, one at a time, to `POST https://api.anthropic.com/v1/messages` with the headers `x-api-key`,
@@ -214,9 +260,17 @@ node site/writer/dry-run.mjs check    --date 2026-12-27 --work <folder> [--check
 node site/writer/dry-run.mjs draft    --date 2026-12-27 --work <folder> --site http://127.0.0.1:<port>/ --key-file <file>
 ```
 
-- `discover` reads each enabled feed and keeps the items of the 48 hours that end with the date (or now, for today), on
-  the list, past the screen and not used by an earlier run of the folder (`seen.jsonl`); it ranks them by an area other
+- `discover` reads each enabled feed, or release list, and keeps the items of the 48 hours that end with the date (or
+  now, for today), news, on the list, past the screen and not used by an earlier run of the folder (`seen.jsonl`). A
+  release's item is its name, or its tag when it has none, its `html_url`, its `published_at`, on which the window is
+  read, and its `body`. A release is not news when GitHub flags it a draft or a prerelease, or when its tag's version,
+  the part after its last `@`, starts with a semantic-versioning prerelease part, a hyphen after the version
+  (`v27.0.0-alpha.0.5.0`); a hyphen in a package's name (`@cloudflare/vite-plugin@1.72.4`) is not one. An answer that
+  is not a release list, an error object, HTML or a list of something else, gives no item and a note, and so does an
+  answer other than 200, a redirect among them, which the fetcher refuses; the stage goes on with the next feed. It it ranks them by an area other
   than the last run's, then newest first, and keeps the top 3. It never sets the clock: the date is an argument.
+- `discover` and `fetch` write each request they sent, its status and its `x-ratelimit-*` and `retry-after` headers,
+  in their output and in `requests.jsonl`, with the count for each host.
 - `fetch` fetches the top 3, or the addresses given, at most 15 documents a run, refused attempts counted. Each copy is stored as `sources/<n>.raw`;
   only a copy the screen passed gets its extracted text, `sources/<n>.txt`, which is what the writing agent reads.
 - `check` runs the checks and writes `report.json`; without `--checker-key-file`, C06b is an error. `passed` is always
@@ -227,8 +281,8 @@ node site/writer/dry-run.mjs draft    --date 2026-12-27 --work <folder> --site h
   `PUT /api/blog-writer/posts/:id/report` (`passed: false`, the hash of each language) and
   `GET /api/blog-writer/posts/:id/report`. The writer's code holds no publish route.
 
-The keys are read from the files given, and written nowhere. The folder keeps the feeds, the copies, the manifest,
-`robots.json`, `refused.json`, the candidate, the report, the second model's calls and the site's answers; none of it
+The keys are read from the files given, and written nowhere. The folder keeps the feeds and release lists, the copies,
+the manifest, `robots.json`, `refused.json`, `wait.json`, `requests.jsonl`, the candidate, the report, the second model's calls and the site's answers; none of it
 belongs in this repository.
 
 ## Limits
@@ -309,5 +363,21 @@ Known, and left as they are:
   without writing a report, which fails safe; an earlier run's `report.json` for the same date then stays on disk, and
   the draft stage can read it, though in this entry its `passed` is always false. The history C07 reads changes in
   entry 10c.
+- A contributor named without a handle passes C13: a commit author's name in parentheses, a login written without its
+  `@`, or a handle that no cited release holds. So a post can still name a contributor, which the text above K36's
+  question said the writer would not do (coordinator).
+- C13 reads a decorator written without its parentheses (`@Injectable`) or a CSS at-rule (`@media`) as a handle, in
+  a release's text and in a post alike: a post that writes such a word after `@` as the release does is refused, in a
+  code span too; in a code block it passes.
+- C13 reads a release's stored page as extracted: a handle anywhere in the page's text counts as held, GitHub's own
+  page text included.
+- A release's date is its `published_at` in UTC: C06a grounds the UTC day, so a release published at 23:30 UTC on
+  18 December grounds "18 December", not the "19 December" it was in Vietnam.
+- What counts as news reads GitHub's two flags and the tag only, not the release's name or text: a tag whose part
+  after its last `@`, or whose whole text when it has none, starts with a version and a hyphen (`2.0-compat`) is read
+  as a prerelease, whatever the hyphen means.
+- GitHub's limit belongs to the build machine's address, not to the writer: another program there that reads GitHub's
+  API with no credential can use it up, and the writer then meets a 403 or a 429 on its first request.
+- `wait.json` is the work folder's: a run in another folder does not see it.
 - C07 reads the runs of the work folder, each counted as a post, since nothing is published yet; 10c's ledger of
   published posts is not there.
