@@ -609,6 +609,40 @@ What the coordinator adds (coordinator):
 - Neither K36's nor K38's question had been written as a row of Open for Kane first, so rule 1 of
   [questions for Kane](rules.md#questions-for-kane) was skipped for them too.
 
+His answer of 28 December 2026 to a question on how entry 10b goes on, whose pull request,
+[#48](https://github.com/KaneNguyen03/kanenguyen-site/pull/48), waited for the second model's key. The question is the
+coordinator's wording, as it was put to him; the choice is Kane's.
+
+| #   | Date        | Question (the coordinator's)                                                                                    | Kane's choice                                   | English gloss                                               |
+| --- | ----------- | --------------------------------------------------------------------------------------------------------------- | ----------------------------------------------- | ----------------------------------------------------------- |
+| K39 | 28 Dec 2026 | "Phần kiểm tra nội dung của writer đã qua review nhưng chờ key của anh để chạy thật. Anh muốn đi tiếp thế nào?" | "Merge code ngay, chạy thật và chốt ngưỡng sau" | Merge the code now; the real runs and the thresholds later. |
+
+The question in English: the writer's content checks have passed review but wait for your key to run for real; how do
+you want to go on? It was asked on the project's tracking item at 18:42 on 28 December 2026, UTC+7, and he answered
+there at 20:30.
+
+The text above the question, given here in English as the coordinator's account of it, not as a quotation
+(coordinator): pull request 48 had passed its independent review at its fourth reading, with no model called by
+anyone; the plan said entry 10b could not merge before Kane set the thresholds; the thresholds need the measures of
+three dry runs with the second model, and those need the key file Kane writes on the build machine himself (K38), which
+was not there; the entry for GitHub's releases waited behind 10b. Under option (a): a pull request changes the plan,
+with an independent review, so that the three real runs and the thresholds are a step of their own before the step
+that publishes; pull request 48 then merges with the writer study's default thresholds; the entry for GitHub's
+releases starts; the real runs are made when the key file exists, and Kane is asked about the thresholds then; nothing
+is published either way, since the publishing step still waits for the thresholds and for his other answers.
+
+The options, each a label with no detail of its own, quoted as the item showed them, with an English gloss after each;
+the recommendation was the coordinator's:
+
+| #   | Options shown | Recommended |
+| --- | ------------- | ----------- |
+| K39 | (a) "Merge code ngay, chạy thật và chốt ngưỡng sau": merge the code now, make the real runs and settle the thresholds later; (b) "Giữ PR mở tới khi chạy thật xong": keep the pull request open until the real runs are done; (c) "Tôi đã đặt key rồi, kiểm tra đi": I have set the key already, check it | (a) |
+
+What the coordinator adds (coordinator):
+
+- K39 chose the item's recommendation. How: [plan](plan.md) entry 10b no longer waits for O4; entry 25 makes the three
+  real dry runs with the second model, and its thresholds wait for O4; entry 10c depends on 25.
+
 ### The Free-plan test's records, 17 Dec 2026
 
 Entry 5 ran on 17 December 2026, from 02:34 to 05:13 UTC, with the checkout's Wrangler 4.145.0 and on the
