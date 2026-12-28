@@ -118,7 +118,11 @@ test('a public name is fetched by the address it was checked at, with the config
     assert.equal(request.port, 443);
     assert.equal(request.agent, false);
     assert.deepEqual(request.headers, { Host: 'alpha.example', 'User-Agent': config.user_agent, Accept: '*/*', 'Accept-Encoding': 'identity' });
-    assert.doesNotMatch(config.user_agent, /@|https?:|\.com|kane/i);
+});
+
+test('the fetcher\'s name is C34\'s string, and robots.txt is read for the part before its first slash', () => {
+    assert.equal(config.user_agent, 'kanenguyen-writer/1.0 (+https://kanenguyen.com)');
+    assert.equal(robotsAllows('User-agent: kanenguyen-writer\nDisallow: /\n\nUser-agent: *\nAllow: /\n', config.user_agent, '/x'), false);
 });
 
 for (const [name, url, message] of [

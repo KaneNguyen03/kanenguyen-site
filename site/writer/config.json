@@ -1,5 +1,5 @@
 {
-  "user_agent": "writer-fetcher/0.1",
+  "user_agent": "kanenguyen-writer/1.0 (+https://kanenguyen.com)",
   "max_bytes": 5242880,
   "min_bytes": 200,
   "timeout_ms": 20000,
