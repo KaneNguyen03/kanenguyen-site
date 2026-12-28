@@ -238,6 +238,9 @@ Known, and left as they are:
   site does not have, and C09 now compares it unrounded. The draft stage reads `candidate.json` again after `check`, and
   does not save a draft's id before its next call; an interrupted fetch can leave a stale `.txt`; an impossible calendar
   date ends in a stack trace, with no request made; the local Worker's requests have no time limit.
+- An empty comment written `<!-->` or `<!--->` with no `>` after it in the page ends there, as HTML ends it, so the
+  text after it is extracted, where main's reading dropped it; with a `>` after it, the comment runs to the next `-->`
+  or the end of the page and its text is dropped, as before.
 - A record left in `robots.json` for a host that no stage of the run read still decides C01 for a link on it. C02 then
   refuses that link, since none of that host's documents was fetched in the run. A stage that meets a host already
   refused saves that host's robots.txt as unreadable over an earlier stage's record, so C01 then refuses links to

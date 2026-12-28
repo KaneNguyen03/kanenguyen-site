@@ -154,6 +154,13 @@ test('the linear reading keeps what the regular expressions read: a comment or C
     assert.deepEqual(parseFeed('<entry><title>A</title><item><title>B</title></item><item><title>C</title></item>').map((i) => i.title), ['B', 'C']);
 });
 
+test('an empty comment written <!--> or <!---> with no > after it ends there, as HTML ends it, and the text after it is kept; with a > after it, the comment runs on as before', () => {
+    assert.equal(htmlToText('<p>a</p><!--> b c'), 'a\nb c');
+    assert.equal(htmlToText('<p>a</p><!---> b c'), 'a\nb c');
+    assert.equal(htmlToText('<p>a</p><!--> b <p>c</p>'), 'a');
+    assert.equal(htmlToText('<p>a</p><!---> b <p>c</p> d'), 'a');
+});
+
 test('extraction stays linear on a page with a stray quote', () => {
     const html = `<p>${'<a xxxxxxxxxx'.repeat(24000)}"`;
     const started = performance.now();
