@@ -248,7 +248,10 @@ export function proseFields(post) {
         if (b.type !== 'list') return [];
         const all = (list) => list.flatMap((item) => [item.content, ...all(item.items ?? [])]);
         return all(b.data.items);
-    }).map((html) => stripInline(html).text);
+    }).map((html) => {
+        const { text, codes } = stripInline(html);
+        return text.replace(/\u0002(\d+)\u0003/g, (_, i) => codes[Number(i)]);
+    });
 }
 
 /** C04: quotations verbatim, from one cited source each, within their licence class's caps and the post's and the source's shares. */

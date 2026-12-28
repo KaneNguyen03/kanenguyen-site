@@ -385,6 +385,11 @@ test('a quotation is not counted as copying: C05 reads the prose without it', as
     assert.deepEqual(failed, [], messages.join('\n'));
 });
 
+test('a quotation that holds a code span is read with the code\'s text', async () => {
+    const { failed, messages } = await verdict((c) => (block('p3', c).data.text += ' The notes say "the <code>createCache</code> function accepts a ttl option measured in seconds".'));
+    assert.deepEqual(failed, [], messages.join('\n'));
+});
+
 test('the outline is read by role, whatever order its keys are written in', async () => {
     assert.deepEqual((await verdict(set('outline', { tradeoffs: 'h3', example: 'h2', what_changed: 'h1' }))).failed, []);
 });
