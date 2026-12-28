@@ -188,8 +188,8 @@ or the log writes it, and compared whole.
 The client (`lib/model.mjs`) reads the key from the file given to the check stage, a regular file of at most 4 KiB
 opened without blocking, so a pipe or a device is refused unread; sends it only in `x-api-key`, to the host written in
 the code, through an agent of its own, with certificates checked; follows no redirect; reads no environment variable;
-and strikes the key out of every text it reports, out of the reply's text before it reads it, and out of each string
-the reply decodes to. The tests answer through `test/stand-in.mjs`, which labels sentences
+and strikes the key out of its error texts, out of the reply's raw text before it reads it, and out of each string
+value the reply decodes to; the ways a reply can still bring the key into the report are under Limits. The tests answer through `test/stand-in.mjs`, which labels sentences
 by code; no shipped file imports it, and no config value, environment variable or argument of the shipped code reaches
 it. A dry run without the key can load it the way the stage tests do, with `node --import`, and its report then says
 nothing of what a model would say.
@@ -273,12 +273,17 @@ Known, and left as they are:
   which C04 finds verbatim in its source, or a code block other than as an example to quote; code reads the authors
   (C11, C12) and the addresses (C01, C02).
 - A key that a reply splits across two of its fields, half in each, is not struck out: each half alone is not the key.
+- A key that a reply writes escaped, as a property name or inside its claim table's JSON as a claim's id, is not struck
+  out.
 - The code of a code block is checked for copying (C05), not for invented names: no example is executed (C18), and
   C06a reads the sentences. A name in a code span of the prose must be found in a source.
 - A name is a hard token, which the study does not ask for: a name no cited source gives is refused, and so is a
   correct date written "Dec. 18", since the sentence ends at "Dec." and the lone "Dec" is then a name no source gives.
   A name is found by its capital letter, so an invented name that starts its sentence, one written in lower case, and a
   lower-case dotted API name in the prose pass.
+- A source's date written with slashes whose day and month are both 12 or less grounds a post's date of either
+  reading, so a post may give the day the source did not mean: "12 January 2026" for a source's "12/1/2026" that meant
+  1 December.
 - A unit is compared only through its list: a unit off the list leaves its number bare, and a number at another scale
   or in words (10k and 10,000, twelve and 12) is not read as the same.
 - Units are read by spelling from a closed list, ignoring letter case; a unit followed by a number is read bare; and a
@@ -293,14 +298,16 @@ Known, and left as they are:
 - A quotation may begin or end at an apostrophe or a hyphen inside a word: "the loader won" passes as a cut of "the
   loader won't retry", "runs a cold" of "runs a cold-start pass", and "waits 300" of "waits 300-400 ms", in C04 and as
   C06b's evidence.
-- A reference's title or a quote's caption that holds a number or a name must be labelled sourced, with a quotation of
-  5 or more words that holds it: labelled navigational, it is refused (C06b), as a title holding "2.0" and a caption
-  naming a team are.
+- A reference's title or a quote's caption that holds a number or a name, labelled sourced, needs a quotation of 5 or
+  more words that holds it; labelled navigational, it is refused (C06b), as a title holding "2.0" and a caption naming
+  a team are; labelled analysis, it needs no quotation, and C06a still finds each hard token in a cited source.
 - Inherent in the study's rules: C07 passes the same topic under another primary address, another title and new prose;
   a one-digit number without a unit or a `v` is not a hard token ("Widget 3", "3 entries"), while `v3`, `2.1` and
   `3 ms` are; a made-up quotation of 5 words or fewer, or in single quotation marks, is not checked against a source;
   and copying with a word changed every four words passes C05, which finds copying, not close paraphrase.
-- An earlier candidate that parses but lacks its fields, such as `{}`, makes C07 throw, and the check stage stops with
-  no report, which fails safe; the history C07 reads changes in entry 10c.
+- An earlier candidate that parses but lacks its fields, such as `{}`, makes C07 throw, and the check stage stops
+  without writing a report, which fails safe; an earlier run's `report.json` for the same date then stays on disk, and
+  the draft stage can read it, though in this entry its `passed` is always false. The history C07 reads changes in
+  entry 10c.
 - C07 reads the runs of the work folder, each counted as a post, since nothing is published yet; 10c's ledger of
   published posts is not there.
