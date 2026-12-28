@@ -2436,9 +2436,12 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
   version, date and API name found in a cited source; a second model, with no tools, labels each sentence against the
   sources, and code verifies every quotation it gives; no topic repeated within a window. The English post is written
   from the sources and the Vietnamese one from the English: the claim and hard-token checks run on both, the overlap
-  check on the English. Thresholds start from [the writer study](writer-study.md)'s values and are set from dry runs.
-  10a's refusal of a title, an excerpt, a tag or an author's name, over its limit or holding a character 10a
-  refuses (a C0 control or U+007F, U+2028 or U+2029, a direction control), runs on the Vietnamese post too.
+  check on the English. Thresholds start from [the writer study](writer-study.md)'s values; 10b changes none of them,
+  and 25 sets them (K39). 10a's refusal of a title, an excerpt, a tag or an author's name, over its limit or holding a
+  character 10a refuses (a C0 control or U+007F, U+2028 or U+2029, a direction control), runs on the Vietnamese post too.
+  - **As Kane's answer K39 leaves it**, not as merged: [#48](https://github.com/KaneNguyen03/kanenguyen-site/pull/48),
+    which builds it, is open. The sentence on thresholds above, "Waits for Kane" and "Verification" say what K39
+    changes.
   - **What the reviews of 10a leave to this entry** ([#46](https://github.com/KaneNguyen03/kanenguyen-site/pull/46)).
     The second and third confirmations give N-f and N-g to this entry; every other item here, and what 10b does with
     each, is the coordinator's reading of the reviews (coordinator):
@@ -2475,13 +2478,19 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
       ("Limits") says that the site refuses all five with 422, the code share among them: it is wrong there in the two
       ways this sentence gives, and 10b corrects it (coordinator).
 - **Depends on:** 10a.
-- **Waits for Kane:** cannot merge before O4's thresholds. O8 is answered: the second model is Claude Haiku 5.5, capped
-  at USD 5 a month (K34). The key is Kane's (K34), and for 10b's dry runs he puts it into a file on the build machine
-  (K38).
+- **Waits for Kane:** nothing: Kane's answer K39 has it merge as code, with the writer study's thresholds, and moves
+  the real dry runs with the second model and the thresholds to 25, which waits for O4. O8 is answered: the second
+  model is Claude Haiku 5.5, capped at USD 5 a month (K34). The key is Kane's (K34), and he puts it into a file on
+  the build machine (K38), whose question named 10b's dry runs; K39 moves the real ones to 25.
 - **May touch:** `site/writer/**`, `site/docs/writer.md`.
 - **Must not change:** `apps/**`, `packages/**`.
-- **Verification:** unit tests per check, as in 10a, run by the CI step 10a adds; dry runs with the new checks, their measured values against the
-  thresholds in the comment.
+- **Verification:** unit tests per check, as in 10a, run by the CI step 10a adds; dry runs with the new checks, made
+  with a stand-in for the second model and no model call, their measured values against the thresholds in the
+  comment. The real dry runs, with the second model, are 25's (K39). By its author, for
+  [#48](https://github.com/KaneNguyen03/kanenguyen-site/pull/48), which builds this entry and is not merged: at its
+  head `fed0edfc`, CI's writer step ran 354 tests, 354 passing, and no model was called, since K38's key file was not
+  there ([the verification at `fed0edfc`](https://github.com/KaneNguyen03/kanenguyen-site/pull/48#issuecomment-8148464625));
+  the three dry runs used the stand-in, "said so in each report" (#48's body, "Tradeoffs").
 - **Size:** about 600 (estimate).
 
 ### 24. `feat(writer): GitHub releases through the REST API`
