@@ -109,7 +109,7 @@ export function verify(post, sentences, claims, sources, config) {
     for (const s of sentences) {
         const c = seen.get(s.id);
         if (!c) continue;
-        kinds[c.kind] += 1;
+        if (!s.added) kinds[c.kind] += 1;
         if (c.verdict === 'unsupported') failures.push(`unsupported: ${s.id} ${short(s.text)}`);
         if (c.verdict === 'contradicted') failures.push(`contradicted: ${s.id} by ${short(c.evidence.map((e) => e.source_id).join(', ')) || 'no source named'}`);
         const found = [];
@@ -131,10 +131,11 @@ export function verify(post, sentences, claims, sources, config) {
         if (c.kind === 'example' && !found.some((e) => examples.has(e.source_id))) failures.push(`evidence not found: ${s.id} quotes no example`);
         if (c.kind === 'navigational' && (tokens.length || words(s.text).length > t.navigational_words)) failures.push(`navigational: ${s.id} has ${tokens.length ? `hard tokens (${tokens.map((k) => k.slice(2)).join(', ')})` : `${words(s.text).length} words`} (allowed none and ${t.navigational_words} words)`);
     }
-    const share = (kinds.sourced + kinds.example) / Math.max(1, sentences.length);
+    const study = sentences.filter((s) => !s.added).length;
+    const share = (kinds.sourced + kinds.example) / Math.max(1, study);
     if (share < t.sourced_share) failures.push(`coverage: sourced and example sentences are ${(share * 100).toFixed(1)}% (min ${t.sourced_share * 100}%)`);
     const table = { kinds: new Map([...seen].map(([id, c]) => [id, c.kind])), quoted };
-    return { failures, measured: { sentences: sentences.length, ...kinds, sourced_share: Math.round(share * 10_000) / 10_000 }, table };
+    return { failures, measured: { sentences: study, added_sentences: sentences.length - study, ...kinds, sourced_share: Math.round(share * 10_000) / 10_000 }, table };
 }
 
 /** The cost of one reply from its usage, by the price list its prompt length selects. */

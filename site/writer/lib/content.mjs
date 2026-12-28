@@ -197,15 +197,16 @@ const PROSE = { paragraph: [['text', '']], header: [['text', '']], warning: [['t
 
 /**
  * The study's sentences of a post: its title, its excerpt, its prose, each quote's caption, and each reference's title
- * and note less the licence name of the cited source's entry, split by code, each with an id and its code spans.
+ * and note less the licence name of the cited source's entry, split by code, each with an id and its code spans; the
+ * caption's, title's and note's are `added`, since the study's share and section counts leave them out.
  */
 export function sentencesOf(post, sources = []) {
     const out = [];
-    const field = (id, html, block) => {
+    const field = (id, html, block, added = false) => {
         const { text, codes } = stripInline(html);
         for (const [k, s] of split(text).entries()) {
             const used = [...s.matchAll(/\u0002(\d+)\u0003/g)].map((m) => codes[Number(m[1])]);
-            out.push({ id: `${id}.s${k + 1}`, block, text: s.replace(/\u0002(\d+)\u0003/g, (_, i) => codes[Number(i)]), codes: used });
+            out.push({ id: `${id}.s${k + 1}`, block, text: s.replace(/\u0002(\d+)\u0003/g, (_, i) => codes[Number(i)]), codes: used, added });
         }
     };
     field('title', post.title, -1);
@@ -217,13 +218,13 @@ export function sentencesOf(post, sources = []) {
             items(b.data.items, '');
         }
         if (b.type === 'table') b.data.content.forEach((row, r) => row.forEach((cell, c) => field(`b${i}.r${r}c${c}`, cell, i)));
-        if (b.type === 'quote' && b.data.caption) field(`b${i}.c`, b.data.caption, i);
+        if (b.type === 'quote' && b.data.caption) field(`b${i}.c`, b.data.caption, i, true);
         if (b.type !== 'references') continue;
         for (const [j, item] of b.data.items.entries()) {
-            field(`b${i}.r${j}.t`, item.title, i);
+            field(`b${i}.r${j}.t`, item.title, i, true);
             const licence = [...sources.values()].find((s) => s.url === item.url)?.entry.licence_name;
             const name = licence ? new RegExp(licence.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\s+/g, '\\s+'), 'giu') : null;
-            if (item.note) field(`b${i}.r${j}.n`, name ? item.note.replace(name, ' ') : item.note, i);
+            if (item.note) field(`b${i}.r${j}.n`, name ? item.note.replace(name, ' ') : item.note, i, true);
         }
     }
     return out;

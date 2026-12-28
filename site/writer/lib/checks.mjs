@@ -244,7 +244,7 @@ function c09(candidate, content, ctx, table) {
     rule('example code blocks', example.filter((b) => b.type === 'code').length, example.some((b) => b.type === 'code'), '1 or more');
     if (table) {
         const roles = sectionBlocks(candidate);
-        const count = (role, kinds) => sentencesOf(candidate).filter((s) => roles[role].has(s.block) && kinds.includes(table.kinds.get(s.id))).length;
+        const count = (role, kinds) => sentencesOf(candidate).filter((s) => !s.added && roles[role].has(s.block) && kinds.includes(table.kinds.get(s.id))).length;
         const examples = count('example', ['example']);
         const tradeoffs = count('tradeoffs', ['analysis', 'example']);
         rule('example sentences', examples, examples >= t.example_sentences, `${t.example_sentences} or more of kind example in the example section`);
