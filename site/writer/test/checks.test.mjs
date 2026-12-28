@@ -328,6 +328,25 @@ test('a word after a number that is not on the list of units is no unit: the num
     assert.deepEqual(failed, [], messages.join('\n'));
 });
 
+test('what a reply says is cut to 80 characters where the report writes it, and compared whole', async () => {
+    const long = (c) => c.repeat(5000);
+    const edits = (cl, language) => {
+        if (language !== 'en') return;
+        cl.push({ id: long('x'), kind: 'analysis', verdict: 'n/a', evidence: [] });
+        const claim = Object.assign(cl.find(alphaOnly), { verdict: 'contradicted' });
+        claim.evidence[0].source_id = long('d');
+    };
+    const { failed, messages, report } = await verdict(undefined, null, { stand: { edit: edits, reply: (m) => ({ ...m, model: long('m') }) } });
+    assert.deepEqual(failed, ['C06b'], messages.join('\n'));
+    assert.match(messages.join('\n'), /C06b checker: the reply names m{80}, not claude-haiku-5-5/);
+    for (const [what, pattern] of [['id', /coverage: x{80} is not a sentence/], ['source', /contradicted: b0\.s1 by d{80}$/m], ['evidence', /quote not in d{80}$/m]]) assert.match(messages.join('\n'), pattern, what);
+    assert.ok(messages.every((m) => m.length < 200), messages.map((m) => m.length).join(', '));
+    assert.deepEqual(check(report, 'C06b').measured.calls.map((call) => call.model.length), [80]);
+    const stop = await verdict(undefined, null, reply((m) => ({ ...m, stop_reason: long('s') })));
+    assert.match(stop.messages.join('\n'), /stop_reason s{80}$/m);
+    assert.ok(stop.messages.every((m) => m.length < 200) && check(stop.report, 'C06b').measured.calls.every((call) => call.stop_reason.length === 80));
+});
+
 test('a quotation is not counted as copying: C05 reads the prose without it', async () => {
     const quote = 'a warm entry lives in the Widget cache for 12 minutes, and only';
     const { failed, messages } = await verdict((c) => (block('p1', c).data.text += ` The notes say "${quote}"`));

@@ -83,7 +83,7 @@ export function readClaims(message) {
     return claims;
 }
 
-const short = (s) => (s.length > 80 ? `${s.slice(0, 80)}` : s);
+const short = (s) => (String(s).length > 80 ? String(s).slice(0, 80) : String(s));
 
 /**
  * What code requires of the claim table, on one post: the study's C06b. Its two rules on the references are C02's and
@@ -98,7 +98,7 @@ export function verify(post, sentences, claims, sources, config) {
     const ids = new Set(sentences.map((s) => s.id));
     const seen = new Map();
     for (const c of claims) {
-        if (!ids.has(c.id)) failures.push(`coverage: ${c.id} is not a sentence of the post`);
+        if (!ids.has(c.id)) failures.push(`coverage: ${short(c.id)} is not a sentence of the post`);
         else if (seen.has(c.id)) failures.push(`coverage: ${c.id} is labelled more than once`);
         else seen.set(c.id, c);
     }
@@ -111,11 +111,11 @@ export function verify(post, sentences, claims, sources, config) {
         if (!c) continue;
         kinds[c.kind] += 1;
         if (c.verdict === 'unsupported') failures.push(`unsupported: ${s.id} ${short(s.text)}`);
-        if (c.verdict === 'contradicted') failures.push(`contradicted: ${s.id} by ${c.evidence.map((e) => e.source_id).join(', ') || 'no source named'}`);
+        if (c.verdict === 'contradicted') failures.push(`contradicted: ${s.id} by ${short(c.evidence.map((e) => e.source_id).join(', ')) || 'no source named'}`);
         const found = [];
         for (const e of c.evidence) {
             const text = e.source_id.startsWith('example:') ? examples.get(e.source_id) : byId.get(e.source_id)?.index.T;
-            if (text === undefined || !N(e.quote) || !holds(text, N(e.quote))) failures.push(`evidence not found: ${s.id} quote not in ${e.source_id}`);
+            if (text === undefined || !N(e.quote) || !holds(text, N(e.quote))) failures.push(`evidence not found: ${s.id} quote not in ${short(e.source_id)}`);
             else found.push(e);
         }
         const tokens = sentenceTokens(s, post.language);
@@ -157,7 +157,8 @@ export async function c06b(post, sentences, sources, ctx) {
     for (let attempt = 1; attempt <= 2; attempt++) {
         const answer = await ctx.ask(body);
         const message = answer.message;
-        const record = { language: post.language, attempt, at: new Date().toISOString(), http_status: answer.status ?? null, stop_reason: message?.stop_reason ?? null, model: message?.model ?? null, usage: message?.usage ?? null };
+        const capped = (v) => (v === undefined || v === null ? null : short(v));
+        const record = { language: post.language, attempt, at: new Date().toISOString(), http_status: answer.status ?? null, stop_reason: capped(message?.stop_reason), model: capped(message?.model), usage: message?.usage ?? null };
         if (message?.usage) Object.assign(record, cost(message.usage, c.prices));
         calls.push(record);
         const outcome = (text, retry) => {
@@ -168,7 +169,7 @@ export async function c06b(post, sentences, sources, ctx) {
         let stop;
         if (answer.error) stop = outcome(answer.error, answer.retry);
         else if (message?.stop_reason === 'max_tokens') stop = outcome('the reply reached max_tokens', true);
-        else if (message?.stop_reason !== 'end_turn') stop = outcome(`the reply ended with stop_reason ${message?.stop_reason}`, false);
+        else if (message?.stop_reason !== 'end_turn') stop = outcome(`the reply ended with stop_reason ${capped(message?.stop_reason)}`, false);
         else {
             const claims = readClaims(message);
             if (!claims) stop = outcome('the reply is outside the schema', true);
@@ -176,7 +177,7 @@ export async function c06b(post, sentences, sources, ctx) {
                 record.outcome = 'read';
                 ctx.log?.(record);
                 const result = verify(post, sentences, claims, sources, ctx.config);
-                if (message.model !== c.model) result.failures.unshift(`checker: the reply names ${message.model}, not ${c.model}`);
+                if (message.model !== c.model) result.failures.unshift(`checker: the reply names ${capped(message.model)}, not ${c.model}`);
                 else if (message.model === ctx.writer_model) result.failures.unshift(`checker: ${message.model} also wrote the post`);
                 return { ...result, calls };
             }

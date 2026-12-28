@@ -175,6 +175,8 @@ less ([rate limits](https://platform.claude.com/docs/en/api/rate-limits.md)); a 
 another 4xx is not. A second failure, or one not asked again, is the status `error`, which is not a pass; the
 Vietnamese post is then not asked. Each call is logged with its `usage` and its cost by the price list its prompt
 length selects: USD 0.10 and 0.50 a million tokens in and out up to 100,000 prompt tokens, USD 0.50 and 2.50 beyond.
+What the reply names, its model, its stop reason, a claim's id and a source id, is cut to 80 characters where the report
+or the log writes it, and compared whole.
 
 The client (`lib/model.mjs`) reads the key from the file given to the check stage, a regular file of at most 4 KiB
 opened without blocking, so a pipe or a device is refused unread; sends it only in `x-api-key`, to the host written in
