@@ -179,7 +179,7 @@ length selects: USD 0.10 and 0.50 a million tokens in and out up to 100,000 prom
 The client (`lib/model.mjs`) reads the key from the file given to the check stage, a regular file of at most 4 KiB
 opened without blocking, so a pipe or a device is refused unread; sends it only in `x-api-key`, to the host written in
 the code, through an agent of its own, with certificates checked; follows no redirect; reads no environment variable;
-and strikes the key out of every text it reports. The tests answer through `test/stand-in.mjs`, which labels sentences
+and strikes the key out of every text it reports, and out of the reply's text before it reads it. The tests answer through `test/stand-in.mjs`, which labels sentences
 by code; no shipped file imports it, and no config value, environment variable or argument of the shipped code reaches
 it. A dry run without the key can load it the way the stage tests do, with `node --import`, and its report then says
 nothing of what a model would say.

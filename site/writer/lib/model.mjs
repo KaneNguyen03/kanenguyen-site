@@ -71,7 +71,7 @@ export function checker(keyFile, { timeout_ms: timeout, retry_after_max_s: waitC
                     res.on('end', () => {
                         let reply = null;
                         try {
-                            reply = JSON.parse(Buffer.concat(chunks).toString('utf8'));
+                            reply = JSON.parse(clean(Buffer.concat(chunks).toString('utf8')));
                         } catch {}
                         if (status === 200) return done(reply ? { status, message: reply } : { status, error: 'the reply is not JSON', retry: true });
                         const what = clean(`answered ${status}${reply?.error?.type ? ` ${reply.error.type}` : ''}${reply?.error?.message ? `: ${reply.error.message}` : ''}`).slice(0, 300);

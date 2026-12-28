@@ -155,6 +155,20 @@ test('what the client reports never holds the key, even when an answer or an err
     assert.match(second.c06b.failures[0], /again \[key\]/);
 });
 
+test('a 200 that repeats the key leaves it in no report and no log line: the reply\'s text has the key struck out before it is read', async (t) => {
+    const logs = [];
+    const echo = (m) => ({ ...m, id: KEY, model: `claude-haiku-5-5 ${KEY}`, content: [{ type: 'thinking', thinking: `the key is ${KEY}`, signature: KEY }, ...m.content.slice(1)] });
+    provider(t, [{ stand: { reply: echo } }, { stand: { reply: (m) => ({ ...m, stop_reason: `stop ${KEY}` }) } }]);
+    const w = world();
+    const ask = checker(keyFile(), config.checker);
+    const report = await runChecks(Buffer.from(JSON.stringify(goodCandidate())), w.ctx({ ask, log: (record) => logs.push(JSON.stringify(record)) }));
+    const c06b = report.checks.find((c) => c.id === 'C06b');
+    assert.match(c06b.failures.join('\n'), /the reply names claude-haiku-5-5 \[key\]/);
+    assert.match(c06b.failures.join('\n'), /stop_reason stop \[key\]/);
+    assert.equal(logs.length, 2);
+    assert.ok(!JSON.stringify(report).includes(KEY) && !logs.join('\n').includes(KEY));
+});
+
 test('a 429 waits as its answer says, once, then asks again; a wait past the cap, or none given, is an error', async (t) => {
     t.mock.timers.enable({ apis: ['setTimeout'] });
     const seen = provider(t, [{ status: 429, headers: { 'retry-after': '3' }, body: { type: 'error', error: { type: 'rate_limit_error', message: 'slow down' } } }]);
