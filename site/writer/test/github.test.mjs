@@ -85,7 +85,7 @@ test('the window applies to published_at, not to created_at', () => {
 });
 
 test('what counts as news: no draft, no flagged prerelease, no prerelease part after the version, a package name\'s hyphen kept', () => {
-    const kept = ['v12.7.6', '19.3.1', '@cloudflare/vite-plugin@1.72.4', 'create-cloudflare@3.0.0', 'wrangler@4.177.0', 'v1.0.0+build.5', 'release-2.0'];
+    const kept = ['v12.7.6', '19.3.1', '@cloudflare/vite-plugin@1.72.4', 'create-cloudflare@3.0.0', 'wrangler@4.177.0', 'v1.0.0+build.5', 'release-2.0', 'release-2026-12', 'nightly-2026-12-20', 'r2-v1.0.0'];
     const out = { 'v27.0.0-alpha.0.5.0': 'a prerelease tag', 'v5.2.0-beta.3': 'a prerelease tag', '@cloudflare/vite-plugin@2.0.0-rc.1': 'a prerelease tag', 'v1-next': 'a prerelease tag' };
     for (const t of kept) assert.equal(notNews(REL(t)), null, t);
     for (const [t, why] of Object.entries(out)) assert.equal(notNews(REL(t)), why, t);
@@ -207,5 +207,20 @@ test('GitHub\'s limit, capped: a hold already stored past a day is read as a day
     later.waitUntil = { ...run.waitUntil };
     assert.equal((await fetchUrl(byId('nestjs-releases').feed, 'feed', later)).status, 200);
     assert.equal(s.seen.length, 2);
+});
+
+test('a hold on one host still lets the other be asked', async (t) => {
+    const s = ownServer(t, () => ({ status: 200, body: '[]' }));
+    await s.ready;
+    const run = newRun(entries, config);
+    run.now = () => T;
+    run.waitUntil = { 'api.github.com': T + HOUR };
+    await assert.rejects(fetchUrl(byId('nestjs-releases').feed, 'feed', run), /api\.github\.com asked for no request before/);
+    assert.equal((await fetchUrl('https://github.com/nestjs/nest/releases/tag/v12.7.6', 'document', run)).status, 200);
+    assert.deepEqual(s.seen.map((q) => q.line), ['GET /robots.txt HTTP/1.1', 'GET /nestjs/nest/releases/tag/v12.7.6 HTTP/1.1']);
+    const other = newRun(entries, config);
+    other.now = () => T;
+    other.waitUntil = { 'github.com': T + HOUR };
+    assert.equal((await fetchUrl(byId('nestjs-releases').feed, 'feed', other)).status, 200);
 });
 
