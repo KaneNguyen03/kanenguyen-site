@@ -372,6 +372,8 @@ Known, and left as they are:
 - C13 reads a decorator written without its parentheses (`@Injectable`) or a CSS at-rule (`@media`) as a handle, in
   a release's text and in a post alike: a post that writes such a word after `@` as the release does is refused, in a
   code span too; in a code block it passes.
+- C13 finds a handle only as `@` and its login: written with a letter of another script in place of a Latin one (a
+  Cyrillic `а`), with a space after the `@`, or spelled out ("alice-dev at GitHub"), it passes.
 - C13 reads a release's stored page as extracted: a handle anywhere in the page's text counts as held, GitHub's own
   page text included.
 - A release's date is its `published_at` in UTC: C06a grounds the UTC day, so a release published at 23:30 UTC on
