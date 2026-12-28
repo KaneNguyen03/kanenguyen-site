@@ -87,6 +87,7 @@ function dateKeys(m, order, all) {
     if (parts.y && (all || !d)) keys.push(`d:${parts.y}-${pad(mo)}`);
     if (d && (all || !parts.y)) keys.push(`d:--${pad(mo)}-${pad(d)}`);
     if (all || (!d && !parts.y)) keys.push(`d:--${pad(mo)}`);
+    if (all && parts.y) keys.push(`n:${parts.y}`);
     return keys;
 }
 
@@ -94,7 +95,8 @@ function dateKeys(m, order, all) {
  * The hard tokens of a text, as keys: dates (`d:`), numbers and versions (`n:`, with the unit of UNITS that follows,
  * as `n:12 min`), CVE, RFC and issue references (`r:`), words with a digit or a capital letter that does not start the
  * text (`w:`). In `source` mode every number counts, a number with a unit also gives the number alone, a date also
- * gives its month, its day and month, its year and month, and a month's name alone gives its month.
+ * gives its month, its day and month, its year and month and its year as a number, and a month's name alone gives its
+ * month.
  */
 export function tokenize(text, language = 'en', { source = false } = {}) {
     let s = text.normalize('NFKC');

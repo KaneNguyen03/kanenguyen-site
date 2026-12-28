@@ -338,6 +338,12 @@ test('a grouped decimal is one number, in either language\'s way of writing it, 
     }
 });
 
+test('a year inside a source\'s date grounds the year alone', async () => {
+    const { failed, messages } = await verdict((c) => (block('p1', c).data.text += ' The release happened in 2026.'));
+    assert.deepEqual(failed, [], messages.join('\n'));
+    assert.ok(tokenize('18 December 2026', 'en', { source: true }).some((t) => t.key === 'n:2026'));
+});
+
 test('a word after a number that is not on the list of units is no unit: the number is bare, and any source number of the same value grounds it', async () => {
     const { failed, messages } = await verdict((c) => (block('p1', c).data.text += ' The cache now keeps 12 widgets warm in Widget 2.0.'));
     assert.deepEqual(failed, [], messages.join('\n'));

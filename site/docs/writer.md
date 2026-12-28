@@ -150,7 +150,8 @@ mb, gb, tb, kib, mib, gib, x (×, lần), px, em, rem, fps, hz, khz, mhz, ghz, t
 number with the same unit, a bare number by the same number with any unit or none. A word after a number that is not
 on the list is no unit, and the number is bare; so is a unit word followed by a number, as in "năm 2026". T(source) is N of the stored
 copy's title, its entry's publisher, the item's publication date from the feed in ISO and in long form, and its
-extracted text. In T, a date also gives its year and month, its day and month and its month, and every number counts.
+extracted text. In T, a date also gives its year and month, its day and month, its month and its year as a number, and every number
+counts.
 
 **The second model, C06b** (Kane's answer K34: Claude Haiku 5.5, capped at USD 5 a month). One request a post, English
 then Vietnamese, one at a time, to `POST https://api.anthropic.com/v1/messages` with the headers `x-api-key`,
