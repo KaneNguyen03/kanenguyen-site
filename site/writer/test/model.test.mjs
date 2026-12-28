@@ -195,6 +195,31 @@ test('a 200 that writes a character of the key as a JSON escape leaves the key i
     assert.ok(!JSON.stringify(report).includes(KEY) && !logs.join('\n').includes(KEY));
 });
 
+test('a 200 that writes the key escaped in a string other than its model, its stop reason, leaves it in no report and no log line', async (t) => {
+    const logs = [];
+    const message = { type: 'message', role: 'assistant', model: 'claude-haiku-5-5', content: [{ type: 'text', text: '{}' }], stop_reason: `stop ${KEY}` };
+    const escaped = JSON.stringify(message).replace(KEY, `\\u${KEY.charCodeAt(0).toString(16).padStart(4, '0')}${KEY.slice(1)}`);
+    assert.ok(!escaped.includes(KEY) && JSON.parse(escaped).stop_reason.endsWith(KEY));
+    provider(t, [{ body: escaped }]);
+    const w = world();
+    const report = await runChecks(Buffer.from(JSON.stringify(goodCandidate())), w.ctx({ ask: checker(keyFile(), config.checker), log: (record) => logs.push(JSON.stringify(record)) }));
+    const c06b = report.checks.find((c) => c.id === 'C06b');
+    assert.match(c06b.failures.join('\n'), /stop_reason stop \[key\]/);
+    assert.equal(logs.length, 1);
+    assert.ok(!JSON.stringify(report).includes(KEY) && !logs.join('\n').includes(KEY));
+});
+
+test('a 200 that writes the key raw as a property name has it struck out there too, by the cleaning of the raw text', async (t) => {
+    const logs = [];
+    const usage = (m) => ({ ...m, usage: { ...m.usage, [KEY]: 1 } });
+    provider(t, [{ stand: { reply: usage } }, { stand: { reply: usage } }]);
+    const w = world();
+    const report = await runChecks(Buffer.from(JSON.stringify(goodCandidate())), w.ctx({ ask: checker(keyFile(), config.checker), log: (record) => logs.push(JSON.stringify(record)) }));
+    const c06b = report.checks.find((c) => c.id === 'C06b');
+    assert.ok(Object.hasOwn(c06b.measured.calls[0].usage, '[key]'), JSON.stringify(c06b.measured.calls[0].usage));
+    assert.ok(!JSON.stringify(report).includes(KEY) && !logs.join('\n').includes(KEY));
+});
+
 test('a 429 waits as its answer says, once, then asks again; a wait past the cap, or none given, is an error', async (t) => {
     t.mock.timers.enable({ apis: ['setTimeout'] });
     const seen = provider(t, [{ status: 429, headers: { 'retry-after': '3' }, body: { type: 'error', error: { type: 'rate_limit_error', message: 'slow down' } } }]);

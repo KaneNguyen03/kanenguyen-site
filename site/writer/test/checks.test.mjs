@@ -360,6 +360,13 @@ test('a date written with slashes in an English post is grounded by a source dat
     }
 });
 
+test('a source\'s date written with slashes, day and month both 12 or less, grounds a post\'s date of either reading', async () => {
+    for (const sentence of ['The fix shipped on 1 December 2026.', 'The fix shipped on 12 January 2026.']) {
+        const { failed, messages } = await verdict((c, w) => { w.rewrite(0, 'The fix shipped on 12/1/2026.'); block('p1', c).data.text += ` ${sentence}`; });
+        assert.deepEqual(failed, [], `${sentence}\n${messages.join('\n')}`);
+    }
+});
+
 test('a year inside a source\'s date grounds the year alone', async () => {
     const { failed, messages } = await verdict((c) => (block('p1', c).data.text += ' The release happened in 2026.'));
     assert.deepEqual(failed, [], messages.join('\n'));
