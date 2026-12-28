@@ -58,8 +58,8 @@ to K32), and so are O4's first half, the sources (K33), and O8, the second model
 10a wait for none, and 8c for none at `a17be069`; a later commit to 8c that changes how a diagram looks waits for his
 look again (8c). O20, the fetcher's name, is answered too (K37), so 10c no longer waits for it; 24, which Kane's
 answers K35 and K36 call for, waits for none. 10b waits for none either: Kane's answer K39 has it merge as code, and
-moves the real dry runs and the thresholds to 25, whose real runs also wait for his key file (K38). 13 cannot merge before O11, which asks Kane about its pictures once they
-exist, as K18 says he sees them before the merge.
+moves the real dry runs and the thresholds to 25, whose real runs also wait for his key file (K38). 13 cannot merge
+before O11, which asks Kane about its pictures once they exist, as K18 says he sees them before the merge.
 
 Only the three in step 5, then 12 and 6b, then 16 and 17, then 18 and 8d, then 13 with each of 8d to 11, 19 with 13
 and with each of 9b to 11, 22a with 18, 22b and 13, 22b with 8d and 13, 23 with each of 9c, 19, 9b, 10a and 10b, 20
@@ -2448,7 +2448,8 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
   from the sources and the Vietnamese one from the English: the claim and hard-token checks run on both, the overlap
   check on the English. Thresholds start from [the writer study](writer-study.md)'s values; 10b changes none of them,
   and 25 sets them (K39). 10a's refusal of a title, an excerpt, a tag or an author's name, over its limit or holding a
-  character 10a refuses (a C0 control or U+007F, U+2028 or U+2029, a direction control), runs on the Vietnamese post too.
+  character 10a refuses (a C0 control or U+007F, U+2028 or U+2029, a direction control), runs on the Vietnamese post
+  too.
   - **As Kane's answer K39 leaves it**, not as merged: [#48](https://github.com/KaneNguyen03/kanenguyen-site/pull/48),
     which builds it, is open. The sentence on thresholds above, "Waits for Kane" and "Verification" say what K39
     changes.
