@@ -47,16 +47,18 @@ evidence behind each is in [what the trial settled](trial-findings.md) (F and R 
 | 21   | 10a | `feat(writer): sources, candidate format, structural checks and a dry run`                | 9b         | 13, 19, 20, 21, 23 |
 | 22   | 10b | `feat(writer): content checks against the sources, in both languages`                     | 10a        | 13, 19, 20, 21, 23 |
 | 23   | 24  | `feat(writer): GitHub releases through the REST API`                                      | 10b        | 13, 19, 20, 21 |
-| 24   | 10c | `feat(writer): the AI line, publishing, and the scheduled start`                          | 24, 23     | 13, 19, 20, 21 |
-| 25   | 11  | `docs(ops): deploy and cutover runbook`                                                   | 10c, 5     | 13, 19, 20, 21 |
+| 24   | 25  | `feat(writer): the real dry runs with the second model, and the thresholds`               | 10b, 24    | 13, 19, 20, 21 |
+| 25   | 10c | `feat(writer): the AI line, publishing, and the scheduled start`                          | 24, 25, 23 | 13, 19, 20, 21 |
+| 26   | 11  | `docs(ops): deploy and cutover runbook`                                                   | 10c, 5     | 13, 19, 20, 21 |
 
-Entries that wait for Kane ([Open for Kane](decisions.md#open-for-kane)): 10b cannot merge before O4's thresholds;
+Entries that wait for Kane ([Open for Kane](decisions.md#open-for-kane)): 25 cannot merge before O4's thresholds;
 10c cannot merge before O9; 11 cannot merge before O5, O7, O15 and O21; 19 cannot merge before O19, which
 shows Kane its wide drawings once they exist. O1, O2, O3, O13, O14, O16, O17 and O18 are answered (K22 to K26, and K28
 to K32), and so are O4's first half, the sources (K33), and O8, the second model and its budget (K34), so 8d, 9a and
 10a wait for none, and 8c for none at `a17be069`; a later commit to 8c that changes how a diagram looks waits for his
 look again (8c). O20, the fetcher's name, is answered too (K37), so 10c no longer waits for it; 24, which Kane's
-answers K35 and K36 call for, waits for none. 13 cannot merge before O11, which asks Kane about its pictures once they
+answers K35 and K36 call for, waits for none. 10b waits for none either: Kane's answer K39 has it merge as code, and
+moves the real dry runs and the thresholds to 25, whose real runs also wait for his key file (K38). 13 cannot merge before O11, which asks Kane about its pictures once they
 exist, as K18 says he sees them before the merge.
 
 Only the three in step 5, then 12 and 6b, then 16 and 17, then 18 and 8d, then 13 with each of 8d to 11, 19 with 13
@@ -75,7 +77,9 @@ after 9c, since 9b takes those blocks again once the page shows them, and 19 may
 only `apps/portfolio/src/lib/auth.ts` and `apps/portfolio/src/lib/__tests__/`, so it no longer waits for 9b: it starts
 after 9a, whose writer post its Verification lists. 10c starts after 23. 24 starts after 10b, since both may touch
 `site/writer/**` and `site/docs/writer.md`, and 10c starts after 24, so that 10c's gate, which fetches again every
-address a post cites, is built with 24's seven GitHub sources in the list (coordinator).
+address a post cites, is built with 24's seven GitHub sources in the list (coordinator). 25 starts after 24, for the
+same two paths: 24 waits for nothing of Kane's and goes first (coordinator). 10c starts after 25 too, so that nothing
+can be published under thresholds Kane has not set (coordinator).
 13 starts after 18 because every entry from 6b to 8c but 17, and 18, may
 touch `apps/portfolio/src/kane/`, where its files are. It has until 11's first production deploy to finish, so its wait
 for Kane holds up no other entry. That deploy is public at once, at the Worker's `workers.dev` address
@@ -174,6 +178,12 @@ production before 13 is merged. The site goes live in 11; the writer's scheduled
   `site/docs/writer.md`, are 10b's and 10c's, so it comes after 10b, and 10c now depends on it, so that 10c's gate,
   which fetches again every address a post cites, is built with these sources in the list (coordinator). Its paths are
   outside every glob of 13, 19, 20 and 21, so it runs beside each of them.
+- **25 is new**, from Kane's answer K39: 10b merges as code, and the three dry runs with the real second model and the
+  thresholds they settle become a step of their own. It takes the next free number, as 16 to 24 did. Its paths,
+  `site/writer/**` and `site/docs/writer.md`, are 10b's, 24's and 10c's, so it comes after 10b and after 24, which
+  waits for nothing of Kane's and goes first (coordinator). 10c now depends on it, so that nothing can be published
+  under thresholds Kane has not set (coordinator). Its paths are outside every glob of 13, 19, 20 and 21, so it runs
+  beside each of them.
 
 ## The entries
 
@@ -2662,6 +2672,58 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
   their tests; it did not count the handle check or the fetcher's name). 10a's estimate was about 550, and it merged at
   2,165 hand-written lines, about four times as many (10a, "Size"); this estimate is read with that in mind.
 
+### 25. `feat(writer): the real dry runs with the second model, and the thresholds`
+
+- **Delivers:** what Kane's answer K39 made a step of its own, after 10b merges as code:
+  - three dry runs of the writer with the real second model, Claude Haiku 5.5 (K34), against a local Worker, not a
+    deployed site, each report giving every measured value beside its threshold;
+  - Kane's answer to O4, the thresholds, which the coordinator asks once the three reports exist. It is recorded as a K
+    row by a `docs(plan)` pull request before this entry's merges, since [the rules](rules.md#questions-for-kane) record
+    each answer of his through one (step 3), and this entry may not touch `site/docs/decisions.md`;
+  - the checks' thresholds in `site/writer/config.json` set to what he answers;
+  - a fix, with its test, for anything the first real replies show that the stand-in could not.
+  - **What the real runs are known to decide**, each the finding of a review of
+    [#48](https://github.com/KaneNguyen03/kanenguyen-site/pull/48), which builds 10b and is not merged, at the head
+    that review read, and not a fact about merged code:
+    - whether the reply's model name equals the name C06b compares it with: C06b needs the reply's `model` to be
+      `claude-haiku-5-5` exactly, and "If the provider answers with a dated id, every post fails. The first real call
+      will show it." ([the first review of #48](https://github.com/KaneNguyen03/kanenguyen-site/pull/48#pullrequestreview-6525764802),
+      N14, at `528bda0e`);
+    - how the second model labels a references title or a caption that holds a number or a name: labelled
+      `navigational`, C06b refuses the post, and labelled `sourced`, it needs a quotation of 5 or more words
+      ([the re-review of #48](https://github.com/KaneNguyen03/kanenguyen-site/pull/48#pullrequestreview-6528437671),
+      N-a, at `fe3b0b6b`);
+    - how often the unit rule and the names rule refuse a good post: the re-review's L2 lists good posts the unit rule
+      refused, among them a Vietnamese time word after a version ("Widget 2.0 lần này") and "40 minutes" against a
+      source's "40-minute"; the first review's N8 finds that the names rule refuses a post that names something no
+      cited source names, and a correct date written "Dec. 18";
+    - the stand-in runs' own results, as #48's author reports them: in the three dry runs, checked again at `7ac48012`
+      with the stand-in and no model call, two are refused by C07's area rule ("web-platform is the previous post's
+      area"), and one, of 17 December, has C06b's sourced and example sentences at 38.2%, under its 50%; the
+      Vietnamese posts' prose is 754, 755 and 818 words against the English posts' 632, 659 and 637
+      ([the verification at `7ac48012`](https://github.com/KaneNguyen03/kanenguyen-site/pull/48#issuecomment-8147053613));
+      the author's verification at `fed0edfc` says nothing under `site/writer/lib/` changed since.
+  - **The limits on the real runs** (coordinator, 28 December 2026; Kane may change them):
+    - the key reaches the runs only as the path of the file Kane wrote (K38); no agent opens, prints or copies it;
+    - at most 30 calls to the second model, and USD 1, for the whole entry;
+    - no model call by a unit test or by CI.
+- **Depends on:** 10b, and 24: both 24 and this entry may touch `site/writer/**` and `site/docs/writer.md`, so they are
+  not open at once, and 24, which waits for nothing of Kane's, goes first; this entry waits for his key file and O4
+  (coordinator). **Runs beside:** 13, 19, 20 and 21: its paths are outside every glob of theirs
+  ([the check](#checking-the-may-touch-globs)). 10c depends on this entry, so that nothing can be published under
+  thresholds Kane has not set (coordinator).
+- **Waits for Kane:** cannot start its real runs before the key file is on the build machine (K38), and cannot merge
+  before O4's thresholds.
+- **May touch:** `site/writer/**`, `site/docs/writer.md`.
+- **Must not change:** `apps/**`, `packages/**`.
+- **Verification:** the three runs' reports in the comment, every measured value beside its threshold; every call to the
+  second model made, with its usage and its cost, and their sums against the limits above; proof that nothing was
+  published; unit tests for any fix, run by the CI step 10a adds, with no model call.
+- **Size:** about 100 (estimate: the thresholds in `site/writer/config.json`, and a fix with its test for what the first
+  real replies show, which cannot be counted before they come). 10a's estimate was about 550, and it merged at 2,165
+  hand-written lines (10a, "Size"); 10b's was about 600, and #48's body gives 2,404 at its head `fed0edfc`, not merged.
+  This estimate is read with that in mind.
+
 ### 10c. `feat(writer): the AI line, publishing, and the scheduled start`
 
 - **Delivers:**
@@ -2940,13 +3002,13 @@ python3 -I - site/docs/plan.md <<'EOF'
 import fnmatch, re, subprocess, sys
 text = open(sys.argv[1], encoding="utf-8").read()
 order = ["1", "2", "3", "4", "12", "6a", "6b", "7a", "7b", "14", "15a", "15b", "8a", "8b", "16", "17", "8c", "20", "18",
-         "8d", "21", "13", "22a", "22b", "9a", "9c", "23", "19", "9b", "10a", "10b", "24", "10c", "11"]
+         "8d", "21", "13", "22a", "22b", "9a", "9c", "23", "19", "9b", "10a", "10b", "24", "25", "10c", "11"]
 together = [("12", "6a"), ("12", "6b"), ("16", "17"), ("18", "8d"), ("22a", "18"), ("22a", "22b"), ("22b", "8d")]
 together += [("23", "9c"), ("23", "9b"), ("23", "10a"), ("23", "10b")]
-together += [("13", e) for e in ("8d", "22a", "22b", "9a", "9c", "9b", "23", "10a", "10b", "24", "10c", "11")]
-together += [("19", e) for e in ("13", "9b", "23", "10a", "10b", "24", "10c", "11")]
-together += [("20", e) for e in ("8c", "18", "8d", "13", "19", "9a", "9c", "9b", "23", "10a", "10b", "24", "10c", "11")]
-together += [("21", e) for e in ("18", "8d", "13", "19", "22a", "22b", "9a", "9c", "9b", "23", "10a", "10b", "24", "10c", "11")]
+together += [("13", e) for e in ("8d", "22a", "22b", "9a", "9c", "9b", "23", "10a", "10b", "24", "25", "10c", "11")]
+together += [("19", e) for e in ("13", "9b", "23", "10a", "10b", "24", "25", "10c", "11")]
+together += [("20", e) for e in ("8c", "18", "8d", "13", "19", "9a", "9c", "9b", "23", "10a", "10b", "24", "25", "10c", "11")]
+together += [("21", e) for e in ("18", "8d", "13", "19", "22a", "22b", "9a", "9c", "9b", "23", "10a", "10b", "24", "25", "10c", "11")]
 git = subprocess.run(["git", "ls-files"], capture_output=True, text=True, check=True).stdout.split()
 template = [p.replace("apps/otta-web/", "apps/portfolio/", 1) for p in git if p.startswith("apps/otta-web/")]
 created = {
