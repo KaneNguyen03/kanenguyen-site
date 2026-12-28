@@ -281,9 +281,26 @@ Known, and left as they are:
   lower-case dotted API name in the prose pass.
 - A unit is compared only through its list: a unit off the list leaves its number bare, and a number at another scale
   or in words (10k and 10,000, twelve and 12) is not read as the same.
+- Units are read by spelling from a closed list, ignoring letter case; a unit followed by a number is read bare; and a
+  listed word after a number is read as its unit even when it is not one. So some wrong units pass: "every 12 hours 7
+  days a week", and "12 giờ 7 ngày", against a source's "every 12 minutes, 7 days a week"; "100 MB" against a
+  source's "100 Mb/s", and "10 GB" against "10 Gb"; "lúc 12 giờ" (at 12 o'clock) against "12 hours"; and "7B"
+  (billion) against "7 bytes", since it is read as bytes. And some good posts are refused: a Vietnamese time word
+  after a version, as in "Widget 2.0 lần này", "tháng này", "giờ đây", "năm nay" or "ngày nay" (this time, this
+  month, now, this year, nowadays), read as a unit; "12 lần" against an English source's "12 times", which is off the
+  list; "40 minutes" against a source's "40-minute"; "40 MB" against a source table whose next cell starts with a
+  number; and "1 hour" against "1 hour 30 minutes".
+- A quotation may begin or end at an apostrophe or a hyphen inside a word: "the loader won" passes as a cut of "the
+  loader won't retry", "runs a cold" of "runs a cold-start pass", and "waits 300" of "waits 300-400 ms", in C04 and as
+  C06b's evidence.
+- A reference's title or a quote's caption that holds a number or a name must be labelled sourced, with a quotation of
+  5 or more words that holds it: labelled navigational, it is refused (C06b), as a title holding "2.0" and a caption
+  naming a team are.
 - Inherent in the study's rules: C07 passes the same topic under another primary address, another title and new prose;
-  a number of one digit or a version without a unit is not a hard token ("Widget 3", "3 entries"); a made-up quotation
-  of 5 words or fewer, or in single quotation marks, is not checked against a source; and copying with a word changed
-  every four words passes C05, which finds copying, not close paraphrase.
+  a one-digit number without a unit or a `v` is not a hard token ("Widget 3", "3 entries"), while `v3`, `2.1` and
+  `3 ms` are; a made-up quotation of 5 words or fewer, or in single quotation marks, is not checked against a source;
+  and copying with a word changed every four words passes C05, which finds copying, not close paraphrase.
+- An earlier candidate that parses but lacks its fields, such as `{}`, makes C07 throw, and the check stage stops with
+  no report, which fails safe; the history C07 reads changes in entry 10c.
 - C07 reads the runs of the work folder, each counted as a post, since nothing is published yet; 10c's ledger of
   published posts is not there.
