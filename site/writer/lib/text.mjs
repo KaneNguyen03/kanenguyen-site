@@ -195,7 +195,7 @@ const isRelease = (r) =>
 export function notNews(release) {
     if (release.draft) return 'a draft';
     if (release.prerelease) return 'flagged a prerelease';
-    if (/^v?\d+(?:\.\d+)*-/.test(release.tag_name.slice(release.tag_name.lastIndexOf('@') + 1))) return 'a prerelease tag';
+    if (/^v?\d+(?:\.\d+)*-/i.test(release.tag_name.slice(release.tag_name.lastIndexOf('@') + 1))) return 'a prerelease tag';
     return null;
 }
 
@@ -211,7 +211,7 @@ export function parseReleases(json) {
     const bad = list.findIndex((r) => !isRelease(r));
     if (bad >= 0) return { items: [], note: `not a release list: item ${bad} is not a release` };
     return {
-        items: list.map((r) => ({ title: (r.name || r.tag_name).trim(), url: r.html_url, date: r.published_at ?? '', summary: r.body ?? '', notNews: notNews(r) })),
+        items: list.map((r) => ({ title: (r.name?.trim() || r.tag_name).trim(), url: r.html_url, date: r.published_at ?? '', summary: r.body ?? '', notNews: notNews(r) })),
     };
 }
 

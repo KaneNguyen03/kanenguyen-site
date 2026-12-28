@@ -224,3 +224,7 @@ test('a hold on one host still lets the other be asked', async (t) => {
     assert.equal((await fetchUrl(byId('nestjs-releases').feed, 'feed', other)).status, 200);
 });
 
+test('what counts as news: a capital V before a prerelease version, and a name of spaces gives the tag as title', () => {
+    assert.equal(notNews(REL('V1.2.3-rc.1')), 'a prerelease tag');
+    assert.deepEqual(parseReleases(JSON.stringify([REL('v1.0.3', { name: '   ' })])).items[0].title, 'v1.0.3');
+});
