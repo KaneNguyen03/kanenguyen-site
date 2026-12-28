@@ -489,8 +489,8 @@ What the coordinator adds (coordinator):
   with MDN and the TC39 proposals as links only. That split is the coordinator's reading of the study's sources 9, 18
   and 29, not the study's own grouping. He chose neither of those two groups.
 - How: plan entry 10a, whose allow-list holds the sources of those two classes only; every other source of the study
-  stays out of it. O4 stays open for its second half, the check thresholds, which wait for the values 10b's dry runs
-  measure.
+  stays out of it. O4 stays open for its second half, the check thresholds, which wait for the values that entry 25's
+  dry runs with the real second model measure (K39).
 
 His answer of 27 December 2026 to O8, the question entry 10b waited on before it could start. The question is the
 coordinator's wording, as it was put to him; the choice is Kane's.
@@ -642,6 +642,8 @@ What the coordinator adds (coordinator):
 
 - K39 chose the item's recommendation. How: [plan](plan.md) entry 10b no longer waits for O4; entry 25 makes the three
   real dry runs with the second model, and its thresholds wait for O4; entry 10c depends on 25.
+- K39's question had not been written as a row of Open for Kane first, so rule 1 of
+  [questions for Kane](rules.md#questions-for-kane) was skipped for it too.
 
 ### The Free-plan test's records, 17 Dec 2026
 
