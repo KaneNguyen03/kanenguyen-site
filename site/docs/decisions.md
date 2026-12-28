@@ -518,6 +518,97 @@ What the coordinator adds (coordinator):
 - The key is Kane's: he creates it himself, with the cap set at the provider. No agent creates one. Where it lives for
   10b's dry runs is settled with him when 10b is briefed.
 
+His answer of 27 December 2026 to a question on the nine GitHub sources, which entry 10a's allow-list holds switched off
+([plan](plan.md) entry 10a, "As merged"). The question is the coordinator's wording, as it was put to him; the choice is
+Kane's.
+
+| #   | Date        | Question (the coordinator's)                                                                      | Kane's choice                                     | English gloss                                                       |
+| --- | ----------- | ------------------------------------------------------------------------------------------------- | ------------------------------------------------- | ------------------------------------------------------------------- |
+| K35 | 27 Dec 2026 | "GitHub chặn feed release nên chỉ còn 6 nguồn, có ngày sẽ không có bài. Anh muốn xử lý thế nào?" | "Tìm cách lấy release GitHub hợp lệ, rồi báo tôi" | Find a legitimate way to read GitHub's releases, then report to me. |
+
+The question in English: GitHub blocks the release feeds, so only 6 sources are left, and some days will have no post;
+how do you want to handle it? It was asked on the project's tracking item at 19:29 on 27 December 2026, UTC+7, when K34
+was asked, and he answered there at 22:52, when he answered K34. The options, each a label with no detail of its own,
+quoted as the item showed them, with an English gloss after each; the recommendation was the coordinator's:
+
+| #   | Options shown | Recommended |
+| --- | ------------- | ----------- |
+| K35 | (a) "Tìm cách lấy release GitHub hợp lệ, rồi báo tôi": find a legitimate way to read GitHub's releases, then report to me; (b) "Giữ 6 nguồn, chấp nhận ngày không có bài": keep the 6 sources and accept days with no post; (c) "Mở thêm nhóm 2 (dẫn link, trích ngắn)": open group 2 as well (a link, a short quotation) | (a) |
+
+What the coordinator adds (coordinator):
+
+- The six sources of the question are the six entries 10a's allow-list enables ([plan](plan.md) entry 10a, "As
+  merged").
+- The investigation he asked for read GitHub's terms, policies and REST documentation on 27 December 2026, and its
+  findings were put to him in the text above K36's question, below.
+- No row of Open for Kane held the question before it was asked, so rule 1 of
+  [questions for Kane](rules.md#questions-for-kane) was skipped for it, as for K31 and K32.
+
+His answers of 28 December 2026 to three questions: whether the writer uses GitHub's releases, which follows K35; O20,
+the fetcher's name, which entry 10c waited on; and where the second model's key lives for entry 10b's dry runs. The
+questions are the coordinator's wording, as they were put to him; the choices are Kane's.
+
+| #   | Date        | Question (the coordinator's)                                                                             | Kane's choice                           | English gloss                                     |
+| --- | ----------- | -------------------------------------------------------------------------------------------------------- | --------------------------------------- | ------------------------------------------------- |
+| K36 | 28 Dec 2026 | "Có dùng tin release GitHub qua API cho writer không, dù điều khoản của GitHub đọc được theo hai cách?" | "Dùng, chỉ dẫn link và trích ngắn"      | Use them, with a link and a short quotation only. |
+| K37 | 28 Dec 2026 | "Bộ tải nguồn của writer tự xưng tên gì với các trang nó đọc?"                                           | "Tên có kèm địa chỉ site"               | A name with the site's address.                   |
+| K38 | 28 Dec 2026 | "Key của mô hình thứ hai tới các lần chạy thử của mục 10b bằng cách nào?"                                | "Tôi đặt key vào một file trên codebox" | I put the key into a file on the build machine.   |
+
+The questions in English: does the writer use GitHub's release news through the API, though GitHub's terms can be read
+two ways? What name does the writer's fetcher give itself to the pages it reads? How does the second model's key reach
+entry 10b's trial runs? All three were asked on the project's tracking item. K36 and K37 were asked at 23:15 on 27
+December 2026, UTC+7, and again at 01:17 on 28 December, when K38's question was asked beside them; he answered the
+three there at 03:31.
+
+The text above K36's question, given here in English as the coordinator's account of it, not as a quotation
+(coordinator): the investigation found a way GitHub documents for programs, its REST API, read without an account, at
+most 60 requests an hour from one address, where the writer needs about 12 a day, with each post citing the release's
+own page, which `github.com/robots.txt` allows; seven of the nine repositories carry the news in their release text,
+and TypeScript and workerd do not; GitHub's Acceptable Use Policies, section 7, list research and archiving as uses of
+information from the service, without the word "only", while its Terms of Service, D.8, say the terms do not restrict
+lawful use of public repositories' contents unless they say so; the words fit a strict reading, under which a blog
+writer may not use them, and a narrow one, under which a link and a short quotation are allowed; and only GitHub can
+settle it. Under option (a) the writer writes in its own words, links to the release's page, quotes at most 50 words at
+a time and 100 from one source, and names no contributor; the risk that remains is Kane's, and the seven sources can be
+switched off in the configuration.
+
+The text above K38's question, given here in English as the coordinator's account of it, not as a quotation
+(coordinator): Kane makes a workspace of its own at the provider, with a spending limit of USD 5 a month and a key in
+it; he writes the key into the file himself and never sends it through a chat; every agent of his on that machine runs
+as one user and could read the file, and the cap is what bounds that.
+
+The options, each a label with no detail of its own, quoted as the item showed them, with an English gloss after each;
+each recommendation was the coordinator's:
+
+| #   | Options shown | Recommended |
+| --- | ------------- | ----------- |
+| K36 | (a) "Dùng, chỉ dẫn link và trích ngắn": use them, with a link and a short quotation only; (b) "Hỏi GitHub trước, tạm chạy với 6 nguồn": ask GitHub first, running with the 6 sources meanwhile; (c) "Không dùng, giữ 6 nguồn": do not use them, keep the 6 sources | (a) |
+| K37 | (a) "Tên có kèm địa chỉ site": a name with the site's address; (b) "Tên chung, không địa chỉ, không cách liên lạc": a generic name, with no address and no way to make contact | (a), as O20's row gave it before this answer took the row out of Open for Kane |
+| K38 | (a) "Tôi đặt key vào một file trên codebox": I put the key into a file on the build machine; (b) "Tôi tự chạy các lần chạy thử": I run the trial runs myself | (a) |
+
+What the coordinator adds (coordinator):
+
+- K36 chose the item's recommendation. How: [plan](plan.md) entry 24, which reads the releases of seven of the nine
+  repositories, React, NestJS, Vitest, Playwright, Jest, workers-sdk and Node, through GitHub's REST API with no
+  credential, cites each release's own page, and leaves TypeScript and workerd off. The caps in option (a)'s text, 50
+  words a quotation and 100 from one source, are check C04's for the "repository licence" class
+  ([the writer study](writer-study.md), "CHECK C04"), which entry 10b builds.
+- The account was loose on one point: section 7 of the Acceptable Use Policies holds the word "only" once, inside the
+  researchers' item ("only if any publications resulting from that research are open access"). What the section does
+  not say is that its two reasons, research and archiving, are the only uses of information from the Service
+  ([plan](plan.md) entry 24, "Section 7, and why this entry exists"); and "about 12 a day" is the investigation's count
+  for one discover and one fetch of the top three; entry 24 gives what adds to it.
+- The text above K36's question said that only GitHub can settle which reading holds. The investigation's report names
+  a second way, a lawyer advising Kane, and says it is his call which to rely on: "GitHub could settle it (its support,
+  or its legal team). So could a lawyer advising Kane. It is Kane's call which to rely on." (the investigation's report
+  of 27 December 2026, "What I could not settle, and who could", item 1).
+- K37 answers O20 with its option (a), which O20's row recommended, and the row leaves Open for Kane. The string the
+  fetcher sends is the coordinator's (C34): entry 24 sets it, and 10c no longer waits for O20.
+- K38: the key is Kane's, as K34 records, and for 10b's dry runs it lives in a file on the build machine that he writes
+  himself. How: entry 10b's "Waits for Kane" names K38.
+- Neither K36's nor K38's question had been written as a row of Open for Kane first, so rule 1 of
+  [questions for Kane](rules.md#questions-for-kane) was skipped for them too.
+
 ### The Free-plan test's records, 17 Dec 2026
 
 Entry 5 ran on 17 December 2026, from 02:34 to 05:13 UTC, with the checkout's Wrangler 4.145.0 and on the
@@ -657,7 +748,6 @@ recommendation.
 | O11 | The seven pictures as entry 13 covers them, at the head of its pull request, each shown beside its source: yes as they are, with what 13 leaves uncovered on purpose? That is: an event's public branding, date, venue and organisers; a product's trademark line; a project team's credit line; his employer's name and logo; the series' title, synopsis and posters around the covered face; his own signed-in name and his bookmarks bars. And `tropical-phim.webp`, where the option he picked (K18) named no face: an actor's face under a mosaic? | (a) yes, all seven as covered, the face under the mosaic; (b) a box added, moved or dropped, named by picture; (c) for `tropical-phim.webp`, a new screenshot of his app that he supplies instead; (d) for `tropical-phim.webp`, nothing covered there. | (a): every detail the review found is covered, the app's interface stays readable, and the face is covered whole. The mosaic hides the face, not who is pictured: the series' title beside it names whose key art it is, and the hair, neck and shoulders stay. Drafted for the coordinator to confirm. | When 13's pictures are pushed: the coordinator shows him each before and after | 13 cannot merge |
 | O15 | Does the site take upstream's `e3ffde69`, which sends the home page through the Worker so that forms reached from it get the bot-check tag? | (a) no: the first update did not take it ([#22](https://github.com/KaneNguyen03/kanenguyen-site/pull/22), `Tradeoffs`); the home page has no form, and sign-up is closed (K10); (b) yes, done in 11: it costs one Worker request for every visit of the home page. It also brings upstream's test `apps/portfolio/worker/__tests__/home-turnstile.test.ts`, which is outside 11's "May touch", so a plan change adds it there first ([rules](rules.md#scope)). | (a): leave it out. | When 11 is briefed | 11 cannot merge |
 | O19 | The twelve wide drawings entry 19 adds (K28), one beside each of 8c's diagrams, in light and dark, in English and in Vietnamese, as that entry's head shows them on their posts at 1024 and 1440 px, each beside its narrow drawing: may they go on his site? He has seen one mock, of the NestJS post, in English, at 1440 px. | (a) yes, all twelve as shown; (b) a change, named by diagram, theme and language (a box, a word, a colour, the layout, the width at which the page switches drawings included), made on the same branch and shown to him again; (c) none of them: the three posts keep the narrow drawing at every width, as 8c shows it, and 19's pull request is closed without a merge. | None beyond showing them: the coordinator shows him each wide drawing on its post, beside the narrow one. | When 19's pictures are pushed and CI is green: the coordinator shows him each, in both themes and both languages, at both widths | 19 cannot merge |
-| O20 | What does the writer's fetcher call itself to the sites it reads (its `User-Agent`)? The name tells other sites who is reading them. | (a) a name with the site's address, so a publisher can see who reads its feed and reach him through the site; (b) a generic name with no address and no contact. | (a): a name with the site's address lets a publisher see who reads its feed and reach him, and it costs nothing but the address of a site that is public. | When 10c is briefed | 10c cannot merge |
 | O21 | May the cutover's run publish one test post on the deployed site for a time, to try on the real D1 the largest post the writer's routes take? [The review of #44](https://github.com/KaneNguyen03/kanenguyen-site/pull/44#pullrequestreview-6519615806) measured, on a local D1 at `ba7b3026` only, a fingerprint of 1,566,486 bytes for a post and a translation each sent at 256 KiB with apostrophes ([plan](plan.md) entry 9b). | (a) yes: published before `kanenguyen.com` points at the new site, and taken down at once. While it is live it is public at the Worker's own `workers.dev` address: on its own page; in the English and Vietnamese blog lists, which read the blog API's list (`apps/portfolio/src/kane/pages/BlogPage.tsx:19`), and that list takes every published post of the site, with no organization filter in platform mode (`packages/ottablog/src/router/handlers.ts:748-752`, `:1767-1773`); in `/rss.xml` and `/vi/rss.xml` (`apps/portfolio/worker/lib/kane-feeds.ts:76-111`, `:165-166`); in `/sitemap.xml`, unless it is sent with `noIndex` (`:43-72`, `:64`, `:164`); and in the blog API's own list, feed and sitemap (`packages/ottablog/src/router/router.ts:39-42`; the same review's local run). The feeds and the sitemap name its address under `https://kanenguyen.com`, which then still serves the old site (`kane-feeds.ts:34`; `apps/portfolio/worker/lib/blog-seo-inject.ts:4`), and are sent with `Cache-Control: public, max-age=3600` (`kane-feeds.ts:174`). (b) no: nothing is published for a test, and the fingerprint's size stays a figure measured on a local D1, a named limit of entries 9b and 11. (c) no test post on the site: the same publish is tried against a second database and Worker made for the check and removed after it, which is a change on his Cloudflare account. | (b). If the real D1 refused that value, in the read that takes the fingerprint or in the write that binds it (`apps/portfolio/worker/routes/blog-writer.ts:363-365`, `:404-416`), the publish would answer 500 `BLOG_WRITER_FAILED` (`:432-433`, `:174-180`) and put nothing live: each runs as one D1 batch, and an error in it is thrown on to the route (`packages/ottaorm/src/base/BaseModel.ts:1887-1893`; `packages/db/src/drizzle/drizzle-d1.ts:81-95`); a batch's writes commit or roll back together ([D1's reference](https://developers.cloudflare.com/d1/worker-api/d1-database/#batch)), so the post and its translation stay drafts with their report, as 9b's test shows for a statement refused inside the batch (`apps/portfolio/worker/routes/__tests__/blog-writer.test.ts:517-538`). That is a failed day (plan entry 10c), not a post live that its report does not cover. | When 11 is briefed | 11 cannot merge |
 
 ## The coordinator's choices (Kane may change any)
@@ -695,3 +785,4 @@ Kane's, and became K10 to K13 and O1 to O3. C9 is retired too: Kane's answer K27
 | C31 | A platform admin whose browser holds no choice of scope starts the admin in Platform scope, where the site's posts are: plan entry 23's fix, one line in `resolveEffectiveOrgId` (`apps/portfolio/src/lib/auth.ts:97`) and its test (A1). A choice the browser holds still wins. While he has one organization, a pick of the workspace lasts until the app clears his session in that browser (at sign-out, on a 401 that ends the session, or after a password change); after that, and in a browser that holds no pick, the admin opens in Platform scope. Not taken: Kane with no workspace (A2'), which changes the sign-in hook and create-owner, and the posts carrying his workspace (B1), which leaves their translations out of the Vietnamese list. The coordinator's choice, of 26 December 2026; Kane may change it. | Without it, a browser that does not hold the pick, because it never made it or because the app has cleared his session there since, shows an admin without his posts, and a post he creates there gets his workspace's organization, outside the site's posts in the admin's Platform list. It changes no server code ([plan](plan.md) entry 23, its first step). | 23, 10c, 11 |
 | C32 | The writer's key links a post only to tags that already exist and belong to the site, and creates none: it looks up each tag it is sent by its slug among the tags of type `post` with no organization in the site's app, refuses an unknown one with 422 `UNKNOWN_TAG` (`apps/portfolio/worker/routes/blog-writer.ts:282-286`), and then writes links only (`:288-296`). The coordinator's choice, of 26 December 2026; Kane may change it. | With a key that could create tags, a leaked key could put tags of any name on his site: a post's page shows its tags' names (`apps/portfolio/src/kane/pages/BlogPostPage.tsx:107-110`), and the blog API answers for a tag by its slug (`packages/ottablog/src/router/router.ts:49`); a tag page itself answers Kane's 404 (K25; `apps/portfolio/cloudflare-worker.ts:133-144`). A new tag is one Kane creates in the admin, where it gets no organization in either scope ([the review of #43](https://github.com/KaneNguyen03/kanenguyen-site/pull/43#pullrequestreview-6514107438), item 2), so the key can link one he makes for posts at once ([the review of #44](https://github.com/KaneNguyen03/kanenguyen-site/pull/44#pullrequestreview-6519615806), the author's choice 1). | 9b, 10a |
 | C33 | A reader sees a level-2 heading directly before the references block of a writer post: "References" in an English post, "Nguồn tham khảo" in a Vietnamese one; the two words are values of the writer's config. Whether the candidate carries the heading and a check holds it, or the checking script adds it, is 10a's to choose and report. The coordinator's choice, of 27 December 2026; Kane may change it. | The references block has no heading of its own, so at the end of a post it reads as an unlabelled list of links, in both languages ([the review of #42](https://github.com/KaneNguyen03/kanenguyen-site/pull/42#pullrequestreview-6513081106), N7), and [the writer study](writer-study.md)'s C09 does not ask for one. | 10a, 10b |
+| C34 | The writer's fetcher sends `kanenguyen-writer/1.0 (+https://kanenguyen.com)` as its `User-Agent` to every site it reads: a name with the site's address, the form Kane chose (K37). Plan entry 24 sets it in the writer's config. The coordinator's choice, of 28 December 2026, the string included; Kane may change it. | K37 settles the form, not the string. Entry 24 sets it, not 10c, because 24 is the first entry to read GitHub's REST API, whose documentation says that "All API requests must include a valid `User-Agent` header", which "identifies the user or application that is making the request", and recommends "the name of your application" ([getting started with the REST API](https://docs.github.com/en/rest/using-the-rest-api/getting-started-with-the-rest-api), "User-Agent", read for [#49](https://github.com/KaneNguyen03/kanenguyen-site/pull/49) at 20:37 UTC on 27 December 2026). | 24, 10c |
