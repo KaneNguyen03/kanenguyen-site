@@ -91,10 +91,11 @@ async function fetchStage() {
 function history() {
     const dates = [...new Set(seen.map((s) => s.date))].filter((date) => /^\d{4}-\d{2}-\d{2}$/.test(date) && date < runId);
     return dates.map((date) => {
+        const primaries = seen.filter((s) => s.date === date).map((s) => s.url);
         try {
-            return { date, candidate: JSON.parse(readFileSync(join(opt.work, date, 'candidate.json'), 'utf8')) };
+            return { date, primaries, candidate: JSON.parse(readFileSync(join(opt.work, date, 'candidate.json'), 'utf8')) };
         } catch (error) {
-            return { date, problem: error.message };
+            return { date, primaries, problem: error.message };
         }
     });
 }

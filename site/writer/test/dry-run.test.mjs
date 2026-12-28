@@ -113,6 +113,18 @@ test('the check stage runs both posts through every check, the second model thro
     assert.ok(!r.stdout.includes(secret) && !r.stderr.includes(secret));
 });
 
+test('the check stage holds every primary source seen.jsonl records for an earlier date, not only that date\'s last candidate\'s', () => {
+    const { work, key } = checkedFolder();
+    const earlier = '2026-12-10';
+    const other = 'https://web.dev/blog/another-made-up-post';
+    mkdirSync(join(work, earlier), { recursive: true });
+    writeFileSync(join(work, earlier, 'candidate.json'), JSON.stringify({ primary_source_url: other, title: 'Notes on garden tools and the weather in spring', blocks: [] }));
+    writeFileSync(join(work, 'seen.jsonl'), [POST, other].map((url) => `${JSON.stringify({ date: earlier, url, area: 'x' })}\n`).join(''));
+    const r = spawnSync(process.execPath, ['--import', file('./model-stand-in.mjs'), file('../dry-run.mjs'), 'check', '--date', DATE, '--work', work, '--checker-key-file', key], { encoding: 'utf8', timeout: 30_000 });
+    const c07 = JSON.parse(readFileSync(join(work, DATE, 'report.json'), 'utf8')).checks.find((c) => c.id === 'C07');
+    assert.deepEqual(c07.failures, [`C07 repeat: ${POST} was used on ${earlier} (seen.jsonl)`], r.stdout + r.stderr);
+});
+
 test('the check stage without a checker key: C06b is an error, which is not a pass, and nothing is asked', () => {
     const { work } = checkedFolder();
     const r = spawnSync(process.execPath, ['--import', file('./model-stand-in.mjs'), file('../dry-run.mjs'), 'check', '--date', DATE, '--work', work], { encoding: 'utf8', timeout: 30_000 });

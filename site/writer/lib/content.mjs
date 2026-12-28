@@ -439,13 +439,14 @@ export function c07(post, history, ctx) {
     const mine = proseGrams(post);
     const myCited = cited(post);
     const measured = { earlier: earlier.length, title_jaccard: 0, prose_overlap: 0 };
-    for (const { date, candidate, problem } of earlier) {
+    for (const { date, candidate, problem, primaries = [] } of earlier) {
+        const same = candidate?.primary_source_url === post.primary_source_url;
+        if (same || primaries.includes(post.primary_source_url)) failures.push(`repeat: ${post.primary_source_url} was used on ${date} (${same ? candidate.slug : 'seen.jsonl'})`);
         if (problem) {
             failures.push(`ledger: the candidate of ${date} cannot be read (${problem})`);
             continue;
         }
-        if (candidate.primary_source_url === post.primary_source_url) failures.push(`repeat: ${post.primary_source_url} was used on ${date} (${candidate.slug})`);
-        else if (ago(date) <= r.topic_days && topic(candidate.primary_source_url) === topic(post.primary_source_url)) failures.push(`topic: ${topic(post.primary_source_url)} used on ${date}`);
+        if (!same && ago(date) <= r.topic_days && topic(candidate.primary_source_url) === topic(post.primary_source_url)) failures.push(`topic: ${topic(post.primary_source_url)} used on ${date}`);
         if (ago(date) <= r.cited_days && [...myCited].every((u) => cited(candidate).has(u))) failures.push(`sources: every cited address was cited on ${date} (${candidate.slug})`);
         if (ago(date) <= r.title_days) {
             const j = jaccard(words(post.title), words(candidate.title));
