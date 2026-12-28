@@ -379,6 +379,15 @@ test('a source of 1 MB of numbers and references is read in one pass', (t) => {
     assert.ok(ms < 8000, `1 MB took ${Math.round(ms)} ms (bound 8000 ms)`);
 });
 
+test('the reply must name the configured model exactly, the canonical id the provider\'s pages give it, in no other form', async () => {
+    assert.deepEqual((await verdict(undefined, null, reply((m) => ({ ...m, model: 'claude-haiku-5-5' })))).failed, []);
+    for (const model of ['claude-haiku-5-5-20261015', 'Claude-Haiku-5-5', 'claude-haiku-5-5 ', 'claude-haiku-5', 'anthropic.claude-haiku-5-5']) {
+        const { failed, messages } = await verdict(undefined, null, reply((m) => ({ ...m, model })));
+        assert.deepEqual(failed, ['C06b'], model);
+        assert.ok(messages.some((x) => x.includes(`the reply names ${model}, not claude-haiku-5-5`)), model);
+    }
+});
+
 test('a quotation is not counted as copying: C05 reads the prose without it', async () => {
     const quote = 'a warm entry lives in the Widget cache for 12 minutes, and only';
     const { failed, messages } = await verdict((c) => (block('p1', c).data.text += ` The notes say "${quote}"`));

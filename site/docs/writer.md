@@ -176,6 +176,10 @@ less ([rate limits](https://platform.claude.com/docs/en/api/rate-limits.md)); a 
 another 4xx is not. A second failure, or one not asked again, is the status `error`, which is not a pass; the
 Vietnamese post is then not asked. Each call is logged with its `usage` and its cost by the price list its prompt
 length selects: USD 0.10 and 0.50 a million tokens in and out up to 100,000 prompt tokens, USD 0.50 and 2.50 beyond.
+The reply's `model` must be `claude-haiku-5-5` exactly: the provider's
+[model IDs page](https://platform.claude.com/docs/en/about-claude/models/model-ids-and-versions.md), read on 28
+December 2026, says a dateless ID from the 4.6 generation on is the model's canonical ID, "not an alias", and the
+Messages API gives the reply's `model` as the model that completed the request.
 What the reply names, its model, its stop reason, a claim's id and a source id, is cut to 80 characters where the report
 or the log writes it, and compared whole.
 
