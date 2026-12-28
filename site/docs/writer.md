@@ -252,15 +252,34 @@ Known, and left as they are:
   documents the host gave before.
 - `NODE_OPTIONS` can carry `--import`, the test stub's, the stand-in's or any module's: whoever sets the run's
   environment sets its transport, and that is how a dry run without the key uses the stand-in. Neither reaches a host.
-- A sentence the second model labels analysis is checked by code only for its hard tokens (C06a): a claim with none,
-  labelled analysis, rests on the model, within the 50% that sourced and example sentences must reach.
+- A sentence's kind is the second model's label: one labelled analysis needs no quotation, and one labelled example
+  only a quotation from the code, any word of it will do; code then checks only that its hard tokens appear somewhere in
+  a cited source (C06a), and a claim with none rests on the model, within the 50% that sourced and example sentences
+  must reach.
+- Nothing compares the Vietnamese post with the English one: it can cite a fetched source the English post does not
+  cite and say what the English post does not say, and it passes if its sources support it (C06a and C06b hold each
+  post only against its sources).
+- A report does not say what answered C06b: under the stand-in, `report.json` and `checker-calls.jsonl` look like a
+  real run's, with the requested model and a plausible usage, and whoever sets the run's environment chooses the
+  answerer, through `NODE_OPTIONS=--import` or a hosts entry with `NODE_EXTRA_CA_CERTS`; that is 10c's environment item.
+- The request's size is not bounded: C06b sends every cited stored document whole, and is asked even when C02 has
+  refused the candidate, so a call's cost is bounded only by the model's context window; a check stage makes at most 4
+  calls (2 a post, the Vietnamese post not asked after an English error) and takes at most about 24 minutes (4 × 300 s
+  and 2 × 120 s of waits).
 - The second model does not read a reference's authors, year, access date or address, a quote block's own text,
   which C04 finds verbatim in its source, or a code block other than as an example to quote; code reads the authors
   (C11, C12) and the addresses (C01, C02).
 - The code of a code block is checked for copying (C05), not for invented names: no example is executed (C18), and
   C06a reads the sentences. A name in a code span of the prose must be found in a source.
-- A name is found by its capital letter: a name that starts a sentence, and one written in lower case, are not hard
-  tokens. A unit is compared only through its list: a unit off the list leaves its number bare, and a number at
-  another scale or in words (10k and 10,000, twelve and 12) is not read as the same.
+- A name is a hard token, which the study does not ask for: a name no cited source gives is refused, and so is a
+  correct date written "Dec. 18", since the sentence ends at "Dec." and the lone "Dec" is then a name no source gives.
+  A name is found by its capital letter, so an invented name that starts its sentence, one written in lower case, and a
+  lower-case dotted API name in the prose pass.
+- A unit is compared only through its list: a unit off the list leaves its number bare, and a number at another scale
+  or in words (10k and 10,000, twelve and 12) is not read as the same.
+- Inherent in the study's rules: C07 passes the same topic under another primary address, another title and new prose;
+  a number of one digit or a version without a unit is not a hard token ("Widget 3", "3 entries"); a made-up quotation
+  of 5 words or fewer, or in single quotation marks, is not checked against a source; and copying with a word changed
+  every four words passes C05, which finds copying, not close paraphrase.
 - C07 reads the runs of the work folder, each counted as a post, since nothing is published yet; 10c's ledger of
   published posts is not there.
