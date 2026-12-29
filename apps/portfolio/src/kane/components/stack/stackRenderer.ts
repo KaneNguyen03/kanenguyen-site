@@ -645,7 +645,7 @@ export function createStack(options: StackOptions): StackHandle | null {
 	Promise.all([
 		renderer.compileAsync(scene, camera),
 		renderer.compileAsync(air, camera),
-		document.fonts.load('300 expanded 100px "Archivo Variable"'),
+		document.fonts.load('300 expanded 100px "Archivo Variable"', name.innerText.replace(/\s/g, "")),
 	]).then(
 		() => {
 			if (disposed) return;
