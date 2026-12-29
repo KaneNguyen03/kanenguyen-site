@@ -3258,13 +3258,17 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
     - the harness is 14's, which the coordinator keeps for these entries. The reviewer reads the builder's diff of it.
     - Its clock. Software drawing takes about a second a frame, so the slow-frame rule would rightly bring the stills
       back at once. In every check the harness gives the page's `requestAnimationFrame` and `performance.now` a clock
-      that moves 16 ms a frame, and measures its own waits and check 8's times with the true one. One more run, with
-      the page on the true clock, shows the stills come back, with no error.
+      that moves 16 ms a frame, and measures check 8's times and its own limits with the true one. Every wait for the
+      page to settle, each "at rest" of 28 to 30 included, is counted in the page's clock: 2 seconds of it, 125 frames,
+      after the last scroll or pointer move. At 14's 0.7 frames a second that is about 3 true minutes, so such a wait
+      may take 5, and one that runs out fails. One more run, with the page on the true clock, shows the stills come
+      back, with no error.
     - Check 1 also lists every picture requested before `loadEventEnd`, with its bytes, against the figure above; the
       Vietnamese pack's start, with English stored, with Vietnamese stored, and with "VI" pressed; and no request to
       another host.
     - Checks 2 and 3 are repeated for forced colours, data saver, 2 GB and two cores, each emulated alone.
-    - Check 4 also presses Pause: within 2 seconds of the pointer's last move the draws are 0; Play brings them back.
+    - Check 4 also presses Pause: once the page's clock is 2 seconds past the pointer's last move, the draws in the next
+      2 true seconds are 0; Play brings them back.
     - Check 5 runs at the top of the page and at each part this entry builds, at 1440×900 and at 390×844, in both
       languages. A text drawn as an outline is read by its stroke's colour.
     - Check 6 asks the same of the head as in 14, and in place of 14's known flake compares each build's CLS over five
@@ -3388,8 +3392,8 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
   - The home look's checks (28), on the head against its parent, with these differences:
     - check 1: the worlds' chunk is not requested at the top of the page, and is once the stage is within a screen, at
       1440×900 and at 390×844; never with reduced motion;
-    - checks 2 to 5 at each of the four worlds at rest, at both sizes, and check 5 in both languages; on the head the
-      stage's `data-state` is `live` first, and a wait that runs out fails the place;
+    - checks 2 to 5 at each of the four worlds at rest, as 28 counts it in the page's clock, at both sizes, and check 5
+      in both languages; on the head the stage's `data-state` is `live` first, and a wait that runs out fails the place;
     - check 6: the parent's stage is another one, so its box is not compared. At each world the head's stage is as high
       as the window and its top is at 0, within 0.6 px, two frames after the scroll and 3 seconds later;
     - check 7's captures are of the four worlds, live and as stills, the ones O27 shows Kane, and of a sideways window
