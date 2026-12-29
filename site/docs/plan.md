@@ -2921,6 +2921,36 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
       redirects, each answered after 15 s, took one call 75 s in that review's local run on `cce433ea`; and the draft
       stage sends the key to `127.0.0.1` on whatever port it is given, since it cannot tell a Worker from another local
       listener. 10c's scheduled start answers both: how long a run may take, and where the key may go.
+  - **What the reviews of 10b and 24 leave to this entry** ([#48](https://github.com/KaneNguyen03/kanenguyen-site/pull/48),
+    [#51](https://github.com/KaneNguyen03/kanenguyen-site/pull/51)). Each is its review's finding, in its words. The
+    first review of #48 gives N5 to 10c's environment item; which entry takes each of the others, and that 10c closes
+    each or says why it stays a limit, is the coordinator's reading of the reviews (coordinator):
+    - **What answered C06b**
+      ([the first review of #48](https://github.com/KaneNguyen03/kanenguyen-site/pull/48#pullrequestreview-6525764802),
+      N5): "A report does not say what answered C06b. Under the stand-in, `report.json` and `checker-calls.jsonl` look
+      exactly like a real run". Whoever sets the run's environment can choose the answerer: `NODE_OPTIONS=--import`,
+      or a hosts entry with `NODE_EXTRA_CA_CERTS`. The review calls it "a limit for 10c's environment item", the item
+      above on the environment the writer runs in.
+    - **The request's size** (the same review, N13): "Spending per run is bounded, but the request size is not." C06b
+      "sends every cited stored document whole, and it is asked even when C02 has already refused the candidate", so
+      the cost of a call "is bounded only by the model's context window"; a check stage makes at most 4 calls, and its
+      worst wall time is "about 24 min".
+    - **An earlier candidate without its fields**
+      ([the second review of #48](https://github.com/KaneNguyen03/kanenguyen-site/pull/48#pullrequestreview-6528437671),
+      N-d): "An earlier candidate that parses but lacks fields (`{}`) makes C07 throw", and the check stage writes no
+      report; "It fails safe." Its remedy: "return `problem` for a candidate without `blocks`, `title` and
+      `primary_source_url`".
+    - **A stale report**
+      ([the third review of #48](https://github.com/KaneNguyen03/kanenguyen-site/pull/48#pullrequestreview-6529310062),
+      N-3): "when C07 throws, the check stage writes no report, but an earlier run's `report.json` for the same date
+      stays, and the draft stage can read it. In 10b `passed` is always false."
+    - **A broken `wait.json`**
+      ([the first review of #51](https://github.com/KaneNguyen03/kanenguyen-site/pull/51#pullrequestreview-6534461705),
+      N3): "When the file is not JSON or is cut short, every stage of every date, `check` and `draft` included, stops
+      with `SyntaxError` before its own error handler runs." On `main` the file is parsed as the script starts, outside
+      the stages' error handling (`site/writer/dry-run.mjs:35`, `:173-178`), and no run gets past it until a person
+      removes the file ([`site/docs/writer.md`](writer.md), "Limits"). The one message to Kane per run, where O9 says,
+      tells him so (coordinator).
 - **Depends on:** 24, which comes after 10b, so that the gate, which fetches again every address a post cites, is built
   with 24's seven GitHub sources in the list (coordinator); 25, so that nothing can be published under thresholds Kane
   has not set (coordinator); and 23, which makes Platform scope the admin's default,
