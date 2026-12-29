@@ -862,10 +862,21 @@ What the coordinator adds (coordinator):
   The three were asked on his tracking item before they were rows there, so rule 1 of
   [questions for Kane](rules.md#questions-for-kane) was skipped for them, as it was for K43 to K48.
 - K49: [plan](plan.md) entry 28 started on 29 December 2026.
-- K50's question was asked without a row of Open for Kane first, as those of K43 to K48 were. The list it stood under
-  is the one in [plan](plan.md) entry 30, "Leaves". His answer covers that list and nothing else, which is the
-  coordinator's reading (coordinator): whatever a builder finds beyond it that today's home page has and its build
-  would drop is put to him with that entry's pictures, before the entry merges (O26 to O28).
+- K50's question was asked without a row of Open for Kane first, as those of K43 to K45 were. His answer covers the
+  list on his tracking item, which the question stood under, and nothing else (coordinator). That list was shorter than
+  [plan](plan.md) entry 30's "Leaves", which holds eleven things beyond it. Each is put to him with the pictures of the
+  entry that would drop it, before that entry merges (coordinator):
+  - with 28's (O26), of the first screen, three: of the stack's card, its heading on screen; its hint; and, on a window
+    of 1,100 px or less or while no scene runs, the names of the four layers there;
+  - with 29's (O27), of Selected Work, three: the second link to all projects; the second link to the experience page;
+    and, on a window of 1,100 px or less, the line under the title;
+  - with 30's (O28), of the parts it builds, five: the first sentence of Cloud's `proof`; how many technologies each
+    layer has; of the first certificate, its type, and the short name "AWS"; and, in the footer, the large "Kane
+    Nguyen".
+
+  Until he has answered, the builders build as the finished draft has it, and none of the eleven is gone from `main`.
+  The same holds for whatever a builder finds beyond "Leaves" that today's home page has and its build would drop: it is
+  put to him with that entry's pictures, before the entry merges (coordinator).
 - K51: how: [plan](plan.md) entry 30 draws the line of jobs in equal parts and not to the scale of time.
 - K52: how: [plan](plan.md) entry 28's first screen shows `personalInfo.name` in both languages, and `home.heroName` is
   not added. Nothing changes in the footer, the pages' titles or the about page.
