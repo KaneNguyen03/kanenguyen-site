@@ -3363,8 +3363,9 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
     ([D1 Database, `batch()`](https://developers.cloudflare.com/d1/worker-api/d1-database/#batch), read on 27 December
     2026). And D1's own error text: of the key's routes, only the translation route's answer to two calls at once
     rests on it (`packages/ottablog/src/ottaorm-models/PostTranslation.ts:678-700`), and 10c does not send two at once.
-  - Nine more live checks, each named by a review, or by a pull request's author, as not verified. Each says what to
-    look at and what a pass is; none is a new gate on the cutover (coordinator):
+  - More live checks, each named by a review, or by a pull request's author, as not verified. Each says what to look at
+    and what a pass is; none is a new gate on the cutover (coordinator). They stand in two runs (coordinator). The first
+    can be made on a site with no writer:
     - `/sitemap.xml`, `/rss.xml` and `/vi/rss.xml` as deployed, at the `workers.dev` address and at
       `https://kanenguyen.com` once it points at the new site. A pass: each answers 200 with its content type and
       `Cache-Control: public, max-age=3600` (`apps/portfolio/worker/lib/kane-feeds.ts:162-176`) and lists the posts,
@@ -3386,8 +3387,8 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
       framework's shell. If `//` reached the Worker, "the Worker's own code would give it the shell"
       (`apps/portfolio/cloudflare-worker.ts:28-33`, `:139-142`; the first review of #35, N5 and "Could not verify").
     - A blog post in Safari, in Firefox, on a real phone, with a screen reader and in forced colours. A pass: the whole
-      post shows and can be read, its diagram and any warning, delimiter and references block included, and the screen
-      reader says the diagram's text alternative. The reviews ran headless Chromium only
+      post shows and can be read, its diagram included, and the screen reader says the diagram's text alternative. The
+      reviews ran headless Chromium only
       ([the review of #36](https://github.com/KaneNguyen03/kanenguyen-site/pull/36#pullrequestreview-6509122764),
       [the review of #42](https://github.com/KaneNguyen03/kanenguyen-site/pull/42#pullrequestreview-6513081106) and
       [the review of #55](https://github.com/KaneNguyen03/kanenguyen-site/pull/55#pullrequestreview-6543768254), "Not verified").
@@ -3399,11 +3400,14 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
       nothing wrong on its screens, which the review read from the DOM and did not look at
       ([the review of #43](https://github.com/KaneNguyen03/kanenguyen-site/pull/43#pullrequestreview-6514107438), "What I could not
       verify").
+    - Kane's own checks on his own devices, "once the site is live (11)": entries 6a, 14, 15a and 15b say what each is,
+      and the runbook points to them there.
+  - The second run needs the writer's key, a run of the writer or a writer's post:
     - The real rate limiter on the writer's routes, and what Cloudflare's edge does with a space after the key. A pass:
       a call with a wrong key answers 401, and calls repeated from one address within a minute come to answer 429 (the
       binding allows 10 a minute, and it is asked before the key is read:
       `apps/portfolio/worker/routes/blog-writer.ts:127-135`); a read of a report with the right key and a space after it
-      is recorded, whichever it answers.
+      is recorded, whichever it answers. With no key set on the Worker, the routes answer 503, not 401 (`:132`).
       ([The author's verification of #39](https://github.com/KaneNguyen03/kanenguyen-site/pull/39#issuecomment-8076755364),
       "Not verified".)
     - The first real 403 or 429 from GitHub, recorded when it comes, from the work folder's `requests.jsonl`. A pass:
@@ -3412,8 +3416,9 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
       made-up answers, and GitHub's answer to a writer that reads it every day was not verified either
       ([the author's verification of #51](https://github.com/KaneNguyen03/kanenguyen-site/pull/51#issuecomment-8157728872),
       "Not verified").
-  - Kane's own checks on his own devices, "once the site is live (11)": entries 6a, 14, 15a and 15b say what each is,
-    and the runbook points to them there.
+    - The warning, delimiter and references blocks of a writer's post in Safari, in Firefox, on a real phone, with a
+      screen reader and in forced colours, since none of Kane's five posts holds one of the three (9c). A pass: each
+      shows and can be read. (The review of #42, "Not verified".)
 - **Size:** a document, plus a few lines of configuration.
 
 ## Checking the "May touch" globs
