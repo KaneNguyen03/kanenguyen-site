@@ -55,7 +55,8 @@ evidence behind each is in [what the trial settled](trial-findings.md) (F and R 
 
 Entries that wait for Kane ([Open for Kane](decisions.md#open-for-kane)): 25 cannot merge before O4's thresholds,
 and cannot send C06b a post that cites a GitHub release, or an address that redirects to one (coordinator), before O22;
-10c cannot merge before O9; 11 cannot merge before O5, O7 and O15; 27 cannot merge before O21; 19 cannot merge before O19, which
+10c cannot merge before O9; 27 cannot merge before O21; 11 waits for no answer of his: O5, O7 and O15 are answered (K46
+to K48); 19 cannot merge before O19, which
 shows Kane its wide drawings once they exist. O1, O2, O3, O13, O14, O16, O17 and O18 are answered (K22 to K26, and K28
 to K32), and so are O4's first half, the sources (K33), and O8, the second model and its budget (K34), so 8d, 9a and
 10a wait for none, and 8c for none at `a17be069`; a later commit to 8c that changes how a diagram looks waits for his
@@ -1899,7 +1900,7 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
 
 - **Leaves:** what is already public. This entry changes what the new site shows: the pictures as they were copied
   stay in this repository's history from 6a's copy commit, `fdbaf9ad`, and on Kane's current site and in its
-  repository; 11 retires the current site's hosting (O7), and no entry changes that repository. It covers people's and
+  repository; 11 retires the current site's hosting (K47), and no entry changes that repository. It covers people's and
   organisations' details, not third-party art: the series' key art around the covered face and the posters in
   `tropical-phim.webp` stay. Pictures a later entry copies are not in it: 7a's About page brings `src/assets/ava.jpg`,
   a portrait of one person, the page's own. Nor is the video demo embedded in `Claritas.webp`'s card, which stays
@@ -3094,7 +3095,7 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
     study](writer-study.md), "OPERATIONS, after two failed days"). The schedule itself is switched off in the
     scheduler, by the coordinator or Kane. On the site, 9a's switch stops drafts and publishes whatever the build server
     does, and the script turns it off itself after two failed runs in a row. Rotating the site key is
-    `wrangler secret put` of a new key and the same key into the checking script's key file, done by whoever O5 names for
+    `wrangler secret put` of a new key and the same key into the checking script's key file, done by Kane (K46) for
     production, never from a worktree.
   - A failed day: the post stays a draft with its report, for Kane to read or delete in the admin. That holds once the
     admin is in Platform scope, where the site's posts are (23): it rests on 23 for the default (C31), and, where 23
@@ -3222,14 +3223,18 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
   needs the writer is 27's): the resources (D1, KV, the rate-limiter ids, the Worker), the secrets and build variables,
   the writer's key left out, first setup through 4's SQL, the five posts' import, the deploy command, the custom
   domain in `apps/portfolio/wrangler.jsonc`, moving `kanenguyen.com`'s name servers to Cloudflare (only Kane can, at the
-  registrar), retiring the old hosting once the new site has served as long as O7 says, and rollback for each step (the previous Worker version; the old name servers
-  while the old hosting still exists). Its first production deploy of a build that holds the project pictures, and so
-  everything after it, has a precondition: 13 is merged on `main` (K18). A deploy is public at once, at the Worker's
+  registrar), keeping the old hosting for 14 days after the new site serves and then turning it off (K47), and rollback
+  for each step (the previous Worker version; the old name servers while the old hosting still exists). Its first
+  production deploy of a build that holds the project pictures, and so everything after it, has a precondition: 13 is
+  merged on `main` (K18). A deploy is public at once, at the Worker's
   `workers.dev` address, which `apps/portfolio/wrangler.jsonc` does not turn off. The first production
   deploy has one more precondition: the entries of the home page's new look (K43) are merged on `main`, since the
   coordinator reads "the new site goes up first" (K44) as the new site with its new look (coordinator). This entry's
   pull request does not wait for them: it may touch no file of the home page. The runbook follows 5's outcome. If the
   upstream base is more than a month old, an update (12) lands first.
+  Kane runs the production deploy and the cutover himself (K46), so the runbook is written for him to follow one step at
+  a time, and each step says what he types, what he must see, what to do when he sees something else, and whether he can
+  stop there without harm (coordinator).
   The runbook also says:
   - Leave `AUTH_DISABLE_CREDENTIALS` and `AUTH_REQUIRE_EMAIL_VERIFIED` unset. Since the first update, a value in the
     environment overrides the file, `false` included
@@ -3342,15 +3347,15 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
     and still sent its old `X-Org-Id` until it reloaded.
 - **Depends on:** 5's result. It no longer waits for the writer's entries, 25 and 10c (K44). **Runs beside:** 13, which
   must be merged before the first production deploy; 19, 20, 21, 25, 10c and 26.
-- **Waits for Kane:** cannot merge before O5 (who deploys), O7 (when the old hosting goes) and O15 (upstream's
-  `e3ffde69`). O6 is answered: the Free plan (K15).
+- **Waits for Kane:** nothing. O5 (who deploys) is answered: Kane (K46). O7 (when the old hosting goes) is answered: after 14
+  days (K47). O15 (upstream's `e3ffde69`) is answered: it is left out (K48). O6 is answered: the Free plan (K15).
 - **May touch:** `site/docs/runbook.md`, `site/docs/README.md`, `apps/portfolio/wrangler.jsonc`.
 - **Must not change:** every other path.
 - **Verification:** the reviewer follows the runbook on a fresh local database with local flags in place of
   `--remote`, through first setup, the posts' import and the first sign-in; every secret it names is read by the code
   (`grep`); every forward step has its rollback; the first production deploy names 13's merge, the sorted audit
   and the merge of the home page's new look as its preconditions.
-  The real run is done by whoever O5 names, after merge. The runbook lists the live checks that run makes on the
+  The real run is done by Kane (K46), after merge. The runbook lists the live checks that run makes on the
   deployed site, each recorded with its result:
   - A media file uploaded in the admin: which organization it lands in, and whether the public site shows it. By the
     code, an upload takes the session's organization in either scope and never reads `X-Org-Id`
@@ -3429,6 +3434,7 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
   or publish a draft, or store its report, answer 503 `WRITER_NOT_CONFIGURED`
   (`apps/portfolio/worker/routes/blog-writer.ts:142`); with the switch off, as the file leaves it, they answer 403
   `WRITER_DISABLED` (`:143`), so Kane turns it on in the admin (9a) before the first scheduled run.
+  Kane runs this part too (K46), so it is written as 11 says: one step at a time, for him (coordinator).
   This part of the runbook also says:
   - It applies 9a's `apps/portfolio/db/agent-author.sql` once Kane's own account exists, since the file creates
     nothing in a database with no user (`apps/portfolio/db/agent-author.sql:3`), and leaves the writer's switch off,
@@ -3463,7 +3469,7 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
 - **Must not change:** every other path.
 - **Verification:** the reviewer follows this part on a fresh local database with local flags in place of `--remote`,
   after 11's first setup; every secret it names is read by the code (`grep`); every forward step has its rollback.
-  The real run is done by whoever O5 names, after merge and after 11's own run. This part lists the live checks that run
+  The real run is done by Kane (K46), after merge and after 11's own run. This part lists the live checks that run
   makes on the deployed site, each recorded with its result:
   - The largest writer post the routes take, published on the real D1: run only if Kane's answer to O21 says so, and
     in the way his answer says. Until then it is a named limit: the review of #44 measured a fingerprint of 1,566,486
