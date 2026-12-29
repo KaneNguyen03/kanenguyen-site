@@ -110,7 +110,24 @@ pnpm audit --prod
   code or not? Ask the coordinator, and stop here until it is answered. The [plan](plan.md), entry 11, holds the old
   sorting.
 
-### 1.6 Build (Tried, the first line with `--concurrency=1`)
+### 1.6 Build (A and B Tried, with made-up values and `--concurrency=1`; C not tried on a build)
+
+**A.** Give the contact form its three values. The build puts them into the contact page, so they must be there before
+it runs, **in every checkout you deploy from**. Take them from your EmailJS account, or from the build settings of the
+old hosting, which hold the same three. (The old site's own repository also has a `.env` with the form's EmailJS names:
+[F36](trial-findings.md).) In your editor, make the file `apps/portfolio/.env.local` with these three names, each on a
+line of its own, followed by `=` and its value, with no quotes and no spaces:
+
+```
+VITE_SERVICE_ID
+VITE_TEMPLATE_ID
+VITE_PUBLIC_KEY
+```
+
+Git ignores this file. Keep a copy in the run folder. The three are not secrets: they end up in the page's code, where
+any visitor can read them. They still do not belong in the repository ([plan](plan.md), entry 7b).
+
+**B.** Build:
 
 ```sh
 pnpm build:pkg
@@ -120,13 +137,23 @@ pnpm otta build portfolio
 - *See:* each ends without an error, and `ls apps/portfolio/dist/index.html` finds the file. The first can take minutes.
 - *If not:* if the machine ran out of memory, run `pnpm build:pkg --concurrency=1`, then the second line.
 
-No build variable has to be set. The site's own address is fixed in `apps/portfolio/vite.config.ts:78`. Three more are
-optional: `VITE_SERVICE_ID`, `VITE_TEMPLATE_ID` and `VITE_PUBLIC_KEY`, the EmailJS values of the contact form
-(`apps/portfolio/src/kane/pages/ContactPage.tsx:30-32`). Without them the form opens the visitor's own mail program with
-the message filled in. To have the page send the message itself, put the three in `apps/portfolio/.env.local`, one
-`NAME=value` a line, before you build, in each checkout you deploy from. Git ignores that file. The values end up in the
-page's code, where any visitor can read them, so they are not secrets. (Tried with made-up values: they were in the
-built page. The form itself was not sent.)
+**C.** Check that the three are in what you are about to deploy. This prints their names, never their values. (After B
+with made-up values, a search found each of the three in the built files. This line itself was run only on a small
+made-up folder, and no message was ever sent.)
+
+```sh
+for n in VITE_SERVICE_ID VITE_TEMPLATE_ID VITE_PUBLIC_KEY; do v=$(sed -n "s/^$n=//p" apps/portfolio/.env.local); if [ -n "$v" ] && grep -rqF -- "$v" apps/portfolio/dist; then echo "$n is in the build"; else echo "$n is MISSING"; fi; done
+```
+
+- *See:* three lines that end with `is in the build`.
+- *If not:* `is MISSING`: the name is mistyped, its value is empty or in quotes, or the file was changed after the
+  build. Fix the file, then run `pnpm otta build portfolio` and C again.
+- *If you skip A:* the site works, but its contact form no longer sends. A visitor who presses **Send Message** gets
+  their own mail program with the message filled in, and the page says `Email client opened!`. You get the message only
+  if they send it from there; someone with no mail program on that device cannot.
+
+Set no other build variable. The site's own address is fixed in `apps/portfolio/vite.config.ts:78`. The framework's
+logging also looks for `VITE_APP_VERSION`, `VITE_LOG_ENDPOINT` and `VITE_SENTRY_DSN`; leave them unset.
 
 ### 1.7 Go to the app's folder (Tried)
 
@@ -518,8 +545,8 @@ pnpm exec wrangler deploy --env production --config wrangler.production.jsonc --
 ```
 
 - *See:* nothing from `git status`, the commit you looked at in part 7, and the bindings of 2.6.
-- *If not:* if this is a new checkout, do parts 1 and 2.5 again there. If it is another commit, look at it on the
-  `workers.dev` address first, by a [later deploy](#a-later-deploy).
+- *If not:* if this is a new checkout, do parts 1 and 2.5 again there, the three values of 1.6 A included. If it is
+  another commit, look at it on the `workers.dev` address first, by a [later deploy](#a-later-deploy).
 
 ### 8.6 Choose the names
 
@@ -627,9 +654,9 @@ commands Cloudflare only; the result Tried.)
    *See:* `About to delete remote database` with your id, and a question: yes.
 2. Delete the KV too, with the undo of 2.4. An old KV beside a new database makes the setup page say `This platform is
    already set up`, and there is then no way through it.
-3. Go to 2.3. Put the **new** ids in your file. In part 4, deploy again. Secrets you had set are still there, so 4.5
-   shows what is missing; after 5.5 that is the setup token of 4.4. The deploy can ask the question about `via the
-   script API` of 8.7: answer it as there.
+3. Go to 2.3. Put the **new** ids in your file. In part 4, deploy again. In a new checkout, do part 1 first, with the
+   three values of 1.6 A. Secrets you had set are still there, so 4.5 shows what is missing; after 5.5 that is the setup
+   token of 4.4. The deploy can ask the question about `via the script API` of 8.7: answer it as there.
 
 ### Take the five posts out
 
@@ -680,7 +707,8 @@ put` says `Secret edit failed`, and `secret delete` fails too. If you must chang
 version first, and only then change the secret:
 
 1. Do part 1 in a fresh checkout, with `git checkout` and the good version's commit right after 1.1. Copy your
-   `wrangler.production.jsonc` in.
+   `.env.local` in before 1.6 (without it the contact form stops sending), and your `wrangler.production.jsonc` after
+   it.
 2. Do 2.6, then the command of 4.1. A deploy keeps the secrets.
 3. Do 4.5, then 5.5 or 8.9, whichever you need. Write down the new good version (7.3).
 
@@ -738,7 +766,8 @@ and sign-in were back.)
    command on this page finds the database by that name in the file, and so reaches the new id.
 3. Do 3.1. *See:* the new id in the line `Executing on remote database`, and 0 tables.
 4. Do 3.2 with the saved file's path in place of `db/init.sql`.
-5. Do 2.6, then the command of 4.1. Now the live site uses the new database.
+5. Do 2.6, then the command of 4.1. Now the live site uses the new database. In a new checkout, do part 1 first, with
+   the three values of 1.6 A.
 6. Sign in, and look at `/blog`. Write down the new good version (7.3): every older version still uses the old database,
    so do not roll back to one. Keep the old database for a while, and delete it in the dashboard, not with the command
    of [Start again](#start-again-from-empty), which would now delete the new one.
@@ -793,9 +822,9 @@ is written here, so keep its recovery codes.
 
 ## A later deploy
 
-1. Do part 1 in a fresh checkout, copy your `wrangler.production.jsonc` in, and compare it with the new
-   `wrangler.jsonc`: `diff wrangler.jsonc wrangler.production.jsonc` shows your three changes and nothing else.
-   Otherwise do 2.5 again.
+1. Do part 1 in a fresh checkout. Copy your `.env.local` in before 1.6: without it the contact form stops sending. Then
+   copy your `wrangler.production.jsonc` in, and compare it with the new `wrangler.jsonc`: `diff wrangler.jsonc
+   wrangler.production.jsonc` shows your three changes and nothing else. Otherwise do 2.5 again.
 2. If the update changes the database, its pull request says so: save the database first, then follow [the
    migration](database.md#a-migration).
 3. Do 2.6, then the command of 4.1. It needs no `--domain`: the domain stays attached. It can ask the question about
@@ -826,6 +855,7 @@ SITE="..."
 | 8  | The admin in your own browser                                                                          | It opens in **Platform**, lists the five posts, and looks right.                                                                                                                                                              |
 | 9  | An upload in the admin's Media Library                                                                 | Expected: refused with 503, `STORAGE_UNAVAILABLE`, since the site has no file storage (C6). If it works after all, write down which organization holds the file and whether the public site shows it.                          |
 | 10 | The home page on your own devices, as entries [6a](plan.md#6a-feathome-kanes-home-page-as-its-own-html-entry-its-fonts-from-the-site), [14](plan.md#14-feathome-the-lit-stack-in-the-hero), [15a](plan.md#15a-feathome-selected-work-on-a-sticky-stage-beside-its-texts-on-a-desktop) and [15b](plan.md#15b-feathome-the-project-gallery-in-threejs-on-that-stage) ask, and the new look's own entries | Smooth at your screen's rate, in both themes; your phone and a touch tablet; Safari and Firefox; a screen of high pixel density; a screen reader.                                                                              |
+| 11 | The contact page, only at `https://kanenguyen.com`: send yourself one message through the form. Not tried by anyone: no agent sends mail | The page says `Message sent!`, no mail program opens, and the message arrives in your mailbox. If your mail program opens, the build lacks the values of 1.6 A. |
 
 L1 (Tried):
 
