@@ -1868,18 +1868,19 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
     the coordinator ([#33's review](https://github.com/KaneNguyen03/kanenguyen-site/pull/33#pullrequestreview-6503532653),
     N9).
   - Way 2's enlargement stays for the narrow drawing between 768 and 1023 px, as 8c has it from 768 px up (K28). O19
-    (answered: K42) shows him 1024 and 1440 px, where the wide drawing takes over; under its (b) he may change the
-    layout, the width at which the page switches drawings included.
+    (answered: K42) shows him 1024 and 1440 px, where the wide drawing takes over; under its (b) he could have
+    changed the layout, the width at which the page switches drawings included.
 - **Waits for Kane:** nothing at the head `8acc7e53` of this entry's pull request,
   [#55](https://github.com/KaneNguyen03/kanenguyen-site/pull/55), which has not merged: O19 is answered for the entry's
   files as they are at that head, by Kane's answer K42 ([decisions](decisions.md#kanes-decisions)). What the entry still
   waits for is its review, requested once K42 is on `main`. Under O19's (b), a change he asked for would have been a new
   commit on the same branch, never a rewrite of pushed history, then O19 again for the new head; under its (c), the pull
   request would have been closed without a merge. The coordinator's reading, 29 December 2026 (coordinator): his answer
-  is for the twelve wide files and for the two files that decide how a post shows them,
+  is for the twelve wide files and for the two files of the pull request that decide how a post shows them,
   `apps/portfolio/src/kane/components/PostBody.tsx` and `apps/portfolio/src/kane/post-body.css`, as they are at
-  `8acc7e53`; a later head that holds those fourteen files byte for byte, as after GitHub brings the branch up to date
-  with `main`, needs no new answer, and a head that changes one of them is shown to him again.
+  `8acc7e53`. A later head that differs from `8acc7e53` under `apps/portfolio/` and `packages/` and in `pnpm-lock.yaml`
+  in nothing but this entry's two test files and entry 13's seven pictures, as after GitHub brings the branch up to date
+  with `main` as it is now, needs no new answer; any other head is shown to him again.
 - **Depends on:** 18 and 8d, which may touch `apps/portfolio/src/kane/` and `apps/portfolio/public/`, where its files
   are, and 9c, which may touch `PostBody.tsx`, `post-body.css`, `diagrams.test.ts` and `post-body.test.tsx` too.
   **Runs beside:** 13, 20, 21, 9b, 23, 10a, 10b, 24, 25, 10c and 11. No entry depends on it.
