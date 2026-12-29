@@ -3,6 +3,7 @@ import { clearAllConnections, registerConnection } from '@ottabase/ottaorm';
 import '@testing-library/jest-dom';
 import { cleanup } from '@testing-library/react';
 import { afterAll, afterEach, beforeAll, vi } from 'vitest';
+import './src/kane/i18n/pack.vi';
 
 vi.mock('@ottabase/cf-realtime/server', () => ({
     RealtimeActor: class RealtimeActor {},
