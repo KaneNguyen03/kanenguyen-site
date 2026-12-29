@@ -817,6 +817,9 @@ What the coordinator adds (coordinator):
   [plan](plan.md) entry 11, which waits for no answer of Kane's now.
 - K46: Kane runs the production deploy and the cutover himself, from 11's runbook. O5's row had two options: (a) Kane,
   following 11's runbook; (b) the coordinator, with a token Kane creates for it and his go-ahead for each run.
+  The question put to him was who deploys the new site. That his answer also covers the run of 27's part of the runbook
+  and the rotation of the writer's key in production, which the plan gave to whoever O5 names, is the coordinator's
+  reading (coordinator).
 - K47: the old hosting is kept for 14 days after the new site serves, then turned off. O7's row had three options: (a) a
   set number of days after the new site has served without a rollback, with 14 recommended; (b) at once after the
   cutover; (c) kept as a fallback.

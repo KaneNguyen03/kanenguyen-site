@@ -3095,8 +3095,8 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
     study](writer-study.md), "OPERATIONS, after two failed days"). The schedule itself is switched off in the
     scheduler, by the coordinator or Kane. On the site, 9a's switch stops drafts and publishes whatever the build server
     does, and the script turns it off itself after two failed runs in a row. Rotating the site key is
-    `wrangler secret put` of a new key and the same key into the checking script's key file, done by Kane (K46) for
-    production, never from a worktree.
+    `wrangler secret put` of a new key and the same key into the checking script's key file, done by Kane (K46;
+    coordinator) for production, never from a worktree.
   - A failed day: the post stays a draft with its report, for Kane to read or delete in the admin. That holds once the
     admin is in Platform scope, where the site's posts are (23): it rests on 23 for the default (C31), and, where 23
     is not yet deployed, on Kane's pick of "Platform" in the organization menu. In his workspace's scope, where a
@@ -3471,8 +3471,8 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
 - **Must not change:** every other path.
 - **Verification:** the reviewer follows this part on a fresh local database with local flags in place of `--remote`,
   after 11's first setup; every secret it names is read by the code (`grep`); every forward step has its rollback.
-  The real run is done by Kane (K46), after merge and after 11's own run. This part lists the live checks that run
-  makes on the deployed site, each recorded with its result:
+  The real run is done by Kane (K46; coordinator), after merge and after 11's own run. This part lists the live checks
+  that run makes on the deployed site, each recorded with its result:
   - The largest writer post the routes take, published on the real D1: run only if Kane's answer to O21 says so, and
     in the way his answer says. Until then it is a named limit: the review of #44 measured a fingerprint of 1,566,486
     bytes on a local D1 at `ba7b3026` only, for a post and a translation each sent at 256 KiB with apostrophes (9b; N6), and no run
