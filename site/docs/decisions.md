@@ -350,7 +350,7 @@ What the coordinator adds (coordinator):
   merge": leave it open until the new one merges), and he chose "Đóng", so the coordinator closed
   [#26](https://github.com/KaneNguyen03/kanenguyen-site/pull/26) the same hour.
 - How: plan entry 8c, which shows each diagram as way 2 has it; and plan entry 19, the wide drawings, which cannot
-  merge before O19, his look at them.
+  merge before O19, his look at them (answered: K42).
 
 His answers of 26 December 2026 to O1 and O18, the questions entries 9a, 10a and 10c waited on. The name he gave at
 00:03 does not hold: K31 and K32, below, replace it. The questions are the coordinator's wording, as they were put to
