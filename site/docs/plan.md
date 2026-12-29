@@ -3557,11 +3557,31 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
     Pause button (check 4); a layer's word in its plate's colour (check 5); a still's box without its size (check 6); a
     rule another page uses taken out of `index.css`, so that page's capture differs; a loop word without its label, so
     the snapshot reads letters.
-- **Leaves:** what today's home page says and the finished draft does not: the line on how he works with agents under
-  the lead (`home.heroSub`) and the row of eight technologies there (`HeroSection.tsx:27`); each layer's short `tech`
-  line; Data's own `proof`, and the first sentence of Cloud's; the line under the certificates' title; the link to Poke
-  Life v2 beside the two games; the certificate's link on the first screen; and the footer's email, phone and place,
-  which the contact page has. None is put back without a word from Kane.
+- **Leaves:** what today's home page has and the finished draft does not. None is put back without a word from Kane.
+  - Everywhere: the numbers 01 to 06 beside the small headings, the parts that rise into view as the page scrolls, and
+    the buttons that lean toward the pointer.
+  - Bar: links to the home, about, projects, experience, education, blog and contact pages; the new bar goes to the
+    parts of this page. The footer reaches all of them but home, which is this page. The logo becomes the name as text.
+  - First screen: the line on how he works with agents under the lead (`home.heroSub`); the row of eight technologies
+    (`HeroSection.tsx:27`); the link from the third figure to his certificate. "View Projects" goes to the projects on
+    this page and no longer to `/projects`, which part 4's own link reaches. Of the stack's card: its heading on screen,
+    now only a label for a screen reader; choosing a layer to read its text there; "Send a request"; turning it by hand;
+    its hint; and, on a window of 1,100 px or less or while no scene runs, the names of the four layers there.
+  - Production record: the small heading "Production record" (`home.recordEyebrow`).
+  - Selected Work: the small heading (`home.workEyebrow`), which says nearly what the title says; each project's number,
+    01 / 04; "Built with coding agents" on each of three projects, which the draft has once, in the loop; for B-eInvoice
+    the text on the report exports, whose place another of its texts takes; the second link to all projects, and the
+    second link to the experience page. On a window of 1,100 px or less, also the line under the title
+    (`home.selectedWorkSubtitle`).
+  - How I work: the link to Poke Life v2 beside the two games; the small heading, which stays in the bar.
+  - Stack: each layer's short `tech` line; Data's own `proof`; the first sentence of Cloud's; how many technologies each
+    layer has. Its small heading stays in the bar.
+  - Certificates: the line under the title; of the first certificate, its four skills, its type and platform, the short
+    name "AWS" and its "Featured" mark. The small heading stays in the bar.
+  - Writing: the small heading, which stays in the bar.
+  - Contact: the "Get in touch" button to the contact page, which the footer's link reaches.
+  - Footer: his email, phone and place as text, which the contact page has; the three small headings; the large "Kane
+    Nguyen"; the line on what the site is made with.
 - **Size:** about 850 lines added and about 720 removed. Estimate, as 28's: the seven parts about 430; the stylesheet
   about 350, a third of it for narrower windows; the tests about 50; the calls about 20. Removed: the eight files' 601
   lines, and about 120 of `index.css`, the strings and the root. The body gives the reason ([rules](rules.md#size)). The
