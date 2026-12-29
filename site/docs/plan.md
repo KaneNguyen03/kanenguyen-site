@@ -3276,6 +3276,129 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
   the moved strings by the `diff` above. The commits come in this order, each building and passing its tests, so that
   each is read alone: the font; the Vietnamese half; the bar and the first screen with its stills; the tower.
 
+### 29. `feat(home): the four projects as worlds the page turns through`
+
+- **Delivers:** part 4 of the finished draft (28 says what that is): Selected Work as one stage, on which four scenes,
+  one for each project, turn past as the page scrolls.
+  - **Its words.** `h`, `P` and the rule that the builder writes no words of its own are 28's:
+
+    | Part | Words |
+    | ---- | ----- |
+    | 4 Projects, its head | `h.selectedWork`, `h.selectedWorkSubtitle`, `h.viewAllProjects` |
+    | Each project | Its `name`, cut at the dash into title and subtitle as today (`HomeProjectTeaser.tsx:31`); `responsibilities[0]`, but `[1]` for B-eInvoice; `period`; the first five of `technologies`; links to `liveDemo` (`h.playInBrowser`), `github` (`common.sourceCode`) and `/projects` (`common.readMore`); `common.opensInNewTab` |
+    | Poke Life v2's picture | From the 2024 project, "Poke Life Food Management": its `image`, `name`, `period` and `liveDemo` (`common.liveDemo`) |
+    | The large picture | `common.close` |
+
+    The four projects and their order are today's (`FEATURED`, `HomeProjectTeaser.tsx:14-19`); the list moves with the
+    part. Poke Life v2 has no picture in the data, so the draft shows the 2024 app's. Its caption there is cut out of a
+    sentence of Poke Life v2, and no string holds it: the caption here is the 2024 project's own `name` and `period`
+    (coordinator).
+  - **Changed strings**, in Vietnamese only, to sentence case. Only the home page reads either key:
+    - `home.selectedWork`: "Công Việc Tiêu Biểu" becomes "Công việc tiêu biểu";
+    - `home.viewAllProjects`: "Xem Tất Cả Dự Án" becomes "Xem tất cả dự án".
+  - **The stage first, in 2D.** A section four screens long holds a stage as high as the window that stays in place
+    while it is scrolled. Each project has its title, its facts and its picture; the text of the one in front is shown,
+    the list of the four turns to any of them, and so do the arrow keys while the stage fills the window. Under them is
+    a still of the world in front. Every project's text stays in the page in its order, so a screen reader reads all
+    four, and a link that takes the focus turns its project to the front. On a sideways window less than 560 px high the
+    four stand one under another on their stills, with no stage.
+  - **Then the scenes, in three.js**, as the draft's notes describe them under "Four worlds": the ring, the camera that
+    stands in its middle, the four objects with their floor, fog and motes, and each world's colours. A renderer of its
+    own in `apps/portfolio/src/kane/homepage/`, on a canvas and a context of its own, as today's gallery has. What it
+    shares with the tower (the mesh builder, the noise, the slow-frame rule) is in one module that both import. The
+    stage keeps `data-scene="gallery"` and `data-state`, and the section `aria-labelledby="work-title"`, which the
+    checks read.
+  - **The bar** takes its light colours while the stage is under it.
+- **What it replaces and what stays** of what 15a and 15b built (K21's idea stays: the four projects in three.js).
+  - Removed: `HomeProjectTeaser.tsx`, `gallery/WorkGallery.tsx` and `gallery/galleryRenderer.ts`, with the rows, the
+    column of texts beside a stage, the pictures hung as planes, and the drawn card of Poke Life v2.
+    `ProjectPlaceholder.tsx` stays: the projects page uses it (`ProjectsPage.tsx`).
+  - Kept, as 15b settled them: the renderer is asked for only when the stage is within a screen, after `load` and an
+    idle moment, and when `canRunScene` says yes; the 2D stage is under the canvas until the scene is ready, and comes
+    back when it fails or loses its context; a switch of language changes the text and does not rebuild the scene; one
+    place for each project, counted from the list and never fixed at four; everything disposed at teardown.
+  - Changed: a phone and a touch tablet get this stage and its scene too. 15b gave them the rows.
+- **The limits.** All of 28's hold, with the same checks. For this part:
+  - **First load (C13)**, 192,081 bytes gzipped: the budget step. The stage in 2D is in the entry, the renderer is not.
+    If a build cannot stay within it, the builder stops and tells the coordinator.
+  - **Nothing of this part is requested before `load`** but what the entry holds: no still, no project picture. The
+    pictures are lazy, and a world's still is asked for when it is near (check 1).
+  - **No scene** (reduced motion, no WebGL 2, data saver, forced colours, 2 GB or two cores or less) and a **slow
+    frame**: the four stills, on the same stage. With reduced motion the worlds change with no turn between them, and
+    the page does not scroll smoothly (checks 2 and 3).
+  - **A phone:** the lighter path, with a pixel ratio of at most 1.5 and 44 motes in place of 130.
+  - **Stops:** nothing is drawn off screen, in a hidden tab, or behind the open large picture; the tower and the worlds
+    draw together only while both are in view (check 4).
+  - **Pause (WCAG 2.2.2):** the objects sway and the motes drift by themselves, so 28's button stops them too. The turn
+    follows the visitor's scroll and goes on.
+  - **Contrast:** 4.5:1 or more in both schemes for every text of each world at rest, over the live scene and over its
+    still. The next world's title stands at the edge as an outline: its stroke is held to the same figure (check 5).
+  - **Layout shift:** the stage's place and size are fixed before the first paint (check 6).
+  - **Pictures (K40, K41).** A project picture is the file on `main`, the one the data's `image` names, shown whole in
+    its own proportions, and the large view shows the same file. The draft shows a part of each: its box has other
+    proportions than all four files, and it enlarges them behind it. A crop is a new picture, and this entry makes none
+    (coordinator). None of the four is among the seven 13 covered: 13 lists all four among the pictures that show no one
+    else's detail. The picture of B-eInvoice is the login page, `beinvoice.webp`, and nothing else of that employer is
+    shown. `apps/portfolio/src/kane/assets/**` does not change.
+- **The draft's shortcuts this entry replaces:**
+  - its links to a project are marks at fixed heights, so on a sideways phone those to projects 2 to 4 land wrong: each
+    link goes to its project where it is, in both layouts;
+  - each title's width and each picture's crop are typed by hand: the title is fitted to its measured width, in Archivo;
+  - its outline of the next title is drawn at 62 % of its colour, which can fall under the figure above where a sky is
+    light: made stronger wherever check 5 says so;
+  - its arrow keys answer wherever the focus is: they leave a menu, the large picture and a pressed modifier alone;
+  - the choice of the phone's stills is made once, at the start: it follows a resize;
+  - its scene frees nothing: disposed, as 15b does;
+  - what 28 lists for the whole page: three.js from another host, words held twice, links to a fixed host, address
+    options.
+- **The stills:** one for each world and width, eight files, since the worlds are the same in both schemes. Made as 28
+  makes its own, from this entry's scene at rest, without text or grain. The gradient that darkens the stage behind the
+  text stays in the stylesheet, over the still and over the canvas.
+- **What could not be tested, and who tests it:** as in 28. This is the heaviest scene of the page and the first the
+  phone gets here, so **this entry ends with Kane trying the page on his own phone** (O27). The build machine cannot
+  show him how smooth it is.
+- **Depends on:** 28, whose root, bar, stylesheet and scene code it uses. **Runs beside:** 25, 26, 10c, 11 and 27: its
+  paths are outside every glob of theirs ([the check](#checking-the-may-touch-globs)).
+- **Waits for Kane:** it cannot merge before O27, his look at pictures of the built part and his try on his phone. The
+  coordinator arranges how the build reaches his phone; this entry deploys nothing. A change he asks for is a new commit
+  on the same branch, then O27 again for the new head.
+- **May touch:** `apps/portfolio/src/kane/homepage/**`, `apps/portfolio/src/kane/pages/HomePage.tsx`,
+  `apps/portfolio/src/kane/components/HomeProjectTeaser.tsx`, `apps/portfolio/src/kane/components/gallery/**`,
+  `apps/portfolio/src/kane/components/stack/**`, `apps/portfolio/src/kane/i18n/strings.vi.ts`.
+- **Must not change:** every other path, as 28 lists them, `apps/portfolio/index.html`, `apps/portfolio/package.json`
+  and `pnpm-lock.yaml` among them: no package is added. The tower looks and moves as 28 left it. In the strings, no word
+  but the two above.
+- **Verification:**
+  - CI, with the budget step's lines for every page; the size count.
+  - The home look's checks (28), on the head against its parent, with these differences:
+    - check 1: the worlds' chunk is not requested at the top of the page, and is once the stage is within a screen, at
+      1440×900 and at 390×844; never with reduced motion;
+    - checks 2 to 5 at each of the four worlds at rest, at both sizes, and check 5 in both languages; on the head the
+      stage's `data-state` is `live` first, and a wait that runs out fails the place;
+    - check 6: the parent's stage is another one, so its box is not compared. At each world the head's stage is as high
+      as the window and its top is at 0, within 0.6 px, two frames after the scroll and 3 seconds later;
+    - check 7's captures are of the four worlds, live and as stills, the ones O27 shows Kane, and of a sideways window
+      of 844×390. The rest of the page is the parent's.
+  - A link to each project, from the top of the page, lands on it at 1440×900, 390×844 and 844×390. By keyboard: the
+    arrow keys, each link in order, and the large picture, which opens, holds the focus, closes on Escape and gives it
+    back.
+  - Playwright's `ariaSnapshot()` of the section in both languages: four headings in order, each with its text and its
+    links, whichever world is in front.
+  - After a switch of language at the second world the scene is still `live` and the text is in the other language.
+  - With three projects and with five in the list, on a scratch change never committed: each has its place and the turn
+    ends at the last.
+  - Each project picture's drawn proportions are the file's, within a pixel.
+  - Red runs, made locally and never committed: the renderer imported statically (budget step and check 1); the stills
+    hidden while no scene runs (check 3); the off-screen stop taken out (check 4); the Pause button not passed to this
+    scene (check 4); the outline at a fifth of its strength (check 5); 40 px added above the stage's box inside its
+    section (check 6); a picture given the draft's box (the proportions).
+- **Leaves:** the other parts, and `.gallery-stage` and its colours in `index.css`, which nothing uses after this (30).
+- **Size:** about 850 lines added and about 880 removed, the three removed files whole. Estimate, as 28's: the renderer
+  about 450, with its four objects and what stands behind them; the stage, its turn and the large picture about 200; the
+  stylesheet about 130; the tests about 50; the calls and the shared module about 20. The body gives the reason
+  ([rules](rules.md#size)). The stage in 2D with its stills is one commit and the renderer the next, as 15a and 15b were
+  two entries, so that each is read alone.
+
 ### 10c. `feat(writer): the AI line, publishing, and the scheduled start`
 
 - **Delivers:**
