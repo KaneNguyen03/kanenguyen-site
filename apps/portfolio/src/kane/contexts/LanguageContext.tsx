@@ -37,7 +37,7 @@ const canUseLocalStorage = (): boolean => {
 	return localStorageAvailable;
 };
 
-const readStoredLanguage = (): Language | null => {
+export const readStoredLanguage = (): Language | null => {
 	if (!canUseLocalStorage()) return null;
 	try {
 		const savedLanguage = window.localStorage.getItem("language");

@@ -34,9 +34,8 @@
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23020617'/%3E%3Cpath d='M32 40 12 30l20-10 20 10z' fill='none' stroke='%2338BDF8' stroke-width='3' stroke-linejoin='round' transform='translate(0 10)'/%3E%3Cpath d='M32 40 12 30l20-10 20 10z' fill='none' stroke='%23A78BFA' stroke-width='3' stroke-linejoin='round'/%3E%3Cpath d='M32 40 12 30l20-10 20 10z' fill='%230F172A' stroke='%234ADE80' stroke-width='3' stroke-linejoin='round' transform='translate(0 -10)'/%3E%3C/svg%3E">
     <link rel="apple-touch-icon" sizes="180x180" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23020617'/%3E%3Cpath d='M32 40 12 30l20-10 20 10z' fill='none' stroke='%2338BDF8' stroke-width='3' stroke-linejoin='round' transform='translate(0 10)'/%3E%3Cpath d='M32 40 12 30l20-10 20 10z' fill='none' stroke='%23A78BFA' stroke-width='3' stroke-linejoin='round'/%3E%3Cpath d='M32 40 12 30l20-10 20 10z' fill='%230F172A' stroke='%234ADE80' stroke-width='3' stroke-linejoin='round' transform='translate(0 -10)'/%3E%3C/svg%3E">
     <link rel="manifest" href="/manifest.json">
-    <link rel="preload" as="image" href="/kane-logo.webp" type="image/webp" fetchpriority="high">
     
-    <meta name="theme-color" content="#020617">
+    <meta name="theme-color" content="#090f12">
 
     <script>
       (function () {
@@ -54,43 +53,49 @@
     <style>
       html { background: #F8FAFC; }
       html.dark { background: #020617; }
-      .boot { position: relative; box-sizing: border-box; max-width: 72rem; margin: 0 auto; padding: 7.5rem 1rem 4rem; color: #0F172A; font: 400 1.125rem/1.75 "IBM Plex Sans", "IBM Plex Sans Fallback", system-ui, sans-serif; }
-      html.dark .boot { color: #F8FAFC; }
-      .boot h1 { margin: 1.5rem 0 0; font: 600 clamp(2.75rem, 7.2vw, 5.5rem)/0.95 "Space Grotesk", "Space Grotesk Fallback", system-ui, sans-serif; letter-spacing: -0.035em; }
-      .boot h1 span { display: block; margin-top: 1rem; font-size: clamp(1.6rem, 2.5vw, 2.1rem); font-weight: 500; line-height: 1.1; color: #15803D; }
-      html.dark .boot h1 span { color: #4ADE80; }
-      .boot p, .boot ul { max-width: 42rem; }
-      .boot-k { font: 500 0.75rem/1.5 "JetBrains Mono", ui-monospace, monospace; letter-spacing: 0.14em; text-transform: uppercase; color: #15803D; }
-      html.dark .boot-k { color: #4ADE80; }
-      .boot a { color: inherit; }
-      .boot-logo { position: absolute; top: 1.125rem; height: 1.75rem; width: auto; }
-      html.dark .boot-logo { filter: invert(1); }
-      .boot-roles { padding: 0; list-style: none; font-size: 1rem; }
-      @media (min-width: 640px) { .boot { padding-left: 1.5rem; padding-right: 1.5rem; } }
-      @media (min-width: 1024px) { .boot { padding-left: 2rem; padding-right: 2rem; } }
+      @media (prefers-color-scheme: dark) { html:not(.light) { background: #020617; color-scheme: dark; } }
     </style>
+    <link rel="expect" href="#below-first-screen" blocking="render">
+    <noscript><style>.hm-waits { display: none !important; }</style></noscript>
   </head>
   <body>
     <div id="root">
-      <main class="boot">
-        <img class="boot-logo" src="/kane-logo.webp" alt="Kane Nguyen" width="590" height="181">
-        <p class="boot-k">Open to senior fullstack roles · Ho Chi Minh City · Remote, GMT+7</p>
-        <h1>Kha (Kane) Nguyen <span>Senior Fullstack Engineer, AI-driven</span></h1>
-        <p>Three years shipping production fintech and SaaS. At Bizzi I owned the invoice processing and validation services, architected the GraphQL layer behind multi-client integrations, and built the 3-Way Matching UI that AP teams use daily.</p>
+      <header class="hm hm-bar"><span class="hm-who">Kane Nguyen</span></header>
+      <main>
+      <section class="hm hm-first" aria-labelledby="hero-title">
+        <p class="hm-open"><strong>Open to senior fullstack roles</strong><span><span class="hm-nb">Ho Chi Minh City</span> · Remote, GMT+7</span></p>
+        <h1 id="hero-title">
+          <span class="hm-name"><i class="hm-tower hm-rear" aria-hidden="true"></i><span class="hm-word">Kha</span> <span class="hm-word">(Kane)</span> <span class="hm-word">Nguyen</span> <i class="hm-tower hm-fore" aria-hidden="true"></i></span>
+          <span class="hm-role"><span>Senior Fullstack</span> <span>Engineer, AI-driven</span></span>
+        </h1>
+        <div class="hm-foot">
+          <div>
+            <p class="hm-lead">Three years shipping production fintech and SaaS. At Bizzi I owned the invoice processing and validation services, architected the GraphQL layer behind <span class="hm-nb">multi-client</span> integrations, and built the <span class="hm-nb">3-Way Matching</span> UI that AP teams use daily.</p>
+            <p class="hm-do"><a class="hm-btn hm-go" href="#work-title">View Projects</a><span class="hm-waits" aria-hidden="true"><span class="hm-btn">Download CV</span><span class="hm-link">Email me</span></span></p>
+          </div>
+          <ul class="hm-proof">
+            <li><strong>45 <span class="hm-to">→</span> 5 min</strong> <span>report exports on <span class="hm-nb">1M+ rows,</span> rebuilt with streaming</span></li>
+            <li><strong>4M+</strong> <span>e-invoices a month on the platform I maintained and scaled</span></li>
+            <li><strong>AWS SAA</strong> <span>Certified Solutions <span class="hm-nb">Architect – Associate</span></span></li>
+          </ul>
+        </div>
+      </section>
+      <div class="hm hm-more-lines" id="below-first-screen">
         <p>React · Angular · Next.js · Node.js · NestJS · GraphQL · PostgreSQL · AWS</p>
         <ul>
           <li>Cut report exports on 1M+ record datasets from 45 minutes to 5 with database streaming (Bizzi).</li>
           <li>Maintained and scaled an AP platform that processes 4M+ e-invoices a month.</li>
           <li>AWS Certified Solutions Architect – Associate.</li>
         </ul>
-        <ul class="boot-roles">
+        <ul>
           <li>Bizzi — Software Engineer (Fullstack), Nov 2025 – Nov 2026</li>
           <li>Cigro — Software Engineer (Fullstack), Aug 2025 – Nov 2025</li>
           <li>FSoft — Frontend Engineering Intern, Dec 2023 – Jun 2024</li>
           <li>Axpara — Frontend Engineer, Sep 2022 – Nov 2023</li>
         </ul>
-        <p>Selected work: B-eInvoice (AP automation at Bizzi), Poke Life v2 (NestJS + React), Neon Arcade (Rust + WebAssembly), Moon Rabbit Tea Garden (Unity).</p>
+        <p id="work-title">Selected work: B-eInvoice (AP automation at Bizzi), Poke Life v2 (NestJS + React), Neon Arcade (Rust + WebAssembly), Moon Rabbit Tea Garden (Unity).</p>
         <p><a href="mailto:nguyenxuankha5371@gmail.com">nguyenxuankha5371@gmail.com</a> · <a href="https://github.com/KaneNguyen03">GitHub</a> · <a href="https://www.linkedin.com/in/kha-nguyen-29732a209">LinkedIn</a></p>
+      </div>
       </main>
     </div>
     <script type="module" src="/src/kane/entry.tsx"></script>
