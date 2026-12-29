@@ -187,8 +187,8 @@ Not by a builder, not by a reviewer, not with any token:
 - `git config` without `--file` (every worktree reads one shared config); a force-push to a shared branch, which a
   pull request's branch is; a merge.
 
-Deploys and the live site belong to the runbook (pull request 11), run by whoever Kane names (O5 in
-[decisions](decisions.md#open-for-kane)), from a clean checkout of a merged commit of `main`. One deploy comes before
+Deploys and the live site belong to the runbook (pull request 11), run by Kane (K46 in
+[decisions](decisions.md#kanes-decisions)), from a clean checkout of a merged commit of `main`. One deploy comes before
 that runbook: [the Free-plan test](free-plan-test.md) (entry 5). It must, because 11 is written for the plan the test
 settles, Free or Paid. It is covered by Kane's own word (K9), goes to the `workers.dev` address only, is run by the
 coordinator from its own checkout, never from a worktree, and its teardown removes it.
