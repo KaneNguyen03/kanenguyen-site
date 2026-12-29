@@ -3355,7 +3355,15 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
     `:143`; C30). The review of #44 did not check it.
   - That post in the admin, in Platform scope: it opens with its translation and its tags. The review of #44 did not
     check it.
-  - Nine more, each named by a review, or by a pull request's author, as not verified. Each says what to look at and
+  - Two points that review could not run are not live checks. The batch as one transaction on the real D1: showing
+    it needs a statement made to fail inside the batch, as the review's trigger did, and the runbook puts no trigger
+    in the production database; 9b's test runs the publish batch in a transaction with such a trigger
+    (`apps/portfolio/worker/routes/__tests__/blog-writer.test.ts:517-538`), as Cloudflare's reference says D1 runs a
+    batch whose writes "commit or roll back together"
+    ([D1 Database, `batch()`](https://developers.cloudflare.com/d1/worker-api/d1-database/#batch), read on 27 December
+    2026). And D1's own error text: of the key's routes, only the translation route's answer to two calls at once
+    rests on it (`packages/ottablog/src/ottaorm-models/PostTranslation.ts:678-700`), and 10c does not send two at once.
+  - Nine more live checks, each named by a review, or by a pull request's author, as not verified. Each says what to look at and
     what a pass is; none is a new gate on the cutover (coordinator):
     - `/sitemap.xml`, `/rss.xml` and `/vi/rss.xml` as deployed, at the `workers.dev` address and at
       `https://kanenguyen.com` once it points at the new site. A pass: each answers 200 with its content type and
@@ -3365,9 +3373,9 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
       "Not verified"; so [the re-review](https://github.com/KaneNguyen03/kanenguyen-site/pull/32#pullrequestreview-6503573006) and
       [the confirmation](https://github.com/KaneNguyen03/kanenguyen-site/pull/32#pullrequestreview-6503863062)).
     - What a search engine reports of the sitemap, the pages' tags and `noindex`. A pass: it reads the sitemap with no
-      error, takes a blog post as one it may index, and takes `/admin` and `/login` as `noindex`. No entry opens an
-      account with a search engine, so the check is made only if Kane has one (coordinator). (The first review of #32,
-      "Not verified"; [the first review of #35](https://github.com/KaneNguyen03/kanenguyen-site/pull/35#pullrequestreview-6507902869)
+      error, takes a blog post as one it may index, takes `/login` as `noindex`, and does not index `/admin`, which
+      `robots.txt` keeps it from reading (`apps/portfolio/public/robots.txt:4`). No entry opens an account
+      with a search engine, so the check is made only if Kane has one (coordinator). (The first review of #32, "Not verified"; [the first review of #35](https://github.com/KaneNguyen03/kanenguyen-site/pull/35#pullrequestreview-6507902869)
       and [its re-review](https://github.com/KaneNguyen03/kanenguyen-site/pull/35#pullrequestreview-6508787850), "Could not verify".)
     - A feed reader given the address of a page, not of a feed: `/blog`, `/vi/blog`, and a post in each language. A
       pass: from each it finds the feed of that page's language, by the link in the first HTML (22a). (The first review
@@ -3405,14 +3413,6 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
       "Not verified").
   - Kane's own checks on his own devices, "once the site is live (11)": entries 6a, 14, 15a and 15b say what each is,
     and the runbook points to them there.
-  - Two points that review could not run are not live checks. The batch as one transaction on the real D1: showing
-    it needs a statement made to fail inside the batch, as the review's trigger did, and the runbook puts no trigger
-    in the production database; 9b's test runs the publish batch in a transaction with such a trigger
-    (`apps/portfolio/worker/routes/__tests__/blog-writer.test.ts:517-538`), as Cloudflare's reference says D1 runs a
-    batch whose writes "commit or roll back together"
-    ([D1 Database, `batch()`](https://developers.cloudflare.com/d1/worker-api/d1-database/#batch), read on 27 December
-    2026). And D1's own error text: of the key's routes, only the translation route's answer to two calls at once
-    rests on it (`packages/ottablog/src/ottaorm-models/PostTranslation.ts:678-700`), and 10c does not send two at once.
 - **Size:** a document, plus a few lines of configuration.
 
 ## Checking the "May touch" globs
