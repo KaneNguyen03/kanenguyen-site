@@ -191,7 +191,7 @@ describe("a post page's alternate links", () => {
         const links = Array.from(doc.querySelectorAll('link[rel~="alternate" i]'));
         const languages = links.flatMap((link) => link.getAttribute('hreflang')?.toLowerCase() || []);
         const stray = links.filter(
-            (link) => !link.getAttribute('hreflang') && /^(?:text\/html.*)?$/i.test(link.getAttribute('type') ?? ''),
+            (link) => !link.getAttribute('hreflang') && /^(?:text\/html\b.*)?$/i.test(link.getAttribute('type') ?? ''),
         );
         expect(stray.map((link) => link.outerHTML)).toEqual([]);
         expect(languages).toEqual([...new Set(languages)]);
