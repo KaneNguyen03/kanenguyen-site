@@ -59,7 +59,8 @@ to K32), and so are O4's first half, the sources (K33), and O8, the second model
 look again (8c). O20, the fetcher's name, is answered too (K37), so 10c no longer waits for it; 24, which Kane's
 answers K35 and K36 call for, waits for none. 10b waits for none either: Kane's answer K39 has it merge as code, and
 moves the real dry runs and the thresholds to 25, whose real runs also wait for his key file (K38). 13 cannot merge
-before O11, which asks Kane about its pictures once they exist, as K18 says he sees them before the merge.
+before O11, which asks Kane about its pictures once they exist, as K18 says he sees them before the merge. O11 is
+answered (K40 and K41).
 
 Only the three in step 5, then 12 and 6b, then 16 and 17, then 18 and 8d, then 13 with each of 8d to 11, 19 with 13
 and with each of 9b to 11, 22a with 18, 22b and 13, 22b with 8d and 13, 23 with each of 9c, 19, 9b, 10a and 10b, 20
@@ -1527,9 +1528,9 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
     the chin to the right of them, which touches only the edge pixels of the title's last letter. The app's interface
     stays readable. The mosaic hides the face, not who is pictured: the series' title beside it names whose key art it
     is, and the hair, neck and shoulders stay. K18's option named names, addresses and client lists, not a face, so the
-    face is a question of its own, O11 in [Open for Kane](decisions.md#open-for-kane). 13 is built with the mosaic, and
-    Kane chooses when he is shown the pictures: the mosaic; a new screenshot of his app that he supplies, in place of
-    the picture; or nothing covered, as the art is a studio's published promotion.
+    face is a question of its own, O11. 13 is built with the mosaic, and Kane chose the mosaic when he was shown the
+    pictures ([K41](decisions.md#kanes-decisions)), over a new screenshot of his app that he supplies, in place of the
+    picture, and over nothing covered, as the art is a studio's published promotion.
   - **How a region is covered.** "Solid" makes the whole box one colour, the mean of its own pixels; "mosaic, 80 px"
     cuts the box into 80-pixel squares from its top-left corner, the last row and column narrower where the box ends,
     and makes each one the mean of its own pixels. No light
@@ -1681,12 +1682,13 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
     `apps/portfolio/src/kane/assets/`, so no later copy can bring a covered file back; such a copy would pass the copy
     check, since it would match its source. 19's files in `src/kane/` are not pictures, and its "Must not change" holds
     that folder.
-- **Waits for Kane (K18, O11):** cannot merge before O11 is answered and recorded as a dated K row
-  ([rules](rules.md#questions-for-kane)). In this order: the builder pushes and posts its verification comment; the
-  coordinator asks O11, showing Kane each of the seven pictures as they are at that head beside its source at
-  `6a54247`, at full size, where it asks him its questions and not on the pull request, since the sources hold the
-  details; his answer, naming that head, goes into [decisions](decisions.md#kanes-decisions) through a `docs(plan)`
-  pull request; then the review is requested. A box he wants added, moved or dropped, or another choice for the face,
+- **Waits for Kane (K18, O11):** nothing at the head `465f0172` of this entry's pull request,
+  [#52](https://github.com/KaneNguyen03/kanenguyen-site/pull/52), which has not merged: O11 is answered for the seven
+  files as they are at that head, by Kane's answers K40 and K41 ([decisions](decisions.md#kanes-decisions)). What the
+  entry still waits for is its review. The coordinator's reading, 29 December 2026 (coordinator): his answer is for the
+  seven files as they are at `465f0172`, so a later head that holds the same seven files byte for byte, as after GitHub
+  brings the branch up to date with `main`, needs no new answer, and a head that changes one of them does. A box he
+  wants added, moved or dropped, or another choice for the face,
   is a `docs(plan)` change to this entry first, then a new commit on the same branch, never a rewrite of pushed history,
   then O11 again for the new head.
 - **Depends on:** 18: every entry from 6b to 8c but 17, and 18, may touch `apps/portfolio/src/kane/`, where its files
