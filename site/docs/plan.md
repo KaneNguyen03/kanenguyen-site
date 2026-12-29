@@ -67,8 +67,8 @@ answered (K40 and K41), and so is O19 (K42).
 Only the three in step 5, then 12 and 6b, then 16 and 17, then 18 and 8d, then 13 with each of 8d to 11, 19 with 13
 and with each of 9b to 11, 22a with 18, 22b and 13, 22b with 8d and 13, 23 with each of 9c, 19, 9b, 10a and 10b, 20
 with each of 8c, 18, 8d, 13, 19 and 9a to 11, 21 with each of 18, 8d, 13, 19, 22a, 22b and 9a to 11, and 26 with each
-of 25, 10c and 11, run at the same time: 5 changes no file, the "May touch" globs of 12 are disjoint from those of 6a and of 6b, those of 17 from
-those of 16, those of 18 from those of 8d, 13's seven files are outside every glob of 8d to 11, 19's files outside
+of 25, 10c and 11, run at the same time: 5 changes no file, the "May touch" globs of 12 are disjoint from those of 6a
+and of 6b, those of 17 from those of 16, those of 18 from those of 8d, 13's seven files are outside every glob of 8d to 11, 19's files outside
 every glob of 13 and of 9b to 11, 22a's outside every glob of 18 and of 22b, 22b's outside every glob of 8d, 23's two
 outside every glob of 9c, 19, 9b, 10a and 10b, 20's three outside every glob of 8c, 18, 8d, 13, 19 and 9a to 11,
 21's, the same three, outside every glob of 18, 8d, 13, 19, 22a, 22b and 9a to 11, and 26's three outside every glob
@@ -2989,8 +2989,8 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
 - **Delivers:** what the reviews of [#32](https://github.com/KaneNguyen03/kanenguyen-site/pull/32),
   [#35](https://github.com/KaneNguyen03/kanenguyen-site/pull/35),
   [#36](https://github.com/KaneNguyen03/kanenguyen-site/pull/36) and
-  [#55](https://github.com/KaneNguyen03/kanenguyen-site/pull/55) found that a wrong change could do with every test
-  green: nine Notes, of which two are the same one. No shipped line changes. No review made a test for any of them a
+  [#55](https://github.com/KaneNguyen03/kanenguyen-site/pull/55) left with no test that holds it: nine Notes, of
+  which two are the same one. No shipped line changes. No review made a test for any of them a
   condition of its merge; that this entry adds a test for each of the first six points, seven of the Notes, and only
   names the last two is the coordinator's reading (coordinator). Each line names its file and line on `main` at
   `e16d5d45`.
@@ -3034,7 +3034,7 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
       `width: auto` changed to `437px` (`apps/portfolio/src/kane/post-body.css:300-304`), `post-body.test.tsx` stayed
       green (the review of #55, N4, "a limit"). Read in the code, not run:
       `apps/portfolio/src/kane/__tests__/post-body-css.test.ts:13-18`, which that review does not name, counts the
-      rules that hold `437px`, so it would fail at that one value and at no other.
+      rules that hold `437px`, so it would fail at that value, but not at another width.
 - **Depends on:** nothing: the files it touches are on `main`. **Runs beside:** 25, 10c and 11: its three files are
   outside every glob of theirs ([the check](#checking-the-may-touch-globs)).
 - **Waits for Kane:** nothing.
