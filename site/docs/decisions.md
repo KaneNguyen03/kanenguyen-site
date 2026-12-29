@@ -123,8 +123,8 @@ What the coordinator adds (coordinator):
   entry (7a); the coordinator then made it an entry of its own, 13, so that the pages do not wait for his look. A light
   blur can be undone, so "blur" is done so that nothing can be read back: text under a solid block, a face under a
   coarse mosaic. Entry 13 cannot merge before Kane has seen each picture before and after and said yes, the option's "he
-  sees the pictures before the merge": that is O11, asked once the pictures exist. The option did not name a face; O11
-  asks about `tropical-phim.webp`'s too.
+  sees the pictures before the merge": that is O11, asked once the pictures exist, and answered by K40 and K41. The
+  option did not name a face; O11 asks about `tropical-phim.webp`'s too.
 - "Replace": no replacement picture exists, and one would be new content of Kane's, such as a new screenshot of his
   own project. If he gives one, a `docs(plan)` pull request names it in entry 13 before that entry is built.
 - The question had not been written as a row of Open for Kane first, so rule 1 of
@@ -644,6 +644,51 @@ What the coordinator adds (coordinator):
   real dry runs with the second model, and its thresholds wait for O4; entry 10c depends on 25.
 - K39's question had not been written as a row of Open for Kane first, so rule 1 of
   [questions for Kane](rules.md#questions-for-kane) was skipped for it too.
+
+His answers of 29 December 2026 to O11, the question entry 13 waited on, about the seven pictures of its pull request,
+[#52](https://github.com/KaneNguyen03/kanenguyen-site/pull/52), at its head `465f0172`, which has not merged. The
+questions are the coordinator's wording, as they were put to him; the choices are Kane's.
+
+| #   | Date        | Question (the coordinator's)                                                        | Kane's choice             | English gloss                  |
+| --- | ----------- | ----------------------------------------------------------------------------------- | ------------------------- | ------------------------------ |
+| K40 | 29 Dec 2026 | "Bảy ảnh dự án đã che như các ảnh kèm theo: anh duyệt như vậy không?"               | "Duyệt cả bảy như đã che" | Approve all seven as covered.  |
+| K41 | 29 Dec 2026 | "Ảnh TropicalPhim có mặt một diễn viên trong ảnh bìa phim: anh muốn xử lý thế nào?" | "Giữ lớp mosaic che mặt"  | Keep the mosaic over the face. |
+
+The questions in English: the seven project pictures, covered as in the attached pictures: do you approve them so? The
+TropicalPhim picture has an actor's face in a film's cover picture: how do you want to handle it? Both were asked on
+the project's tracking item at 08:16 on 29 December 2026, UTC+7, and he answered both there at 09:23.
+
+The text above the questions, given here in English as the coordinator's account of it, not as a quotation
+(coordinator): he was shown each of the seven pictures as it is at the head `465f0172` of pull request 52, beside its
+source, at full size, on the tracking item and not on the pull request. The text listed, picture by picture, the
+regions that are covered, in the words of [plan](plan.md) entry 13, and what is left uncovered on purpose, in the words
+of O11's row. It said that the option he picked on 18 December (K18) named names, addresses and client lists and no
+face, which is why the face was asked on its own; and that the mosaic hides the face, not who is pictured: the series'
+title beside it says so, and the hair, neck and shoulders stay. It said what the coordinator had checked: the pull
+request changes the seven files and nothing else; the pictures shown are the pull request's files and the sources are
+`main`'s; every listed region is covered, by the coordinator's own look; the entry's measures pass. It said that the
+built-site check and the live check of entry 13 had not been run yet, for want of memory on the build machine, and are
+run before the review. It said what follows his answer: a pull request records it, then the independent review, then
+the merge; and that a box he wants added, moved or dropped goes into the plan first.
+
+The options, each a label with no detail of its own, quoted as the item showed them, with an English gloss after each;
+each recommendation was the coordinator's:
+
+| #   | Options shown | Recommended |
+| --- | ------------- | ----------- |
+| K40 | (a) "Duyệt cả bảy như đã che": approve all seven as covered; (b) "Cần thêm, dời hoặc bỏ vùng che, tôi ghi rõ ảnh nào": a covered region needs adding, moving or dropping, and he writes which picture | (a) |
+| K41 | (a) "Giữ lớp mosaic che mặt": keep the mosaic over the face; (b) "Tôi gửi ảnh chụp màn hình mới để thay": I send a new screenshot to replace it; (c) "Không che mặt, để như ảnh gốc": do not cover the face, leave it as the original picture | (a) |
+
+What the coordinator adds (coordinator):
+
+- K40 and K41 chose the item's recommendations. Together they answer O11 with its option (a), which O11's row
+  recommended, and the row leaves Open for Kane. One event asked both questions, and they are a row each, as K36 to
+  K38 are. How: [plan](plan.md) entry 13's "Waits for Kane" names K40 and K41.
+- O11, as the row held it, had four options in one question: (a) yes, all seven as covered, the face under the mosaic;
+  (b) a box added, moved or dropped, named by picture; (c) for `tropical-phim.webp`, a new screenshot of his app that
+  he supplies instead; (d) for `tropical-phim.webp`, nothing covered there. Its recommendation was (a). How the two
+  questions stand for them: O11's (a) is the first option of each; its (b) is K40's (b); its (c) and (d) are K41's (b)
+  and (c).
 
 ### The Free-plan test's records, 17 Dec 2026
 
