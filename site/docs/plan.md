@@ -47,16 +47,20 @@ evidence behind each is in [what the trial settled](trial-findings.md) (F and R 
 | 21   | 10a | `feat(writer): sources, candidate format, structural checks and a dry run`                | 9b         | 13, 19, 20, 21, 23 |
 | 22   | 10b | `feat(writer): content checks against the sources, in both languages`                     | 10a        | 13, 19, 20, 21, 23 |
 | 23   | 24  | `feat(writer): GitHub releases through the REST API`                                      | 10b        | 13, 19, 20, 21 |
-| 24   | 11  | `docs(ops): deploy and cutover runbook`                                                   | 5          | 13, 19, 20, 21, 25, 10c, 26 |
-| 24   | 25  | `feat(writer): the real dry runs with the second model, and the thresholds`               | 10b, 24    | 13, 19, 20, 21, 26, 11 |
-| 24   | 26  | `test(blog): the rules of the blog that no test holds`                                    | none       | 25, 10c, 11, 27 |
-| 25   | 10c | `feat(writer): the AI line, publishing, and the scheduled start`                          | 24, 25, 23 | 13, 19, 20, 21, 26, 11 |
-| 26   | 27  | `docs(ops): the runbook's second part, the writer on the live site`                       | 10c, 11    | 13, 19, 20, 21, 26 |
+| 24   | 11  | `docs(ops): deploy and cutover runbook`                                                   | 5          | 13, 19, 20, 21, 25, 10c, 26, 28, 29, 30 |
+| 24   | 25  | `feat(writer): the real dry runs with the second model, and the thresholds`               | 10b, 24    | 13, 19, 20, 21, 26, 11, 28, 29, 30 |
+| 24   | 26  | `test(blog): the rules of the blog that no test holds`                                    | none       | 25, 10c, 11, 27, 28, 29, 30 |
+| 24   | 28  | `feat(home): Archivo, the new colours, the bar and the first screen with its tower`        | 15b        | 25, 26, 10c, 11, 27 |
+| 25   | 10c | `feat(writer): the AI line, publishing, and the scheduled start`                          | 24, 25, 23 | 13, 19, 20, 21, 26, 11, 28, 29, 30 |
+| 25   | 29  | `feat(home): the four projects as worlds the page turns through`                          | 28         | 25, 26, 10c, 11, 27 |
+| 26   | 27  | `docs(ops): the runbook's second part, the writer on the live site`                       | 10c, 11    | 13, 19, 20, 21, 26, 28, 29, 30 |
+| 26   | 30  | `feat(home): the rest of the new home page, and what the old look leaves behind`          | 29         | 25, 26, 10c, 11, 27 |
 
 Entries that wait for Kane ([Open for Kane](decisions.md#open-for-kane)): 25 cannot merge before O4's thresholds,
 and cannot send C06b a post that cites a GitHub release, or an address that redirects to one (coordinator), before O22;
-10c cannot merge before O9; 27 cannot merge before O21; 11 waits for no answer of his: O5, O7 and O15 are answered (K46
-to K48); 19 cannot merge before O19, which
+10c cannot merge before O9; 27 cannot merge before O21; 28 cannot start before O23, and cannot merge before O25 and
+O26; 29 cannot merge before O27; 30 cannot start before O24, and cannot merge before O28; 11 waits for no answer of his:
+O5, O7 and O15 are answered (K46 to K48); 19 cannot merge before O19, which
 shows Kane its wide drawings once they exist. O1, O2, O3, O13, O14, O16, O17 and O18 are answered (K22 to K26, and K28
 to K32), and so are O4's first half, the sources (K33), and O8, the second model and its budget (K34), so 8d, 9a and
 10a wait for none, and 8c for none at `a17be069`; a later commit to 8c that changes how a diagram looks waits for his
@@ -69,12 +73,14 @@ answered (K40 and K41), and so is O19 (K42).
 Only the three in step 5, then 12 and 6b, then 16 and 17, then 18 and 8d, then 13 with each of 8d to 27, 19 with 13
 and with each of 9b to 27, 22a with 18, 22b and 13, 22b with 8d and 13, 23 with each of 9c, 19, 9b, 10a and 10b, 20
 with each of 8c, 18, 8d, 13, 19 and 9a to 27, 21 with each of 18, 8d, 13, 19, 22a, 22b and 9a to 27, 11 with each
-of 25 and 10c, and 26 with each of 25, 10c, 11 and 27, run at the same time: 5 changes no file, the "May touch" globs of 12 are disjoint from those of 6a
+of 25 and 10c, 26 with each of 25, 10c, 11 and 27, and 28, 29 and 30 each with 25, 26, 10c, 11 and 27, run at the same
+time: 5 changes no file, the "May touch" globs of 12 are disjoint from those of 6a
 and of 6b, those of 17 from those of 16, those of 18 from those of 8d, 13's seven files are
 outside every glob of 8d to 27, 19's files outside every glob of 13 and of 9b to 27, 22a's outside every glob of 18 and
 of 22b, 22b's outside every glob of 8d, 23's two outside every glob of 9c, 19, 9b, 10a and 10b, 20's three outside every glob of 8c, 18, 8d, 13, 19 and 9a to 27,
 21's, the same three, outside every glob of 18, 8d, 13, 19, 22a, 22b and 9a to 27, 11's three
-outside every glob of 25 and 10c, and 26's three outside every glob of 25, 10c, 11 and 27
+outside every glob of 25 and 10c, 26's three outside every glob of 25, 10c, 11 and 27, and those of 28,
+29 and 30 outside every glob of 25, 26, 10c, 11 and 27
 ([the check](#checking-the-may-touch-globs)). 21 starts after 20, whose paths
 are its own; 22a starts after 8d and 22b after 18, and 9a after both, since it may touch `apps/portfolio/worker/` and
 `apps/portfolio/db/` too. 9c starts after 9a, whose boundary refuses the three blocks 9c's page shows; 9b and 19 start
@@ -92,9 +98,9 @@ for Kane holds up no other entry. That deploy is public at once, at the Worker's
 (`apps/portfolio/wrangler.jsonc` does not turn it off), so no build that holds the project pictures is deployed to
 production before 13 is merged. The site goes live in 11, before the writer
 (K44); the writer's scheduled runs start after it, in 27, which may touch `site/docs/runbook.md` too and so starts after
-11, and after 10c. That first production deploy also waits until the entries of the home page's new look (K43) are merged
-on `main` (coordinator). Those entries are not on this page yet: they come in a later plan change, and no builder starts
-on that look before they are on `main` (coordinator).
+11, and after 10c. That first production deploy also waits until the entries of the home page's new look (K43), 28, 29
+and 30, are merged on `main` (coordinator). They run one after another, since all three may touch the home page's own
+folder and its page, and 28 starts once Kane has said yes to the finished draft (O23).
 
 ## Changes to the proposed order
 
@@ -115,7 +121,7 @@ on that look before they are on `main` (coordinator).
   gallery in Selected Work (Depth Gallery), two of the three samples his answers name. `samples:` in these pages is
   the samples' folder in the coordinator's evidence folder on the build server: their `report.md`, each one's patch
   against `main` at `343f25e`, its `checks/`, `stills/` and `clips/`, and the harness in `tools/`. Not in this
-  repository. The coordinator keeps it unchanged until 15b merges.
+  repository. The coordinator keeps it unchanged until 30 merges, since 28, 29 and 30 use its harness (coordinator).
   - They come once the pages are ported (7b) and before 8a: each may touch `apps/portfolio/src/kane/`, as every
     entry from 6b to 8c but 17 does, so none of them can run beside those. Placed there, 13 still starts after 18,
     the last entry before it that touches that folder, no entry after 13 touches the pictures' folder,
@@ -206,6 +212,15 @@ on that look before they are on `main` (coordinator).
     16 to 26 did. It depends on 10c and on 11, whose file it adds to, so it does not run beside 11; that file is outside
     every glob of 13, 19, 20, 21 and 26, so it runs beside each of them. O21, whose test post needs the writer's key,
     now holds up 27 and not 11.
+- **28, 29 and 30 are new**, from Kane's answers K43 and K45: they build look C on the home page. They take the next
+  free numbers, as 16 to 27 did.
+  - One after another, by the parts of the finished draft: the type, the colours and the first screen, which every other
+    part stands on; the four projects, the heaviest part; then the rest, with the removal of the old look, which cannot
+    go before its last section does. Between them the home page is half old and half new on `main`, which no visitor
+    sees: the first production deploy waits for all three (coordinator).
+  - Their paths are outside every glob of 25, 26, 10c, 11 and 27, so they run beside each of them. They touch no picture
+    in `apps/portfolio/src/kane/assets/`.
+  - Entries 14, 15a and 15b stay as they are written, as the record of what merged.
 
 ## The entries
 
@@ -2967,7 +2982,7 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
     - no model call by a unit test or by CI.
 - **Depends on:** 10b, and 24: both 24 and this entry may touch `site/writer/**` and `site/docs/writer.md`, so they are
   not open at once, and 24, which waits for nothing of Kane's, goes first (coordinator); this entry waits for his key
-  file (K38) and O4. **Runs beside:** 13, 19, 20, 21, 26 and 11: its paths are outside every glob of theirs
+  file (K38) and O4. **Runs beside:** 13, 19, 20, 21, 26, 11, 28, 29 and 30: its paths are outside every glob of theirs
   ([the check](#checking-the-may-touch-globs)). 10c depends on this entry, so that nothing can be published under
   thresholds Kane has not set (coordinator).
 - **Waits for Kane:** cannot start its real runs before the key file is on the build machine (K38), cannot send C06b
@@ -3049,8 +3064,8 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
       green (the review of #55, N4, "a limit"). Read in the code, not run:
       `apps/portfolio/src/kane/__tests__/post-body-css.test.ts:13-18`, which that review does not name, counts the
       rules that hold `437px`, so it would fail at that value, but not at another width.
-- **Depends on:** nothing: the files it touches are on `main`. **Runs beside:** 25, 10c, 11 and 27: its three files are
-  outside every glob of theirs ([the check](#checking-the-may-touch-globs)).
+- **Depends on:** nothing: the files it touches are on `main`. **Runs beside:** 25, 10c, 11, 27, 28, 29 and 30:
+  its three files are outside every glob of theirs ([the check](#checking-the-may-touch-globs)).
 - **Waits for Kane:** nothing.
 - **May touch:** `apps/portfolio/worker/lib/__tests__/kane-feeds.test.ts`,
   `apps/portfolio/worker/lib/__tests__/blog-seo-inject.test.ts`,
@@ -3066,6 +3081,521 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
   comment gives each red run. `git diff --name-only origin/main...HEAD` prints the three files and nothing else.
 - **Leaves:** the two limits above.
 - **Size:** about 30 (estimate: a few lines for each of the six).
+
+### 28. `feat(home): Archivo, the new colours, the bar and the first screen with its tower`
+
+- **Delivers:** the first part of Kane's look C (K43): the bar and the first screen of the finished draft, in its type
+  and colours, in both schemes, on a wide window and on a phone. The finished draft is a throwaway page and its notes
+  for builders; the coordinator's brief says where they are. Its words, order and look count, and its code does not:
+  this entry writes the site's own code, and every fact about this repository comes from the code on `main`.
+  - **The parts it builds**, as the draft's notes name them, and where their words come from. `h` is `home` in
+    `apps/portfolio/src/kane/i18n/strings.ts`, and `P` the data in `apps/portfolio/src/kane/data/portfolio.<lang>.ts`:
+
+    | Part | Words |
+    | ---- | ----- |
+    | Bar | Links to the parts of the page: `nav.experience`, `nav.projects`, `h.shipEyebrow`, `h.stackEyebrow`, `h.credentialsEyebrow`, `h.writingEyebrow`, `nav.contact`. `common.menu`; the theme button `common.switchToDark` and `common.switchToLight`; the Pause button `h.pauseMotion` and `h.playMotion`; the CV link is labelled `heroSection.downloadCv` |
+    | 1 First screen | `h.heroStatus`, `h.heroWhere`, `h.heroLead`, `h.heroProof`, `h.ctaSecondary`; `heroSection.viewProjects`, `heroSection.downloadCv`; `P.personalInfo.name` and `.title`; the tower's four labels, `h.stackLayers.*.label`, their list named `h.stackTitle` |
+
+    **Every word of the page comes from the site's own strings and data: the builder writes no claim, no figure and no
+    sentence of its own.** Six short texts are in no string or data file, and stay fixed text in the code, all but the
+    draft's "CV" as today: "Kane Nguyen" (`Header.tsx:135`), "CV", "EN" and "VI" (`Header.tsx:48`), the language group's
+    label "Language" (`:33`) and "Skip to content" (`mount.tsx:22`), the last two marked `lang="en"`. No key is added
+    for them (for the name in large letters, see "Waits for Kane").
+    - "View Projects" goes to the projects on the page, as in the draft; today it goes to `/projects`
+      (`HeroSection.tsx:140`). "Email me" opens a mail to `P.personalInfo.email`, and the CV is the file
+      `HeroSection.tsx:18` imports.
+    - The bar's links and the tower's labels go to the ids the sections have today: `record-title`, `work-title`,
+      `ship-title`, `stack-title`, `credentials-title`, `writing-title` and `cta-title`. 29 and 30 keep those ids, so no
+      link breaks between the three entries, and each place clears the fixed bar; 30 then gives each tower label its own
+      layer. The other pages stay reachable from the footer.
+  - **Changed strings**, in Vietnamese only, to sentence case as the draft's notes ask. Only the home page reads either
+    key:
+    - `heroSection.viewProjects`: "Xem Dự Án" becomes "Xem dự án";
+    - `home.credentialsEyebrow`: "Chứng Nhận" becomes "Chứng nhận".
+  - **The font.** One new package, `@fontsource-variable/archivo` 6.0.1 (OFL-1.1), the newest version the npm registry
+    listed on 29 December 2026 (K45). It is the variable package because the draft needs Archivo at a width of 125 %,
+    and the registry's page gives this package the axes `wdth` and `wght`, weights 100 to 900, and the subsets `extra`,
+    `latin`, `latin-ext` and `vietnamese`; `@fontsource/archivo`, the static one, lists no width. The draft really uses
+    width 125 at 300 and 900, and at 500 for the step numbers only, where its notes say 300 would do; and width 100 at
+    400, 500 and 600. The builder:
+    - reads the licence text in the installed package, and checks that the stylesheet it imports has the `wdth` range up
+      to 125 %, the weights above, and one `@font-face` for the Vietnamese subset. It imports the upright style that
+      carries both axes and no italic;
+    - gives the size of each `.woff2` file its stylesheet names, as the budget step prints it, and of the files the page
+      really loads in English and in Vietnamese;
+    - names the family as the package does (its page says "Archivo Variable"), not "Archivo" as the draft does, in the
+      stylesheet and in the text the scene draws;
+    - adds a fallback face with metrics fitted to Archivo at each width, as `apps/portfolio/src/kane/index.css:7-34`
+      does for today's fonts, so that the swap moves nothing it did not move on `main`.
+
+    The other pages keep IBM Plex Sans, JetBrains Mono and Space Grotesk: `mount.tsx:4` imports them for every page but
+    this one after 30. Until then the home page loads both sets, for the sections the new look has not reached.
+  - **Colours.** The draft's palette in both schemes, from its notes, in a stylesheet of the home page's own under
+    `apps/portfolio/src/kane/homepage/`. Its custom properties and classes have names that `index.css` does not use,
+    since both stylesheets are on this page until 30 and both have an `--ink` and a `--line` otherwise. So the sections
+    below the first screen look as they do on `main`, seam included; the pictures Kane sees say so.
+  - **The home page's own root.** `mount.tsx` gives every page the shared header, footer, fonts and stylesheet, and
+    eight other pages use it. The home page gets a root of its own in `apps/portfolio/src/kane/homepage/`, which
+    `entry.tsx` calls, with the new bar in place of `Header`. It keeps `ThemeProvider` and `LanguageProvider`, and until
+    30 also `Footer`, `index.css`, the old fonts, `MotionConfig` and the grain layer (`mount.tsx:28`), for the old
+    sections.
+  - **`index.html`.** What the page draws before its script is the new first screen: the same words it holds today, in
+    the new type, colours and places, with the tower's still. Its title, description, canonical, Open Graph tags and its
+    theme script stay; `kane-feeds.test.ts:537` reads the title. The preload of `/kane-logo.webp` goes, since the new
+    bar shows the name as text, and `theme-color` becomes the new dark ground, `#090f12` (both coordinator). Its other
+    lines, the jobs, the projects and the links, stay in the HTML below the first screen for a reader with no script.
+  - **The tower**, in three.js, as the draft's notes describe it under "The objects": four glass plates, their parts,
+    the light that passes through, two layers so that the text stands between the tower's halves, and never over NGUYEN.
+    It floats by itself, turns with the pointer and with the scroll. `stackRenderer.ts` is rewritten for it. Its element
+    keeps `data-scene="stack"` and `data-state` (`poster`, `live`, `still`), and the section keeps
+    `aria-labelledby="hero-title"`, which the checks read.
+  - **The Vietnamese half leaves the first load.** Today `useTranslation.ts`, `data/portfolio.ts` and `data/blog.ts`
+    import both languages, so every page's entry holds both. The Vietnamese strings move to
+    `apps/portfolio/src/kane/i18n/strings.vi.ts`, in a commit that moves them unchanged; `strings.ts` still exports
+    `strings` with both, which `five-posts.test.tsx:14` reads and no page then imports. The three modules read
+    Vietnamese from one pack, which holds the strings, the data and the posts:
+    - on the home page the pack is a chunk of its own, asked for after `load`. One exception: it is asked for at once
+      when the visitor's stored choice is Vietnamese, or when they press "VI" before it came. The page then changes
+      language when the pack is there, and never shows half of each (coordinator). Until then a visitor with Vietnamese
+      stored sees the page in English, its `lang` too: one request later than on `main`, whose first render is
+      Vietnamese. A pack that fails to load leaves the page as it was. The stored choice stays `vi` all the while, also
+      when the pack fails: `LanguageProvider` writes its language to storage as it mounts (`LanguageContext.tsx:72-75`),
+      so it must not write `en` while it waits;
+    - `mount.tsx` imports the pack statically, so the other pages behave as today; `vitest.setup.ts` does too, so no
+      test changes.
+- **What it replaces and what stays** of what 14 built (K43 stands beside K21: the stack of four layers stays as the
+  idea).
+  - Removed: `HeroSection.tsx` and `StackPoster.tsx`, with the card, the layer buttons and their panel, "Send a
+    request", turning the stack by dragging, the bloom, the halo and the particles.
+  - Rewritten: `stackRenderer.ts`, `StackScene.tsx`, and in `types.ts` the layers' colours.
+  - Kept, and 29's scene keeps them too: `canRunScene` and `whenIdleAfterLoad`, exported from `StackScene.tsx`, which
+    `WorkGallery.tsx` imports until 29; the still under the canvas until the scene is ready; a fresh canvas after a lost
+    context; every GPU object disposed at teardown; the stop off screen and in a hidden tab
+    (`stackRenderer.ts:907-927`); the lighter path at 767 px or less or with a coarse pointer (`StackScene.tsx:126`);
+    the Pause control, now one button in the bar.
+- **The limits.** Each is a line this entry must meet, with where it is checked. 29 and 30 hold them too.
+  - **First load (C13):** the entry script, its modulepreloads and its stylesheets are at most 192,081 bytes gzipped.
+    Checked by the budget step in CI, `apps/portfolio/scripts/first-load.mjs`, which this entry does not change. `main`
+    is at 186,427 for `index.html` ([run at
+    `7b97e7b3`](https://github.com/KaneNguyen03/kanenguyen-site/actions/runs/52537283807)), 5,654 under. The Vietnamese
+    half is about 20,100 bytes gzipped as source (4,740 for the strings, 7,900 for the data, 7,489 for the posts), so
+    taking it out makes the room. If a build cannot stay within it, the builder stops and tells the coordinator: no
+    entry raises the budget.
+  - **After `load`:** three.js is never in the entry (the budget step) and is requested only after `load`, as the
+    scene's code and the Vietnamese pack are, but for the pack's exception above (check 1).
+  - **Pictures of the first view:** at most two stills are requested before `load`, the tower's back half and its front
+    half, of the scheme and the width in use only, as AVIF, which the browsers of the site's floor (15b) show. Together
+    at most 120,000 bytes on a wide window and 60,000 on a phone (coordinator). The figure is apart from C13, as the
+    font files are (C26). It is a ceiling the coordinator set and nobody measured: the draft's notes give its two at
+    about 300 kB of WebP and ask for less, and its four full-screen world stills are 21 to 43 kB each. If they cannot be
+    made to look right within it, the builder stops and tells the coordinator. No other picture is requested before
+    `load`. Each has its box reserved in `index.html`, so nothing moves when it comes (checks 1 and 6).
+  - **When no scene runs**, the stills take the same places and three.js is not requested: reduced motion; no WebGL 2,
+    or only with a major performance caveat; data saver (`saveData`), and `prefers-reduced-data` as in the draft; forced
+    colours; 2 GB of memory or less; two cores or fewer. `canRunScene` has all of these but reduced motion, which
+    `StackScene.tsx` reads beside it (`:26-35`, `:103`), and forced colours and `prefers-reduced-data`, which this entry
+    adds. This entry exports the reduced-motion hook too, for 29 (checks 2 and 3).
+  - **A slow frame:** above 30 ms a frame on average the resolution steps down; above 90 ms the stills come back, for
+    good on that visit. The rule is a function of its own, with a unit test on lists of frame times. It leaves out only
+    a frame that follows a stop (coordinator); the draft also leaves out every frame of 400 ms or more, so there the
+    slowest device never gets the still. Today's renderer steps down and has no way back to the still
+    (`stackRenderer.ts:853-871`).
+  - **A phone** gets the lighter path: a pixel ratio of at most 1.5, and no multisampling, as in the draft. No check
+    reads this, nor that the light path and the stills follow a resize: the reviewer reads both in the code.
+  - **Stops:** nothing is drawn off screen or in a hidden tab, or while paused with nothing moving (check 4).
+  - **Pause (WCAG 2.2.2):** motion that starts by itself, the float and the light, stops at the Pause button; what
+    follows the visitor's own pointer and scroll goes on. The button shows only while a scene that moves by itself is
+    live.
+  - **Contrast:** every text at 4.5:1 or more in both schemes (check 5).
+  - **Layout shift:** no worse than `main`'s (check 6).
+  - **Fonts** from the site and never from another host (K16, C26), checked by the budget step.
+  - **Its own HTML entry:** no framework script, stylesheet or provider on `/` (check 1's list).
+- **The draft's shortcuts this entry replaces:**
+  - it takes the font from Google and three.js 0.170.0 from another host: the site's own files, and the `three` 0.187.0
+    already installed. The scene is looked at again, since it was drawn with another version;
+  - "Email me" goes to the contact page, the CV is not there, and links name a fixed host: the site's data, the imported
+    file, and paths on the site;
+  - it holds every word twice more, in the page and in a list, and swaps them with `innerHTML`; a pattern sets the
+    no-break spans: React text from the strings, with the spans as elements;
+  - it keeps its own `lang` and theme keys and uses `light-dark()` and the `popover` attribute, both newer than the
+    site's floor of Chrome 111 and Safari 16.4: the site's two providers with their keys, the `.dark` class, and a menu
+    that opens, takes the focus, closes on Escape and gives the focus back in every browser of that floor;
+  - its tower stills load even where WebGL runs. They stay the first picture everywhere, since the scene comes only
+    after `load` and the place would be empty until then, but within the figure above. This one is kept on purpose,
+    smaller (coordinator);
+  - without a script a visitor with a dark system gets the light still: with no class on `<html>`, `index.html` follows
+    `prefers-color-scheme`;
+  - it reads the window's width once: the light path and the stills follow a resize;
+  - its address options for a still, a language or a part are for taking pictures: none is in the site;
+  - its "Skip to content" jumps past the first screen: `#main`, as today;
+  - its scene frees nothing: disposed, as 14 does;
+  - its tower's place in the name is set by hand for "Kha (Kane) Nguyen". Kept as numbers for that name, and set again
+    if O25's answer changes the letters.
+- **The stills** are captures of this entry's own tower at rest, without text and without grain, made in the checks'
+  browser and encoded with sharp 0.35.6, as 13's tool is installed. The draft's own stills show what they look like, and
+  may be encoded instead where they lie on the scene to the pixel. The comment names which was used for each, and its
+  size.
+- **What could not be tested, and who tests it.** The build machine has no graphics card, so smoothness is never judged
+  there. Safari, Firefox, a real phone and a screen reader have seen nothing of the draft. The checks measure what 14's
+  measure instead. Kane looks at the rest: his own phone at 29, and once the site is live (11) the frame rate on a real
+  graphics card, Safari and Firefox, a high-DPI screen, and a screen reader. Until then they are listed as not verified.
+- **Depends on:** 15b, whose page it changes. **Runs beside:** 25, 26, 10c, 11 and 27: its paths are outside every glob
+  of theirs ([the check](#checking-the-may-touch-globs)).
+- **Waits for Kane:** it cannot start before O23, his yes to the finished draft. It cannot merge before O26, his look at
+  pictures of the built part, or before O25, which holds only the name on the Vietnamese page: until its answer the
+  Vietnamese page shows `P.personalInfo.name`, as today. O25 asks about the name in large letters on the Vietnamese home
+  page's first screen, and no other place (coordinator). A new spelling is shown there only, from a string of the home
+  page's own, `home.heroName`, which is then added with today's spelling in English. The data does not change, since
+  `personalInfo.name` also feeds the footer (`Footer.tsx:91`), the title, author, keywords and structured data of every
+  page that uses `SEO` (`SEO.tsx:103`, `:110`, `:128`, `:150`) and the about page (`AboutPage.tsx:55`). Those keep the
+  name as it is until Kane says they follow, which the coordinator asks him if his answer is (b); until he has answered
+  that, the Vietnamese home page shows the name in two spellings. A change he asks for is a new commit on the same
+  branch, never a rewrite of pushed history, then O26 again for the new head. A later commit that changes how the part
+  looks is shown to him again.
+- **May touch:** `apps/portfolio/src/kane/homepage/**`, `apps/portfolio/src/kane/entry.tsx`,
+  `apps/portfolio/src/kane/mount.tsx`, `apps/portfolio/src/kane/pages/HomePage.tsx`,
+  `apps/portfolio/src/kane/components/HeroSection.tsx`, `apps/portfolio/src/kane/components/stack/**`,
+  `apps/portfolio/src/kane/i18n/**`, `apps/portfolio/src/kane/data/portfolio.ts`,
+  `apps/portfolio/src/kane/data/blog.ts`, `apps/portfolio/src/kane/contexts/LanguageContext.tsx`,
+  `apps/portfolio/index.html`, `apps/portfolio/vitest.setup.ts`, `apps/portfolio/package.json`, `pnpm-lock.yaml`.
+- **Must not change:** every other path: the pictures (`apps/portfolio/src/kane/assets/**`), `index.css`, `fonts.ts`,
+  `Header.tsx`, `Footer.tsx` and the other sections, every other HTML entry, `apps/portfolio/vite.config.ts`, the budget
+  script (`apps/portfolio/scripts/**`), `apps/portfolio/worker/**`, `apps/portfolio/public/**`, `packages/**`, and the
+  tests that exist. In `package.json`, one line. In the strings, no word but the two above, and `home.heroName` if O25's
+  answer is (b).
+- **Verification:**
+  - CI, with the budget step's lines for every page in the comment; the size count. `pnpm-lock.yaml` in a commit of its
+    own ([rules](rules.md#size)).
+  - The moved Vietnamese strings: the lines `strings.ts` loses are the lines `strings.vi.ts` gains, shown by a `diff`
+    that prints only the two changed strings and the file's frame.
+  - **The home look's checks**, which 29 and 30 run too: 14's three.js checks, each on its head against its parent, with
+    the same harness, browser, container and two builds, and each result in the comment as 14 says. What differs:
+    - the harness is 14's, which the coordinator keeps for these entries. The reviewer reads the builder's diff of it.
+    - Its clock. Software drawing takes about a second a frame, so the slow-frame rule would rightly bring the stills
+      back at once. In every check the harness gives the page's `requestAnimationFrame` and `performance.now` a clock
+      that moves 16 ms a frame, and measures check 8's times and its own limits with the true one. Every wait for the
+      page to settle, each "at rest" of 28 to 30 included, is counted in the page's clock: 2 seconds of it, 125 frames,
+      after the last scroll or pointer move. At 14's 0.7 frames a second that is about 3 true minutes, so such a wait
+      may take 5, and one that runs out fails. One more run, with the page on the true clock, shows the stills come
+      back, with no error.
+    - Check 1 also lists every picture requested before `loadEventEnd`, with its bytes, against the figure above; the
+      Vietnamese pack's start, with English stored, with Vietnamese stored, and with "VI" pressed; with Vietnamese
+      stored and the pack's request aborted, that the page stays whole in English and `localStorage` still holds `vi`;
+      and no request to another host.
+    - Checks 2 and 3 are repeated for forced colours, data saver, `prefers-reduced-data`, 2 GB and two cores, each
+      emulated alone; for `prefers-reduced-data` the harness answers that `matchMedia` query.
+    - Check 4 also presses Pause: once the page's clock is 2 seconds past the pointer's last move, the draws in the next
+      2 true seconds are 0; Play brings them back.
+    - Check 5 runs at the top of the page and at each part this entry builds, at 1440×900 and at 390×844, in both
+      languages. A text drawn as an outline is read by its stroke's colour.
+    - Check 6 asks the same of the head as in 14, and in place of 14's known flake compares each build's CLS over five
+      loads with English stored and five with Vietnamese: in each the head's highest is no more than the parent's
+      highest.
+    - Check 7's captures are at 1440×900 and 390×844, in both schemes and both languages, of each part this entry
+      builds, live and with reduced motion, the ones O26 shows Kane. Everything below the first screen is the parent's
+      to the pixel, but for the live gallery's own motion.
+    - The bar and its menu by keyboard at 390×844 and 1440×900: every control reached, named and shown in focus; Escape
+      closes the menu. No sideways scroll at 320, 390, 820, 821, 1100, 1180 and 1440 px.
+  - The other pages: captures of the eight at 1440×900, in both languages, are the parent's, the two blog pages on one
+    local database.
+  - Red runs, each made locally and never committed: the renderer imported statically (budget step and check 1); the
+    Vietnamese pack imported statically by the home root (check 1); reduced motion taken out of the gate (check 2);
+    forced colours taken out of it (its repeat of check 2); the off-screen stop taken out (check 4); the Pause button
+    not wired (check 4); one text in its ground's colour (check 5); a block of 40 px added above the first screen's text
+    once the still has loaded (check 6), which the builder shows going red before relying on check 6; a still of the
+    other scheme loaded too (check 1's list).
+- **Leaves:** the projects (29); the other parts, the strings no code reads any more, and what the old look leaves in
+  `index.css` (30).
+- **Size:** about 1,200 lines added, about 1,650 removed, and about 275 moved, which the count takes twice. Estimate,
+  from the length of the draft's own code at this repository's line length: the renderer about 550; the root, the bar
+  with its menu and the first screen about 270; the stylesheet about 200; `index.html` about 70; the language pack about
+  50; the tests about 60. Removed: `HeroSection.tsx`'s 347 lines, `StackPoster.tsx`'s 55, `stackRenderer.ts`'s 1,008,
+  and parts of others. The body gives the reason ([rules](rules.md#size)): the removed files are read by their names and
+  the moved strings by the `diff` above. The commits come in this order, each building and passing its tests, so that
+  each is read alone: the font; the Vietnamese half; the bar and the first screen with its stills; the tower.
+
+### 29. `feat(home): the four projects as worlds the page turns through`
+
+- **Delivers:** part 4 of the finished draft (28 says what that is): Selected Work as one stage, on which four scenes,
+  one for each project, turn past as the page scrolls.
+  - **Its words.** `h`, `P` and the rule that the builder writes no words of its own are 28's:
+
+    | Part | Words |
+    | ---- | ----- |
+    | 4 Projects, its head | `h.selectedWork`, `h.selectedWorkSubtitle`, `h.viewAllProjects` |
+    | Each project | Its `name`, cut at the dash into title and subtitle as today (`HomeProjectTeaser.tsx:31`); `responsibilities[0]`, but `[1]` for B-eInvoice; `period`; the first five of `technologies`; links to `liveDemo` (`h.playInBrowser`), `github` (`common.sourceCode`) and `/projects` (`common.readMore`); `common.opensInNewTab` |
+    | Poke Life v2's picture | From the 2024 project, "Poke Life Food Management": its `image`, `name`, `period` and `liveDemo` (`common.liveDemo`) |
+    | The large picture | `common.close` |
+
+    The four projects and their order are today's (`FEATURED`, `HomeProjectTeaser.tsx:14-19`); the list moves with the
+    part. Poke Life v2 has no picture in the data, so the draft shows the 2024 app's. Its caption there is cut out of a
+    sentence of Poke Life v2, and no string holds it: the caption here is the 2024 project's own `name` and `period`
+    (coordinator).
+  - **Changed strings**, in Vietnamese only, to sentence case. Only the home page reads either key:
+    - `home.selectedWork`: "Công Việc Tiêu Biểu" becomes "Công việc tiêu biểu";
+    - `home.viewAllProjects`: "Xem Tất Cả Dự Án" becomes "Xem tất cả dự án".
+  - **The stage first, in 2D.** A section four screens long holds a stage as high as the window that stays in place
+    while it is scrolled. Each project has its title, its facts and its picture; the text of the one in front is shown,
+    the list of the four turns to any of them, and so do the arrow keys while the stage fills the window. Under them is
+    a still of the world in front. Every project's text stays in the page in its order, so a screen reader reads all
+    four, and a link that takes the focus turns its project to the front. On a sideways window less than 560 px high the
+    four stand one under another on their stills, with no stage.
+  - **Then the scenes, in three.js**, as the draft's notes describe them under "Four worlds": the ring, the camera that
+    stands in its middle, the four objects with their floor, fog and motes, and each world's colours. A renderer of its
+    own in `apps/portfolio/src/kane/homepage/`, on a canvas and a context of its own, as today's gallery has. What it
+    shares with the tower (the mesh builder, the noise, the slow-frame rule) is in one module that both import. The
+    stage keeps `data-scene="gallery"` and `data-state`, and the section `aria-labelledby="work-title"`, which the
+    checks read.
+  - **The bar** takes its light colours while the stage is under it.
+- **What it replaces and what stays** of what 15a and 15b built (K21's idea stays: the four projects in three.js).
+  - Removed: `HomeProjectTeaser.tsx`, `gallery/WorkGallery.tsx` and `gallery/galleryRenderer.ts`, with the rows, the
+    column of texts beside a stage, the pictures hung as planes, and the drawn card of Poke Life v2.
+    `ProjectPlaceholder.tsx` stays: the projects page uses it (`ProjectsPage.tsx`).
+  - Kept, as 15b settled them: the renderer is asked for only when the stage is within a screen, after `load` and an
+    idle moment, and when `canRunScene` says yes and the visitor has not asked for reduced motion. The gallery on `main`
+    got the second from `GALLERY_QUERY` (`HomeProjectTeaser.tsx:132`), which goes, so this scene reads the hook 28
+    exports from `StackScene.tsx`. Kept too: the 2D stage is under the canvas until the scene is ready, and comes back
+    when it fails or loses its context; a switch of language changes the text and does not rebuild the scene; one place
+    for each project, counted from the list and never fixed at four; everything disposed at teardown.
+  - Changed: a phone and a touch tablet get this stage and its scene too. 15b gave them the rows.
+- **The limits.** All of 28's hold, with the same checks. For this part:
+  - **First load (C13)**, 192,081 bytes gzipped: the budget step. The stage in 2D is in the entry, the renderer is not.
+    If a build cannot stay within it, the builder stops and tells the coordinator.
+  - **Nothing of this part is requested before `load`** but what the entry holds: no still, no project picture. The
+    pictures are lazy, and a world's still is asked for when it is near (check 1).
+  - **No scene** (reduced motion, no WebGL 2, data saver, forced colours, 2 GB or two cores or less) and a **slow
+    frame**: the four stills, on the same stage. With reduced motion the worlds change with no turn between them, and
+    the page does not scroll smoothly (checks 2 and 3).
+  - **A phone:** the lighter path, with a pixel ratio of at most 1.5, no multisampling, and 44 motes in place of 130. No
+    check reads this, nor that the light path and the stills follow a resize: the reviewer reads both in the code.
+  - **Stops:** nothing is drawn off screen, in a hidden tab, or behind the open large picture; the tower and the worlds
+    draw together only while both are in view (check 4).
+  - **Pause (WCAG 2.2.2):** the objects sway and the motes drift by themselves, so 28's button stops them too. The turn
+    follows the visitor's scroll and goes on.
+  - **Contrast:** 4.5:1 or more in both schemes for every text of each world at rest, over the live scene and over its
+    still. The next world's title stands at the edge as an outline: its stroke is held to the same figure (check 5).
+  - **Layout shift:** the stage's place and size are fixed before the first paint (check 6).
+  - **Pictures (K40, K41).** A project picture is the file on `main`, the one the data's `image` names, shown whole in
+    its own proportions, and the large view shows the same file. The draft shows a part of each: its box has other
+    proportions than all four files, and it enlarges them behind it. A crop is a new picture, and this entry makes none
+    (coordinator). None of the four is among the seven 13 covered: 13 lists all four among the pictures that show no one
+    else's detail. The picture of B-eInvoice is `beinvoice.webp`, and no other picture of that employer is shown.
+    `apps/portfolio/src/kane/assets/**` does not change.
+- **The draft's shortcuts this entry replaces:**
+  - its links to a project are marks at fixed heights, so on a sideways phone those to projects 2 to 4 land wrong: each
+    link goes to its project where it is, in both layouts;
+  - each title's width and each picture's crop are typed by hand: the title is fitted to its measured width, in Archivo;
+  - its outline of the next title is drawn at 62 % of its colour, which can fall under the figure above where a sky is
+    light: made stronger wherever check 5 says so;
+  - its arrow keys answer wherever the focus is: they leave a menu, the large picture and a pressed modifier alone;
+  - the choice of the phone's stills is made once, at the start: it follows a resize;
+  - its scene frees nothing: disposed, as 15b does;
+  - what 28 lists for the whole page: three.js from another host, words held twice, links to a fixed host, address
+    options.
+- **The stills:** one for each world and width, eight files, since the worlds are the same in both schemes. Made as 28
+  makes its own, from this entry's scene at rest, without text or grain. The gradient that darkens the stage behind the
+  text stays in the stylesheet, over the still and over the canvas.
+- **What could not be tested, and who tests it:** as in 28. This is the heaviest scene of the page and the first the
+  phone gets here, so **this entry ends with Kane trying the page on his own phone** (O27). The build machine cannot
+  show him how smooth it is.
+- **Depends on:** 28, whose root, bar, stylesheet and scene code it uses. **Runs beside:** 25, 26, 10c, 11 and 27: its
+  paths are outside every glob of theirs ([the check](#checking-the-may-touch-globs)).
+- **Waits for Kane:** it cannot merge before O27, his look at pictures of the built part and his try on his phone. The
+  coordinator arranges how the build reaches his phone; this entry deploys nothing. A change he asks for is a new commit
+  on the same branch, then O27 again for the new head.
+- **May touch:** `apps/portfolio/src/kane/homepage/**`, `apps/portfolio/src/kane/pages/HomePage.tsx`,
+  `apps/portfolio/src/kane/components/HomeProjectTeaser.tsx`, `apps/portfolio/src/kane/components/gallery/**`,
+  `apps/portfolio/src/kane/components/stack/**`, `apps/portfolio/src/kane/i18n/strings.vi.ts`.
+- **Must not change:** every other path, as 28 lists them, `apps/portfolio/index.html`, `apps/portfolio/package.json`
+  and `pnpm-lock.yaml` among them: no package is added. The tower looks and moves as 28 left it. In the strings, no word
+  but the two above.
+- **Verification:**
+  - CI, with the budget step's lines for every page; the size count.
+  - The home look's checks (28), on the head against its parent, with these differences:
+    - check 1: the worlds' chunk is not requested at the top of the page, and is once the stage is within a screen, at
+      1440×900 and at 390×844; never with reduced motion;
+    - checks 2 to 5 at each of the four worlds at rest, as 28 counts it in the page's clock, at both sizes, and check 5
+      in both languages; on the head the stage's `data-state` is `live` first, and a wait that runs out fails the place.
+      Check 4 also opens the large picture over each world: once the page has settled, the draws in 2 true seconds are
+      0, and above 0 again after it closes;
+    - check 6: the parent's stage is another one, so its box is not compared. At each world the head's stage is as high
+      as the window and its top is at 0, within 0.6 px, two frames after the scroll and 3 seconds later;
+    - check 7's captures are of the four worlds, live and as stills, the ones O27 shows Kane, and of a sideways window
+      of 844×390. The rest of the page is the parent's.
+  - A link to each project, from the top of the page, lands on it at 1440×900, 390×844 and 844×390. By keyboard: the
+    arrow keys, each link in order, and the large picture, which opens, holds the focus, closes on Escape and gives it
+    back.
+  - Playwright's `ariaSnapshot()` of the section in both languages: four headings in order, each with its text and its
+    links, whichever world is in front.
+  - After a switch of language at the second world the scene is still `live` and the text is in the other language.
+  - With three projects and with five in the list, on a scratch change never committed: each has its place and the turn
+    ends at the last.
+  - Each project picture's drawn proportions are the file's, within a pixel.
+  - Red runs, made locally and never committed: the renderer imported statically (budget step and check 1); the stills
+    hidden while no scene runs (check 3); the off-screen stop taken out (check 4); the Pause button not passed to this
+    scene (check 4); the outline at a fifth of its strength (check 5); 40 px added above the stage's box inside its
+    section (check 6); a picture given the draft's box (the proportions).
+- **Leaves:** the other parts, and `.gallery-stage` and its colours in `index.css`, which nothing uses after this (30).
+- **Size:** about 850 lines added and about 880 removed, the three removed files whole. Estimate, as 28's: the renderer
+  about 450, with its four objects and what stands behind them; the stage, its turn and the large picture about 200; the
+  stylesheet about 130; the tests about 50; the calls and the shared module about 20. The body gives the reason
+  ([rules](rules.md#size)). The stage in 2D with its stills is one commit and the renderer the next, as 15a and 15b were
+  two entries, so that each is read alone.
+
+### 30. `feat(home): the rest of the new home page, and what the old look leaves behind`
+
+- **Delivers:** parts 2, 3 and 5 to 9 of the finished draft (28 says what that is), in both schemes, on a wide window
+  and on a phone, in both languages; and the removal of what the old look left on the home page.
+  - **The parts it builds**, and where their words come from. `h`, `P` and the rule that the builder writes no words of
+    its own are 28's:
+
+    | Part | Words |
+    | ---- | ----- |
+    | 2 From 45 to 5 | `h.recordTitle`, `h.fullExperienceTimeline`, `h.impact[0]` |
+    | 3 Jobs | `h.impact[1]` to `[3]`; `P.workExperience` (`company`, `position`, `period`); `P.education` (`institution`, `degree`, `period`, `honors`); the project "Building Maintenance and Crack Monitoring System": `name`, `period`, and its `role` up to the dash; its link to `/projects`, `nav.projects`; the part's label `nav.experience` |
+    | 5 Loop | `h.shipTitle`, `h.shipSubtitle`, `h.shipSteps`, `h.builtWithAgents`; the names and `liveDemo` of Moon Rabbit Tea Garden and Neon Arcade |
+    | 6 Stack | `h.techStackTitle`, `h.techStackSubtitle`, `h.stackLayers.*.label` and `.proof`, but for Data `responsibilities[4]` of Poke Life v2, and for Cloud its `proof` without the first sentence; the technologies of each layer |
+    | 7 Certificates | `h.credentialsTitle`, `h.viewAllCredentials`; the first certificate marked `featured` with its `summary`, and the next three, from `apps/portfolio/src/kane/data/certifications.ts`; `education.verify` |
+    | 8 Writing | `h.technicalLabTitle`, `h.technicalLabSubtitle`, `h.allPosts`; the first three posts of `useBlogPosts()`: `title`, `excerpt`, `date`, two `tags` |
+    | 9 Contact | `h.heroStatus`, `h.heroWhere`, `h.ctaTitle`, `h.ctaBody`, `h.ctaSecondary`; `heroSection.downloadCv`; `P.personalInfo` (`email`, `name`, `github`, `linkedin`); `footer.allRightsReserved`; `nav.about`, `.projects`, `.experience`, `.education`, `.blog`, `.contact` |
+
+    The technologies of each layer are in neither the strings nor the data: they are the list `CLUSTERS` in
+    `TechStack.tsx:7-12`, which moves to the new part unchanged. "LinkedIn" and "GitHub" stay fixed text, as in
+    `Footer.tsx:20-21`. The year beside the name is the current one, as there. A post's link stays `/blog/<slug>`, as
+    today.
+  - **Changed strings**, in Vietnamese only, to sentence case. Only the home page reads any of the four:
+    - `home.fullExperienceTimeline`: "Xem Toàn Bộ Kinh Nghiệm" becomes "Xem toàn bộ kinh nghiệm";
+    - `home.techStackTitle`: "Công Nghệ Sử Dụng" becomes "Công nghệ sử dụng";
+    - `home.credentialsTitle`: "Chứng Chỉ" becomes "Chứng chỉ";
+    - `home.viewAllCredentials`: "Xem Tất Cả Chứng Chỉ" becomes "Xem tất cả chứng chỉ".
+
+    The education page's own "Chứng Chỉ" (`education.certificationsHeading`) is another key and stays.
+  - **The line of jobs.** O24 asks Kane how it is drawn: in equal parts, or to the scale of time. This entry builds the
+    one he chooses, and only that one.
+    - In equal parts: one part for each job, of one width, in the order of the draft; the project and the two degrees in
+      a row of their own below, not placed against the jobs.
+    - To the scale of time: every place is worked out from `period` by `parsePeriod` in
+      `apps/portfolio/src/kane/lib/experience.ts`, which that file then exports. It does not refuse a period whose end
+      is followed by words, as the degree still under way has: it takes the current month as its end
+      (`experience.ts:44-49`). The words are taken off before it is called, and stay on in what is printed. The
+      function's own result stays as it is, since the experience and about pages use it.
+    - Either way each item prints its `period` as the data has it, and the entry adds no text about time.
+  - **The slats of part 2** are drawn from `h.impact[0].value`: as many slats as the first number, and the second
+    number's in green. A value that does not read as two numbers with an arrow shows as plain text. The drawing is
+    hidden from a screen reader, which reads the value.
+  - **The objects of parts 5, 6, 7 and 9 are stills**, not a scene: one plate behind each layer's word and on the first
+    certificate, the four plates together in part 9, both in each scheme, and Moon Rabbit's and Neon Arcade's objects
+    cut out in part 5. They come from 28's tower and 29's worlds, made as 28 makes its stills. No three.js is asked for
+    by these parts.
+  - **The tower's four labels** (28) now go each to its own layer in part 6.
+- **What it replaces.** The home page's old sections go: `HomeImpactStats.tsx`, `HomeShipLoop.tsx`, `TechStack.tsx`,
+  `HomeCredentials.tsx`, `BlogSection.tsx`, `HomeCtaBand.tsx`, and `SectionHeading.tsx` and `MagneticButton.tsx`, which
+  only they and 28's and 29's removed files used. The home page's root stops loading what was there for them: `Footer`,
+  `index.css`, the three old font families, the grain layer, and `MotionConfig` with framer-motion.
+  - **What stays:** `Footer.tsx`, `Header.tsx`, `fonts.ts`, `CertificationCard.tsx`, `CountUp.tsx` and
+    `ProjectPlaceholder.tsx`, which other pages use, and the other pages' look.
+  - **`index.css`** loses the rules only the old home page used: `.section-padding`, `.surface`, `.stage`,
+    `.stage-halo`, `.gallery-stage`, `.status-dot` with its keyframes and its reduced-motion rule, and the `--stage-*`,
+    `--halo-opacity` and `--gallery-*` colours in both schemes. The builder shows by `grep` that no page left uses each
+    one before it goes.
+  - **Strings no code reads any more** go from the type and both languages: `home.heroSub`, `.stackHint`,
+    `.stackHintStatic`, `.sendRequest`, `.motionTargetStack`, `.recordEyebrow`, `.workEyebrow`, `.credentialsSubtitle`,
+    `.ctaEyebrow`, `.ctaPrimary`, the `tech` of each of `.stackLayers`, and `heroSection.awsBadge`, which nothing reads
+    on `main` either. Again shown by `grep`.
+- **The limits.** All of 28's hold, with the same checks. For these parts:
+  - **First load (C13)**, 192,081 bytes gzipped: the budget step, whose list for `index.html` names no `.woff2` file but
+    Archivo's. The step prints built file names, and framer-motion and `index.css` show in none of them, on `main`
+    either. So the files it lists for `index.html` are searched for two strings: one that only framer-motion holds, and
+    one that only `index.css` holds and this entry leaves there, such as `--grid-dot`. Each is first shown present in
+    the parent's files, and then absent from the head's. If a build cannot stay within it, the builder stops and tells
+    the coordinator.
+  - **Pictures:** none of these parts' stills is requested before `load`; each is asked for when it is within a screen
+    (check 1), and has its box from the start (check 6).
+  - **Motion:** the bead that goes round the loop and any other motion that starts by itself and does not end stop at
+    28's Pause button, which now also shows while the bead moves and no scene is live. Off screen the bead stops. The
+    slats light up once. With reduced motion nothing moves: the slats are lit and the bead stands still (checks 2 and
+    4).
+  - **Contrast** at 4.5:1 or more in both schemes, the words over a plate and over the ring included (check 5); **layout
+    shift** no worse than the parent's (check 6).
+  - **Fonts** from the site (K16, C26), and **its own HTML entry** with no framework script, stylesheet or provider.
+- **The draft's shortcuts this entry replaces:**
+  - the loop's words are one element for each letter: each word is one label for a screen reader, and its letters are
+    hidden from it;
+  - the places on the line of jobs and the two year labels on a phone are typed by hand: worked out from the data, or
+    not there, by O24's answer;
+  - the year beside the name, the links to LinkedIn and GitHub, and the lines of the last question are typed in: the
+    data's, and a break the browser balances;
+  - "Email me" goes to the contact page: a mail to `P.personalInfo.email`;
+  - it uses `subgrid`, which Chrome 111 to 116 do not have, `backdrop-filter` with a mask, and gradients in `oklch`:
+    each gets a plain form where it is missing, and the text stays readable without it;
+  - what 28 lists for the whole page.
+- **What could not be tested, and who tests it:** as in 28. The notes name the three style features above as the first
+  to look at in Safari and Firefox. Once the site is live (11) Kane looks at the whole page there, on his phone and with
+  a screen reader. Until then it is not verified.
+- **Depends on:** 29. **Runs beside:** 25, 26, 10c, 11 and 27: its paths are outside every glob of theirs ([the
+  check](#checking-the-may-touch-globs)). 11's first production deploy waits until this entry, 28 and 29 are merged.
+- **Waits for Kane:** it cannot start before O24, how the line of jobs is drawn. It cannot merge before O28, his look at
+  pictures of the built parts, with the whole page. A change he asks for is a new commit on the same branch, then O28
+  again for the new head.
+- **May touch:** `apps/portfolio/src/kane/homepage/**`, `apps/portfolio/src/kane/pages/HomePage.tsx`,
+  `apps/portfolio/src/kane/components/HomeImpactStats.tsx`, `apps/portfolio/src/kane/components/HomeShipLoop.tsx`,
+  `apps/portfolio/src/kane/components/TechStack.tsx`, `apps/portfolio/src/kane/components/HomeCredentials.tsx`,
+  `apps/portfolio/src/kane/components/BlogSection.tsx`, `apps/portfolio/src/kane/components/HomeCtaBand.tsx`,
+  `apps/portfolio/src/kane/components/SectionHeading.tsx`, `apps/portfolio/src/kane/components/MagneticButton.tsx`,
+  `apps/portfolio/src/kane/components/stack/**`, `apps/portfolio/src/kane/i18n/**`,
+  `apps/portfolio/src/kane/lib/experience.ts`, `apps/portfolio/src/kane/index.css`.
+- **Must not change:** every other path, as 28 lists them: `apps/portfolio/src/kane/data/**`,
+  `apps/portfolio/src/kane/assets/**`, `apps/portfolio/index.html`, every other page, `apps/portfolio/package.json` and
+  `pnpm-lock.yaml` among them. In the strings, no word but the four above, and no key but the ones named. The first
+  screen and the projects stay as 28 and 29 left them.
+- **Verification:**
+  - CI, with the budget step's lines for every page; the size count.
+  - The home look's checks (28), on the head against its parent, at each part this entry builds. Check 4 counts the
+    bead's running animations (`getAnimations()`) as it counts draws. Check 7's captures are of each part and of the
+    whole page, at 1440×900 and 390×844, in both schemes and both languages, the ones O28 shows Kane.
+  - The other pages: captures at 1440×900 and 390×844, in both schemes, are the parent's to the pixel, since `index.css`
+    lost rules.
+  - `ariaSnapshot()` of the whole page in both languages: one `h1`, a heading for each part in order, the four words of
+    the loop each read as one word, every link with a name and a new tab announced.
+  - Every link of the page answers on the local build, and each link to another host is the data's own. Every in-page
+    link lands below the bar.
+  - No word of the page is outside the strings, the data, `CLUSTERS` and 28's list of fixed texts: the builder lists the
+    page's texts in both languages, each with its key, in the comment.
+  - Red runs, made locally and never committed: `MotionConfig` put back in the root, and then `index.css`, so the search
+    of the listed files finds each one's string; a still of part 6 loaded at once (check 1); the bead not passed the
+    Pause button (check 4); a layer's word in its plate's colour (check 5); the size taken off one of part 5's two
+    cut-out objects, which stand in the flow (check 6), which the builder shows going red before relying on check 6; a
+    rule another page uses taken out of `index.css`, so that page's capture differs; a loop word without its label, so
+    the snapshot reads letters.
+- **Leaves:** what today's home page has and the finished draft does not. None is put back without a word from Kane.
+  - Everywhere: the numbers 01 to 06 beside the small headings, the parts that rise into view as the page scrolls, and
+    the buttons that lean toward the pointer.
+  - Bar: links to the home, about, projects, experience, education, blog and contact pages; the new bar goes to the
+    parts of this page. The footer reaches all of them but home, which is this page. The logo becomes the name as text.
+  - First screen: the line on how he works with agents under the lead (`home.heroSub`); the row of eight technologies
+    (`HeroSection.tsx:27`); the link from the third figure to his certificate. "View Projects" goes to the projects on
+    this page and no longer to `/projects`, which part 4's own link reaches. Of the stack's card: its heading on screen,
+    now only a label for a screen reader; choosing a layer to read its text there; "Send a request"; turning it by hand;
+    its hint; and, on a window of 1,100 px or less or while no scene runs, the names of the four layers there.
+  - Production record: the small heading "Production record" (`home.recordEyebrow`).
+  - Selected Work: the small heading (`home.workEyebrow`), which says nearly what the title says; each project's number,
+    01 / 04; "Built with coding agents" on each of three projects, which the draft has once, in the loop; for B-eInvoice
+    the text on the report exports, whose place another of its texts takes; the second link to all projects, and the
+    second link to the experience page. On a window of 1,100 px or less, also the line under the title
+    (`home.selectedWorkSubtitle`).
+  - How I work: the link to Poke Life v2 beside the two games; the small heading, which stays in the bar.
+  - Stack: each layer's short `tech` line; Data's own `proof`; the first sentence of Cloud's; how many technologies each
+    layer has. Its small heading stays in the bar.
+  - Certificates: the line under the title; of the first certificate, its four skills, its type and platform, the short
+    name "AWS" and its "Featured" mark. The small heading stays in the bar.
+  - Writing: the small heading, which stays in the bar.
+  - Contact: the "Get in touch" button to the contact page, which the footer's link reaches.
+  - Footer: his email, phone and place as text, which the contact page has; the three small headings; the large "Kane
+    Nguyen"; the line on what the site is made with.
+- **Size:** about 850 lines added and about 720 removed. Estimate, as 28's: the seven parts about 430; the stylesheet
+  about 350, a third of it for narrower windows; the tests about 50; the calls about 20. Removed: the eight files' 601
+  lines, and about 120 of `index.css`, the strings and the root. The body gives the reason ([rules](rules.md#size)). The
+  parts go in by two or three commits, each part whole, and the removal is a commit of its own after them.
 
 ### 10c. `feat(writer): the AI line, publishing, and the scheduled start`
 
@@ -3205,7 +3735,7 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
 - **Depends on:** 24, which comes after 10b, so that the gate, which fetches again every address a post cites, is built
   with 24's seven GitHub sources in the list (coordinator); 25, so that nothing can be published under thresholds Kane
   has not set (coordinator); and 23, which makes Platform scope the admin's default,
-  where its "for Kane to read or delete in the admin" holds. **Runs beside:** 13, 19, 20, 21, 26 and 11.
+  where its "for Kane to read or delete in the admin" holds. **Runs beside:** 13, 19, 20, 21, 26, 11, 28, 29 and 30.
 - **Waits for Kane:** cannot merge before O9 (the message's channel). O20 is answered: the fetcher's `User-Agent` is a
   name with the site's address (K37), which 24 sets (coordinator; C34). O1 is answered: the agent's name is
   `Kane's AI Writer` (K31, K32). O2 is answered: the draft (K22).
@@ -3229,7 +3759,7 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
   production deploy of a build that holds the project pictures, and so everything after it, has a precondition: 13 is
   merged on `main` (K18). A deploy is public at once, at the Worker's
   `workers.dev` address, which `apps/portfolio/wrangler.jsonc` does not turn off. The first production
-  deploy has one more precondition: the entries of the home page's new look (K43) are merged on `main`, since the
+  deploy has one more precondition: 28, 29 and 30, the home page's new look (K43), are merged on `main`, since the
   coordinator reads "the new site goes up first" (K44) as the new site with its new look (coordinator). This entry's
   pull request does not wait for them: it may touch no file of the home page. The runbook follows 5's outcome. If the
   upstream base is more than a month old, an update (12) lands first.
@@ -3349,7 +3879,8 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
     listens only for the session's own key (`:162-163`). In that review's local run at `5afdda70` another tab showed the new label
     and still sent its old `X-Org-Id` until it reloaded.
 - **Depends on:** 5's result. It no longer waits for the writer's entries, 25 and 10c (K44). **Runs beside:** 13, which
-  must be merged before the first production deploy; 19, 20, 21, 25, 10c and 26.
+  must be merged before the first production deploy; 19, 20, 21, 25, 10c and 26; 28, 29 and 30, which must be merged
+  before it too.
 - **Waits for Kane:** nothing. O5 (who deploys) is answered: Kane (K46). O7 (when the old hosting goes) is answered: after 14
   days (K47). O15 (upstream's `e3ffde69`) is answered: it is left out (K48). O6 is answered: the Free plan (K15).
 - **May touch:** `site/docs/runbook.md`, `site/docs/README.md`, `apps/portfolio/wrangler.jsonc`.
@@ -3357,7 +3888,7 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
 - **Verification:** the reviewer follows the runbook on a fresh local database with local flags in place of
   `--remote`, through first setup, the posts' import and the first sign-in; every secret it names is read by the code
   (`grep`); every forward step has its rollback; the first production deploy names 13's merge, the sorted audit
-  and the merge of the home page's new look as its preconditions.
+  and the merges of 28, 29 and 30, the home page's new look, as its preconditions.
   The real run is done by Kane (K46), after merge. The runbook lists the live checks that run makes on the
   deployed site, each recorded with its result:
   - A media file uploaded in the admin: which organization it lands in, and whether the public site shows it. By the
@@ -3465,7 +3996,7 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
     declares no foreign key to posts, so deleting a post leaves its row
     (`apps/portfolio/db/migrations/0001-writer-check-reports.sql`).
 - **Depends on:** 10c, which builds the scheduled start, and 11, whose file this entry adds to and whose cutover comes
-  first (K44). **Runs beside:** 13, 19, 20, 21 and 26: its one path is outside every glob of theirs
+  first (K44). **Runs beside:** 13, 19, 20, 21, 26, 28, 29 and 30: its one path is outside every glob of theirs
   ([the check](#checking-the-may-touch-globs)).
 - **Waits for Kane:** cannot merge before O21 (a test post on the deployed site).
 - **May touch:** `site/docs/runbook.md`.
@@ -3523,7 +4054,8 @@ Two things must hold: every glob matches a path that exists now or that its own 
 path can match two entries that run at the same time (12 beside 6a, 12 beside 6b, 16 beside 17, 18 beside 8d and 22a,
 8d beside 22b, 13 beside each of 8d to 27, 19 beside 13 and each of 9b to 27, 22a beside 22b, 23 beside each of 9c,
 19, 9b, 10a and 10b, 20 beside each of 8c, 18, 8d, 13, 19 and 9a to 27, 21 beside each of 18, 8d, 13, 19, 22a, 22b
-and 9a to 27, 11 beside each of 25 and 10c, and 26 beside each of 25, 10c, 11 and 27).
+and 9a to 27, 11 beside each of 25 and 10c, 26 beside each of 25, 10c, 11 and 27, and 28, 29 and 30 each beside
+25, 26, 10c, 11 and 27).
 This reads the globs from this page, takes today's paths from Git, maps the template's paths to `apps/portfolio` for
 what 2 creates, and adds the paths each later entry names as new. For the overlap it compares the globs themselves: a
 path matched by two globs starts with both their literal prefixes (the text before the first `*`, `?` or `[`), so if
@@ -3534,7 +4066,8 @@ python3 -I - site/docs/plan.md <<'EOF'
 import fnmatch, re, subprocess, sys
 text = open(sys.argv[1], encoding="utf-8").read()
 order = ["1", "2", "3", "4", "12", "6a", "6b", "7a", "7b", "14", "15a", "15b", "8a", "8b", "16", "17", "8c", "20", "18",
-         "8d", "21", "13", "22a", "22b", "9a", "9c", "23", "19", "9b", "10a", "10b", "24", "11", "25", "26", "10c", "27"]
+         "8d", "21", "13", "22a", "22b", "9a", "9c", "23", "19", "9b", "10a", "10b", "24", "11", "25", "26",
+         "28", "10c", "29", "27", "30"]
 together = [("12", "6a"), ("12", "6b"), ("16", "17"), ("18", "8d"), ("22a", "18"), ("22a", "22b"), ("22b", "8d")]
 together += [("23", "9c"), ("23", "9b"), ("23", "10a"), ("23", "10b")]
 together += [("13", e) for e in ("8d", "22a", "22b", "9a", "9c", "9b", "23", "10a", "10b", "24", "25", "10c", "11", "27")]
@@ -3543,6 +4076,7 @@ together += [("20", e) for e in ("8c", "18", "8d", "13", "19", "9a", "9c", "9b",
 together += [("21", e) for e in ("18", "8d", "13", "19", "22a", "22b", "9a", "9c", "9b", "23", "10a", "10b", "24", "25", "10c", "11", "27")]
 together += [("26", e) for e in ("25", "10c", "11", "27")]
 together += [("11", e) for e in ("25", "10c")]
+together += [(n, e) for n in ("28", "29", "30") for e in ("25", "26", "10c", "11", "27")]
 git = subprocess.run(["git", "ls-files"], capture_output=True, text=True, check=True).stdout.split()
 template = [p.replace("apps/otta-web/", "apps/portfolio/", 1) for p in git if p.startswith("apps/otta-web/")]
 created = {
@@ -3562,6 +4096,7 @@ created = {
            "apps/portfolio/src/kane/__tests__/post-body.test.tsx"],
     "10a": ["site/writer/run.mjs", "site/docs/writer.md"],
     "11": ["site/docs/runbook.md"],
+    "28": ["apps/portfolio/src/kane/homepage/HomeRoot.tsx", "apps/portfolio/src/kane/i18n/strings.vi.ts"],
 }
 globs = {}
 for block in re.split(r"(?m)^### ", text.split("## The entries", 1)[1])[1:]:
