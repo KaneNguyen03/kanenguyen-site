@@ -3223,7 +3223,8 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
   needs the writer is 27's): the resources (D1, KV, the rate-limiter ids, the Worker), the secrets and build variables,
   the writer's key left out, first setup through 4's SQL, the five posts' import, the deploy command, the custom
   domain in `apps/portfolio/wrangler.jsonc`, moving `kanenguyen.com`'s name servers to Cloudflare (only Kane can, at the
-  registrar), keeping the old hosting for 14 days after the new site serves and then turning it off (K47), and rollback
+  registrar), keeping the old hosting for 14 days after the new site serves and then turning it off (K47; after
+  a rollback, the 14 days count again from when the new site serves again (coordinator)), and rollback
   for each step (the previous Worker version; the old name servers while the old hosting still exists). Its first
   production deploy of a build that holds the project pictures, and so everything after it, has a precondition: 13 is
   merged on `main` (K18). A deploy is public at once, at the Worker's

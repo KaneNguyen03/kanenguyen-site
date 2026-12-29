@@ -820,7 +820,8 @@ What the coordinator adds (coordinator):
   The question put to him was who deploys the new site. That his answer also covers the run of 27's part of the runbook
   and the rotation of the writer's key in production, which the plan gave to whoever O5 names, is the coordinator's
   reading (coordinator).
-- K47: the old hosting is kept for 14 days after the new site serves, then turned off. O7's row had three options: (a) a
+- K47: the old hosting is kept for 14 days after the new site serves, then turned off; after a rollback, the 14 days count
+  again from when the new site serves again, which is the coordinator's reading (coordinator). O7's row had three options: (a) a
   set number of days after the new site has served without a rollback, with 14 recommended; (b) at once after the
   cutover; (c) kept as a fallback.
 - K48: the site leaves out upstream's `e3ffde69`, which sends the home page through the Worker so that forms reached
