@@ -533,7 +533,14 @@ describe('robots.txt', () => {
 describe('the first HTML of every route', () => {
     const head = (html: string) => ({
         title: /<title>([^<]*)<\/title>/.exec(html)?.[1],
-        robots: /<meta name="robots" content="([^"]*)">/.exec(html)?.[1],
+        robots: [
+            ...new Set(
+                [...html.matchAll(/<meta\b[^>]*>/gi)]
+                    .map(([tag]) => tag)
+                    .filter((tag) => /\sname\s*=\s*["']?robots["'\s/>]/i.test(tag))
+                    .map((tag) => /\scontent\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'>]+))/i.exec(tag)?.slice(1).join('')),
+            ),
+        ],
     });
     const file = (name: string) => readFileSync(`${import.meta.dirname}/../../../${name}`, 'utf8');
     const html = async (path: string, status = 200) => {
@@ -561,23 +568,26 @@ describe('the first HTML of every route', () => {
         const shell = head(file('app.html'));
         expect(shell.title).toBe('Kha (Kane) Nguyen');
         expect(head(file('index.html')).title?.startsWith(`${shell.title} — `)).toBe(true);
-        expect(shell.robots).toBe('noindex');
+        expect(shell.robots, 'every robots tag of the shell').toEqual(['noindex']);
         expect(file('app.html')).toContain('<meta name="robots" content="noindex">');
     });
 
     it("says the shell's noindex on every route the Worker gives the shell, and on none of Kane's pages", async () => {
-        const shell = { title: 'Kha (Kane) Nguyen', robots: 'noindex' };
+        const shell = { title: 'Kha (Kane) Nguyen', robots: ['noindex'] };
+        const shown = { robots: ['index, follow'] };
+        const notFound = head(file('404.html'));
+        expect(notFound.robots, "every robots tag of Kane's 404").toEqual(['noindex, nofollow']);
         for (const route of appRoutes) {
             const path = route.replace(/\$[^/]*/g, 'page');
-            if (KANE.includes(route)) expect(await html(path), path).toMatchObject({ robots: 'index, follow' });
-            else if (K25.includes(route)) expect(await html(path, 404), path).toEqual(head(file('404.html')));
+            if (KANE.includes(route)) expect(await html(path), path).toMatchObject(shown);
+            else if (K25.includes(route)) expect(await html(path, 404), path).toEqual(notFound);
             else expect(await html(path), path).toEqual(shell);
         }
         for (const path of ['/about', '/projects', '/experience', '/education', '/contact', '/vi/blog', '/vi/blog/page']) {
-            expect(await html(path), path).toMatchObject({ robots: 'index, follow' });
+            expect(await html(path), path).toMatchObject(shown);
         }
-        expect(await html('/no-such-page', 404)).toEqual(head(file('404.html')));
-        expect(head(file('404.html')).title).not.toBe(shell.title);
+        expect(await html('/no-such-page', 404)).toEqual(notFound);
+        expect(notFound.title).not.toBe(shell.title);
     });
 
 });
