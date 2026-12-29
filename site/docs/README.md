@@ -14,5 +14,4 @@ The site's own documents, all of them, in one place. Everything else in this rep
 | [The writer study](writer-study.md)       | The parts of the two writer studies that 10a and 10b are built from, copied word for word.                    |
 | [Taking an ottabase update](update.md)    | The update procedure: the base, the ledger, the scripts in `site/update/`, and how each list is worked.       |
 | [The writer](writer.md)                   | `site/writer/`: the sources, the fetcher, the candidate format, the checks of 10a and the dry run.            |
-
-Pages to come, each added with its line by the pull request that writes it: `runbook.md` (11).
+| [The runbook](runbook.md)                 | Kane's own steps: the first deploy, the move of `kanenguyen.com`, rollback, a forgotten password, live checks. |
