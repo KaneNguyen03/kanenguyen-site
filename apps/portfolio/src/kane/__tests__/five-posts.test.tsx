@@ -141,6 +141,13 @@ describe("a post's tags on its page", () => {
         expect(await shownTags('en', { tags: named('architecture', 'aws', 'nodejs', 'react'), meta })).toBe(shown);
     });
 
+    it('a recorded order that leaves some tags out: those follow in the order the API gives, not by name', async () => {
+        const tags = named('nodejs', 'zeta', 'aws', 'react', 'architecture');
+        expect(await shownTags('en', { tags, meta: { tagOrder: ['react', 'aws'] } })).toBe(
+            '#react  #aws  #nodejs  #zeta  #architecture',
+        );
+    });
+
     it('a recorded order and no tags: no tags, and the page shows', async () => {
         expect(await shownTags('en', { tags: [], meta: { tagOrder: ['aws'] } })).toBe('');
     });
