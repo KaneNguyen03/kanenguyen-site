@@ -3896,8 +3896,8 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
     and still sent its old `X-Org-Id` until it reloaded.
 - **As merged ([#60](https://github.com/KaneNguyen03/kanenguyen-site/pull/60)):** as `79adc162`, from the head `2e4d1494`, which
   [the third review of #60](https://github.com/KaneNguyen03/kanenguyen-site/pull/60#pullrequestreview-6550050126)
-  passed. It changed `site/docs/runbook.md` and its line in the index, and nothing else.
-  - **The custom domain is in no tracked file**, and `apps/portfolio/wrangler.jsonc` did not change. This entry's first
+  passed. It changed `site/docs/runbook.md` and `site/docs/README.md`, and nothing else.
+  - **No tracked configuration binds the custom domain**, and `apps/portfolio/wrangler.jsonc` did not change. This entry's first
     text put the domain in that file. The runbook gives it with `--domain` on the command of step 8.7
     ([the runbook](runbook.md#87-switch-cloudflare-only)), because a domain in the file would attach on the first
     deploy, and a test pins the file's keys (`apps/portfolio/src/__tests__/wrangler-bindings.test.ts:39-46`;
