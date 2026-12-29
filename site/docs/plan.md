@@ -1702,7 +1702,8 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
 - **Waits for Kane (K18, O11):** nothing at the head `465f0172` of this entry's pull request,
   [#52](https://github.com/KaneNguyen03/kanenguyen-site/pull/52), which merged after its review ("As merged", above):
   O11 is answered for the seven files as they are at that head, by Kane's answers K40 and K41
-  ([decisions](decisions.md#kanes-decisions)). The coordinator's reading, 29 December 2026 (coordinator): his answer is for the
+  ([decisions](decisions.md#kanes-decisions)). The coordinator's reading, 29 December 2026 (coordinator): his answer
+  is for the
   seven files as they are at `465f0172`, so a later head that holds the same seven files byte for byte, as after GitHub
   brings the branch up to date with `main`, needs no new answer, and a head that changes one of them does. A box he
   wants added, moved or dropped, or another choice for the face,
@@ -2728,7 +2729,8 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
         review, N9; `site/writer/lib/claims.mjs:155`), against this entry's Verification; its dry run made no call to
         the second model.
       - When the site answers the tag request with 422 `UNKNOWN_TAG`, the draft stage goes on: the report is sent
-        with an empty tag set and the stage ends with status 0 (the first review, N10; `site/writer/dry-run.mjs:158-159`).
+        with an empty tag set and the stage ends with status 0 (the first review, N10;
+        `site/writer/dry-run.mjs:158-159`).
       - Every release of an allowed repository that is neither a draft nor flagged a prerelease, and whose tag's
         version after its last `@` has no prerelease part, counts as news, whatever package of that repository its tag
         is for: the rule does not tell a package the repository keeps for its own use from one it publishes for others
@@ -2766,9 +2768,9 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
   2,165 hand-written lines, about four times as many (10a, "Size"); this estimate is read with that in mind. It merged
   at 659 hand-written lines, by its author, as `site/checks/count.sh` counts them on its branch at `0353290f` (#51's
   body, "Tradeoffs", and [its verification at `0353290f`](https://github.com/KaneNguyen03/kanenguyen-site/pull/51#issuecomment-8165747111));
-  the second review of #51 counted 625 at `2da6ddfb`, before the last round. The body gives the size against the rules' 600, not this estimate:
-  "659 hand-written lines against about 600, after the reviews' fixes (S1, S2, N6, N7, then B1 and N1), of which 152
-  lines are their tests and code".
+  the second review of #51 counted 625 at `2da6ddfb`, before the last round. The body gives the size against the
+  rules' 600, not this estimate: "659 hand-written lines against about 600, after the reviews' fixes (S1, S2, N6, N7,
+  then B1 and N1), of which 152 lines are their tests and code".
 
 ### 25. `feat(writer): the real dry runs with the second model, and the thresholds`
 
@@ -2951,8 +2953,8 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
       redirects, each answered after 15 s, took one call 75 s in that review's local run on `cce433ea`; and the draft
       stage sends the key to `127.0.0.1` on whatever port it is given, since it cannot tell a Worker from another local
       listener. 10c's scheduled start answers both: how long a run may take, and where the key may go.
-  - **What the reviews of 10b and 24 leave to this entry** ([#48](https://github.com/KaneNguyen03/kanenguyen-site/pull/48),
-    [#51](https://github.com/KaneNguyen03/kanenguyen-site/pull/51)). Each is its review's finding, in its words. The
+  - **What the reviews of 10b and 24 leave to this entry**
+    ([#48](https://github.com/KaneNguyen03/kanenguyen-site/pull/48), [#51](https://github.com/KaneNguyen03/kanenguyen-site/pull/51)). Each is its review's finding, in its words. The
     first review of #48 gives N5 to 10c's environment item; which entry takes each of the others, and that 10c closes
     each or says why it stays a limit, is the coordinator's reading of the reviews (coordinator):
     - **What answered C06b**
