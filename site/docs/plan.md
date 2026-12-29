@@ -47,16 +47,20 @@ evidence behind each is in [what the trial settled](trial-findings.md) (F and R 
 | 21   | 10a | `feat(writer): sources, candidate format, structural checks and a dry run`                | 9b         | 13, 19, 20, 21, 23 |
 | 22   | 10b | `feat(writer): content checks against the sources, in both languages`                     | 10a        | 13, 19, 20, 21, 23 |
 | 23   | 24  | `feat(writer): GitHub releases through the REST API`                                      | 10b        | 13, 19, 20, 21 |
-| 24   | 11  | `docs(ops): deploy and cutover runbook`                                                   | 5          | 13, 19, 20, 21, 25, 10c, 26 |
-| 24   | 25  | `feat(writer): the real dry runs with the second model, and the thresholds`               | 10b, 24    | 13, 19, 20, 21, 26, 11 |
-| 24   | 26  | `test(blog): the rules of the blog that no test holds`                                    | none       | 25, 10c, 11, 27 |
-| 25   | 10c | `feat(writer): the AI line, publishing, and the scheduled start`                          | 24, 25, 23 | 13, 19, 20, 21, 26, 11 |
-| 26   | 27  | `docs(ops): the runbook's second part, the writer on the live site`                       | 10c, 11    | 13, 19, 20, 21, 26 |
+| 24   | 11  | `docs(ops): deploy and cutover runbook`                                                   | 5          | 13, 19, 20, 21, 25, 10c, 26, 28, 29, 30 |
+| 24   | 25  | `feat(writer): the real dry runs with the second model, and the thresholds`               | 10b, 24    | 13, 19, 20, 21, 26, 11, 28, 29, 30 |
+| 24   | 26  | `test(blog): the rules of the blog that no test holds`                                    | none       | 25, 10c, 11, 27, 28, 29, 30 |
+| 24   | 28  | `feat(home): Archivo, the new colours, the bar and the first screen with its tower`        | 15b        | 25, 26, 10c, 11, 27 |
+| 25   | 10c | `feat(writer): the AI line, publishing, and the scheduled start`                          | 24, 25, 23 | 13, 19, 20, 21, 26, 11, 28, 29, 30 |
+| 25   | 29  | `feat(home): the four projects as worlds the page turns through`                          | 28         | 25, 26, 10c, 11, 27 |
+| 26   | 27  | `docs(ops): the runbook's second part, the writer on the live site`                       | 10c, 11    | 13, 19, 20, 21, 26, 28, 29, 30 |
+| 26   | 30  | `feat(home): the rest of the new home page, and what the old look leaves behind`          | 29         | 25, 26, 10c, 11, 27 |
 
 Entries that wait for Kane ([Open for Kane](decisions.md#open-for-kane)): 25 cannot merge before O4's thresholds,
 and cannot send C06b a post that cites a GitHub release, or an address that redirects to one (coordinator), before O22;
-10c cannot merge before O9; 27 cannot merge before O21; 11 waits for no answer of his: O5, O7 and O15 are answered (K46
-to K48); 19 cannot merge before O19, which
+10c cannot merge before O9; 27 cannot merge before O21; 28 cannot start before O23, and cannot merge before O25 and
+O26; 29 cannot merge before O27; 30 cannot start before O24, and cannot merge before O28; 11 waits for no answer of his:
+O5, O7 and O15 are answered (K46 to K48); 19 cannot merge before O19, which
 shows Kane its wide drawings once they exist. O1, O2, O3, O13, O14, O16, O17 and O18 are answered (K22 to K26, and K28
 to K32), and so are O4's first half, the sources (K33), and O8, the second model and its budget (K34), so 8d, 9a and
 10a wait for none, and 8c for none at `a17be069`; a later commit to 8c that changes how a diagram looks waits for his
@@ -69,12 +73,14 @@ answered (K40 and K41), and so is O19 (K42).
 Only the three in step 5, then 12 and 6b, then 16 and 17, then 18 and 8d, then 13 with each of 8d to 27, 19 with 13
 and with each of 9b to 27, 22a with 18, 22b and 13, 22b with 8d and 13, 23 with each of 9c, 19, 9b, 10a and 10b, 20
 with each of 8c, 18, 8d, 13, 19 and 9a to 27, 21 with each of 18, 8d, 13, 19, 22a, 22b and 9a to 27, 11 with each
-of 25 and 10c, and 26 with each of 25, 10c, 11 and 27, run at the same time: 5 changes no file, the "May touch" globs of 12 are disjoint from those of 6a
+of 25 and 10c, 26 with each of 25, 10c, 11 and 27, and 28, 29 and 30 each with 25, 26, 10c, 11 and 27, run at the same
+time: 5 changes no file, the "May touch" globs of 12 are disjoint from those of 6a
 and of 6b, those of 17 from those of 16, those of 18 from those of 8d, 13's seven files are
 outside every glob of 8d to 27, 19's files outside every glob of 13 and of 9b to 27, 22a's outside every glob of 18 and
 of 22b, 22b's outside every glob of 8d, 23's two outside every glob of 9c, 19, 9b, 10a and 10b, 20's three outside every glob of 8c, 18, 8d, 13, 19 and 9a to 27,
 21's, the same three, outside every glob of 18, 8d, 13, 19, 22a, 22b and 9a to 27, 11's three
-outside every glob of 25 and 10c, and 26's three outside every glob of 25, 10c, 11 and 27
+outside every glob of 25 and 10c, 26's three outside every glob of 25, 10c, 11 and 27, and those of 28,
+29 and 30 outside every glob of 25, 26, 10c, 11 and 27
 ([the check](#checking-the-may-touch-globs)). 21 starts after 20, whose paths
 are its own; 22a starts after 8d and 22b after 18, and 9a after both, since it may touch `apps/portfolio/worker/` and
 `apps/portfolio/db/` too. 9c starts after 9a, whose boundary refuses the three blocks 9c's page shows; 9b and 19 start
@@ -92,9 +98,9 @@ for Kane holds up no other entry. That deploy is public at once, at the Worker's
 (`apps/portfolio/wrangler.jsonc` does not turn it off), so no build that holds the project pictures is deployed to
 production before 13 is merged. The site goes live in 11, before the writer
 (K44); the writer's scheduled runs start after it, in 27, which may touch `site/docs/runbook.md` too and so starts after
-11, and after 10c. That first production deploy also waits until the entries of the home page's new look (K43) are merged
-on `main` (coordinator). Those entries are not on this page yet: they come in a later plan change, and no builder starts
-on that look before they are on `main` (coordinator).
+11, and after 10c. That first production deploy also waits until the entries of the home page's new look (K43), 28, 29
+and 30, are merged on `main` (coordinator). They run one after another, since all three may touch the home page's own
+folder and its page, and 28 starts once Kane has said yes to the finished draft (O23).
 
 ## Changes to the proposed order
 
@@ -115,7 +121,7 @@ on that look before they are on `main` (coordinator).
   gallery in Selected Work (Depth Gallery), two of the three samples his answers name. `samples:` in these pages is
   the samples' folder in the coordinator's evidence folder on the build server: their `report.md`, each one's patch
   against `main` at `343f25e`, its `checks/`, `stills/` and `clips/`, and the harness in `tools/`. Not in this
-  repository. The coordinator keeps it unchanged until 15b merges.
+  repository. The coordinator keeps it unchanged until 30 merges, since 28, 29 and 30 use its harness (coordinator).
   - They come once the pages are ported (7b) and before 8a: each may touch `apps/portfolio/src/kane/`, as every
     entry from 6b to 8c but 17 does, so none of them can run beside those. Placed there, 13 still starts after 18,
     the last entry before it that touches that folder, no entry after 13 touches the pictures' folder,
@@ -206,6 +212,15 @@ on that look before they are on `main` (coordinator).
     16 to 26 did. It depends on 10c and on 11, whose file it adds to, so it does not run beside 11; that file is outside
     every glob of 13, 19, 20, 21 and 26, so it runs beside each of them. O21, whose test post needs the writer's key,
     now holds up 27 and not 11.
+- **28, 29 and 30 are new**, from Kane's answers K43 and K45: they build look C on the home page. They take the next
+  free numbers, as 16 to 27 did.
+  - One after another, by the parts of the finished draft: the type, the colours and the first screen, which every other
+    part stands on; the four projects, the heaviest part; then the rest, with the removal of the old look, which cannot
+    go before its last section does. Between them the home page is half old and half new on `main`, which no visitor
+    sees: the first production deploy waits for all three (coordinator).
+  - Their paths are outside every glob of 25, 26, 10c, 11 and 27, so they run beside each of them. They touch no picture
+    in `apps/portfolio/src/kane/assets/`.
+  - Entries 14, 15a and 15b stay as they are written, as the record of what merged.
 
 ## The entries
 
@@ -2967,7 +2982,7 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
     - no model call by a unit test or by CI.
 - **Depends on:** 10b, and 24: both 24 and this entry may touch `site/writer/**` and `site/docs/writer.md`, so they are
   not open at once, and 24, which waits for nothing of Kane's, goes first (coordinator); this entry waits for his key
-  file (K38) and O4. **Runs beside:** 13, 19, 20, 21, 26 and 11: its paths are outside every glob of theirs
+  file (K38) and O4. **Runs beside:** 13, 19, 20, 21, 26, 11, 28, 29 and 30: its paths are outside every glob of theirs
   ([the check](#checking-the-may-touch-globs)). 10c depends on this entry, so that nothing can be published under
   thresholds Kane has not set (coordinator).
 - **Waits for Kane:** cannot start its real runs before the key file is on the build machine (K38), cannot send C06b
@@ -3049,8 +3064,8 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
       green (the review of #55, N4, "a limit"). Read in the code, not run:
       `apps/portfolio/src/kane/__tests__/post-body-css.test.ts:13-18`, which that review does not name, counts the
       rules that hold `437px`, so it would fail at that value, but not at another width.
-- **Depends on:** nothing: the files it touches are on `main`. **Runs beside:** 25, 10c, 11 and 27: its three files are
-  outside every glob of theirs ([the check](#checking-the-may-touch-globs)).
+- **Depends on:** nothing: the files it touches are on `main`. **Runs beside:** 25, 10c, 11, 27, 28, 29 and 30:
+  its three files are outside every glob of theirs ([the check](#checking-the-may-touch-globs)).
 - **Waits for Kane:** nothing.
 - **May touch:** `apps/portfolio/worker/lib/__tests__/kane-feeds.test.ts`,
   `apps/portfolio/worker/lib/__tests__/blog-seo-inject.test.ts`,
@@ -3665,7 +3680,7 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
 - **Depends on:** 24, which comes after 10b, so that the gate, which fetches again every address a post cites, is built
   with 24's seven GitHub sources in the list (coordinator); 25, so that nothing can be published under thresholds Kane
   has not set (coordinator); and 23, which makes Platform scope the admin's default,
-  where its "for Kane to read or delete in the admin" holds. **Runs beside:** 13, 19, 20, 21, 26 and 11.
+  where its "for Kane to read or delete in the admin" holds. **Runs beside:** 13, 19, 20, 21, 26, 11, 28, 29 and 30.
 - **Waits for Kane:** cannot merge before O9 (the message's channel). O20 is answered: the fetcher's `User-Agent` is a
   name with the site's address (K37), which 24 sets (coordinator; C34). O1 is answered: the agent's name is
   `Kane's AI Writer` (K31, K32). O2 is answered: the draft (K22).
@@ -3689,7 +3704,7 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
   production deploy of a build that holds the project pictures, and so everything after it, has a precondition: 13 is
   merged on `main` (K18). A deploy is public at once, at the Worker's
   `workers.dev` address, which `apps/portfolio/wrangler.jsonc` does not turn off. The first production
-  deploy has one more precondition: the entries of the home page's new look (K43) are merged on `main`, since the
+  deploy has one more precondition: 28, 29 and 30, the home page's new look (K43), are merged on `main`, since the
   coordinator reads "the new site goes up first" (K44) as the new site with its new look (coordinator). This entry's
   pull request does not wait for them: it may touch no file of the home page. The runbook follows 5's outcome. If the
   upstream base is more than a month old, an update (12) lands first.
@@ -3809,7 +3824,8 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
     listens only for the session's own key (`:162-163`). In that review's local run at `5afdda70` another tab showed the new label
     and still sent its old `X-Org-Id` until it reloaded.
 - **Depends on:** 5's result. It no longer waits for the writer's entries, 25 and 10c (K44). **Runs beside:** 13, which
-  must be merged before the first production deploy; 19, 20, 21, 25, 10c and 26.
+  must be merged before the first production deploy; 19, 20, 21, 25, 10c and 26; 28, 29 and 30, which must be merged
+  before it too.
 - **Waits for Kane:** nothing. O5 (who deploys) is answered: Kane (K46). O7 (when the old hosting goes) is answered: after 14
   days (K47). O15 (upstream's `e3ffde69`) is answered: it is left out (K48). O6 is answered: the Free plan (K15).
 - **May touch:** `site/docs/runbook.md`, `site/docs/README.md`, `apps/portfolio/wrangler.jsonc`.
@@ -3817,7 +3833,7 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
 - **Verification:** the reviewer follows the runbook on a fresh local database with local flags in place of
   `--remote`, through first setup, the posts' import and the first sign-in; every secret it names is read by the code
   (`grep`); every forward step has its rollback; the first production deploy names 13's merge, the sorted audit
-  and the merge of the home page's new look as its preconditions.
+  and the merges of 28, 29 and 30, the home page's new look, as its preconditions.
   The real run is done by Kane (K46), after merge. The runbook lists the live checks that run makes on the
   deployed site, each recorded with its result:
   - A media file uploaded in the admin: which organization it lands in, and whether the public site shows it. By the
@@ -3925,7 +3941,7 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
     declares no foreign key to posts, so deleting a post leaves its row
     (`apps/portfolio/db/migrations/0001-writer-check-reports.sql`).
 - **Depends on:** 10c, which builds the scheduled start, and 11, whose file this entry adds to and whose cutover comes
-  first (K44). **Runs beside:** 13, 19, 20, 21 and 26: its one path is outside every glob of theirs
+  first (K44). **Runs beside:** 13, 19, 20, 21, 26, 28, 29 and 30: its one path is outside every glob of theirs
   ([the check](#checking-the-may-touch-globs)).
 - **Waits for Kane:** cannot merge before O21 (a test post on the deployed site).
 - **May touch:** `site/docs/runbook.md`.
@@ -3983,7 +3999,8 @@ Two things must hold: every glob matches a path that exists now or that its own 
 path can match two entries that run at the same time (12 beside 6a, 12 beside 6b, 16 beside 17, 18 beside 8d and 22a,
 8d beside 22b, 13 beside each of 8d to 27, 19 beside 13 and each of 9b to 27, 22a beside 22b, 23 beside each of 9c,
 19, 9b, 10a and 10b, 20 beside each of 8c, 18, 8d, 13, 19 and 9a to 27, 21 beside each of 18, 8d, 13, 19, 22a, 22b
-and 9a to 27, 11 beside each of 25 and 10c, and 26 beside each of 25, 10c, 11 and 27).
+and 9a to 27, 11 beside each of 25 and 10c, 26 beside each of 25, 10c, 11 and 27, and 28, 29 and 30 each beside
+25, 26, 10c, 11 and 27).
 This reads the globs from this page, takes today's paths from Git, maps the template's paths to `apps/portfolio` for
 what 2 creates, and adds the paths each later entry names as new. For the overlap it compares the globs themselves: a
 path matched by two globs starts with both their literal prefixes (the text before the first `*`, `?` or `[`), so if
@@ -3994,7 +4011,8 @@ python3 -I - site/docs/plan.md <<'EOF'
 import fnmatch, re, subprocess, sys
 text = open(sys.argv[1], encoding="utf-8").read()
 order = ["1", "2", "3", "4", "12", "6a", "6b", "7a", "7b", "14", "15a", "15b", "8a", "8b", "16", "17", "8c", "20", "18",
-         "8d", "21", "13", "22a", "22b", "9a", "9c", "23", "19", "9b", "10a", "10b", "24", "11", "25", "26", "10c", "27"]
+         "8d", "21", "13", "22a", "22b", "9a", "9c", "23", "19", "9b", "10a", "10b", "24", "11", "25", "26",
+         "28", "10c", "29", "27", "30"]
 together = [("12", "6a"), ("12", "6b"), ("16", "17"), ("18", "8d"), ("22a", "18"), ("22a", "22b"), ("22b", "8d")]
 together += [("23", "9c"), ("23", "9b"), ("23", "10a"), ("23", "10b")]
 together += [("13", e) for e in ("8d", "22a", "22b", "9a", "9c", "9b", "23", "10a", "10b", "24", "25", "10c", "11", "27")]
@@ -4003,6 +4021,7 @@ together += [("20", e) for e in ("8c", "18", "8d", "13", "19", "9a", "9c", "9b",
 together += [("21", e) for e in ("18", "8d", "13", "19", "22a", "22b", "9a", "9c", "9b", "23", "10a", "10b", "24", "25", "10c", "11", "27")]
 together += [("26", e) for e in ("25", "10c", "11", "27")]
 together += [("11", e) for e in ("25", "10c")]
+together += [(n, e) for n in ("28", "29", "30") for e in ("25", "26", "10c", "11", "27")]
 git = subprocess.run(["git", "ls-files"], capture_output=True, text=True, check=True).stdout.split()
 template = [p.replace("apps/otta-web/", "apps/portfolio/", 1) for p in git if p.startswith("apps/otta-web/")]
 created = {
@@ -4022,6 +4041,7 @@ created = {
            "apps/portfolio/src/kane/__tests__/post-body.test.tsx"],
     "10a": ["site/writer/run.mjs", "site/docs/writer.md"],
     "11": ["site/docs/runbook.md"],
+    "28": ["apps/portfolio/src/kane/homepage/HomeRoot.tsx", "apps/portfolio/src/kane/i18n/strings.vi.ts"],
 }
 globs = {}
 for block in re.split(r"(?m)^### ", text.split("## The entries", 1)[1])[1:]:
