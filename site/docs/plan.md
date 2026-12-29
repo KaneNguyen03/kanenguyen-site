@@ -2779,9 +2779,10 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
     each answer of his through one (step 3), and this entry may not touch `site/docs/decisions.md`;
   - the checks' thresholds in `site/writer/config.json` set to what he answers;
   - a fix, with its test, for anything the first real replies show that the stand-in could not.
-  - **What the real runs are known to decide**, the first three each the finding of a review of
-    [#48](https://github.com/KaneNguyen03/kanenguyen-site/pull/48), which builds 10b and is not merged, at the head
-    that review read, and the last its author's report; none is a fact about merged code:
+  - **What the real runs are known to decide**, the first five each the finding of a review of
+    [#48](https://github.com/KaneNguyen03/kanenguyen-site/pull/48), which built 10b and merged as `1983622e` (10b), at
+    the head that review read, and the last its author's report; each is said as its review found it, not as a fact
+    read in the merged code:
     - whether the reply's model name equals the name C06b compares it with: C06b needs the reply's `model` to be
       `claude-haiku-5-5` exactly, and "If the provider answers with a dated id, every post fails. The first real call
       will show it." ([the first review of #48](https://github.com/KaneNguyen03/kanenguyen-site/pull/48#pullrequestreview-6525764802),
@@ -2796,12 +2797,39 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
       posts the unit rule refused, among them a Vietnamese time word after a version ("Widget 2.0 lần này") and "40
       minutes" against a source's "40-minute"; the first review's N8, at `528bda0e`, finds that the names rule refuses
       a post that names something no cited source names, and a correct date written "Dec. 18";
+    - whether a real reply quotes part of a code word: the stand-in quotes on word boundaries, but "The code still
+      refuses a part-word example quotation", and "A real reply that quotes part of a code word will be refused, which
+      is a false refusal and the safe direction" (the re-review, N-b, at `fe3b0b6b`);
+    - what to do with a source's date written with slashes whose day and month are both 12 or less, which grounds a
+      post's date of either reading
+      ([the confirmation of #48](https://github.com/KaneNguyen03/kanenguyen-site/pull/48#pullrequestreview-6529310062),
+      S-1, at `7ac48012`), a named limit as 10b merged (10b, "As merged"). That review proposed a stricter rule:
+      "ground only a post date written with the same slashes and digits (the post's own two-reading key), and give a
+      source a reading's keys only when it is the one valid reading." This entry shows Kane the rule beside the real
+      runs' measured values: how many of the stored documents hold such a date, and which posts the rule would refuse
+      (coordinator). #48's author found none in the 19 stored documents of 10a's and 10b's dry runs, read as the
+      checks read them ([the verification at `fed0edfc`](https://github.com/KaneNguyen03/kanenguyen-site/pull/48#issuecomment-8148464625));
     - the stand-in runs' own results, as #48's author reports them: in the three dry runs, checked again at `7ac48012`
       with the stand-in and no model call, two are refused by C07's area rule ("web-platform is the previous post's
       area"), and one, of 17 December, has C06b's sourced and example sentences at 38.2%, under its 50%; the
       Vietnamese posts' prose is 754, 755 and 818 words against the English posts' 632, 659 and 637
       ([the verification at `7ac48012`](https://github.com/KaneNguyen03/kanenguyen-site/pull/48#issuecomment-8147053613));
       the author's verification at `fed0edfc` says nothing under `site/writer/lib/` changed since.
+  - **What the reviews left in its paths**, which a `docs(plan)` pull request may not change and this entry may; that
+    it takes them is the coordinator's reading (coordinator):
+    - the doc comment at `site/writer/lib/model.mjs:29`, "every text it gives has the key struck out", which "still says
+      more than the code does": the message it gives still holds the key when a reply writes it escaped as a property
+      name, or inside the claim table's JSON; "align the comment when `lib` is next touched. It changes no behaviour."
+      ([the fourth review of #48](https://github.com/KaneNguyen03/kanenguyen-site/pull/48#pullrequestreview-6529845482),
+      N-1);
+    - the limit line in [`site/docs/writer.md`](writer.md), "Limits", on a key a reply writes escaped, which names a
+      property name and a claim's id: a key escaped as a quotation's `source_id` inside the claim table's JSON also
+      reaches the report, and the same review gives the wider line, "A key that a reply writes escaped, as a property
+      name or anywhere inside its claim table's JSON, such as a claim's id or a quotation's source id, is not struck
+      out." (the fourth review, L-1b; the narrower cases are the third review's L-1);
+    - a test that C13 reads a hexadecimal character reference with a capital `X`, "`&#X40zoe-dev`", which no test holds
+      ([the third review of #51](https://github.com/KaneNguyen03/kanenguyen-site/pull/51#pullrequestreview-6537716473),
+      N1; 24, "As merged").
   - **The limits on the real runs** (coordinator, 28 December 2026; Kane may change them):
     - the key reaches the runs only as the path of the file Kane wrote (K38); no agent opens, prints or copies it;
     - at most 30 calls to the second model, and USD 1, for the whole entry;
@@ -2820,7 +2848,7 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
   published; unit tests for any fix, run by the CI step 10a adds, with no model call.
 - **Size:** about 100 (estimate: the thresholds in `site/writer/config.json`, and a fix with its test for what the first
   real replies show, which cannot be counted before they come). 10a's estimate was about 550, and it merged at 2,165
-  hand-written lines (10a, "Size"); 10b's was about 600, and #48's body gives 2,404 at its head `fed0edfc`, not merged.
+  hand-written lines (10a, "Size"); 10b's was about 600, and it merged at 2,404 (10b, "Size").
   This estimate is read with that in mind.
 
 ### 10c. `feat(writer): the AI line, publishing, and the scheduled start`
