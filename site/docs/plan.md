@@ -58,8 +58,10 @@ evidence behind each is in [what the trial settled](trial-findings.md) (F and R 
 
 Entries that wait for Kane ([Open for Kane](decisions.md#open-for-kane)): 25 cannot merge before O4's thresholds,
 and cannot send C06b a post that cites a GitHub release, or an address that redirects to one (coordinator), before O22;
-10c cannot merge before O9; 27 cannot merge before O21; 28 cannot start before O23, and cannot merge before O25 and
-O26; 29 cannot merge before O27; 30 cannot start before O24, and cannot merge before O28; 11 waits for no answer of his:
+10c cannot merge before O9; 27 cannot merge before O21; 28 cannot merge before O26; 29 cannot merge before O27; 30
+cannot merge before O28; O23, O24 and O25 are answered (K49, K51 and K52), so 28 has started, on 29 December 2026, and
+its merge no longer waits for O25, nor 30's start for O24; what 30's "Leaves" lists stays out (K50, with the coordinator's
+reading of how far that answer reaches); 11 waits for no answer of his:
 O5, O7 and O15 are answered (K46 to K48); 19 cannot merge before O19, which
 shows Kane its wide drawings once they exist. O1, O2, O3, O13, O14, O16, O17 and O18 are answered (K22 to K26, and K28
 to K32), and so are O4's first half, the sources (K33), and O8, the second model and its budget (K34), so 8d, 9a and
@@ -100,7 +102,8 @@ production before 13 is merged. The site goes live in 11, before the writer
 (K44); the writer's scheduled runs start after it, in 27, which may touch `site/docs/runbook.md` too and so starts after
 11, and after 10c. That first production deploy also waits until the entries of the home page's new look (K43), 28, 29
 and 30, are merged on `main` (coordinator). They run one after another, since all three may touch the home page's own
-folder and its page, and 28 starts once Kane has said yes to the finished draft (O23).
+folder and its page, and 28 started on 29 December 2026, once Kane had said yes to the finished draft (O23, answered:
+K49).
 
 ## Changes to the proposed order
 
@@ -3241,9 +3244,12 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
   graphics card, Safari and Firefox, a high-DPI screen, and a screen reader. Until then they are listed as not verified.
 - **Depends on:** 15b, whose page it changes. **Runs beside:** 25, 26, 10c, 11 and 27: its paths are outside every glob
   of theirs ([the check](#checking-the-may-touch-globs)).
-- **Waits for Kane:** it cannot start before O23, his yes to the finished draft. It cannot merge before O26, his look at
-  pictures of the built part, or before O25, which holds only the name on the Vietnamese page: until its answer the
-  Vietnamese page shows `P.personalInfo.name`, as today. O25 asks about the name in large letters on the Vietnamese home
+- **Waits for Kane:** it cannot merge before O26, his look at pictures of the built part. O23, his yes to the finished
+  draft, is answered (K49), and this entry started on 29 December 2026. O25, which held only the name on the Vietnamese
+  page, is answered too (K52): the first screen shows `P.personalInfo.name` in both languages, as today, `home.heroName`
+  is not added, and nothing changes in the footer, the pages' titles or the about page. The next sentences, down to "in
+  two spellings", are the record of what O25 asked and of its other answer, which is not built. O25 asks
+  about the name in large letters on the Vietnamese home
   page's first screen, and no other place (coordinator). A new spelling is shown there only, from a string of the home
   page's own, `home.heroName`, which is then added with today's spelling in English. The data does not change, since
   `personalInfo.name` also feeds the footer (`Footer.tsx:91`), the title, author, keywords and structured data of every
@@ -3470,8 +3476,9 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
     - `home.viewAllCredentials`: "Xem Tất Cả Chứng Chỉ" becomes "Xem tất cả chứng chỉ".
 
     The education page's own "Chứng Chỉ" (`education.certificationsHeading`) is another key and stays.
-  - **The line of jobs.** O24 asks Kane how it is drawn: in equal parts, or to the scale of time. This entry builds the
-    one he chooses, and only that one.
+  - **The line of jobs.** O24 asked Kane how it is drawn: in equal parts, or to the scale of time. He chose equal parts
+    (K51). This entry builds the first of the two ways below, and only that one. The finished draft draws the line to
+    scale, and that is not built: the second way stays here as the record of what was asked.
     - In equal parts: one part for each job, of one width, in the order of the draft; the project and the two degrees in
       a row of their own below, not placed against the jobs.
     - To the scale of time: every place is worked out from `period` by `parsePeriod` in
@@ -3521,8 +3528,8 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
 - **The draft's shortcuts this entry replaces:**
   - the loop's words are one element for each letter: each word is one label for a screen reader, and its letters are
     hidden from it;
-  - the places on the line of jobs and the two year labels on a phone are typed by hand: worked out from the data, or
-    not there, by O24's answer;
+  - the places on the line of jobs and the two year labels on a phone are typed by hand: neither is there, since
+    the line is drawn in equal parts (O24, answered: K51);
   - the year beside the name, the links to LinkedIn and GitHub, and the lines of the last question are typed in: the
     data's, and a break the browser balances;
   - "Email me" goes to the contact page: a mail to `P.personalInfo.email`;
@@ -3534,8 +3541,8 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
   a screen reader. Until then it is not verified.
 - **Depends on:** 29. **Runs beside:** 25, 26, 10c, 11 and 27: its paths are outside every glob of theirs ([the
   check](#checking-the-may-touch-globs)). 11's first production deploy waits until this entry, 28 and 29 are merged.
-- **Waits for Kane:** it cannot start before O24, how the line of jobs is drawn. It cannot merge before O28, his look at
-  pictures of the built parts, with the whole page. A change he asks for is a new commit on the same branch, then O28
+- **Waits for Kane:** it cannot merge before O28, his look at pictures of the built parts, with the whole page. O24, how
+  the line of jobs is drawn, is answered: in equal parts (K51). A change he asks for is a new commit on the same branch, then O28
   again for the new head.
 - **May touch:** `apps/portfolio/src/kane/homepage/**`, `apps/portfolio/src/kane/pages/HomePage.tsx`,
   `apps/portfolio/src/kane/components/HomeImpactStats.tsx`, `apps/portfolio/src/kane/components/HomeShipLoop.tsx`,
