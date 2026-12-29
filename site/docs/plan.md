@@ -3153,8 +3153,11 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
     Vietnamese from one pack, which holds the strings, the data and the posts:
     - on the home page the pack is a chunk of its own, asked for after `load`. One exception: it is asked for at once
       when the visitor's stored choice is Vietnamese, or when they press "VI" before it came. The page then changes
-      language when the pack is there, and never shows half of each; a pack that fails to load leaves the page as it was
-      (coordinator);
+      language when the pack is there, and never shows half of each (coordinator). Until then a visitor with Vietnamese
+      stored sees the page in English, its `lang` too: one request later than on `main`, whose first render is
+      Vietnamese. A pack that fails to load leaves the page as it was. The stored choice stays `vi` all the while, also
+      when the pack fails: `LanguageProvider` writes its language to storage as it mounts (`LanguageContext.tsx:72-75`),
+      so it must not write `en` while it waits;
     - `mount.tsx` imports the pack statically, so the other pages behave as today; `vitest.setup.ts` does too, so no
       test changes.
 - **What it replaces and what stays** of what 14 built (K43 stands beside K21: the stack of four layers stays as the
@@ -3271,8 +3274,9 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
       may take 5, and one that runs out fails. One more run, with the page on the true clock, shows the stills come
       back, with no error.
     - Check 1 also lists every picture requested before `loadEventEnd`, with its bytes, against the figure above; the
-      Vietnamese pack's start, with English stored, with Vietnamese stored, and with "VI" pressed; and no request to
-      another host.
+      Vietnamese pack's start, with English stored, with Vietnamese stored, and with "VI" pressed; with Vietnamese
+      stored and the pack's request aborted, that the page stays whole in English and `localStorage` still holds `vi`;
+      and no request to another host.
     - Checks 2 and 3 are repeated for forced colours, data saver, `prefers-reduced-data`, 2 GB and two cores, each
       emulated alone; for `prefers-reduced-data` the harness answers that `matchMedia` query.
     - Check 4 also presses Pause: once the page's clock is 2 seconds past the pointer's last move, the draws in the next
@@ -3280,7 +3284,8 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
     - Check 5 runs at the top of the page and at each part this entry builds, at 1440×900 and at 390×844, in both
       languages. A text drawn as an outline is read by its stroke's colour.
     - Check 6 asks the same of the head as in 14, and in place of 14's known flake compares each build's CLS over five
-      loads: the head's highest is no more than the parent's highest.
+      loads with English stored and five with Vietnamese: in each the head's highest is no more than the parent's
+      highest.
     - Check 7's captures are at 1440×900 and 390×844, in both schemes and both languages, of each part this entry
       builds, live and with reduced motion, the ones O26 shows Kane. Everything below the first screen is the parent's
       to the pixel, but for the live gallery's own motion.
