@@ -237,7 +237,8 @@ it cannot write whole in that folder, because a file-size limit cuts it or the f
 too, as `cannot read: its temporary copy`. But a copy of a text or a binary file that it wrote whole and then cannot
 read back is not told apart from one without a match: the scan can print no finding and exit 0, with only its tools'
 errors on stderr. The folder holds the last text it copied, the last binary file and the base
-lockfile; the scan removes it when it ends, but a SIGKILL to its process group leaves it, with them.
+lockfile; the scan removes it when it ends, but a SIGKILL to its process group, or a `umask` that takes away the owner's
+right to read, leaves it, with them.
 
 It reads the same whatever runs it, but for what bash takes from the caller before the scan's first line runs
 (`BASH_ENV`, exported functions, the options in `SHELLOPTS` and `BASHOPTS`, and bash's own variables such as `FUNCNEST`,
@@ -248,13 +249,14 @@ which at 2 or less makes it read nothing), the tools found through `PATH`, and g
 takes only `SITE_SRC` and `TMPDIR` from the caller. Its text tools run under the locale `C`, and again under `C.UTF-8`,
 and it reports what either finds; it matches an IPv6 prefix with capital letters in it as well. It also reads an email
 address with every byte beyond ASCII in its name and its domain, so it reports the address whole whatever letters,
-accents or other characters beyond ASCII it holds. A match of that reading is not reported when every address that the
-ASCII pattern finds inside it is allowed, and there is at least one; in Kane's own pages, when every such address is his
-public one. So an allowed address stays allowed when characters beyond ASCII stand next to it, whatever lies beyond
-them, and an address with characters beyond ASCII in it is reported whole unless the ASCII pattern finds only allowed
-addresses inside it. So an allowed address with a zero-width or other invisible character beyond ASCII inside it is
-another address, and is reported unless that same exception holds, as for `a<zero-width space>b@example.com`, where the
-ASCII pattern finds `b@example.com`.
+accents or other characters beyond ASCII it holds.
+A match of that reading is not reported when every address that the ASCII pattern finds inside it is allowed, and there
+is at least one; in Kane's own pages, when every such address is his public one; and when its whole domain is a name
+reserved for examples, whatever its name holds. So an allowed address stays allowed when characters beyond ASCII stand
+next to it, whatever lies beyond them, and an address with characters beyond ASCII in it is reported whole unless one of
+those exceptions holds. An allowed address with a zero-width or other invisible character beyond ASCII inside it is
+another address, so the same holds for it: neither `a<zero-width space>b@example.com`, where the ASCII pattern finds
+`b@example.com`, nor `a<zero-width space>@example.com`, where it finds none, is reported.
 Whatever the caller's locale, a character beyond ASCII next to a match is part of what it reports
 only in an email address. Its `git` reads neither the caller's `GIT_CONFIG_PARAMETERS` and `GIT_CONFIG_COUNT` nor the
 global and system configuration, follows no replace ref, and reads neither the caller's `GIT_ATTR_SOURCE` nor a global
@@ -283,6 +285,9 @@ What the scan does not catch, so the builder and the reviewer still read what th
 - text compressed inside a file: PNG `zTXt` and `iTXt` chunks, PDF streams, archives;
 - text drawn in an image;
 - a token or address split over two lines, or encoded (base64, URL encoding);
+- a private detail of any kind with an ASCII control character inside it (a tab, an escape, `0x7F`), or of any kind but an
+  email address with an invisible character beyond ASCII, such as a zero-width space, inside it: it is missed, or
+  reported cut short;
 - secrets with no fixed format: passwords, Cloudflare API tokens, most other tokens;
 - other personal data: names, phone numbers, postal addresses, private host names;
 - a 32-hex id with an ASCII letter, a digit or `_` right before or right after it, and an IPv6 address's `fc`, `fd` or
@@ -307,6 +312,7 @@ What the scan does not catch, so the builder and the reviewer still read what th
   system one, but no setting can clear a key whose token it does not know;
 - a TMPDIR whose path starts with `-` makes every read of its copies fail, and the scan prints nothing: give TMPDIR as
   an absolute path;
+- a copy the scan wrote and cannot read back, as [above](#evidence);
 - anything already pushed.
 
 ## Upstream files and site files
