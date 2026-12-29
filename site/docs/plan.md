@@ -2685,6 +2685,47 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
     GitHub contact us via https://support.github.com?tags=dotcom-robots". Whether a daily reader of three pages is the
     crawling it asks to be told about, the investigation left open, and named GitHub as who could settle it (the
     investigation's report of 27 December 2026, "What I could not settle, and who could", item 5).
+  - **As merged ([#51](https://github.com/KaneNguyen03/kanenguyen-site/pull/51)):** as `e3d02887`, from the head
+    `0353290f`, which
+    [the third review of #51](https://github.com/KaneNguyen03/kanenguyen-site/pull/51#pullrequestreview-6537716473), a
+    confirmation, passed.
+    - **The hold-off between runs**, which this entry's text did not name
+      ([the first review of #51](https://github.com/KaneNguyen03/kanenguyen-site/pull/51#pullrequestreview-6534461705),
+      N12): after an answer whose `x-ratelimit-remaining` is 0, the fetcher asks that host nothing before its
+      `x-ratelimit-reset`; after a `retry-after`, nothing for that many seconds; after a 403 or a 429, nothing for at
+      least a minute (`site/writer/lib/fetch.mjs:226-237`). The latest of these is kept in the work folder's
+      `wait.json`, which every stage reads at its start and writes at its end (`site/writer/dry-run.mjs:34-39`). Its
+      two caps: a reset counts as at most an hour away and a `retry-after` as at most a day (`fetch.mjs:232-233`), and
+      a stored hold is read as at most a day from now (`:214-218`). Before the caps, one header could hold the host
+      until the year 33658 (the first review, S1).
+    - **The check for handles, C13** (coordinator, as above): a post's title, excerpt and prose, outside its code
+      blocks, may hold no handle that the text of a release it cites holds; a login is compared without case, an npm
+      scope, a decorator called with `()` and an email address are not handles, and a field that takes inline markup is
+      read also as an HTML view shows it, its tags removed and its character references decoded
+      (`site/writer/lib/checks.mjs:338-348`; [`site/docs/writer.md`](writer.md), "Handles, C13").
+    - **The sources as they are**, in `site/writer/allowlist.json`: thirteen of its eighteen entries are on, 10a's six
+      and this entry's seven. Off are the Cloudflare docs and changelog, the WHATWG blog and the RFC Editor, for the
+      reasons 10a's "As merged" gives, and TypeScript and workerd, for the reasons above.
+    - **Known behaviours**, each its review's or read in the code:
+      - Without a key, the check stage reports the second model's check, C06b, as `error`, not as "not run" (the first
+        review, N9; `site/writer/lib/claims.mjs:155`), against this entry's Verification; its dry run made no call to
+        the second model.
+      - When the site answers the tag request with 422 `UNKNOWN_TAG`, the draft stage goes on: the report is sent
+        with an empty tag set and the stage ends with status 0 (the first review, N10; `site/writer/dry-run.mjs:158-159`).
+      - Every release of an allowed repository that is neither a draft nor flagged a prerelease, and whose tag's
+        version after its last `@` has no prerelease part, counts as news, whatever package of that repository its tag
+        is for: the rule does not tell a package the repository keeps for its own use from one it publishes for others
+        (`site/writer/lib/text.mjs:195-199`).
+      - A release's date is its `published_at` in UTC, so C06a grounds the UTC day
+        ([`site/docs/writer.md`](writer.md), "Limits"; the first review, item 7).
+      - A host already refused in the run keeps its stored hold as written for that run, neither capped nor stored
+        again, since the fetcher refuses it before it reads the hold; the hold still never takes effect for more than a
+        day
+        ([the third review of #51](https://github.com/KaneNguyen03/kanenguyen-site/pull/51#pullrequestreview-6537716473),
+        N2; `site/writer/lib/fetch.mjs:251-252`).
+      - C13 reads a hexadecimal character reference with a capital `X`, by the `i` flag at
+        `site/writer/lib/checks.mjs:340`, but no test holds it: with that flag removed every test passes (the third
+        review, N1, which asks for a test case `&#X40zoe-dev`; 25).
 - **Depends on:** 10b: both may touch `site/writer/**` and `site/docs/writer.md`. **Runs beside:** 13, 19, 20 and 21:
   its paths are outside every glob of theirs ([the check](#checking-the-may-touch-globs)). 10c waits for this entry's
   merge, so that 10c's gate, which fetches again every address a post cites, is built with these sources in the list
@@ -2700,11 +2741,17 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
   each answer and how many requests each host got, and that takes one release through the checks to a draft on a local
   Worker, not a deployed site; and the robots verdict for each address it reads, `api.github.com`'s and `github.com`'s
   robots.txt included. That dry run makes no call to the second model: it runs every check that needs no model call
-  and reports the second model's check as not run, because Kane's answer on the key (K38) is for 10b's dry runs, which
-  the question he answered named, and a real call there would need a new answer of his (coordinator).
+  and reports the second model's check as not run, because Kane's answer on the key (K38) named 10b's dry runs, and
+  K39 moved the real runs with the second model to 25 (coordinator). As merged, the check stage reports that check as
+  `error` without a key ("As merged", above).
 - **Size:** about 120 (estimate: the investigation's sketch of a reader beside `parseFeed`, the seven entries and
   their tests; it did not count the handle check or the fetcher's name). 10a's estimate was about 550, and it merged at
-  2,165 hand-written lines, about four times as many (10a, "Size"); this estimate is read with that in mind.
+  2,165 hand-written lines, about four times as many (10a, "Size"); this estimate is read with that in mind. It merged
+  at 659 hand-written lines, by its author, as `site/checks/count.sh` counts them on its branch at `0353290f` (#51's
+  body, "Tradeoffs", and [its verification at `0353290f`](https://github.com/KaneNguyen03/kanenguyen-site/pull/51#issuecomment-8165747111));
+  the second review of #51 counted 625 at `2da6ddfb`, before the last round. The body gives the size against the rules' 600, not this estimate:
+  "659 hand-written lines against about 600, after the reviews' fixes (S1, S2, N6, N7, then B1 and N1), of which 152
+  lines are their tests and code".
 
 ### 25. `feat(writer): the real dry runs with the second model, and the thresholds`
 
