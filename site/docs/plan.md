@@ -3262,8 +3262,8 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
     ([#22's review](https://github.com/KaneNguyen03/kanenguyen-site/pull/22#pullrequestreview-6482628068), item 8).
     Sorting the 52 high, each into what the site ships or not, is a precondition of the first production deploy, beside
     13's merge: both are the coordinator's, of 23 December 2026. It is met: that audit sorted them, and these are its
-    figures. 23 are in what the site does not build, 2 are used at build time only, 21 are reachable from the site's
-    code and left out of what it ships, and 6 are in what it ships. It took the lists of what ships from the bundlers'
+    figures. 23 are in what the site does not build, 2 are used at build time only, 21 come in with packages the site
+    uses, and the bundlers left their vulnerable code out of what it ships, and 6 are in what it ships. It took the lists of what ships from the bundlers'
     own output of one build, with nothing deployed. The six, with the installed version and the first patched one:
     - `dompurify` 3.4.0: GHSA-hrxw-jjj6-2g2j, patched in 3.5.0;
     - `nodemailer` 7.0.12: GHSA-r7g4-qg5f-qqm2, patched in 8.0.8; GHSA-p6gq-j5cr-w38f, in 9.0.1; GHSA-2x7j-588g-ccc2, in
