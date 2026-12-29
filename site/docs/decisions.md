@@ -709,7 +709,9 @@ right. The text said what the coordinator saw: the wide drawing takes the whole 
 where the narrow one sits in the middle of it, and is much lower; it has the same boxes, arrows and words, in both
 languages and both themes; its text is smaller than what a desktop shows today, because the narrow drawing is shown
 1.25 times larger on a wide screen and the wide one is not, its smallest label being about 12 px, the size it has on a
-phone; the NestJS drawing is the mock he saw on 24 December, whose captures the builder found byte for byte the same;
+phone; the NestJS drawing is the mock he saw on 24 December, whose captures the builder found byte for byte the same
+(true of the English drawing; the Vietnamese one has the mock's layout with Vietnamese labels:
+[the review of #55](https://github.com/KaneNguyen03/kanenguyen-site/pull/55#pullrequestreview-6543768254), N3);
 in the other two drawings three boxes run left to right and the fourth sits under the third, which the builder
 reported as what fits 768 px at that text size; and at 1024 and at 1440 px the pictures look the same, the column
 being as wide at both. It said what was checked, by the builder's report and by the coordinator's own read on GitHub:

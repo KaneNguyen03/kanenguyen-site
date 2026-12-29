@@ -1316,8 +1316,11 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
     (`lib/navigation.ts:17`), so no Vietnamese address is ever current. It came with 8a, which added those addresses
     (K12) under 6a's navigation (N7).
   - An answer of the list API without a `data` array counts as a failed load, on the first page as on a later one.
-    Today a 200 with `{}` or `null` throws in render and blanks the whole page, its header included
-    (`pages/BlogPage.tsx:35`; N1). The first page's failure shows 8a's failure line, a later page's 16's, with the
+    Before this entry, on the first page a 200 with `{}` or `{"data":null}` threw in render and blanked the whole page,
+    its header included, while one with `null` showed an empty list with no message; on a later page `{}`, `null` and
+    `{"data":null}` each blanked it (`pages/BlogPage.tsx:35`; N1, as
+    [the first review of #34](https://github.com/KaneNguyen03/kanenguyen-site/pull/34#pullrequestreview-6505446968),
+    N5, measured it). The first page's failure shows 8a's failure line, a later page's 16's, with the
     button to try again.
   - A post's entry delay follows its place in the load that added it. Today it is `(i % PER_PAGE) * 0.04`, with
     `PER_PAGE` 50, on its place in the shown list (`pages/BlogPage.tsx:113`), so with a tag chosen, or a protected post on page 1, the first post a
@@ -1329,6 +1332,31 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
     has an inline opacity of 1: it catches a list that replaces its posts only while the leaving posts' opacity
     changes (R1), and any other list item in what the tests render makes it fail on a correct page (R2). It waits
     instead until the list's own items stop changing in number, read inside the list only.
+  - **As merged ([#34](https://github.com/KaneNguyen03/kanenguyen-site/pull/34)):** as `e6551b6d`, from the head
+    `0c75ea6e`, which
+    [the re-review of #34](https://github.com/KaneNguyen03/kanenguyen-site/pull/34#pullrequestreview-6506531187)
+    passed. Its named limits, each its review's; the measures are from the reviews' local runs, and "the first review"
+    is [#34's](https://github.com/KaneNguyen03/kanenguyen-site/pull/34#pullrequestreview-6505446968):
+    - The helper `animationsEnded()` waits until the list's items have not changed in number for 4 s
+      (`__tests__/blog-list.test.tsx:30-42`), so it takes a wrong list for settled if a removal takes 4 s or more: "it
+      needs a second wrong change, to the page's own exit. It is a limit, not a gap" (the first review, N1). It no longer
+      checks opacity, "so an entry stuck at 0.5 would pass" (the first review, N3).
+    - "The delay tests check that the first post a load adds becomes visible within 1 s. They do not pin the delay at
+      zero." (the re-review, L1; `__tests__/blog-list.test.tsx:164`, `:200`.) A delay of 0.5 s added to every entry
+      passed.
+    - While a picture waits for the other theme's file, its wrapper is unseen (`components/PostBody.tsx:69`), so a
+      caption and a linked image's focus outline would be hidden with it; no image of the five posts has either (the
+      first review, N3).
+    - The wait ends after 3 s (`components/PostBody.tsx:46`, `:59`), so a file that arrives later shows the old
+      theme's picture first: with the file held 4 s, the place was empty to 3.0 s, then held the old picture, then the
+      new one from about 4.1 s, with no jump (the re-review, L4). "At once", below, "cannot hold for a file not yet
+      fetched" (#34's body, "Tradeoffs").
+    - "A switch back to a file the browser holds shows at once; this is checked live, not by a unit test, since jsdom
+      never loads an image." Two wrong changes passed every test: the `img.complete` check dropped, and `useEffect` in
+      place of `useLayoutEffect` (the re-review, L2; `components/PostBody.tsx:51`, `:58`).
+    - After a tag change during a load, focus lands on the right post, but its link "can sit under the sticky header":
+      its top settled 18 px above the window's edge, so 18 px and the header's height were hidden (the first review, N4;
+      the re-review, L5).
 
   And three Notes of [#28's first review](https://github.com/KaneNguyen03/kanenguyen-site/pull/28#pullrequestreview-6499230278),
   which built 8c, each at `main` `6ddfd09f`, under `apps/portfolio/src/kane/`:
@@ -1385,6 +1413,25 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
     `apps/portfolio/worker/lib/app-routes.json:48-53` lists them
     ([#19's first review](https://github.com/KaneNguyen03/kanenguyen-site/pull/19#pullrequestreview-6476821773),
     departure 6 and N3).
+  - **As merged ([#32](https://github.com/KaneNguyen03/kanenguyen-site/pull/32)):** as `ffa615aa`, from the head
+    `64e8e89f`, which
+    [the confirmation of #32](https://github.com/KaneNguyen03/kanenguyen-site/pull/32#pullrequestreview-6503863062)
+    passed. Its named limits, each in `apps/portfolio/worker/lib/kane-feeds.ts`:
+    - A feed takes the 25 newest public posts and lists those of them that exist in its language (`:11`, `:81-110`),
+      so it can hold fewer than 25 items while older posts in that language exist, and "A translation published later
+      for a post that is no longer among the 25 newest does not show in a feed" (#32's body, "Tradeoffs"). A test pins
+      both as chosen. The number is that of the framework's own feed, and the coordinator's choice; Kane may change it
+      (coordinator).
+    - A feed's read still grows by one row for each published post newer than the 25th public one that is protected or
+      a changelog entry: with 200 such posts, 252 and 327 rows in place of 52 and 127, at 500 posts in the review's
+      local run ([the re-review of #32](https://github.com/KaneNguyen03/kanenguyen-site/pull/32#pullrequestreview-6503573006),
+      N1). A draft costs nothing.
+    - The three files carry no `ETag` and no `Last-Modified` (`:173-175`), so a reader's conditional request gets the
+      whole file again, and the hour of `max-age` is the only reuse (the re-review, N2).
+    - A database call that never answers leaves the request open: "no response after 60 s, when the client gave up. The
+      code has no timeout, so on Cloudflare D1's own limit decides"
+      ([the first review of #32](https://github.com/KaneNguyen03/kanenguyen-site/pull/32#pullrequestreview-6502583932),
+      item 5, from its local run).
 - **Waits for Kane:** nothing: O14 is answered (K25).
 - **Depends on:** 8c.
 - **May touch:** `apps/portfolio/worker/**`, `apps/portfolio/cloudflare-worker.ts`, `apps/portfolio/public/**`,
@@ -1870,10 +1917,21 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
   - Way 2's enlargement stays for the narrow drawing between 768 and 1023 px, as 8c has it from 768 px up (K28). O19
     (answered: K42) shows him 1024 and 1440 px, where the wide drawing takes over; under its (b) he could have
     changed the layout, the width at which the page switches drawings included.
+  - **As merged ([#55](https://github.com/KaneNguyen03/kanenguyen-site/pull/55)):** as `e16d5d45`, from the head
+    `656f8a96`, GitHub's merge of `main` into `8acc7e53`, which
+    [the review of #55](https://github.com/KaneNguyen03/kanenguyen-site/pull/55#pullrequestreview-6543768254)
+    passed. From `8acc7e53`, the head Kane answered for, it differs under `apps/portfolio/` and `packages/` and in
+    `pnpm-lock.yaml` in entry 13's seven pictures only (item 2). What it left, each that review's:
+    - On a live resize to 1024 px the narrow drawing stays, at 350 px wide, until the wide one loads, under 0.7 s in
+      that review's local run (item 8).
+    - The author's check that a wide drawing and its narrow twin say the same "misses an arrow line or arrowhead in
+      another colour, a dashed arrow, an added line with no head, and a label in another colour"; the review's own
+      comparison read all of these, and found none in the twelve (N6).
+    - Two limits of its tests, which entry 26 names (N1 and N4).
 - **Waits for Kane:** nothing at the head `8acc7e53` of this entry's pull request,
-  [#55](https://github.com/KaneNguyen03/kanenguyen-site/pull/55), which has not merged: O19 is answered for the entry's
-  files as they are at that head, by Kane's answer K42 ([decisions](decisions.md#kanes-decisions)). What the entry still
-  waits for is its review, requested once K42 is on `main`. Under O19's (b), a change he asked for would have been a new
+  [#55](https://github.com/KaneNguyen03/kanenguyen-site/pull/55), which merged after its review ("As merged", above):
+  O19 is answered for the entry's files as they are at that head, by Kane's answer K42
+  ([decisions](decisions.md#kanes-decisions)). Under O19's (b), a change he asked for would have been a new
   commit on the same branch, never a rewrite of pushed history, then O19 again for the new head; under its (c), the pull
   request would have been closed without a merge. The coordinator's reading, 29 December 2026 (coordinator): his answer
   is for the twelve wide files and for the two files of the pull request that decide how a post shows them,
@@ -1907,10 +1965,13 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
 - **Leaves:** for an entry that brings the writer's diagrams to the site, if one is planned later (K30: "tính sau"):
   the page asks for a wide file from 1024 px, and a `<picture>` source whose file is missing shows a broken picture,
   not the narrow one. So a writer's diagram that reaches the site needs a wide file too, unless that entry names the
-  fallback.
+  fallback. In the review of #55 (N5), with one wide file taken out of a local build, the page showed a broken-picture
+  icon and the whole text alternative in a bordered frame of 768 × 278 px at 1024 and 1440 px.
 - **Size:** about 160 hand-written lines (estimate: the `<picture>` and the choice by width, about 25; the stylesheet,
   about 5; the check's list and the test, about 30; the hostile cases, about 100, one or two lines each), and the
-  twelve drawn files, which `count.sh` counts and the body takes out ([rules](rules.md#size)).
+  twelve drawn files, which `count.sh` counts and the body takes out ([rules](rules.md#size)). It merged at 154
+  hand-written lines: `count.sh` gives 726, of which 572 are the drawn files (#55's body, "Verification"; its review,
+  item 11, found the same).
 
 ### 22a. `fix(blog): the sitemap, noindex, the shell and feed links`
 
@@ -1956,6 +2017,19 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
     of their language: `/blog` from `apps/portfolio/blog.html`, which the static assets serve before the Worker runs
     (8b), and the other three from the injector. The browser keeps it (`KeepHead` keeps every `link[rel="alternate"]`),
     so no file in 18's paths changes for it.
+  - **As merged ([#35](https://github.com/KaneNguyen03/kanenguyen-site/pull/35)):** as `2e35d4f3`, from the head
+    `66ac13fe`, which
+    [the confirmation of #35](https://github.com/KaneNguyen03/kanenguyen-site/pull/35#pullrequestreview-6509017771)
+    passed. Its named limits, each in `apps/portfolio/worker/lib/kane-blog.ts`:
+    - When D1 fails, a missing file under `/blog/` answers a 5xx with `blog-post.html`, which says `noindex`, where
+      before this entry it was an empty 404; an unknown slug did the same before it (`:46-55`;
+      [the first review of #35](https://github.com/KaneNguyen03/kanenguyen-site/pull/35#pullrequestreview-6507902869),
+      N4).
+    - A translated page reads the post's own switch with a second read (`:32-35`). If D1 fails on that read alone, the
+      page answers 500 with `noindex`
+      ([the re-review of #35](https://github.com/KaneNguyen03/kanenguyen-site/pull/35#pullrequestreview-6508787850),
+      L1). If the post is deleted between the two reads, the page says `index, follow` for that one response, and the
+      next request answers 404 (the re-review, L2).
 - **Depends on:** 8d, which may touch `apps/portfolio/worker/**` and `apps/portfolio/cloudflare-worker.ts`, where its
   work is. **Runs beside:** 18, 22b, 13 and 21.
 - **May touch:** `apps/portfolio/worker/**`, `apps/portfolio/cloudflare-worker.ts`, `apps/portfolio/app.html`,
@@ -1998,6 +2072,12 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
     sentence with a space only (`apps/portfolio/db/posts.ts:43`), as in "Retriever On a query, embeds the query
     text…". It joins them with ". ", which is not a new sentence. The rest of the text alternative stays 8c's.
   - The import file is made again by its command, in a `Generated-by` commit of its own ([rules](rules.md#size)).
+  - **As merged ([#36](https://github.com/KaneNguyen03/kanenguyen-site/pull/36)), as `508f845a`, a named limit** (coordinator; Kane
+    may change it): `/blog` and `/vi/blog` show each post's tags in the order the blog API gives them, which for the five
+    posts is name order (`apps/portfolio/src/kane/pages/BlogPage.tsx:12`, `:149`), and the post page in the post's own
+    order (`apps/portfolio/src/kane/pages/BlogPostPage.tsx:29-33`), "so the list and the post now disagree"
+    ([the review of #36](https://github.com/KaneNguyen03/kanenguyen-site/pull/36#pullrequestreview-6509122764),
+    N1). Applying the post's order to the list is not built now.
 - **Depends on:** 18, which may touch `apps/portfolio/src/kane/`, where the post page is. **Runs beside:** 8d, 22a, 13
   and 21.
 - **May touch:** `apps/portfolio/db/posts.ts`, `apps/portfolio/db/generated/**`,
@@ -2023,13 +2103,16 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
   and shapes the writer may send; drafts created through the `Post` model; publish with a version snapshot; at most
   one writer post published per UTC day (C14), a second refused; the app's rate limiter in front; posts under the
   agent's own author, never Kane's account (K14).
-  - **The block types, as merged ([#39](https://github.com/KaneNguyen03/kanenguyen-site/pull/39)):** the boundary
-    takes six: `header`, `paragraph`, `list`, `code`, `table` and `quote`
-    (`apps/portfolio/worker/lib/blog-writer.ts:129-161`). It refuses any other type with the type's name in its answer,
-    at the draft and again at publish (`:163-168`; `apps/portfolio/worker/routes/blog-writer.ts:150`), so it refuses
-    `warning`, `delimiter` and `references`, the writer study's other three, which Kane's post page does not show
+  - **The block types, as merged ([#39](https://github.com/KaneNguyen03/kanenguyen-site/pull/39)):** at its merge,
+    `6eaa4365`, the boundary took six: `header`, `paragraph`, `list`, `code`, `table` and `quote`
+    (`apps/portfolio/worker/lib/blog-writer.ts:129-161` there). It refused any other type with the type's name in its
+    answer, at the draft and again at publish (`:163-168`; `apps/portfolio/worker/routes/blog-writer.ts:150`, both
+    there), so it refused `warning`, `delimiter` and `references`, the writer study's other three, which Kane's post
+    page did not show then
     ([the first review of #39](https://github.com/KaneNguyen03/kanenguyen-site/pull/39#pullrequestreview-6511098749),
-    S1). They stay refused until 9b takes them again, after 9c.
+    S1). Since 9b, which came after 9c, it takes all nine (`apps/portfolio/worker/lib/blog-writer.ts:150-191`), still
+    refuses any other type by name (`:193-198`), and publish checks the types again at
+    `apps/portfolio/worker/routes/blog-writer.ts:383`.
   - **The author (K29):** a user record: 9a adds `apps/portfolio/db/agent-author.sql`, which creates a user with the
     agent's name and no password and no other way to sign in, so Kane stays the only one who can (K10). 9a's tests
     apply it locally; 11's runbook applies it to production through 4's route. The name is a setting, read from one
@@ -2213,8 +2296,14 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
     ([the confirmation review of #39](https://github.com/KaneNguyen03/kanenguyen-site/pull/39#pullrequestreview-6511690420),
     N10 and N11).
   - **A named limit, not work:** the route's own "only a draft" check
-    (`apps/portfolio/worker/routes/blog-writer.ts:138`) has no test of its own: removed alone, the guard inside the
-    batch (`:31`, read back at `:178`) gives the same 409 and writes no version (the confirmation review of #39, N12).
+    (`apps/portfolio/worker/routes/blog-writer.ts:368`) has no test of its own (the confirmation review of #39, N12, at
+    9a's code). What follows is read in the code on `main`, not run. With the check removed alone, a post that is not a
+    draft meets the route's next checks first: a translation that is no longer a draft is refused with a 409 of its own
+    (`:374-376`), an image, a text or an AI line the route refuses with 422 (`:381-385`), a post with no stored report
+    with 422 `NO_REPORT` (`:390`), and one whose report did not pass or does not cover it with 422 (`:391-402`). Only a
+    post that passes them all reaches the guard inside the batch (`:68`, read back at `:429`), which gives the same 409
+    and writes no version. The test of a post in another state stores a passing report first
+    (`apps/portfolio/worker/routes/__tests__/blog-writer.test.ts:112-117`, `:824-832`), so it would still pass.
   - **A named limit, not work: a translation row in the post's own language**
     ([the review of #44](https://github.com/KaneNguyen03/kanenguyen-site/pull/44#pullrequestreview-6519615806), N3).
     On `main` at `0483b550` publish keys each language's hash by the row's language
@@ -3237,7 +3326,7 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
     - The first real 403 or 429 from GitHub, recorded when it comes, from the work folder's `requests.jsonl`. A pass:
       the writer asks that host nothing more in the run and nothing before the hold ends, and discovery goes on with the
       other feeds ([`site/docs/writer.md`](writer.md), "GitHub's limit, and the count a day"). It was shown only on
-      made-up answers, and so GitHub's answer to a writer that reads it every day is not known
+      made-up answers, and GitHub's answer to a writer that reads it every day was not verified either
       ([the author's verification of #51](https://github.com/KaneNguyen03/kanenguyen-site/pull/51#issuecomment-8157728872),
       "Not verified").
   - Kane's own checks on his own devices, "once the site is live (11)": entries 6a, 14, 15a and 15b say what each is,
