@@ -222,6 +222,8 @@ fresh; mkdir -p apps/portfolio/src/kane; echo "$person" > apps/portfolio/src/kan
 check "P19 another person's address in src/kane" 1 "$id apps/portfolio/src/kane/refs.ts: $person" with_site
 fresh; mkdir -p apps/portfolio/src/kane; echo "x.$owner" > apps/portfolio/src/kane/refs.ts; commit -m p19b
 check "P19b an address that ends with the owner's, in src/kane" 1 "$id apps/portfolio/src/kane/refs.ts: x.$owner" with_site
+fresh; mkdir -p apps/portfolio/src/kane; echo "$owner.co" > apps/portfolio/src/kane/refs.ts; commit -m p19c
+check "P19c an address that starts with the owner's, in src/kane" 1 "$id apps/portfolio/src/kane/refs.ts: $owner.co" with_site
 fresh; cpa; echo "$person" >> vendor/lib/a.txt; commit -m p20 -m "$cf"
 check "P20 another person's address in a Copied-from commit: the scan skips it" 0 "" with_site
 fresh; mkdir -p apps/portfolio/$hd; cp apps/otta-web/$hd/HomePage.tsx apps/portfolio/$hd/
