@@ -32,29 +32,30 @@ evidence behind each is in [what the trial settled](trial-findings.md) (F and R 
 | 14   | 16  | `feat(blog): paging on the blog lists`                                                    | 8b         | 17          |
 | 14   | 17  | `docs(plan): the scan's own weak points`                                                  | 2          | 16          |
 | 15   | 8c  | `feat(blog): diagrams, images, and the five existing posts`                               | 16         | 20          |
-| 15   | 20  | `docs(plan): the scan's remaining weak points`                                            | 17         | 8c, 18, 8d, 13, 19, 9a to 11 |
+| 15   | 20  | `docs(plan): the scan's remaining weak points`                                            | 17         | 8c, 18, 8d, 13, 19, 9a to 27 |
 | 16   | 18  | `fix(blog): the Blog link's mark on /vi/blog, and the list's loads`                       | 8c         | 8d, 20, 21, 22a |
 | 16   | 8d  | `feat(blog): sitemap, feeds and robots at the root`                                       | 8c         | 18, 13, 20, 21, 22b |
-| 16   | 21  | `docs(plan): the scan reads the same on every runner`                                     | 20         | 18, 8d, 13, 19, 22a, 22b, 9a to 11 |
-| 17   | 13  | `fix(pictures): cover other people's details in seven project pictures`                   | 18         | 8d to 11, 20 |
+| 16   | 21  | `docs(plan): the scan reads the same on every runner`                                     | 20         | 18, 8d, 13, 19, 22a, 22b, 9a to 27 |
+| 17   | 13  | `fix(pictures): cover other people's details in seven project pictures`                   | 18         | 8d to 27, 20 |
 | 17   | 22a | `fix(blog): the sitemap, noindex, the shell and feed links`                               | 8d         | 18, 13, 21, 22b |
 | 17   | 22b | `fix(blog): the five posts' tags in their own order, and their text alternatives`         | 18         | 8d, 13, 21, 22a |
 | 18   | 9a  | `feat(writer-api): key-authenticated drafts and publish, one post a day`                  | 22a, 22b   | 13, 20, 21  |
 | 19   | 9c  | `feat(blog): the post page shows the warning, delimiter and references blocks`            | 9a         | 13, 20, 21, 23 |
 | 19   | 23  | `fix(admin): the admin lists, opens, edits and deletes the site's posts`; its first step is not a pull request | 9a         | 9c, 19, 9b, 10a, 10b, 13, 20, 21 |
-| 20   | 19  | `feat(blog): a wide drawing of each diagram for a desktop`                                | 18, 8d, 9c | 13, 23, 9b to 11, 20, 21 |
+| 20   | 19  | `feat(blog): a wide drawing of each diagram for a desktop`                                | 18, 8d, 9c | 13, 23, 9b to 27, 20, 21 |
 | 20   | 9b  | `feat(writer-api): translations, tags and the kept check report`                          | 9a, 9c     | 13, 19, 20, 21, 23 |
 | 21   | 10a | `feat(writer): sources, candidate format, structural checks and a dry run`                | 9b         | 13, 19, 20, 21, 23 |
 | 22   | 10b | `feat(writer): content checks against the sources, in both languages`                     | 10a        | 13, 19, 20, 21, 23 |
 | 23   | 24  | `feat(writer): GitHub releases through the REST API`                                      | 10b        | 13, 19, 20, 21 |
-| 24   | 25  | `feat(writer): the real dry runs with the second model, and the thresholds`               | 10b, 24    | 13, 19, 20, 21, 26 |
-| 24   | 26  | `test(blog): the rules of the blog that no test holds`                                    | none       | 25, 10c, 11 |
-| 25   | 10c | `feat(writer): the AI line, publishing, and the scheduled start`                          | 24, 25, 23 | 13, 19, 20, 21, 26 |
-| 26   | 11  | `docs(ops): deploy and cutover runbook`                                                   | 10c, 5     | 13, 19, 20, 21, 26 |
+| 24   | 11  | `docs(ops): deploy and cutover runbook`                                                   | 5          | 13, 19, 20, 21, 25, 10c, 26 |
+| 24   | 25  | `feat(writer): the real dry runs with the second model, and the thresholds`               | 10b, 24    | 13, 19, 20, 21, 26, 11 |
+| 24   | 26  | `test(blog): the rules of the blog that no test holds`                                    | none       | 25, 10c, 11, 27 |
+| 25   | 10c | `feat(writer): the AI line, publishing, and the scheduled start`                          | 24, 25, 23 | 13, 19, 20, 21, 26, 11 |
+| 26   | 27  | `docs(ops): the runbook's second part, the writer on the live site`                       | 10c, 11    | 13, 19, 20, 21, 26 |
 
 Entries that wait for Kane ([Open for Kane](decisions.md#open-for-kane)): 25 cannot merge before O4's thresholds,
 and cannot send C06b a post that cites a GitHub release, or an address that redirects to one (coordinator), before O22;
-10c cannot merge before O9; 11 cannot merge before O5, O7, O15 and O21; 19 cannot merge before O19, which
+10c cannot merge before O9; 11 cannot merge before O5, O7 and O15; 27 cannot merge before O21; 19 cannot merge before O19, which
 shows Kane its wide drawings once they exist. O1, O2, O3, O13, O14, O16, O17 and O18 are answered (K22 to K26, and K28
 to K32), and so are O4's first half, the sources (K33), and O8, the second model and its budget (K34), so 8d, 9a and
 10a wait for none, and 8c for none at `a17be069`; a later commit to 8c that changes how a diagram looks waits for his
@@ -64,15 +65,15 @@ moves the real dry runs and the thresholds to 25, whose real runs also wait for 
 before O11, which asks Kane about its pictures once they exist, as K18 says he sees them before the merge. O11 is
 answered (K40 and K41), and so is O19 (K42).
 
-Only the three in step 5, then 12 and 6b, then 16 and 17, then 18 and 8d, then 13 with each of 8d to 11, 19 with 13
-and with each of 9b to 11, 22a with 18, 22b and 13, 22b with 8d and 13, 23 with each of 9c, 19, 9b, 10a and 10b, 20
-with each of 8c, 18, 8d, 13, 19 and 9a to 11, 21 with each of 18, 8d, 13, 19, 22a, 22b and 9a to 11, and 26 with each
-of 25, 10c and 11, run at the same time: 5 changes no file, the "May touch" globs of 12 are disjoint from those of 6a
+Only the three in step 5, then 12 and 6b, then 16 and 17, then 18 and 8d, then 13 with each of 8d to 27, 19 with 13
+and with each of 9b to 27, 22a with 18, 22b and 13, 22b with 8d and 13, 23 with each of 9c, 19, 9b, 10a and 10b, 20
+with each of 8c, 18, 8d, 13, 19 and 9a to 27, 21 with each of 18, 8d, 13, 19, 22a, 22b and 9a to 27, 11 with each
+of 25 and 10c, and 26 with each of 25, 10c, 11 and 27, run at the same time: 5 changes no file, the "May touch" globs of 12 are disjoint from those of 6a
 and of 6b, those of 17 from those of 16, those of 18 from those of 8d, 13's seven files are
-outside every glob of 8d to 11, 19's files outside every glob of 13 and of 9b to 11, 22a's outside every glob of 18 and
-of 22b, 22b's outside every glob of 8d, 23's two outside every glob of 9c, 19, 9b, 10a and 10b, 20's three outside every glob of 8c, 18, 8d, 13, 19 and 9a to 11,
-21's, the same three, outside every glob of 18, 8d, 13, 19, 22a, 22b and 9a to 11, and 26's three outside every glob
-of 25, 10c and 11
+outside every glob of 8d to 27, 19's files outside every glob of 13 and of 9b to 27, 22a's outside every glob of 18 and
+of 22b, 22b's outside every glob of 8d, 23's two outside every glob of 9c, 19, 9b, 10a and 10b, 20's three outside every glob of 8c, 18, 8d, 13, 19 and 9a to 27,
+21's, the same three, outside every glob of 18, 8d, 13, 19, 22a, 22b and 9a to 27, 11's three
+outside every glob of 25 and 10c, and 26's three outside every glob of 25, 10c, 11 and 27
 ([the check](#checking-the-may-touch-globs)). 21 starts after 20, whose paths
 are its own; 22a starts after 8d and 22b after 18, and 9a after both, since it may touch `apps/portfolio/worker/` and
 `apps/portfolio/db/` too. 9c starts after 9a, whose boundary refuses the three blocks 9c's page shows; 9b and 19 start
@@ -88,7 +89,11 @@ can be published under thresholds Kane has not set (coordinator).
 touch `apps/portfolio/src/kane/`, where its files are. It has until 11's first production deploy to finish, so its wait
 for Kane holds up no other entry. That deploy is public at once, at the Worker's `workers.dev` address
 (`apps/portfolio/wrangler.jsonc` does not turn it off), so no build that holds the project pictures is deployed to
-production before 13 is merged. The site goes live in 11; the writer's scheduled runs start after it.
+production before 13 is merged. The site goes live in 11, before the writer
+(K44); the writer's scheduled runs start after it, in 27, which may touch `site/docs/runbook.md` too and so starts after
+11, and after 10c. That first production deploy also waits until the entries of the home page's new look (K43) are merged
+on `main` (coordinator). Those entries are not on this page yet: they come in a later plan change, and no builder starts
+on that look before they are on `main` (coordinator).
 
 ## Changes to the proposed order
 
@@ -144,10 +149,10 @@ production before 13 is merged. The site goes live in 11; the writer's scheduled
     `apps/portfolio/public/`, where its files are. It comes after 13 in the order and runs beside it: in
     `apps/portfolio/src/kane/` it touches four named files, none of them a picture, and
     `apps/portfolio/src/kane/assets/**` is under its "Must not change".
-    Its paths are disjoint from those of 9b to 11 and of 20, so it runs beside them too; 9c's are not (below).
+    Its paths are disjoint from those of 9b to 27 and of 20, so it runs beside them too; 9c's are not (below).
   - 20, the scan's remaining weak points: a `docs(plan)` pull request that changes `site/checks/scan.sh`, as 17 was.
     Its paths are no other entry's but 21's, which comes after it, so it runs beside 8c, 18, 8d, 13, 19 and each of 9a
-    to 11.
+    to 27.
 - **21, 22a and 22b are new**, from the reviews of [#31](https://github.com/KaneNguyen03/kanenguyen-site/pull/31),
   which built 20, of [#32](https://github.com/KaneNguyen03/kanenguyen-site/pull/32), which built 8d, and of
   [#28](https://github.com/KaneNguyen03/kanenguyen-site/pull/28), which built 8c. They take the next free numbers, as
@@ -155,7 +160,7 @@ production before 13 is merged. The site goes live in 11; the writer's scheduled
   ([#33's review](https://github.com/KaneNguyen03/kanenguyen-site/pull/33#pullrequestreview-6503532653), N6).
   - 21, the scan reads the same on every runner: a `docs(plan)` pull request that changes `site/checks/scan.sh`, as 17
     and 20 were. It starts after 20, whose three paths are its own; they are no other entry's, so it runs beside each
-    entry from 18 to 11.
+    entry from 18 to 27.
   - 22a, the blog's leftovers on the Worker's side, comes after 8d, which may touch `apps/portfolio/worker/`, where its
     files are, and runs beside 18. 22b, two of 8c's leftovers in its import, comes after 18, which may touch
     `apps/portfolio/src/kane/`, where the post page is, and runs beside 8d. Their paths are disjoint, so they run beside
@@ -175,7 +180,7 @@ production before 13 is merged. The site goes live in 11; the writer's scheduled
   - 23, the admin and the site's posts (N1): its first step, which changed no file, found on 26 December 2026 that
     the cause is by design, and its fix is the coordinator's choice A1 (C31). That fix may touch only
     `apps/portfolio/src/lib/auth.ts` and `apps/portfolio/src/lib/__tests__/**`, outside every glob of 9c, 19, 9b, 13
-    and 10a to 11, so it no longer comes after 9b: it comes after 9a, whose writer post its Verification lists, and
+    and 10a to 27, so it no longer comes after 9b: it comes after 9a, whose writer post its Verification lists, and
     runs beside 9c, 19, 9b, 10a and 10b, and beside 13, 20 and 21. 10c depends on 23, since its "for Kane to read or
     delete in the admin" rests on it for the default.
 - **24 is new**, from Kane's answers K35 and K36: the writer reads the releases of seven GitHub repositories through
@@ -191,7 +196,15 @@ production before 13 is merged. The site goes live in 11; the writer's scheduled
   beside each of them.
 - **26 is new**, from the reviews of 8d, 22a, 22b and 19: tests only, for rules of the blog that no test holds. It takes
   the next free number, as 16 to 25 did. It depends on nothing and waits for nothing of Kane's, no entry depends on it,
-  and its three files are outside every glob of 25, 10c and 11, so it runs beside each of them.
+  and its three files are outside every glob of 25, 10c, 11 and 27, so it runs beside each of them.
+- **11 moves up and 27 is new**, from Kane's answer K44: the new site goes live first, and the blog writer comes after.
+  - 11, the cutover, depended on 10c and came last. It now depends on 5's result only and keeps what a site with no
+    writer needs. Its three paths are outside every glob of 25 and 10c, so it runs beside them, and beside 13, 19, 20,
+    21 and 26 as before.
+  - 27 takes what 11 held that needs the writer, as a second part of the same runbook. It takes the next free number, as
+    16 to 26 did. It depends on 10c and on 11, whose file it adds to, so it does not run beside 11; that file is outside
+    every glob of 13, 19, 20, 21 and 26, so it runs beside each of them. O21, whose test post needs the writer's key,
+    now holds up 27 and not 11.
 
 ## The entries
 
@@ -1298,7 +1311,7 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
   closing the gap may drop it (coordinator). A point that stays as it is, a named limit and not a fix, is named in the
   [rules](rules.md#evidence): a way the scan stays silent in their list of what it does not catch, a stop beside the
   one they give for status 2.
-- **Depends on:** 17. **Runs beside:** 8c, 18, 8d, 13, 19, 9a, 9c, 9b, 23, 10a, 10b, 24, 25, 10c and 11.
+- **Depends on:** 17. **Runs beside:** 8c, 18, 8d, 13, 19, 9a, 9c, 9b, 23, 10a, 10b, 24, 25, 10c, 11 and 27.
 - **May touch:** `site/checks/scan.sh`, `site/checks/test.sh`, `site/docs/rules.md`.
 - **Must not change:** `site/checks/count.sh`, `site/checks/copy-check.sh`, `.github/workflows/**`, every other path.
 - **Verification:** `bash site/checks/test.sh` passes in CI. On a scratch branch, `main`'s `scan.sh` fails each new
@@ -1513,7 +1526,7 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
     from a binary (the first review's N1); and run from outside the work tree with `GIT_DIR` and `GIT_WORK_TREE`, every
     `git show` fails, loudly (`cannot read`, exit 1), which the rules' sentence on a failed `git` step covers (the first
     review's N4).
-- **Depends on:** 20. **Runs beside:** 18, 8d, 13, 19, 22a, 22b, 9a, 9c, 9b, 23, 10a, 10b, 24, 25, 10c and 11.
+- **Depends on:** 20. **Runs beside:** 18, 8d, 13, 19, 22a, 22b, 9a, 9c, 9b, 23, 10a, 10b, 24, 25, 10c, 11 and 27.
 - **May touch:** `site/checks/scan.sh`, `site/checks/test.sh`, `site/docs/rules.md`.
 - **Must not change:** `site/checks/count.sh`, `site/checks/copy-check.sh`, `.github/workflows/**`, every other path.
 - **Verification:** `bash site/checks/test.sh` passes in CI. On a scratch branch, `main`'s `scan.sh` fails each new
@@ -1763,8 +1776,8 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
   is a `docs(plan)` change to this entry first, then a new commit on the same branch, never a rewrite of pushed history,
   then O11 again for the new head.
 - **Depends on:** 18: every entry from 6b to 8c but 17, and 18, may touch `apps/portfolio/src/kane/`, where its files
-  are; the pictures came with 6a. **Runs beside:** 8d, 19, 20, 21, 22a, 22b, 9a, 9c, 9b, 23, 10a, 10b, 24, 25, 10c
-  and 11.
+  are; the pictures came with 6a. **Runs beside:** 8d, 19, 20, 21, 22a, 22b, 9a, 9c, 9b, 23, 10a, 10b, 24, 25, 10c,
+  11 and 27.
 - **May touch:** `apps/portfolio/src/kane/assets/ipa.webp`, `apps/portfolio/src/kane/assets/fams.jpg`,
   `apps/portfolio/src/kane/assets/azuno.webp`, `apps/portfolio/src/kane/assets/everytalk.png`,
   `apps/portfolio/src/kane/assets/Claritas.webp`, `apps/portfolio/src/kane/assets/bmcms.webp`,
@@ -1946,7 +1959,7 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
   with `main` as it is now, needs no new answer; any other head is shown to him again.
 - **Depends on:** 18 and 8d, which may touch `apps/portfolio/src/kane/` and `apps/portfolio/public/`, where its files
   are, and 9c, which may touch `PostBody.tsx`, `post-body.css`, `diagrams.test.ts` and `post-body.test.tsx` too.
-  **Runs beside:** 13, 20, 21, 9b, 23, 10a, 10b, 24, 25, 10c and 11. No entry depends on it.
+  **Runs beside:** 13, 20, 21, 9b, 23, 10a, 10b, 24, 25, 10c, 11 and 27. No entry depends on it.
 - **May touch:** `apps/portfolio/public/diagrams/*.wide.svg`, `apps/portfolio/src/kane/components/PostBody.tsx`,
   `apps/portfolio/src/kane/post-body.css`, `apps/portfolio/src/kane/__tests__/diagrams.test.ts`,
   `apps/portfolio/src/kane/__tests__/post-body.test.tsx`.
@@ -2120,7 +2133,7 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
     `apps/portfolio/worker/routes/blog-writer.ts:383`.
   - **The author (K29):** a user record: 9a adds `apps/portfolio/db/agent-author.sql`, which creates a user with the
     agent's name and no password and no other way to sign in, so Kane stays the only one who can (K10). 9a's tests
-    apply it locally; 11's runbook applies it to production through 4's route. The name is a setting, read from one
+    apply it locally; 27's part of the runbook applies it to production through 4's route. The name is a setting, read from one
     place: `Kane's AI Writer` (K31, K32).
   - **The AI line, checked here too:** publish refuses a writer post unless, in each language it has, its last block
     is a paragraph that starts with the AI line's wording for that language (K22, kept as a setting) and links at least
@@ -2336,7 +2349,7 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
     apostrophes, which `quote()` doubles, and doubles
     twice for the translation, quoted inside and again as the joined list: 78% of D1's documented 2,000,000-byte limit
     for a string or a row; the statement's text was 1,624 bytes against 100 KB. Measured on a local D1 only, not on a
-    real D1; 11 tries it on the real D1 only if Kane's answer to O21 allows it.
+    real D1; 27 tries it on the real D1 only if Kane's answer to O21 allows it.
 - **Depends on:** 9a, and 9c, after which its boundary takes the three blocks again.
 - **May touch:** `apps/portfolio/worker/**`, `apps/portfolio/ottabase/**`, `apps/portfolio/db/**`.
 - **Must not change:** `packages/**`, `apps/portfolio/src/**`.
@@ -2953,7 +2966,7 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
     - no model call by a unit test or by CI.
 - **Depends on:** 10b, and 24: both 24 and this entry may touch `site/writer/**` and `site/docs/writer.md`, so they are
   not open at once, and 24, which waits for nothing of Kane's, goes first (coordinator); this entry waits for his key
-  file (K38) and O4. **Runs beside:** 13, 19, 20, 21 and 26: its paths are outside every glob of theirs
+  file (K38) and O4. **Runs beside:** 13, 19, 20, 21, 26 and 11: its paths are outside every glob of theirs
   ([the check](#checking-the-may-touch-globs)). 10c depends on this entry, so that nothing can be published under
   thresholds Kane has not set (coordinator).
 - **Waits for Kane:** cannot start its real runs before the key file is on the build machine (K38), cannot send C06b
@@ -3035,7 +3048,7 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
       green (the review of #55, N4, "a limit"). Read in the code, not run:
       `apps/portfolio/src/kane/__tests__/post-body-css.test.ts:13-18`, which that review does not name, counts the
       rules that hold `437px`, so it would fail at that value, but not at another width.
-- **Depends on:** nothing: the files it touches are on `main`. **Runs beside:** 25, 10c and 11: its three files are
+- **Depends on:** nothing: the files it touches are on `main`. **Runs beside:** 25, 10c, 11 and 27: its three files are
   outside every glob of theirs ([the check](#checking-the-may-touch-globs)).
 - **Waits for Kane:** nothing.
 - **May touch:** `apps/portfolio/worker/lib/__tests__/kane-feeds.test.ts`,
@@ -3109,7 +3122,7 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
   - The scheduled start: the scheduler starts the writing agent on the build server (K2) from an installed copy of a
     merged commit, never a worktree, as its own OS user, with the site key readable only by the checking script's user
     ([the writer study](writer-study.md)'s two-user split). Creating those users is a root action on the build server: Kane's, asked
-    first. The scheduler entry is created switched off; 11 switches it on after the cutover.
+    first. The scheduler entry is created switched off; 27 switches it on, once the site is live.
   - **What the reviews of 10a leave to this entry** ([#46](https://github.com/KaneNguyen03/kanenguyen-site/pull/46)).
     No review gives these to 10c by name: the first review's N13 reports that #46's author gave the re-fetch to 10c,
     and the fourth confirmation calls a throwaway key for dry runs operational, for 10c and 11. Which entry delivers
@@ -3191,7 +3204,7 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
 - **Depends on:** 24, which comes after 10b, so that the gate, which fetches again every address a post cites, is built
   with 24's seven GitHub sources in the list (coordinator); 25, so that nothing can be published under thresholds Kane
   has not set (coordinator); and 23, which makes Platform scope the admin's default,
-  where its "for Kane to read or delete in the admin" holds.
+  where its "for Kane to read or delete in the admin" holds. **Runs beside:** 13, 19, 20, 21, 26 and 11.
 - **Waits for Kane:** cannot merge before O9 (the message's channel). O20 is answered: the fetcher's `User-Agent` is a
   name with the site's address (K37), which 24 sets (coordinator; C34). O1 is answered: the agent's name is
   `Kane's AI Writer` (K31, K32). O2 is answered: the draft (K22).
@@ -3205,17 +3218,18 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
 
 ### 11. `docs(ops): deploy and cutover runbook`
 
-- **Delivers:** `site/docs/runbook.md`, and its line in the [index](README.md): the resources (D1, KV, the
-  rate-limiter ids, the Worker), the secrets and build variables, first setup through 4's SQL, the five posts' import, the agent's author record (`apps/portfolio/db/agent-author.sql` from 9a, K29),
-  the writer's report table (`apps/portfolio/db/migrations/0001-writer-check-reports.sql` from 9b, after `init.sql`),
-  the deploy command, the custom domain in `apps/portfolio/wrangler.jsonc`, moving `kanenguyen.com`'s name servers to
-  Cloudflare (only Kane can, at the registrar), switching the writer's schedule on, retiring the old hosting once the
-  new site has served as long as O7 says, and rollback for each step (the previous Worker version; the old name servers
+- **Delivers:** `site/docs/runbook.md`, and its line in the [index](README.md), for a site with no writer (K44; what
+  needs the writer is 27's): the resources (D1, KV, the rate-limiter ids, the Worker), the secrets and build variables,
+  the writer's key left out, first setup through 4's SQL, the five posts' import, the deploy command, the custom
+  domain in `apps/portfolio/wrangler.jsonc`, moving `kanenguyen.com`'s name servers to Cloudflare (only Kane can, at the
+  registrar), retiring the old hosting once the new site has served as long as O7 says, and rollback for each step (the previous Worker version; the old name servers
   while the old hosting still exists). Its first production deploy of a build that holds the project pictures, and so
   everything after it, has a precondition: 13 is merged on `main` (K18). A deploy is public at once, at the Worker's
-  `workers.dev` address, which `apps/portfolio/wrangler.jsonc` does not turn off. It follows 5's outcome. If the
-  upstream base is more than a month old, an update
-  (12) lands first.
+  `workers.dev` address, which `apps/portfolio/wrangler.jsonc` does not turn off. The first production
+  deploy has one more precondition: the entries of the home page's new look (K43) are merged on `main`, since the
+  coordinator reads "the new site goes up first" (K44) as the new site with its new look (coordinator). This entry's
+  pull request does not wait for them: it may touch no file of the home page. The runbook follows 5's outcome. If the
+  upstream base is more than a month old, an update (12) lands first.
   The runbook also says:
   - Leave `AUTH_DISABLE_CREDENTIALS` and `AUTH_REQUIRE_EMAIL_VERIFIED` unset. Since the first update, a value in the
     environment overrides the file, `false` included
@@ -3254,11 +3268,6 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
     holding image blocks the old renderer skips, so each loses both its diagram and its text alternative: the runbook
     pairs the database's rollback with the deploy's
     ([#28's re-review](https://github.com/KaneNguyen03/kanenguyen-site/pull/28#pullrequestreview-6499989340), N15).
-  - It applies 9a's `apps/portfolio/db/agent-author.sql` once Kane's own account exists, since the file creates
-    nothing in a database with no user (`apps/portfolio/db/agent-author.sql:3`), and leaves the writer's switch off,
-    as the file creates it (`:6`, `enabled` 0).
-  - It changes the agent's name with one `UPDATE` of the record's name: `users.name` of the record whose `id` is
-    `ai-writer` (`apps/portfolio/db/agent-author.sql:1-2`).
   - A tag renamed in the admin loses its place in a post's own order and falls to the end, on Kane's five posts too: a
     post's recorded order holds the tags' names (`apps/portfolio/src/kane/pages/BlogPostPage.tsx:29-33`). In the
     review's local run, `nodejs` renamed to `node` turned `#aws #nodejs #architecture` into `#aws #architecture #node`.
@@ -3269,28 +3278,9 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
     Nor to `/blog`, which the static assets serve before the Worker runs (8b). This is read in the code, not run;
     [the first review of #35](https://github.com/KaneNguyen03/kanenguyen-site/pull/35#pullrequestreview-6507902869)
     left what they would add to a post as not verified.
-  - It takes a writer post down by deleting or archiving it, never by setting it back to a draft. The day counts
-    writer posts live now (`apps/portfolio/worker/routes/blog-writer.ts:70` on `main` at `0483b550`), so a post set
-    back to a draft no longer counts: another writer post can go live that day, and the key can publish this one
-    again, that day or a later one (`:68`)
-    ([the first review of #39](https://github.com/KaneNguyen03/kanenguyen-site/pull/39#pullrequestreview-6511098749),
-    N9). A post taken down can stay for up to an hour in a copy of a feed or of the sitemap that a reader or a crawler
+  - A post taken down can stay for up to an hour in a copy of a feed or of the sitemap that a reader or a crawler
     already holds, since the three files are sent with `Cache-Control: public, max-age=3600`
     (`apps/portfolio/worker/lib/kane-feeds.ts:174`; [#32](https://github.com/KaneNguyen03/kanenguyen-site/pull/32)'s body, "Tradeoffs").
-  - It applies 9b's `apps/portfolio/db/migrations/0001-writer-check-reports.sql` after `init.sql`. Without it the
-    key's report routes and its publish answer a bare 500 `BLOG_WRITER_FAILED` and publish nothing, while creating,
-    translating and tagging a draft still work: only the two report routes and the publish read or write the table
-    (`apps/portfolio/worker/routes/blog-writer.ts:51`, `:59`, `:93-100`), and an error there answers 500
-    (`:174-180`). [The review of #44](https://github.com/KaneNguyen03/kanenguyen-site/pull/44#pullrequestreview-6519615806)
-    found this on a local database set up without it, on `ba7b3026` (N2).
-  - Watch the database's size, and delete stale writer drafts (the review of #44, N4). By that review's count, C29's ten
-    drafts a day, each keeping a post of up to the framework's 512 KB (with a chunked body), a translation and a report
-    of up to 256 KiB, with nothing removing old drafts, come to up to about 8 MB a day with `Content-Length` bodies and about
-    13 MB chunked: the Free plan's 500 MB a database in roughly six weeks, instead of the 145 MB an hour one address
-    could write before C29's cap. A deleted draft leaves its kept report: nothing in the site's code deletes from that
-    table, whose only writer is the report route (`apps/portfolio/worker/routes/blog-writer.ts:93-96`), and the table
-    declares no foreign key to posts, so deleting a post leaves its row
-    (`apps/portfolio/db/migrations/0001-writer-check-reports.sql`).
   - The admin's scope (23): the organization menu, in the header above the admin, offers "Platform" to Kane, a
     platform admin. Platform is the scope of the site's posts, his five and the writer's, which have no organization;
     in his workspace's scope the admin lists none of them. Under 23 (C31) the admin opens in Platform scope unless the
@@ -3320,16 +3310,16 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
     session root sets again when the session changes (`apps/portfolio/src/lib/auth.ts:124-149`), and across tabs it
     listens only for the session's own key (`:162-163`). In that review's local run at `5afdda70` another tab showed the new label
     and still sent its old `X-Org-Id` until it reloaded.
-- **Depends on:** 10c, and 5's result. **Runs beside:** 13, which must be merged before the first production deploy;
-  19, 20, 21 and 26.
-- **Waits for Kane:** cannot merge before O5 (who deploys), O7 (when the old hosting goes), O15 (upstream's
-  `e3ffde69`) and O21 (a test post on the deployed site). O6 is answered: the Free plan (K15).
+- **Depends on:** 5's result. It no longer waits for the writer's entries, 25 and 10c (K44). **Runs beside:** 13, which
+  must be merged before the first production deploy; 19, 20, 21, 25, 10c and 26.
+- **Waits for Kane:** cannot merge before O5 (who deploys), O7 (when the old hosting goes) and O15 (upstream's
+  `e3ffde69`). O6 is answered: the Free plan (K15).
 - **May touch:** `site/docs/runbook.md`, `site/docs/README.md`, `apps/portfolio/wrangler.jsonc`.
 - **Must not change:** every other path.
 - **Verification:** the reviewer follows the runbook on a fresh local database with local flags in place of
   `--remote`, through first setup, the posts' import and the first sign-in; every secret it names is read by the code
-  (`grep`); every forward step has its rollback; the first production deploy names 13's merge and the sorted audit as
-  its preconditions.
+  (`grep`); every forward step has its rollback; the first production deploy names 13's merge, the sorted audit
+  and the merge of the home page's new look as its preconditions.
   The real run is done by whoever O5 names, after merge. The runbook lists the live checks that run makes on the
   deployed site, each recorded with its result:
   - A media file uploaded in the admin: which organization it lands in, and whether the public site shows it. By the
@@ -3339,33 +3329,9 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
     build: the files service stores an upload in an R2 bucket (`apps/portfolio/ottabase/files.ts:52`), answers 503
     when the bucket is missing (`packages/ottaupload/src/server/files.ts:436-440`), and `apps/portfolio/wrangler.jsonc`
     binds none (C6). So on the deployed site the check is expected to answer 503 too; it records what it answers.
-  - The largest writer post the routes take, published on the real D1: run only if Kane's answer to O21 says so, and
-    in the way his answer says. Until then it is a named limit: the review of #44 measured a fingerprint of 1,566,486
-    bytes on a local D1 at `ba7b3026` only, for a post and a translation each sent at 256 KiB with apostrophes (9b; N6), and no run
-    has bound a value of that size on the real D1. What the check would do: a post sent without `Content-Length`, its
-    content near the framework's 512 KB of UTF-8, half three-byte letters such as ế and half apostrophes, and its
-    Vietnamese translation at the routes' 256 KiB of apostrophes (`apps/portfolio/worker/routes/blog-writer.ts:36`,
-    `:148-152`; `packages/ottablog/src/types.ts:417-418`), are published, both go live, and the post is then taken down
-    as above.
-  - The writer's first publishes on two UTC days in a row, recorded when they happen after the schedule is switched
-    on: the second is not refused by the day's limit.
-    No run of the review of #44 crossed a real UTC midnight; it set the day's boundary with stored times.
-  - The first writer post's items in `/rss.xml` and `/vi/rss.xml`, read in a feed reader: what it shows as the
-    item's author, which the feed writes as the agent's address and its name (`apps/portfolio/worker/lib/kane-feeds.ts:105`,
-    `:143`; C30). The review of #44 did not check it.
-  - That post in the admin, in Platform scope: it opens with its translation and its tags. The review of #44 did not
-    check it.
-  - Two points that review could not run are not live checks. The batch as one transaction on the real D1: showing
-    it needs a statement made to fail inside the batch, as the review's trigger did, and the runbook puts no trigger
-    in the production database; 9b's test runs the publish batch in a transaction with such a trigger
-    (`apps/portfolio/worker/routes/__tests__/blog-writer.test.ts:517-538`), as Cloudflare's reference says D1 runs a
-    batch whose writes "commit or roll back together"
-    ([D1 Database, `batch()`](https://developers.cloudflare.com/d1/worker-api/d1-database/#batch), read on 27 December
-    2026). And D1's own error text: of the key's routes, only the translation route's answer to two calls at once
-    rests on it (`packages/ottablog/src/ottaorm-models/PostTranslation.ts:678-700`), and 10c does not send two at once.
   - More live checks, each named by a review, or by a pull request's author, as not verified. Each says what to look at
-    and what a pass is; none is a new gate on the cutover (coordinator). They stand in two runs (coordinator). The first
-    can be made on a site with no writer:
+    and what a pass is; none is a new gate on the cutover (coordinator). They stand in two runs (coordinator). The first,
+    here, can be made on a site with no writer; the second, which needs the writer, is 27's:
     - `/sitemap.xml`, `/rss.xml` and `/vi/rss.xml` as deployed, at the `workers.dev` address and at
       `https://kanenguyen.com` once it points at the new site. A pass: each answers 200 with its content type and
       `Cache-Control: public, max-age=3600` (`apps/portfolio/worker/lib/kane-feeds.ts:162-176`) and lists the posts,
@@ -3410,7 +3376,90 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
       "Not verified", for the limiter.)
     - Kane's own checks on his own devices, "once the site is live (11)": entries 6a, 14, 15a and 15b say what each is,
       and the runbook points to them there.
-  - The second run needs the writer's key, a run of the writer or a writer's post:
+- **Size:** a document, plus a few lines of configuration.
+
+### 27. `docs(ops): the runbook's second part, the writer on the live site`
+
+- **Delivers:** a second part of `site/docs/runbook.md`, for the site 11 has put live (K44): the agent's author record
+  (`apps/portfolio/db/agent-author.sql` from 9a, K29), the writer's report table
+  (`apps/portfolio/db/migrations/0001-writer-check-reports.sql` from 9b, after `init.sql`), setting the writer's key on
+  the Worker, switching the writer's schedule on, and rollback for each step.
+  The two SQL files stand here and not in 11 (coordinator), since the deployed Worker needs neither while no writer runs:
+  - The writer's routes are the only ones that need the author's record and the writer's switch, which `agent-author.sql`
+    creates (`apps/portfolio/worker/routes/blog-writer.ts:137-145`, `:441-445`), and the only ones that read or write the
+    report table (`:51`, `:59`, `:93-100`). Until the key is set, each refuses a call before it reads the database
+    (`:127-135`).
+  - The feeds read the agent's record only when a post they list is the agent's
+    (`apps/portfolio/worker/lib/kane-feeds.ts:105`).
+  - Without the author file, the public studio state shows no row of the writer's (10c, "Two facts") on a site that has
+    no writer.
+  Both are applied before the key is used. With the key set and no author record or switch, the routes that make, change
+  or publish a draft, or store its report, answer 503 `WRITER_NOT_CONFIGURED`
+  (`apps/portfolio/worker/routes/blog-writer.ts:142`); with the switch off, as the file leaves it, they answer 403
+  `WRITER_DISABLED` (`:143`), so Kane turns it on in the admin (9a) before the first scheduled run.
+  This part of the runbook also says:
+  - It applies 9a's `apps/portfolio/db/agent-author.sql` once Kane's own account exists, since the file creates
+    nothing in a database with no user (`apps/portfolio/db/agent-author.sql:3`), and leaves the writer's switch off,
+    as the file creates it (`:6`, `enabled` 0).
+  - It changes the agent's name with one `UPDATE` of the record's name: `users.name` of the record whose `id` is
+    `ai-writer` (`apps/portfolio/db/agent-author.sql:1-2`).
+  - It takes a writer post down by deleting or archiving it, never by setting it back to a draft. The day counts
+    writer posts live now (`apps/portfolio/worker/routes/blog-writer.ts:70` on `main` at `0483b550`), so a post set
+    back to a draft no longer counts: another writer post can go live that day, and the key can publish this one
+    again, that day or a later one (`:68`)
+    ([the first review of #39](https://github.com/KaneNguyen03/kanenguyen-site/pull/39#pullrequestreview-6511098749),
+    N9). What 11 says of a copy of a feed or of the sitemap holds for it too.
+  - It applies 9b's `apps/portfolio/db/migrations/0001-writer-check-reports.sql` after `init.sql`. Without it the
+    key's report routes and its publish answer a bare 500 `BLOG_WRITER_FAILED` and publish nothing, while creating,
+    translating and tagging a draft still work: only the two report routes and the publish read or write the table
+    (`apps/portfolio/worker/routes/blog-writer.ts:51`, `:59`, `:93-100`), and an error there answers 500
+    (`:174-180`). [The review of #44](https://github.com/KaneNguyen03/kanenguyen-site/pull/44#pullrequestreview-6519615806)
+    found this on a local database set up without it, on `ba7b3026` (N2).
+  - Watch the database's size, and delete stale writer drafts (the review of #44, N4). By that review's count, C29's ten
+    drafts a day, each keeping a post of up to the framework's 512 KB (with a chunked body), a translation and a report
+    of up to 256 KiB, with nothing removing old drafts, come to up to about 8 MB a day with `Content-Length` bodies and about
+    13 MB chunked: the Free plan's 500 MB a database in roughly six weeks, instead of the 145 MB an hour one address
+    could write before C29's cap. A deleted draft leaves its kept report: nothing in the site's code deletes from that
+    table, whose only writer is the report route (`apps/portfolio/worker/routes/blog-writer.ts:93-96`), and the table
+    declares no foreign key to posts, so deleting a post leaves its row
+    (`apps/portfolio/db/migrations/0001-writer-check-reports.sql`).
+- **Depends on:** 10c, which builds the scheduled start, and 11, whose file this entry adds to and whose cutover comes
+  first (K44). **Runs beside:** 13, 19, 20, 21 and 26: its one path is outside every glob of theirs
+  ([the check](#checking-the-may-touch-globs)).
+- **Waits for Kane:** cannot merge before O21 (a test post on the deployed site).
+- **May touch:** `site/docs/runbook.md`.
+- **Must not change:** every other path.
+- **Verification:** the reviewer follows this part on a fresh local database with local flags in place of `--remote`,
+  after 11's first setup; every secret it names is read by the code (`grep`); every forward step has its rollback.
+  The real run is done by whoever O5 names, after merge and after 11's own run. This part lists the live checks that run
+  makes on the deployed site, each recorded with its result:
+  - The largest writer post the routes take, published on the real D1: run only if Kane's answer to O21 says so, and
+    in the way his answer says. Until then it is a named limit: the review of #44 measured a fingerprint of 1,566,486
+    bytes on a local D1 at `ba7b3026` only, for a post and a translation each sent at 256 KiB with apostrophes (9b; N6), and no run
+    has bound a value of that size on the real D1. What the check would do: a post sent without `Content-Length`, its
+    content near the framework's 512 KB of UTF-8, half three-byte letters such as ế and half apostrophes, and its
+    Vietnamese translation at the routes' 256 KiB of apostrophes (`apps/portfolio/worker/routes/blog-writer.ts:36`,
+    `:148-152`; `packages/ottablog/src/types.ts:417-418`), are published, both go live, and the post is then taken down
+    as above.
+  - The writer's first publishes on two UTC days in a row, recorded when they happen after the schedule is switched
+    on: the second is not refused by the day's limit.
+    No run of the review of #44 crossed a real UTC midnight; it set the day's boundary with stored times.
+  - The first writer post's items in `/rss.xml` and `/vi/rss.xml`, read in a feed reader: what it shows as the
+    item's author, which the feed writes as the agent's address and its name (`apps/portfolio/worker/lib/kane-feeds.ts:105`,
+    `:143`; C30). The review of #44 did not check it.
+  - That post in the admin, in Platform scope: it opens with its translation and its tags. The review of #44 did not
+    check it.
+  - Two points that review could not run are not live checks. The batch as one transaction on the real D1: showing
+    it needs a statement made to fail inside the batch, as the review's trigger did, and the runbook puts no trigger
+    in the production database; 9b's test runs the publish batch in a transaction with such a trigger
+    (`apps/portfolio/worker/routes/__tests__/blog-writer.test.ts:517-538`), as Cloudflare's reference says D1 runs a
+    batch whose writes "commit or roll back together"
+    ([D1 Database, `batch()`](https://developers.cloudflare.com/d1/worker-api/d1-database/#batch), read on 27 December
+    2026). And D1's own error text: of the key's routes, only the translation route's answer to two calls at once
+    rests on it (`packages/ottablog/src/ottaorm-models/PostTranslation.ts:678-700`), and 10c does not send two at once.
+  - The second of the two runs that 11's "More live checks" names, under the same rule: each says what to look at and
+    what a pass is, and none is a new gate (coordinator).
+    The second run needs the writer's key, a run of the writer or a writer's post:
     - The key on the writer's routes, and what Cloudflare's edge does with a space after it. A pass: a call with a wrong
       key answers 401 (`apps/portfolio/worker/routes/blog-writer.ts:133-134`); a read of a report with the right key and
       a space after it is recorded, whichever it answers.
@@ -3425,15 +3474,15 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
     - The warning, delimiter and references blocks of a writer's post in Safari, in Firefox, on a real phone, with a
       screen reader and in forced colours, since none of Kane's five posts holds one of the three (9c). A pass: each
       shows and can be read. (The review of #42, "Not verified".)
-- **Size:** a document, plus a few lines of configuration.
+- **Size:** a document.
 
 ## Checking the "May touch" globs
 
 Two things must hold: every glob matches a path that exists now or that its own entry or an earlier one creates, and no
 path can match two entries that run at the same time (12 beside 6a, 12 beside 6b, 16 beside 17, 18 beside 8d and 22a,
-8d beside 22b, 13 beside each of 8d to 11, 19 beside 13 and each of 9b to 11, 22a beside 22b, 23 beside each of 9c,
-19, 9b, 10a and 10b, 20 beside each of 8c, 18, 8d, 13, 19 and 9a to 11, 21 beside each of 18, 8d, 13, 19, 22a, 22b
-and 9a to 11, and 26 beside each of 25, 10c and 11).
+8d beside 22b, 13 beside each of 8d to 27, 19 beside 13 and each of 9b to 27, 22a beside 22b, 23 beside each of 9c,
+19, 9b, 10a and 10b, 20 beside each of 8c, 18, 8d, 13, 19 and 9a to 27, 21 beside each of 18, 8d, 13, 19, 22a, 22b
+and 9a to 27, 11 beside each of 25 and 10c, and 26 beside each of 25, 10c, 11 and 27).
 This reads the globs from this page, takes today's paths from Git, maps the template's paths to `apps/portfolio` for
 what 2 creates, and adds the paths each later entry names as new. For the overlap it compares the globs themselves: a
 path matched by two globs starts with both their literal prefixes (the text before the first `*`, `?` or `[`), so if
@@ -3444,14 +3493,15 @@ python3 -I - site/docs/plan.md <<'EOF'
 import fnmatch, re, subprocess, sys
 text = open(sys.argv[1], encoding="utf-8").read()
 order = ["1", "2", "3", "4", "12", "6a", "6b", "7a", "7b", "14", "15a", "15b", "8a", "8b", "16", "17", "8c", "20", "18",
-         "8d", "21", "13", "22a", "22b", "9a", "9c", "23", "19", "9b", "10a", "10b", "24", "25", "26", "10c", "11"]
+         "8d", "21", "13", "22a", "22b", "9a", "9c", "23", "19", "9b", "10a", "10b", "24", "11", "25", "26", "10c", "27"]
 together = [("12", "6a"), ("12", "6b"), ("16", "17"), ("18", "8d"), ("22a", "18"), ("22a", "22b"), ("22b", "8d")]
 together += [("23", "9c"), ("23", "9b"), ("23", "10a"), ("23", "10b")]
-together += [("13", e) for e in ("8d", "22a", "22b", "9a", "9c", "9b", "23", "10a", "10b", "24", "25", "10c", "11")]
-together += [("19", e) for e in ("13", "9b", "23", "10a", "10b", "24", "25", "10c", "11")]
-together += [("20", e) for e in ("8c", "18", "8d", "13", "19", "9a", "9c", "9b", "23", "10a", "10b", "24", "25", "10c", "11")]
-together += [("21", e) for e in ("18", "8d", "13", "19", "22a", "22b", "9a", "9c", "9b", "23", "10a", "10b", "24", "25", "10c", "11")]
-together += [("26", e) for e in ("25", "10c", "11")]
+together += [("13", e) for e in ("8d", "22a", "22b", "9a", "9c", "9b", "23", "10a", "10b", "24", "25", "10c", "11", "27")]
+together += [("19", e) for e in ("13", "9b", "23", "10a", "10b", "24", "25", "10c", "11", "27")]
+together += [("20", e) for e in ("8c", "18", "8d", "13", "19", "9a", "9c", "9b", "23", "10a", "10b", "24", "25", "10c", "11", "27")]
+together += [("21", e) for e in ("18", "8d", "13", "19", "22a", "22b", "9a", "9c", "9b", "23", "10a", "10b", "24", "25", "10c", "11", "27")]
+together += [("26", e) for e in ("25", "10c", "11", "27")]
+together += [("11", e) for e in ("25", "10c")]
 git = subprocess.run(["git", "ls-files"], capture_output=True, text=True, check=True).stdout.split()
 template = [p.replace("apps/otta-web/", "apps/portfolio/", 1) for p in git if p.startswith("apps/otta-web/")]
 created = {
