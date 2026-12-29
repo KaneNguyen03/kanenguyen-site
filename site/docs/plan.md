@@ -3273,13 +3273,15 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
     By that audit, none of the six can be reached with the configuration in the repository, and two of `nodemailer`'s,
     GHSA-2x7j-588g-ccc2 and GHSA-v53p-9fqp-m79j, can be reached by a visitor who is not signed in once SMTP carries the
     sign-in mail (the line on SMTP below). It did not sort the moderate and the low ones, and it holds for the lockfile and the
-    code at `e16d5d45`, not for a later change to either.
-  - Set no secret for mail, and leave `EMAIL_PROVIDER` unset (coordinator). The secrets that
+    code at `e16d5d45`, not for a later change to either. If the lockfile has changed between that commit and the head
+    that is first deployed, `pnpm audit --prod` is run again at that head, its counts are set beside these, and a high or
+    critical advisory that is new is sorted before the deploy (coordinator).
+  - Set no secret for mail, bind no mail provider, and leave `EMAIL_PROVIDER` unset (coordinator; C35). The secrets that
     [first setup](database.md#first-setup) names are `AUTH_SECRET`, `AUTH_URL` and `BOOTSTRAP_OWNER_SECRET`, and no
-    entry gives the site a mail provider; whether it gets one later is open. With none, the sign-in link route answers
+    entry gives the site a mail provider. So no sign-in link and no reset mail goes out: the sign-in link route answers
     500 `MAGIC_LINK_UNAVAILABLE` (`packages/auth/src/backend-handler.ts:575-582`), and a request for a password reset
-    answers 500 `CONFIG_ERROR` (`apps/portfolio/worker/routes/auth.ts:297-305`): Kane signs in with his password, and no
-    mail can reset it.
+    answers 500 `CONFIG_ERROR` (`apps/portfolio/worker/routes/auth.ts:297-305`).
+  - How Kane gets back in if he forgets his password, since no mail can reach him (coordinator).
   - In any case, while `nodemailer` is below 10.0.6, leave `EMAIL_SERVER` unset and do not name SMTP, `nodemailer`, in
     `EMAIL_PROVIDER`. The Worker picks the provider of its sign-in mail from its environment
     (`packages/email/src/streams.ts:102-115`, `:163-206`): first the dev trap, which delivers nothing, when
