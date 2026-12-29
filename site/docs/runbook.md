@@ -581,9 +581,8 @@ pnpm exec wrangler deploy --env production --config wrangler.production.jsonc --
       known here. The old site still shows. If the reason does not speak of a DNS record, run the command again first.
       If the second try fails again for a reason that does not speak of a DNS record, stop: the old site still shows.
       Only for a reason that names a DNS record in conflict: in Cloudflare's DNS list, delete the `CNAME` of that name
-      only, and at once run the whole command again. **That
-      name serves nothing from the delete until the command has worked.** If it fails again, put the `CNAME` back as DNS
-      only, and stop.
+      only, and at once run the whole command again. **That name serves nothing from the delete until the command has
+      worked.** If it fails again, put the `CNAME` back as DNS only, and stop.
   - It says the Worker was last updated `via the script API` and asks to continue: that is your own change of a secret.
     Answer yes. If it shows differences from the dashboard instead, read them, and answer no if you did not make them.
 

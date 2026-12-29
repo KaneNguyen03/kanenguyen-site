@@ -60,8 +60,8 @@ Entries that wait for Kane ([Open for Kane](decisions.md#open-for-kane)): 25 can
 and cannot send C06b a post that cites a GitHub release, or an address that redirects to one (coordinator), before O22;
 10c cannot merge before O9; 27 cannot merge before O21; 28 cannot merge before O26; 29 cannot merge before O27; 30
 cannot merge before O28; O23, O24 and O25 are answered (K49, K51 and K52), so 28 has started, on 29 December 2026, and
-its merge no longer waits for O25, nor 30's start for O24; what 30's "Leaves" lists stays out (K50, with the coordinator's
-reading of how far that answer reaches); 11, which has merged, waited for no answer of his:
+its merge no longer waits for O25, nor 30's start for O24; what 30's "Leaves" lists stays out (K50, with the
+coordinator's reading of how far that answer reaches); 11, which has merged, waited for no answer of his:
 O5, O7 and O15 are answered (K46 to K48); 19 cannot merge before O19, which
 shows Kane its wide drawings once they exist. O1, O2, O3, O13, O14, O16, O17 and O18 are answered (K22 to K26, and K28
 to K32), and so are O4's first half, the sources (K33), and O8, the second model and its budget (K34), so 8d, 9a and
@@ -3211,7 +3211,10 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
     follows the visitor's own pointer and scroll goes on. The button shows only while a scene that moves by itself is
     live.
   - **Contrast:** every text at 4.5:1 or more in both schemes (check 5).
-  - **Layout shift:** no worse than `main`'s (check 6).
+  - **Layout shift:** no worse than `main`'s (check 6). With Vietnamese stored, the change of words after the page is
+    drawn may count as a shift where `main`'s first render does not, so this limit can ask for room reserved for both
+    languages ([the confirmation of
+    #61](https://github.com/KaneNguyen03/kanenguyen-site/pull/61#pullrequestreview-6547460737), N3).
   - **Fonts** from the site and never from another host (K16, C26), checked by the budget step.
   - **Its own HTML entry:** no framework script, stylesheet or provider on `/` (check 1's list).
 - **The draft's shortcuts this entry replaces:**
@@ -3250,8 +3253,8 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
   page, is answered too (K52): the first screen shows `P.personalInfo.name` in both languages, as today, `home.heroName`
   is not added, and nothing changes in the footer, the pages' titles or the about page. The next sentences, down to "in
   two spellings", are the record of what O25 asked and of its other answer, which is not built. O25 asks
-  about the name in large letters on the Vietnamese home
-  page's first screen, and no other place (coordinator). A new spelling is shown there only, from a string of the home
+  about the name in large letters on the Vietnamese home page's first screen, and no other place (coordinator). A new
+  spelling is shown there only, from a string of the home
   page's own, `home.heroName`, which is then added with today's spelling in English. The data does not change, since
   `personalInfo.name` also feeds the footer (`Footer.tsx:91`), the title, author, keywords and structured data of every
   page that uses `SEO` (`SEO.tsx:103`, `:110`, `:128`, `:150`) and the about page (`AboutPage.tsx:55`). Those keep the
@@ -3423,6 +3426,9 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
       1440×900 and at 390×844; never with reduced motion;
     - checks 2 to 5 at each of the four worlds at rest, as 28 counts it in the page's clock, at both sizes, and check 5
       in both languages; on the head the stage's `data-state` is `live` first, and a wait that runs out fails the place.
+      A wait of 5 true minutes for 125 frames needs 0.42 frames a second; heavier scenes may draw slower on the build
+      machine, and then the builder reports the rate and the wait is not loosened ([the confirmation of
+      #61](https://github.com/KaneNguyen03/kanenguyen-site/pull/61#pullrequestreview-6547460737), N2).
       Check 4 also opens the large picture over each world: once the page has settled, the draws in 2 true seconds are
       0, and above 0 again after it closes;
     - check 6: the parent's stage is another one, so its box is not compared. At each world the head's stage is as high
@@ -3515,8 +3521,10 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
     Archivo's. The step prints built file names, and framer-motion and `index.css` show in none of them, on `main`
     either. So the files it lists for `index.html` are searched for two strings: one that only framer-motion holds, and
     one that only `index.css` holds and this entry leaves there, such as `--grid-dot`. Each is first shown present in
-    the parent's files, and then absent from the head's. If a build cannot stay within it, the builder stops and tells
-    the coordinator.
+    the parent's files, and then absent from the head's. The string for framer-motion must be one that `MotionConfig`'s
+    own code holds, and the red run shows a wrong choice ([the confirmation of
+    #61](https://github.com/KaneNguyen03/kanenguyen-site/pull/61#pullrequestreview-6547460737), N1). If a build
+    cannot stay within it, the builder stops and tells the coordinator.
   - **Pictures:** none of these parts' stills is requested before `load`; each is asked for when it is within a screen
     (check 1), and has its box from the start (check 6).
   - **Motion:** the bead that goes round the loop and any other motion that starts by itself and does not end stop at
@@ -3543,8 +3551,8 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
 - **Depends on:** 29. **Runs beside:** 25, 26, 10c, 11 and 27: its paths are outside every glob of theirs ([the
   check](#checking-the-may-touch-globs)). 11's first production deploy waits until this entry, 28 and 29 are merged.
 - **Waits for Kane:** it cannot merge before O28, his look at pictures of the built parts, with the whole page. O24, how
-  the line of jobs is drawn, is answered: in equal parts (K51). A change he asks for is a new commit on the same branch, then O28
-  again for the new head.
+  the line of jobs is drawn, is answered: in equal parts (K51). A change he asks for is a new commit on the same
+  branch, then O28 again for the new head.
 - **May touch:** `apps/portfolio/src/kane/homepage/**`, `apps/portfolio/src/kane/pages/HomePage.tsx`,
   `apps/portfolio/src/kane/components/HomeImpactStats.tsx`, `apps/portfolio/src/kane/components/HomeShipLoop.tsx`,
   `apps/portfolio/src/kane/components/TechStack.tsx`, `apps/portfolio/src/kane/components/HomeCredentials.tsx`,
