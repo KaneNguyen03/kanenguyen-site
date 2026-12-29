@@ -52,7 +52,7 @@ evidence behind each is in [what the trial settled](trial-findings.md) (F and R 
 | 26   | 11  | `docs(ops): deploy and cutover runbook`                                                   | 10c, 5     | 13, 19, 20, 21 |
 
 Entries that wait for Kane ([Open for Kane](decisions.md#open-for-kane)): 25 cannot merge before O4's thresholds,
-and cannot start its real runs on a GitHub release before O22;
+and cannot send C06b a post that cites a GitHub release before O22;
 10c cannot merge before O9; 11 cannot merge before O5, O7, O15 and O21; 19 cannot merge before O19, which
 shows Kane its wide drawings once they exist. O1, O2, O3, O13, O14, O16, O17 and O18 are answered (K22 to K26, and K28
 to K32), and so are O4's first half, the sources (K33), and O8, the second model and its budget (K34), so 8d, 9a and
@@ -1698,7 +1698,7 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
       serves `public`, not the build, so "The entry's words alone cannot pass" (N4). The run that passed served the
       build with `--assets dist`, as the app's `dev:full` script does (`apps/portfolio/package.json:37`). A later
       entry's live check of a build names, in its own words, the folder `wrangler dev` serves, as 14's three.js checks
-      do (`wrangler dev --assets <its dist>`); 6a's entry stays as it is.
+      do (`wrangler dev --assets <its dist>`); 6a's entry stays as it is (coordinator).
 - **Waits for Kane (K18, O11):** nothing at the head `465f0172` of this entry's pull request,
   [#52](https://github.com/KaneNguyen03/kanenguyen-site/pull/52), which merged after its review ("As merged", above):
   O11 is answered for the seven files as they are at that head, by Kane's answers K40 and K41
@@ -2497,7 +2497,7 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
         date are valid, ground only a post date written with the same slashes and digits (the post's own two-reading
         key), and give a source a reading's keys only when it is the one valid reading." #48 recorded the limit
         instead, with the line the coordinator chose (the author's verification at `fed0edfc`); the rule is a later
-        change, which 25 shows Kane (25).
+        change, which 25 shows Kane (25; coordinator).
       - "a quotation may end at an apostrophe or a hyphen inside a word" (the second review, L1), in C04 and as
         C06b's evidence.
       - The unit rule refuses some good posts (the second review, L2); 25's real runs measure how often (25).
@@ -2712,7 +2712,8 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
       N12): after an answer whose `x-ratelimit-remaining` is 0, the fetcher asks that host nothing before its
       `x-ratelimit-reset`; after a `retry-after`, nothing for that many seconds; after a 403 or a 429, nothing for at
       least a minute (`site/writer/lib/fetch.mjs:226-237`). The latest of these is kept in the work folder's
-      `wait.json`, which every stage reads at its start and writes at its end (`site/writer/dry-run.mjs:34-39`). Its
+      `wait.json`, which is read as the script starts, for every stage (`site/writer/dry-run.mjs:34-35`), and written
+      again at the end of the discover and fetch stages (`:36-39`, `:69`, `:100`). Its
       two caps: a reset counts as at most an hour away and a `retry-after` as at most a day (`fetch.mjs:232-233`), and
       a stored hold is read as at most a day from now (`:214-218`). Before the caps, one header could hold the host
       until the year 33658 (the first review, S1).
@@ -2802,10 +2803,12 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
       a post that names something no cited source names, and a correct date written "Dec. 18";
     - whether a real reply quotes part of a code word: the stand-in quotes on word boundaries, but "The code still
       refuses a part-word example quotation", and "A real reply that quotes part of a code word will be refused, which
-      is a false refusal and the safe direction" (the re-review, N-b, at `fe3b0b6b`);
+      is a false refusal and the safe direction"
+      ([the second review of #48](https://github.com/KaneNguyen03/kanenguyen-site/pull/48#pullrequestreview-6528437671),
+      N-b, at `fe3b0b6b`);
     - what to do with a source's date written with slashes whose day and month are both 12 or less, which grounds a
       post's date of either reading
-      ([the confirmation of #48](https://github.com/KaneNguyen03/kanenguyen-site/pull/48#pullrequestreview-6529310062),
+      ([the third review of #48](https://github.com/KaneNguyen03/kanenguyen-site/pull/48#pullrequestreview-6529310062),
       S-1, at `7ac48012`), a named limit as 10b merged (10b, "As merged"). That review proposed a stricter rule:
       "ground only a post date written with the same slashes and digits (the post's own two-reading key), and give a
       source a reading's keys only when it is the one valid reading." This entry shows Kane the rule beside the real
@@ -2842,9 +2845,10 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
   file (K38) and O4. **Runs beside:** 13, 19, 20 and 21: its paths are outside every glob of theirs
   ([the check](#checking-the-may-touch-globs)). 10c depends on this entry, so that nothing can be published under
   thresholds Kane has not set (coordinator).
-- **Waits for Kane:** cannot start its real runs before the key file is on the build machine (K38), cannot start its
-  real runs on a GitHub release before O22, whether a release's text may go to the second model's provider as it is,
-  and cannot merge before O4's thresholds. Its runs on the other sources do not wait for O22.
+- **Waits for Kane:** cannot start its real runs before the key file is on the build machine (K38), cannot send C06b
+  a post that cites a GitHub release before O22, whether a release's text may go to the second model's provider as it
+  is, and cannot merge before O4's thresholds. A real run whose post cites no GitHub release sends no release's text,
+  since C06b sends only the sources a post cites, and does not wait for O22.
 - **May touch:** `site/writer/**`, `site/docs/writer.md`.
 - **Must not change:** `apps/**`, `packages/**`.
 - **Verification:** the three runs' reports in the comment, every measured value beside its threshold; every call to the
@@ -2981,8 +2985,7 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
       N3): "When the file is not JSON or is cut short, every stage of every date, `check` and `draft` included, stops
       with `SyntaxError` before its own error handler runs." On `main` the file is parsed as the script starts, outside
       the stages' error handling (`site/writer/dry-run.mjs:35`, `:173-178`), and no run gets past it until a person
-      removes the file ([`site/docs/writer.md`](writer.md), "Limits"). The one message to Kane per run, where O9 says,
-      tells him so (coordinator).
+      removes the file ([`site/docs/writer.md`](writer.md), "Limits").
 - **Depends on:** 24, which comes after 10b, so that the gate, which fetches again every address a post cites, is built
   with 24's seven GitHub sources in the list (coordinator); 25, so that nothing can be published under thresholds Kane
   has not set (coordinator); and 23, which makes Platform scope the admin's default,
