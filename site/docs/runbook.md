@@ -335,6 +335,7 @@ Press **Seed roles and permissions**, then **Next: Owner**.
 
 - *See:* `Roles and permissions ready.`, and **Next: Owner** can be pressed.
 - *If not:* press it again; repeating it is safe.
+- *Undo:* [Start again](#start-again-from-empty).
 
 ### 5.3 Owner (Tried)
 
@@ -352,6 +353,7 @@ a capital, a digit and a symbol: this page asks for less, but the page that chan
 - *See:* every line passes but the one on email: `No email provider, so magic links and password resets are
   unavailable`. That is intended (C35). Press **Launch platform**. The page then says it is running.
 - *If not:* a cross names the step to go back to.
+- *Undo:* [Start again](#start-again-from-empty).
 
 ### 5.5 Remove the setup token (Cloudflare only; the locked page Tried)
 
@@ -362,6 +364,7 @@ pnpm exec wrangler secret delete BOOTSTRAP_OWNER_SECRET --env production --confi
 - *See:* it asks; answer yes. Then `Success! Deleted secret BOOTSTRAP_OWNER_SECRET`. Reload the setup page: `This page
   needs a setup token`. Close the private window and delete the token from your password manager.
 - *If not:* do not go on while the page still opens.
+- *Undo:* none is needed. A new token, by 4.4, opens the page again.
 
 ### 5.6 Sign in (Tried)
 
