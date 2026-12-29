@@ -3447,8 +3447,10 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
     - In equal parts: one part for each job, of one width, in the order of the draft; the project and the two degrees in
       a row of their own below, not placed against the jobs.
     - To the scale of time: every place is worked out from `period` by `parsePeriod` in
-      `apps/portfolio/src/kane/lib/experience.ts`, which that file then exports. It reads no period that ends in words,
-      as the degree still under way has: such a one is placed by its dates, with the words left on.
+      `apps/portfolio/src/kane/lib/experience.ts`, which that file then exports. It does not refuse a period whose end
+      is followed by words, as the degree still under way has: it takes the current month as its end
+      (`experience.ts:44-49`). The words are taken off before it is called, and stay on in what is printed. The
+      function's own result stays as it is, since the experience and about pages use it.
     - Either way each item prints its `period` as the data has it, and the entry adds no text about time.
   - **The slats of part 2** are drawn from `h.impact[0].value`: as many slats as the first number, and the second
     number's in green. A value that does not read as two numbers with an arrow shows as plain text. The drawing is
