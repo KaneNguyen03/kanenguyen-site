@@ -647,8 +647,8 @@ What the coordinator adds (coordinator):
   [questions for Kane](rules.md#questions-for-kane) was skipped for it too.
 
 His answers of 29 December 2026 to O11, the question entry 13 waited on, about the seven pictures of its pull request,
-[#52](https://github.com/KaneNguyen03/kanenguyen-site/pull/52), at its head `465f0172`, which has not merged. The
-questions are the coordinator's wording, as they were put to him; the choices are Kane's.
+[#52](https://github.com/KaneNguyen03/kanenguyen-site/pull/52), at its head `465f0172`; it merged that day, as
+`9deb34e4`. The questions are the coordinator's wording, as they were put to him; the choices are Kane's.
 
 | #   | Date        | Question (the coordinator's)                                                        | Kane's choice             | English gloss                  |
 | --- | ----------- | ----------------------------------------------------------------------------------- | ------------------------- | ------------------------------ |

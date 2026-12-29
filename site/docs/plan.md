@@ -128,7 +128,7 @@ on that look before they are on `main` (coordinator).
   13 to 15 did.
   - 16, paging on the blog lists: the list shows the newest 50 posts and no more
     ([#19's first review](https://github.com/KaneNguyen03/kanenguyen-site/pull/19#pullrequestreview-6476821773), S5),
-    and a daily writer (C14) passes 50 in under two months. It must land before 10c, which starts the schedule. It
+    and a daily writer (C14) passes 50 in under two months. It must land before 27, which switches the writer's schedule on. It
     comes after 8b, which may touch the same folder, and before 8c: it touches only `apps/portfolio/src/kane/`, so 13
     still starts after 18, the last entry before it that touches that folder, and no entry after 13 touches the
     pictures' folder, `apps/portfolio/src/kane/assets/` (19's files in `src/kane/` are not pictures, and its "Must not
