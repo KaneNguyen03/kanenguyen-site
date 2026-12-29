@@ -3186,8 +3186,9 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
     `load`. Each has its box reserved in `index.html`, so nothing moves when it comes (checks 1 and 6).
   - **When no scene runs**, the stills take the same places and three.js is not requested: reduced motion; no WebGL 2,
     or only with a major performance caveat; data saver (`saveData`), and `prefers-reduced-data` as in the draft; forced
-    colours; 2 GB of memory or less; two cores or fewer. `canRunScene` has all of these but forced colours and
-    `prefers-reduced-data`, which this entry adds (checks 2 and 3).
+    colours; 2 GB of memory or less; two cores or fewer. `canRunScene` has all of these but reduced motion, which
+    `StackScene.tsx` reads beside it (`:26-35`, `:103`), and forced colours and `prefers-reduced-data`, which this entry
+    adds. This entry exports the reduced-motion hook too, for 29 (checks 2 and 3).
   - **A slow frame:** above 30 ms a frame on average the resolution steps down; above 90 ms the stills come back, for
     good on that visit. The rule is a function of its own, with a unit test on lists of frame times. It leaves out only
     a frame that follows a stop; the draft also leaves out every frame of 400 ms or more, so there the slowest device
@@ -3272,7 +3273,8 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
     - Check 1 also lists every picture requested before `loadEventEnd`, with its bytes, against the figure above; the
       Vietnamese pack's start, with English stored, with Vietnamese stored, and with "VI" pressed; and no request to
       another host.
-    - Checks 2 and 3 are repeated for forced colours, data saver, 2 GB and two cores, each emulated alone.
+    - Checks 2 and 3 are repeated for forced colours, data saver, `prefers-reduced-data`, 2 GB and two cores, each
+      emulated alone; for `prefers-reduced-data` the harness answers that `matchMedia` query.
     - Check 4 also presses Pause: once the page's clock is 2 seconds past the pointer's last move, the draws in the next
       2 true seconds are 0; Play brings them back.
     - Check 5 runs at the top of the page and at each part this entry builds, at 1440×900 and at 390×844, in both
@@ -3339,9 +3341,11 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
     column of texts beside a stage, the pictures hung as planes, and the drawn card of Poke Life v2.
     `ProjectPlaceholder.tsx` stays: the projects page uses it (`ProjectsPage.tsx`).
   - Kept, as 15b settled them: the renderer is asked for only when the stage is within a screen, after `load` and an
-    idle moment, and when `canRunScene` says yes; the 2D stage is under the canvas until the scene is ready, and comes
-    back when it fails or loses its context; a switch of language changes the text and does not rebuild the scene; one
-    place for each project, counted from the list and never fixed at four; everything disposed at teardown.
+    idle moment, and when `canRunScene` says yes and the visitor has not asked for reduced motion. The gallery on `main`
+    got the second from `GALLERY_QUERY` (`HomeProjectTeaser.tsx:132`), which goes, so this scene reads the hook 28
+    exports from `StackScene.tsx`. Kept too: the 2D stage is under the canvas until the scene is ready, and comes back
+    when it fails or loses its context; a switch of language changes the text and does not rebuild the scene; one place
+    for each project, counted from the list and never fixed at four; everything disposed at teardown.
   - Changed: a phone and a touch tablet get this stage and its scene too. 15b gave them the rows.
 - **The limits.** All of 28's hold, with the same checks. For this part:
   - **First load (C13)**, 192,081 bytes gzipped: the budget step. The stage in 2D is in the entry, the renderer is not.
