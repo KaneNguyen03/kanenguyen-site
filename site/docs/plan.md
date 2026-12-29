@@ -2482,8 +2482,8 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
       by it or by any code it ran, and the author's verification at `fed0edfc` that "No model was called: K38's key
       file is not there yet." The real runs with the second model and the thresholds are 25's (K39).
     - What the rounds of review changed from this entry's first text, each in [`site/docs/writer.md`](writer.md):
-      sentences the page adds, a quote's caption and a reference's title and note, are read by C06a and C06b but
-      left out of C06b's 50% share and C09's section counts
+      the sentences the first review's S3 added, a quote's caption and a reference's title and note, which a reader
+      sees, are read by C06a and C06b but left out of C06b's 50% share and C09's section counts
       ([the second review of #48](https://github.com/KaneNguyen03/kanenguyen-site/pull/48#pullrequestreview-6528437671),
       S-A); a date written with slashes is read as a date in an English post too, either way round, and in a source
       both ways round (the second review, S-B; the third, S-1, below); and the key is struck out of the second model's
