@@ -627,6 +627,14 @@ describe('with more than 25 public posts', () => {
     });
 
     it('a post among the 25 newest whose only translation is in a third language is in neither feed at that title', async () => {
+        const { results } = await env.OBCF_D1.prepare(
+            'SELECT language, status, app_id, title FROM post_translations WHERE post_id = ?',
+        )
+            .bind(cap(4))
+            .all();
+        expect(results, 'the French translation is there, and is the only one').toEqual([
+            { language: 'fr', status: 'published', app_id: 'portfolio', title: 'Plafonné 4, traduction française' },
+        ]);
         expect(await items('/vi/rss.xml')).not.toContain(`/vi/blog/${cap(4)}`);
         for (const path of ['/rss.xml', '/vi/rss.xml']) {
             expect(await (await call(path)).text(), path).not.toContain('traduction française');
