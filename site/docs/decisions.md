@@ -768,7 +768,8 @@ What the coordinator adds (coordinator):
   are.
 - K43 is a new decision beside K21. K21's two ideas stay, the four-layer stack in the hero and the four projects in
   three.js; their look and their staging change. [Plan](plan.md) entries 14, 15a and 15b stay as the record of what
-  merged. The entries that build the new look are 28, 29 and 30, and no builder starts on them before O23 is answered.
+  merged. The entries that build the new look are 28, 29 and 30. O23, his yes to the finished draft, is answered (K49),
+  and 28 started on 29 December 2026.
   The limits that hold for them are on this page: C13, K16 with C26, K40 and K41.
 - K44: how: [plan](plan.md) entry 11, the cutover, no longer depends on 10c and keeps what a site with no writer needs;
   a new entry, 27, which depends on 10c and on 11, takes what needs the writer, and O21 with it. The coordinator reads
@@ -827,6 +828,58 @@ What the coordinator adds (coordinator):
   from it get the bot-check tag. O15's row had two options: (a) no, as the first update did
   ([#22](https://github.com/KaneNguyen03/kanenguyen-site/pull/22), `Tradeoffs`); (b) yes, done in 11, at one Worker
   request for every visit of the home page.
+
+His answers of 29 December 2026 to four questions on the finished draft of the home page's new look. The questions are
+the coordinator's wording, as they were put to him; the choices are Kane's.
+
+| #   | Date        | Question (the coordinator's)                                | Kane's choice             | English gloss                          |
+| --- | ----------- | ----------------------------------------------------------- | ------------------------- | -------------------------------------- |
+| K49 | 29 Dec 2026 | "Dựng trang chủ mới theo bản hoàn thiện này được chưa?"     | "Được, dựng theo bản này" | Yes, build it after this draft.        |
+| K50 | 29 Dec 2026 | "Có lấy lại chỗ nào bản mẫu đã bỏ không? (chọn được nhiều)" | "Không, bỏ như bản mẫu"   | No, leave them out, as the draft does. |
+| K51 | 29 Dec 2026 | "Dòng thời gian công việc vẽ thế nào?"                      | "Chia đều bốn công việc"  | The four jobs in equal parts.          |
+| K52 | 29 Dec 2026 | "Tên anh trên trang tiếng Việt viết thế nào?"               | "Giữ Kha (Kane) Nguyen"   | Keep Kha (Kane) Nguyen.                |
+
+The questions in English: may the new home page be built after this finished draft? Is anything the draft left out to
+come back (he could choose several)? How is the line of jobs drawn? How is his name written on the Vietnamese page?
+K49's, K51's and K52's were first asked on his tracking item, with pictures of the finished draft, at 21:54 on 29
+December 2026, UTC+7. At 22:51 the same three were put to him again together with K50's, under a list of what today's
+home page has and the draft does not. He answered all four there at 23:48.
+
+The options, quoted as the item showed them, with an English gloss after each, for K50 and K51 the labels only; each
+recommendation was the coordinator's:
+
+| #   | Options shown | Recommended |
+| --- | ------------- | ----------- |
+| K49 | (a) "Được, dựng theo bản này" ("Anh vẫn xem hình từng phần trước khi gộp"): yes, build it after this draft: you still see pictures of each part before it is merged; (b) "Cần sửa, tôi ghi ý" ("Mình sửa bản mẫu rồi gửi lại"): it needs changes, and I write them: I change the draft and send it again | (a) |
+| K50 | Several could be chosen: (a) "Không, bỏ như bản mẫu": no, leave them out, as the draft does; (b) "Thanh trên cùng dẫn tới các trang riêng": the bar at the top leads to the separate pages; (c) "Bấm từng tầng ở màn đầu để đọc": press each layer on the first screen to read it; (d) "Link kiểm chứng AWS ở màn đầu": the link that verifies the AWS certificate, on the first screen | (a) |
+| K51 | (a) "Chia đều bốn công việc": the four jobs in equal parts; (b) "Đúng tỉ lệ thời gian như trong hình": to the scale of time, as in the picture | (a) |
+| K52 | (a) "Giữ Kha (Kane) Nguyen" ("Giống CV và trang hiện tại"): keep Kha (Kane) Nguyen: the same as the CV and the present site; (b) "Viết có dấu, tôi ghi tên ở ô ý kiến" ("Chữ lớn ở màn đầu sẽ thêm dấu"): with its Vietnamese marks, and I write the name in the comment box: the large letters on the first screen get the marks | (a) |
+
+What the coordinator adds (coordinator):
+
+- K49 to K52 chose the item's recommendations. One event asked all four, and they are a row each, as K36 to K38 are.
+- K49, K51 and K52 answer O23, O24 and O25, each with its row's option (a), and the three rows leave Open for Kane.
+  The three were asked on his tracking item before they were rows there, so rule 1 of
+  [questions for Kane](rules.md#questions-for-kane) was skipped for them, as it was for K43 to K45.
+- K49: [plan](plan.md) entry 28 started on 29 December 2026.
+- K50's question was asked without a row of Open for Kane first, as those of K43 to K45 were. His answer covers the
+  list on his tracking item, which the question stood under, and nothing else (coordinator). That list was shorter than
+  [plan](plan.md) entry 30's "Leaves", which holds eleven things beyond it. Each is put to him with the pictures of the
+  entry that would drop it, before that entry merges (coordinator):
+  - with 28's (O26), of the first screen, three: of the stack's card, its heading on screen; its hint; and, on a window
+    of 1,100 px or less or while no scene runs, the names of the four layers there;
+  - with 29's (O27), of Selected Work, three: the second link to all projects; the second link to the experience page;
+    and, on a window of 1,100 px or less, the line under the title;
+  - with 30's (O28), of the parts it builds, five: the first sentence of Cloud's `proof`; how many technologies each
+    layer has; of the first certificate, its type, and the short name "AWS"; and, in the footer, the large "Kane
+    Nguyen".
+
+  Until he has answered, the builders build as the finished draft has it, and none of the eleven is gone from `main`.
+  The same holds for whatever a builder finds beyond "Leaves" that today's home page has and its build would drop: it is
+  put to him with that entry's pictures, before the entry merges (coordinator).
+- K51: how: [plan](plan.md) entry 30 draws the line of jobs in equal parts and not to the scale of time.
+- K52: how: [plan](plan.md) entry 28's first screen shows `personalInfo.name` in both languages, and `home.heroName` is
+  not added. Nothing changes in the footer, the pages' titles or the about page.
 
 ### The Free-plan test's records, 17 Dec 2026
 
@@ -964,16 +1017,9 @@ recommendation.
 | O9 | Where does the writer's message about each run go?                                               | (a) the scheduler's own notice of the run; (b) email; (c) a chat Kane already uses.                                                                                            | (a): no new account or key.                                                                                                                                                                                                  | When 10c is briefed         | 10c cannot merge                                                      |
 | O21 | May 27's run publish one test post on the deployed site for a time, to try on the real D1 the largest post the writer's routes take? [The review of #44](https://github.com/KaneNguyen03/kanenguyen-site/pull/44#pullrequestreview-6519615806) measured, on a local D1 at `ba7b3026` only, a fingerprint of 1,566,486 bytes for a post and a translation each sent at 256 KiB with apostrophes ([plan](plan.md) entry 9b). | (a) yes: published, and taken down at once. 27's run comes after 11's (K44), so `kanenguyen.com` then points at the new site, and while the post is live it is public there and at the Worker's own `workers.dev` address: on its own page; in the English and Vietnamese blog lists, which read the blog API's list (`apps/portfolio/src/kane/pages/BlogPage.tsx:19`), and that list takes every published post of the site, with no organization filter in platform mode (`packages/ottablog/src/router/handlers.ts:748-752`, `:1767-1773`); in `/rss.xml` and `/vi/rss.xml` (`apps/portfolio/worker/lib/kane-feeds.ts:76-111`, `:165-166`); in `/sitemap.xml`, unless it is sent with `noIndex` (`:43-72`, `:64`, `:164`); and in the blog API's own list, feed and sitemap (`packages/ottablog/src/router/router.ts:39-42`; the same review's local run). The feeds and the sitemap name its address under `https://kanenguyen.com` (`kane-feeds.ts:34`; `apps/portfolio/worker/lib/blog-seo-inject.ts:4`), and are sent with `Cache-Control: public, max-age=3600` (`kane-feeds.ts:174`). (b) no: nothing is published for a test, and the fingerprint's size stays a figure measured on a local D1, a named limit of entries 9b and 27. (c) no test post on the site: the same publish is tried against a second database and Worker made for the check and removed after it, which is a change on his Cloudflare account. | (b). If the real D1 refused that value, in the read that takes the fingerprint or in the write that binds it (`apps/portfolio/worker/routes/blog-writer.ts:363-365`, `:404-416`), the publish would answer 500 `BLOG_WRITER_FAILED` (`:432-433`, `:174-180`) and put nothing live: each runs as one D1 batch, and an error in it is thrown on to the route (`packages/ottaorm/src/base/BaseModel.ts:1887-1893`; `packages/db/src/drizzle/drizzle-d1.ts:81-95`); a batch's writes commit or roll back together ([D1's reference](https://developers.cloudflare.com/d1/worker-api/d1-database/#batch)), so the post and its translation stay drafts with their report, as 9b's test shows for a statement refused inside the batch (`apps/portfolio/worker/routes/__tests__/blog-writer.test.ts:517-538`). That is a failed day (plan entry 10c), not a post live that its report does not cover. | When 27 is briefed | 27 cannot merge |
 | O22 | A post that cites a GitHub release is checked by the second model (C06b) against that release's text: for each source a post cites, C06b sends the stored copy's title, publisher, publication date and extracted text (`site/writer/lib/claims.mjs:49`, `site/writer/lib/content.mjs:238-242`), and for a release that copy is the release's own page on `github.com` ([plan](plan.md) entry 24). The same happens when a post cites an address on another listed host that redirects to a release page: the fetcher follows a redirect to any address the list allows (`site/writer/lib/fetch.mjs:244-276`), and C06b is sent the copy it reached although C02 refuses the link (`site/writer/lib/checks.mjs:159-161`, `:171`, `:377-392`, `:451-456`); [the confirmation of #54](https://github.com/KaneNguyen03/kanenguyen-site/pull/54#pullrequestreview-6540474346) names this as a limit, and found no such redirect on any listed source (N1). A release's text names its contributors by their handles, and some by a name without a handle, such as a commit author's in parentheses. May that text be sent to the second model's provider as it is? | (a) yes, as it is: it is text GitHub already publishes, and the writer's own check (C13) refuses a post whose title, excerpt or prose outside its code blocks names a handle that a release it cites holds, with the exceptions in `writer.md`, "Limits"; a name without a handle passes C13, so a post can still name a contributor that way, which the text above K36's question said the writer would not do ([the confirmation of #49](https://github.com/KaneNguyen03/kanenguyen-site/pull/49#pullrequestreview-6524037660), N-d; [plan](plan.md) entry 24, "No contributor is named"); (b) yes, with the handles taken out of the text before it is sent, which is a change in entry 25; a name without a handle would still be sent, and would still pass C13, as under (a); (c) no: posts that cite a GitHub release are not checked by the second model, so the writer does not write from releases until this changes. | (a). | When 25 is briefed | 25 cannot send the second model a post that cites a GitHub release, or an address that redirects to one (coordinator); its other real runs can |
-| O23 | "Dựng trang chủ mới theo bản hoàn thiện này được chưa?": may the new home page be built after this finished draft? | (a) "Được, dựng theo bản này": yes, build it after this draft; (b) "Cần sửa, tôi ghi ý": it needs changes, and I write them. | (a). | 29 December 2026, 21:54 (+07:00), with pictures of the finished draft | 28 cannot start, and so neither can 29 and 30, which come after it |
-| O24 | "Dòng thời gian công việc vẽ thế nào?": how is the line of jobs drawn? | (a) "Chia đều bốn công việc": in four equal parts, one for each job; (b) "Đúng tỉ lệ thời gian như trong hình": to the scale of time, as in the picture. | (a). | 29 December 2026, 21:54 (+07:00) | 30 cannot start |
-| O25 | "Tên anh trên trang tiếng Việt viết thế nào?": how is his name written on the Vietnamese page? | (a) "Giữ Kha (Kane) Nguyen": keep it as it is; (b) "Viết có dấu, tôi ghi tên ở ô ý kiến": with its Vietnamese marks, and I write the name in the comment box. | (a). | 29 December 2026, 21:54 (+07:00) | 28 cannot merge; only the name on the Vietnamese page waits for it |
 | O26 | The bar and the first screen of the new home page as entry 28 builds them, at the head of its pull request, at 1440×900 and 390×844, in both schemes and both languages, moving and still: may they go on his site? | (a) yes, as shown; (b) a change, named by part, theme, language and width, made on the same branch and shown to him again; (c) not this: the home page keeps what `main` shows there, and the pull request is closed without a merge. | None beyond showing them. | When 28's pictures are made and CI is green | 28 cannot merge |
 | O27 | The four projects as worlds, as entry 29 builds them, shown the same way, and tried by him on his own phone: may they go on his site? | (a) yes, as shown and as tried; (b) a change, named by part, theme, language and width, made on the same branch and shown to him again; (c) not this: the home page keeps what `main` shows there, and the pull request is closed without a merge. | None beyond showing them and his try. | When 29's pictures are made and CI is green | 29 cannot merge |
 | O28 | The other parts of the new home page, and the whole page with them, as entry 30 builds them, shown the same way: may they go on his site? | (a) yes, as shown; (b) a change, named by part, theme, language and width, made on the same branch and shown to him again; (c) not this: the home page keeps what `main` shows there, and the pull request is closed without a merge. | None beyond showing them. | When 30's pictures are made and CI is green | 30 cannot merge |
-
-O23, O24 and O25 were asked on his tracking item before they were rows here, so rule 1 of
-[questions for Kane](rules.md#questions-for-kane) was skipped for them, as it was for K43 to K48. The questions and the
-labels are quoted as the item showed them, with an English gloss after each.
 
 ## The coordinator's choices (Kane may change any)
 
