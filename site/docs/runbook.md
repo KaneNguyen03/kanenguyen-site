@@ -29,8 +29,11 @@ walk away. Each step carries one of three marks:
   the line `Executing on remote database` every time.
 - Every Wrangler command prints two warnings: `"unsafe" fields are experimental`, and one that asks you to add
   `AUTH_ALLOW_INSECURE_DEV_SECRET` and `R2_PUBLIC_URL`. Ignore both. **Do not add them**: the first is for local work.
-- Never press **Create tables and run migrations** on the setup page, or **Migrate** in the admin. Both send more
-  database queries than the Free plan allows in one request, and the first also empties the live KV.
+- Never press **Create tables and run migrations** on the setup page, or **Migrate** in the admin. The first empties the
+  live KV, sign-ins included, and puts the site back to setup. The second changes the live database in a way this site
+  does not use: here a change to it comes as a file ([the migration](database.md#a-migration)). The number of queries is
+  no longer the reason: Cloudflare allows 1,000 in one request on Free ([D1
+  limits](https://developers.cloudflare.com/d1/platform/limits/)), and each button sends fewer.
 - When what you see is not on this page, stop. Up to step 8.3, stopping leaves `kanenguyen.com` as it is.
 
 ## 0. Before you start
@@ -117,6 +120,14 @@ pnpm otta build portfolio
 - *See:* each ends without an error, and `ls apps/portfolio/dist/index.html` finds the file. The first can take minutes.
 - *If not:* if the machine ran out of memory, run `pnpm build:pkg --concurrency=1`, then the second line.
 
+No build variable has to be set. The site's own address is fixed in `apps/portfolio/vite.config.ts:78`. Three more are
+optional: `VITE_SERVICE_ID`, `VITE_TEMPLATE_ID` and `VITE_PUBLIC_KEY`, the EmailJS values of the contact form
+(`apps/portfolio/src/kane/pages/ContactPage.tsx:30-32`). Without them the form opens the visitor's own mail program with
+the message filled in. To have the page send the message itself, put the three in `apps/portfolio/.env.local`, one
+`NAME=value` a line, before you build, in each checkout you deploy from. Git ignores that file. The values end up in the
+page's code, where any visitor can read them, so they are not secrets. (Tried with made-up values: they were in the
+built page. The form itself was not sent.)
+
 ### 1.7 Go to the app's folder (Tried)
 
 ```sh
@@ -152,8 +163,9 @@ pnpm exec wrangler kv namespace list
 
 - *See:* no `ottabase-portfolio-db` and no `portfolio-kv`. In the dashboard, under Workers, there is no
   `portfolio-production`, and the plan is Free (K15).
-- *If not:* if they are left from an earlier try of this page, go to [Start again](#start-again-from-empty). If you do
-  not know what they are, stop.
+- *If not:* if only the database is there, because you stopped after 2.3, go on at 2.4 with its id, which `d1 list`
+  shows. If both are left from an earlier try of this page, go to [Start again](#start-again-from-empty). If you do not
+  know what they are, stop.
 
 ### 2.3 Create the database (Cloudflare only)
 
@@ -199,11 +211,12 @@ Leave every other line, `CLOUDFLARE_ACCOUNT_ID` included: only a statistics page
 
 ```sh
 grep -nE '^ *"(workers_dev|routes?|database_id|id)"' wrangler.production.jsonc
-git status --porcelain
+git status --porcelain .
 ```
 
 - *See:* `workers_dev` once, no `routes`, your two ids once each among lines that still hold placeholders with `YOUR`,
-  `STAGING` or `PREVIEW` in them; and nothing from `git status`.
+  `STAGING` or `PREVIEW` in them; and nothing from `git status`. Keep the dot at its end: without it, it also lists ten
+  files in `packages/scripts/bin` that the install marked as executable, which is harmless.
 - *If not:* if `git status` names `wrangler.jsonc`, you edited the wrong file: `git checkout -- wrangler.jsonc`, and
   start this step again.
 - *Stop here?* Yes. Keep this file for every later deploy, with a copy in the run folder.
@@ -340,8 +353,10 @@ Press **Seed roles and permissions**, then **Next: Owner**.
 ### 5.3 Owner (Tried)
 
 Type your name, your email and a new password from your password manager. Use at least 8 characters with a small letter,
-a capital, a digit and a symbol: this page asks for less, but the page that changes a password later asks for all four.
-**Check the email twice**: no mail can correct it. Press **Create owner account**, then **Next: Launch**.
+a capital, a digit and a `!`. This page counts only some symbols: `!`, `?`, `@`, `#`, `$`, `%`, `&`, `*`, a dot, a comma
+and a few more, but not `-`, `_` or `+`, which password managers like. It does not ask for the small letter and the
+digit, but the page that changes a password later does. **Check the email twice**: no mail can correct it. Press
+**Create owner account**, then **Next: Launch**.
 
 - *See:* the account is created.
 - *If not:* `An account already exists` means it worked the first time: reload the page. After any other error, press it
@@ -424,12 +439,13 @@ pnpm exec wrangler deployments status --env production --config wrangler.product
 ```
 
 - *See:* one version at 100%. Its id is not the one of 4.1, because each change of a secret makes a version. Write it
-  down as the good version: a rollback needs it.
+  down as the good version, with the commit of 1.1: a rollback needs both.
 
 ## 8. Move kanenguyen.com
 
 The order here keeps a quick way back. First Cloudflare takes over the domain's DNS while it still points at the **old**
-site. Only then does one command switch the site. You can stop after any step but 8.7, which 8.8 checks at once.
+site. Only then does one command switch the site. You can stop after any step but 8.7, which 8.8 checks at once; after
+8.2 only for less than 28 days.
 
 ### 8.1 Write down how the domain works today (not tried: no network)
 
@@ -453,28 +469,37 @@ cannot list names it is not asked for. Note whether `www` exists, and which of t
 ### 8.2 Add the domain to Cloudflare (Dashboard)
 
 Add `kanenguyen.com` to the same account, on the Free plan. Cloudflare reads the present records and shows a list.
-Compare it line by line with 8.1. Add what is missing, **mail (`MX`) and `TXT` records above all**. Set each record that
-points at the old hosting to **DNS only** (a grey cloud).
+Compare it line by line with 8.1. Add what is missing, **mail (`MX`) and `TXT` records above all**. Then set **every**
+`A`, `AAAA` and `CNAME` record to **DNS only** (a grey cloud), the mail ones too. Cloudflare turns its proxy on for a
+new domain by itself ([proxy status](https://developers.cloudflare.com/dns/proxy-status/)), and mail does not pass that
+proxy: the name an `MX` record points to must be DNS only ([email
+issues](https://developers.cloudflare.com/dns/troubleshooting/email-issues/)). Its advice for a new domain is the same,
+for all records ([minimize downtime](https://developers.cloudflare.com/fundamentals/performance/minimize-downtime/)).
 
-- *See:* the same records as today, and two name servers that Cloudflare gives you. Write the two down.
+- *See:* the same records as today, no orange cloud, and two name servers that Cloudflare gives you. Write the two down.
 - *If not:* fix the list before 8.3. A record missing here stops working after 8.3.
 - *Undo:* remove the domain from Cloudflare.
-- *Stop here?* Yes. The world still asks the old name servers.
+- *Stop here?* Yes, for less than 28 days: the world still asks the old name servers. On the Free plan Cloudflare
+  deletes a domain that is not active within 28 days, and 7 days later its name servers stop answering for it ([domain
+  status](https://developers.cloudflare.com/dns/zone-setups/reference/domain-status/)).
 
 ### 8.3 Change the name servers (Dashboard, at the registrar)
 
-1. Look for DNSSEC. If `DS` printed a line in 8.1, turn DNSSEC **off** first, then wait until `dig +noall +answer
+1. Check that Cloudflare still lists the domain and shows the same two name servers you wrote down. If not, do 8.2
+   again: a domain added again gets two other names, and the two from before no longer answer for it.
+2. Look for DNSSEC. If `DS` printed a line in 8.1, turn DNSSEC **off** first, then wait until `dig +noall +answer
    kanenguyen.com DS` prints nothing, and a day more. **With DNSSEC on, the next line makes the domain, site and mail,
    vanish for many visitors.**
-2. Replace the old name servers with Cloudflare's two. Leave the old DNS zone where it is: do not delete it.
+3. Replace the old name servers with Cloudflare's two. Leave the old DNS zone where it is: do not delete it.
 
 - *See:* after minutes or hours, up to two days, Cloudflare shows the domain as active, and `dig +noall +answer
   kanenguyen.com NS` prints Cloudflare's two. **`kanenguyen.com` still shows the old site**, and mail to the domain, if
   it has any, still arrives.
-- *If not:* if the old site or the mail fails, compare the records with 8.1 and fix them in Cloudflare. If you cannot,
-  undo.
+- *If not:* if the old site or the mail fails, compare the records with 8.1, check that each cloud is grey, and fix them
+  in Cloudflare. If you cannot, undo.
 - *Undo:* put the old name servers back at the registrar. It takes as long as the change did, and works while the old
-  zone and the old hosting exist.
+  zone and the old hosting exist. Cloudflare deletes a domain that has moved away after 7 days, so to try again later,
+  begin at 8.2.
 - *Stop here?* Yes, for as long as you like, once the old site shows and the domain is active.
 
 ### 8.4 Check the certificate (Dashboard)
@@ -487,12 +512,12 @@ In Cloudflare, under the domain's SSL/TLS, Edge Certificates.
 ### 8.5 Check that nothing moved since part 7 (Tried)
 
 ```sh
-git status --porcelain
+git status --porcelain .
 git log -1 --format='%H %s'
 pnpm exec wrangler deploy --env production --config wrangler.production.jsonc --dry-run
 ```
 
-- *See:* the commit you looked at in part 7, and the bindings of 2.6.
+- *See:* nothing from `git status`, the commit you looked at in part 7, and the bindings of 2.6.
 - *If not:* if this is a new checkout, do parts 1 and 2.5 again there. If it is another commit, look at it on the
   `workers.dev` address first, by a [later deploy](#a-later-deploy).
 
@@ -505,8 +530,11 @@ list.
 
 ### 8.7 Switch (Cloudflare only)
 
-**This makes the new site public on your name.** It replaces the domain's `A` or `CNAME` record at Cloudflare; the
-values of 8.1 are the way back.
+**This makes the new site public on your name.** It replaces the domain's record at Cloudflare; the values of 8.1 are
+the way back. Whether it can replace a `CNAME` is not known until you run it: Cloudflare's documentation says a name
+with a `CNAME` is refused ([custom
+domains](https://developers.cloudflare.com/workers/configuration/routing/custom-domains/)), while the tool offers to
+replace any record in conflict. `www` is often a `CNAME`; Cloudflare's DNS list shows it.
 
 ```sh
 pnpm exec wrangler deploy --env production --config wrangler.production.jsonc --tag "$(git rev-parse --short HEAD)" --domain kanenguyen.com
@@ -517,8 +545,14 @@ pnpm exec wrangler deploy --env production --config wrangler.production.jsonc --
 - *If not:*
 
   - The question names anything else: answer no, and stop. The old site still shows.
-  - `Publishing to Custom Domain "kanenguyen.com" was skipped`: the code is deployed, the domain has not moved. Run it
-    again.
+  - `Trigger configuration for "portfolio-production" was only partially updated:` The code is deployed, and a name did
+    not move. The reason stands below it. (Both texts are from the tool's code.)
+    - `Publishing to Custom Domain "kanenguyen.com" was skipped`, or with two names `Publishing to 2 Custom Domains was
+      skipped`: the question was answered no. Run the command again.
+    - Any other reason, for a name that has a `CNAME`: this is the refusal, in Cloudflare's own words, which are not
+      known here. The old site still shows. In Cloudflare's DNS list, delete the `CNAME` of that name only, and at once
+      run the whole command again. **That name serves nothing from the delete until the command has worked.** If it
+      fails again, put the `CNAME` back as DNS only, and stop.
   - It says the Worker was last updated `via the script API` and asks to continue: that is your own change of a secret.
     Answer yes. If it shows differences from the dashboard instead, read them, and answer no if you did not make them.
 
@@ -594,12 +628,15 @@ commands Cloudflare only; the result Tried.)
 2. Delete the KV too, with the undo of 2.4. An old KV beside a new database makes the setup page say `This platform is
    already set up`, and there is then no way through it.
 3. Go to 2.3. Put the **new** ids in your file. In part 4, deploy again. Secrets you had set are still there, so 4.5
-   shows what is missing; after 5.5 that is the setup token of 4.4.
+   shows what is missing; after 5.5 that is the setup token of 4.4. The deploy can ask the question about `via the
+   script API` of 8.7: answer it as there.
 
 ### Take the five posts out
 
 (Tried: the posts were gone, the account stayed, and 6.1 worked again.) It removes the five posts, any edit you made to
-them, and their seven tags, from your own posts as well:
+their text, and their seven tags, from your own posts as well. It also removes the blog's language settings: until 6.1
+makes them again, the Vietnamese feed and the sitemap leave out the translations of your other posts. A category you
+gave one of the five stays linked to it, and is back on the post after 6.1.
 
 ```sh
 pnpm exec wrangler d1 execute ottabase-portfolio-db --remote --env production --config wrangler.production.jsonc --command "DELETE FROM post_tag_links WHERE post_id LIKE 'kane-post-%' OR tag_id LIKE 'kane-tag-%'; DELETE FROM post_translations WHERE post_id LIKE 'kane-post-%'; DELETE FROM posts WHERE id LIKE 'kane-post-%'; DELETE FROM post_tags WHERE id LIKE 'kane-tag-%'; DELETE FROM ottablog_settings WHERE id = 'kane-blog-settings';"
@@ -612,23 +649,42 @@ pnpm exec wrangler d1 execute ottabase-portfolio-db --remote --env production --
 (Cloudflare only.) For a deploy after the first. The first has nothing before it: there, give the domain back, or before
 part 8 use the undo of 4.1.
 
-1. Find the version. It is the good version you wrote down, not simply the one before: a change of a secret also makes a
-   version.
+1. Take the good version you wrote down last: in a later deploy, in 8.10, or before part 8 in 7.3. Do not simply take
+   the one before: a change of a secret also makes a version. All of these were written down after 5.5, so no secret
+   needs a change afterwards. One of 7.3 still holds the `workers.dev` address in `AUTH_URL`: leave it, since sign-in
+   with the password works all the same.
 
    ```sh
    pnpm exec wrangler versions list --env production --config wrangler.production.jsonc
    ```
 
-2. Type this, then a space and that version's id:
+2. Look inside it before you use it. Type this, then a space and the version's id:
+
+   ```sh
+   pnpm exec wrangler versions view --env production --config wrangler.production.jsonc
+   ```
+
+   *See:* under `Secrets:`, `AUTH_SECRET` and `AUTH_URL` only. If `BOOTSTRAP_OWNER_SECRET` is there, take an earlier or
+   later one without it: with it the setup page opens again for whoever has the token.
+3. Type this, then a space and the same id:
 
    ```sh
    pnpm exec wrangler rollback --env production --config wrangler.production.jsonc
    ```
 
    *See:* it asks for a message, shows the version, and asks if you are sure: yes. If it lists secrets that changed
-   since, read them, then yes. Last, `has been deployed to 100% of traffic`.
-3. Look at the secrets, as in 4.5. **If `BOOTSTRAP_OWNER_SECRET` is back, do 5.5 again at once.** Do 8.9 again too: the
-   old version may carry the old address.
+   since, that is the address of 8.9: yes. Last, `has been deployed to 100% of traffic`.
+
+**Change no secret after a rollback.** Wrangler refuses it while the newest version is not the one deployed: `secret
+put` says `Secret edit failed`, and `secret delete` fails too. If you must change one, make the good code the newest
+version first, and only then change the secret:
+
+1. Do part 1 in a fresh checkout, with `git checkout` and the good version's commit right after 1.1. Copy your
+   `wrangler.production.jsonc` in.
+2. Do 2.6, then the command of 4.1. A deploy keeps the secrets.
+3. Do 4.5, then 5.5 or 8.9, whichever you need. Write down the new good version (7.3).
+
+The refusal, and that these three steps lift it, were read in the tool's code and help. Nobody has run them.
 
 It changes neither the domain nor the database. If the deploy you leave had changed the database, put the database back
 in the same sitting. And never deploy a build from before entry 8c while the posts are in: three posts would lose their
@@ -643,9 +699,9 @@ diagram and its text. Take the posts out first.
    attached it. No Wrangler command does this: a deploy without `--domain` leaves the domain attached.
 2. At once, in the domain's DNS list: add the old `A`, `AAAA` or `CNAME` records of 8.1, as **DNS only**.
 
-- *See:* the old site on `kanenguyen.com`, usually within minutes. The new one still shows at its `workers.dev` address.
-  To try again: 8.7. The 14 days then start again. If Cloudflare's DNS itself is the problem, use the undo of 8.3
-  instead.
+- *See:* the old site on `kanenguyen.com`, usually within minutes. A resolver that asked between 1 and 2 may go on
+  answering for a while that there is nothing. The new one still shows at its `workers.dev` address. To try again: 8.7.
+  The 14 days then start again. If Cloudflare's DNS itself is the problem, use the undo of 8.3 instead.
 
 ### Put the database back
 
@@ -667,10 +723,27 @@ pnpm exec wrangler d1 time-travel info ottabase-portfolio-db --env production --
 
 - *See:* a bookmark. Then the same line with `restore` in place of `info`. It says it overwrites all data, and asks:
   `y`. Everything written since that moment is lost, posts and a changed password included. It prints a bookmark that
-  undoes it: write that down. The tool's help says it reaches back up to 30 days; what the Free plan keeps was not
-  checked, so do not rely on it for an old mistake. If it cannot help, the saved file goes into a **new**, empty
-  database, with the command of 3.2 and the file's path in place of `db/init.sql`, and that database's id in your file
-  (Tried: sign-in and the posts were there).
+  undoes it: write that down. On the Free plan it reaches back 7 days ([Time
+  Travel](https://developers.cloudflare.com/d1/reference/time-travel/)); the tool's own help says 30, which is the Paid
+  plan's.
+- *If not:* past 7 days, or if it fails, use the file you saved, as follows.
+
+The saved file goes into a new, empty database, and the live site uses that one only after a deploy. (Tried in this
+order, with a restart in place of the deploy: before it the site still showed the broken database, after it the posts
+and sign-in were back.)
+
+1. Make a database with another name: the command of 2.3 with `ottabase-portfolio-db-2` in place of the name. Write its
+   id down.
+2. In `wrangler.production.jsonc`, put the new id in place of the old one. **Leave `database_name` as it is**: every
+   command on this page finds the database by that name in the file, and so reaches the new id.
+3. Do 3.1. *See:* the new id in the line `Executing on remote database`, and 0 tables.
+4. Do 3.2 with the saved file's path in place of `db/init.sql`.
+5. Do 2.6, then the command of 4.1. Now the live site uses the new database.
+6. Sign in, and look at `/blog`. Write down the new good version (7.3): every older version still uses the old database,
+   so do not roll back to one. Keep the old database for a while, and delete it in the dashboard, not with the command
+   of [Start again](#start-again-from-empty), which would now delete the new one.
+
+What was written after the save is lost. *Undo:* put the old id back, and do 5 again.
 
 ## A forgotten password
 
@@ -725,8 +798,9 @@ is written here, so keep its recovery codes.
    Otherwise do 2.5 again.
 2. If the update changes the database, its pull request says so: save the database first, then follow [the
    migration](database.md#a-migration).
-3. Do 2.6, then the command of 4.1. It needs no `--domain`: the domain stays attached.
-4. Look at the site, and write down the new good version (7.3).
+3. Do 2.6, then the command of 4.1. It needs no `--domain`: the domain stays attached. It can ask the question about
+   `via the script API` of 8.7: answer it as there.
+4. Look at the site, and write down the new good version and its commit (7.3).
 
 ## The live checks
 
