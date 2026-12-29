@@ -676,7 +676,7 @@ each recommendation was the coordinator's:
 
 | #   | Options shown | Recommended |
 | --- | ------------- | ----------- |
-| K40 | (a) "Duyệt cả bảy như đã che": approve all seven as covered; (b) "Cần thêm, dời hoặc bỏ vùng che, tôi ghi rõ ảnh nào": a covered region needs adding, moving or dropping, and he writes which picture | (a) |
+| K40 | (a) "Duyệt cả bảy như đã che": approve all seven as covered; (b) "Cần thêm, dời hoặc bỏ vùng che, tôi ghi rõ ảnh nào": a covered region needs adding, moving or dropping; I write which picture | (a) |
 | K41 | (a) "Giữ lớp mosaic che mặt": keep the mosaic over the face; (b) "Tôi gửi ảnh chụp màn hình mới để thay": I send a new screenshot to replace it; (c) "Không che mặt, để như ảnh gốc": do not cover the face, leave it as the original picture | (a) |
 
 What the coordinator adds (coordinator):
