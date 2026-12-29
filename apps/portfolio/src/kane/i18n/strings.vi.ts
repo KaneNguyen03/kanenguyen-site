@@ -39,7 +39,7 @@ export const { vi }: { vi: Strings } = {
 			technicalLabTitle: "Technical Lab",
 			technicalLabSubtitle: "Ghi chú, phân tích chuyên sâu và các quyết định kiến trúc",
 			noPostsWithTag: (tag) => `Không có bài viết nào với thẻ #${tag}`,
-			credentialsEyebrow: "Chứng Nhận",
+			credentialsEyebrow: "Chứng nhận",
 			credentialsTitle: "Chứng Chỉ",
 			credentialsSubtitle: "AWS Certified Solutions Architect cùng các specialization đã xác thực từ các đại học đối tác Coursera",
 			viewAllCredentials: "Xem Tất Cả Chứng Chỉ",
@@ -274,7 +274,7 @@ export const { vi }: { vi: Strings } = {
 		},
 		heroSection: {
 			awsBadge: "AWS Certified Solutions Architect",
-			viewProjects: "Xem Dự Án",
+			viewProjects: "Xem dự án",
 			downloadCv: "Tải CV",
 		},
 	},
