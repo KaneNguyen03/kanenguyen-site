@@ -118,12 +118,25 @@ describe("a post's diagram", () => {
         expect(screen.getByRole('img', { name: 'The summary. A part' })).toBe(img);
     });
 
+    it.each([
+        ['light', '/diagrams/a-post.en.light'],
+        ['dark', '/diagrams/a-post.en.dark'],
+    ])('in the %s theme, names the wide file from 1024 px and the narrow one below it', (theme, file) => {
+        localStorage.setItem('theme', theme);
+        const { container } = show([{ type: 'image', data: { image: '/diagrams/a-post.en.light.svg' } }]);
+        const picture = container.querySelector('picture')!;
+        const sources = Array.from(picture.querySelectorAll('source'), (s) => [s.getAttribute('media'), s.getAttribute('srcset')]);
+        expect(sources).toEqual([['(min-width: 1024px)', `${file}.wide.svg`]]);
+        expect(picture.querySelector('img')).toHaveAttribute('src', `${file}.svg`);
+    });
+
     it.each(['/og-image.jpg', '/blog/a-picture.light.svg', '/a.light.svg', '/blog/diagrams/a.light.svg'])(
-        'keeps %s, not a diagram, at its address in the dark theme',
+        'keeps %s, not a diagram, at its address in the dark theme, with no wide file',
         (image) => {
             localStorage.setItem('theme', 'dark');
             const { container } = show([{ type: 'image', data: { image } }]);
             expect(container.querySelector('img')).toHaveAttribute('src', image);
+            expect(container.querySelector('picture')).toBeNull();
         },
     );
 });

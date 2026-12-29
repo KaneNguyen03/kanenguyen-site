@@ -296,3 +296,9 @@
         width: min(100%, 437px);
     }
 }
+
+@media (min-width: 1024px) {
+    .kane-post .otta-image__img[src^='/diagrams/'] {
+        width: auto;
+    }
+}

@@ -72,14 +72,36 @@ function Swapped({ image, children }: { image: string; children: ReactNode }) {
     );
 }
 
+const DIAGRAM = /^(\/diagrams\/.+)\.light\.svg$/;
+
 const Image: BlockRenderer<AdvancedImageData> = ({ data }) => {
     const { theme } = useTheme();
     const address = data?.image;
     if (!siteImage(address)) return null;
-    const image = theme === 'dark' ? address.replace(/^(\/diagrams\/.+)\.light\.svg$/, '$1.dark.svg') : address;
+    const diagram = DIAGRAM.exec(address)?.[1];
+    if (!diagram) {
+        return (
+            <Swapped image={address}>
+                <AdvancedImageBlock data={data} />
+            </Swapped>
+        );
+    }
+    const file = `${diagram}.${theme === 'dark' ? 'dark' : 'light'}`;
     return (
-        <Swapped image={image}>
-            <AdvancedImageBlock data={{ ...data, image }} />
+        <Swapped image={file}>
+            <figure className="otta-image">
+                <picture>
+                    <source media="(min-width: 1024px)" srcSet={`${file}.wide.svg`} />
+                    <img
+                        src={`${file}.svg`}
+                        alt={data.alt || data.caption || file.slice(file.lastIndexOf('/') + 1)}
+                        loading="lazy"
+                        decoding="async"
+                        className="otta-image__img"
+                    />
+                </picture>
+                {data.caption && <figcaption className="otta-caption">{data.caption}</figcaption>}
+            </figure>
         </Swapped>
     );
 };
