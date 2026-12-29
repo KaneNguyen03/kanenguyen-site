@@ -350,7 +350,7 @@ What the coordinator adds (coordinator):
   merge": leave it open until the new one merges), and he chose "Đóng", so the coordinator closed
   [#26](https://github.com/KaneNguyen03/kanenguyen-site/pull/26) the same hour.
 - How: plan entry 8c, which shows each diagram as way 2 has it; and plan entry 19, the wide drawings, which cannot
-  merge before O19, his look at them.
+  merge before O19, his look at them (answered: K42).
 
 His answers of 26 December 2026 to O1 and O18, the questions entries 9a, 10a and 10c waited on. The name he gave at
 00:03 does not hold: K31 and K32, below, replace it. The questions are the coordinator's wording, as they were put to
@@ -690,6 +690,53 @@ What the coordinator adds (coordinator):
   questions stand for them: O11's (a) is the first option of each; its (b) is K40's (b); its (c) and (d) are K41's (b)
   and (c).
 
+His answer of 29 December 2026 to O19, the question entry 19 waited on, about the twelve wide drawings of its pull
+request, [#55](https://github.com/KaneNguyen03/kanenguyen-site/pull/55), at its head `8acc7e53`, which has not merged.
+The question is the coordinator's wording, as it was put to him; the choice is Kane's.
+
+| #   | Date        | Question (the coordinator's)                                                           | Kane's choice               | English gloss                       |
+| --- | ----------- | -------------------------------------------------------------------------------------- | --------------------------- | ----------------------------------- |
+| K42 | 29 Dec 2026 | "Mười hai bản vẽ ngang của sơ đồ, như trong ảnh kèm, có được lên trang của anh không?" | "Được, cả mười hai như ảnh" | Yes, all twelve as in the pictures. |
+
+The question in English: may the twelve wide drawings of the diagrams, as in the attached pictures, go on your site? It
+was asked on the project's tracking item at 13:53 on 29 December 2026, UTC+7, and he answered there at 14:01.
+
+The text above the question, given here in English as the coordinator's account of it, not as a quotation
+(coordinator): he was shown 24 pairs of pictures on the tracking item, twelve at 1024 px and twelve at 1440 px: for
+each of the three posts, in both languages and both themes, the post's diagram section as `main` shows it, with the
+narrow drawing, on the left, and as pull request 55 shows it at its head `8acc7e53`, with the wide drawing, on the
+right. The text said what the coordinator saw: the wide drawing takes the whole width of the post's column, 768 px,
+where the narrow one sits in the middle of it, and is much lower; it has the same boxes, arrows and words, in both
+languages and both themes; its text is smaller than what a desktop shows today, because the narrow drawing is shown
+1.25 times larger on a wide screen and the wide one is not, its smallest label being about 12 px, the size it has on a
+phone; the NestJS drawing is the mock he saw on 24 December, whose captures the builder found byte for byte the same;
+in the other two drawings three boxes run left to right and the fourth sits under the third, which the builder
+reported as what fits 768 px at that text size; and at 1024 and at 1440 px the pictures look the same, the column
+being as wide at both. It said what was checked, by the builder's report and by the coordinator's own read on GitHub:
+the pull request adds the twelve wide files and changes four files of the post page; the twelve drawings he approved
+before are unchanged; CI is green; the page uses the narrow drawing under 1024 px and the wide one from 1024 px; the
+theme switches with no reload; there is no sideways scroll at the six widths tried; the diagram check covers all 24
+files, and 80 hostile drawings from three earlier reviews are test cases that CI runs. It said what was not checked:
+Firefox and Safari, screens of a high pixel density, and fonts the build machine does not have. It said what follows
+his answer: a pull request records it, then the independent review, then the merge; and that a change he asks for is
+made on the same branch and shown to him again.
+
+The options, each a label with no detail of its own, quoted as the item showed them, with an English gloss after each;
+the item marked none of them as recommended:
+
+| #   | Options shown | Recommended |
+| --- | ------------- | ----------- |
+| K42 | (a) "Được, cả mười hai như ảnh": yes, all twelve as in the pictures; (b) "Cần sửa, tôi ghi rõ sơ đồ, giao diện và ngôn ngữ": a change is needed, and I write which diagram, theme and language; (c) "Không dùng bản ngang, giữ bản hẹp ở mọi cỡ màn hình": do not use the wide version, keep the narrow one at every screen size | none |
+
+What the coordinator adds (coordinator):
+
+- The item's three options stand for O19's (a), (b) and (c), in that order, so K42 answers O19 with its option (a),
+  and the row leaves Open for Kane. How: [plan](plan.md) entry 19's "Waits for Kane" names K42.
+- O19, as the row held it, had three options: (a) yes, all twelve as shown; (b) a change, named by diagram, theme and
+  language (a box, a word, a colour, the layout, the width at which the page switches drawings included), made on the
+  same branch and shown to him again; (c) none of them: the three posts keep the narrow drawing at every width, as 8c
+  shows it, and 19's pull request is closed without a merge. Its recommendation was none beyond showing them.
+
 ### The Free-plan test's records, 17 Dec 2026
 
 Entry 5 ran on 17 December 2026, from 02:34 to 05:13 UTC, with the checkout's Wrangler 4.145.0 and on the
@@ -827,7 +874,6 @@ recommendation.
 | O7 | When is the old hosting retired?                                                                 | (a) a set number of days after the new site has served without a rollback; (b) at once after the cutover; (c) kept as a fallback.                                             | (a), 14 days.                                                                                                                                                                                                                | When 11 is briefed          | 11 cannot merge                                                       |
 | O9 | Where does the writer's message about each run go?                                               | (a) the scheduler's own notice of the run; (b) email; (c) a chat Kane already uses.                                                                                            | (a): no new account or key.                                                                                                                                                                                                  | When 10c is briefed         | 10c cannot merge                                                      |
 | O15 | Does the site take upstream's `e3ffde69`, which sends the home page through the Worker so that forms reached from it get the bot-check tag? | (a) no: the first update did not take it ([#22](https://github.com/KaneNguyen03/kanenguyen-site/pull/22), `Tradeoffs`); the home page has no form, and sign-up is closed (K10); (b) yes, done in 11: it costs one Worker request for every visit of the home page. It also brings upstream's test `apps/portfolio/worker/__tests__/home-turnstile.test.ts`, which is outside 11's "May touch", so a plan change adds it there first ([rules](rules.md#scope)). | (a): leave it out. | When 11 is briefed | 11 cannot merge |
-| O19 | The twelve wide drawings entry 19 adds (K28), one beside each of 8c's diagrams, in light and dark, in English and in Vietnamese, as that entry's head shows them on their posts at 1024 and 1440 px, each beside its narrow drawing: may they go on his site? He has seen one mock, of the NestJS post, in English, at 1440 px. | (a) yes, all twelve as shown; (b) a change, named by diagram, theme and language (a box, a word, a colour, the layout, the width at which the page switches drawings included), made on the same branch and shown to him again; (c) none of them: the three posts keep the narrow drawing at every width, as 8c shows it, and 19's pull request is closed without a merge. | None beyond showing them: the coordinator shows him each wide drawing on its post, beside the narrow one. | When 19's pictures are pushed and CI is green: the coordinator shows him each, in both themes and both languages, at both widths | 19 cannot merge |
 | O21 | May the cutover's run publish one test post on the deployed site for a time, to try on the real D1 the largest post the writer's routes take? [The review of #44](https://github.com/KaneNguyen03/kanenguyen-site/pull/44#pullrequestreview-6519615806) measured, on a local D1 at `ba7b3026` only, a fingerprint of 1,566,486 bytes for a post and a translation each sent at 256 KiB with apostrophes ([plan](plan.md) entry 9b). | (a) yes: published before `kanenguyen.com` points at the new site, and taken down at once. While it is live it is public at the Worker's own `workers.dev` address: on its own page; in the English and Vietnamese blog lists, which read the blog API's list (`apps/portfolio/src/kane/pages/BlogPage.tsx:19`), and that list takes every published post of the site, with no organization filter in platform mode (`packages/ottablog/src/router/handlers.ts:748-752`, `:1767-1773`); in `/rss.xml` and `/vi/rss.xml` (`apps/portfolio/worker/lib/kane-feeds.ts:76-111`, `:165-166`); in `/sitemap.xml`, unless it is sent with `noIndex` (`:43-72`, `:64`, `:164`); and in the blog API's own list, feed and sitemap (`packages/ottablog/src/router/router.ts:39-42`; the same review's local run). The feeds and the sitemap name its address under `https://kanenguyen.com`, which then still serves the old site (`kane-feeds.ts:34`; `apps/portfolio/worker/lib/blog-seo-inject.ts:4`), and are sent with `Cache-Control: public, max-age=3600` (`kane-feeds.ts:174`). (b) no: nothing is published for a test, and the fingerprint's size stays a figure measured on a local D1, a named limit of entries 9b and 11. (c) no test post on the site: the same publish is tried against a second database and Worker made for the check and removed after it, which is a change on his Cloudflare account. | (b). If the real D1 refused that value, in the read that takes the fingerprint or in the write that binds it (`apps/portfolio/worker/routes/blog-writer.ts:363-365`, `:404-416`), the publish would answer 500 `BLOG_WRITER_FAILED` (`:432-433`, `:174-180`) and put nothing live: each runs as one D1 batch, and an error in it is thrown on to the route (`packages/ottaorm/src/base/BaseModel.ts:1887-1893`; `packages/db/src/drizzle/drizzle-d1.ts:81-95`); a batch's writes commit or roll back together ([D1's reference](https://developers.cloudflare.com/d1/worker-api/d1-database/#batch)), so the post and its translation stay drafts with their report, as 9b's test shows for a statement refused inside the batch (`apps/portfolio/worker/routes/__tests__/blog-writer.test.ts:517-538`). That is a failed day (plan entry 10c), not a post live that its report does not cover. | When 11 is briefed | 11 cannot merge |
 | O22 | A post that cites a GitHub release is checked by the second model (C06b) against that release's text: for each source a post cites, C06b sends the stored copy's title, publisher, publication date and extracted text (`site/writer/lib/claims.mjs:49`, `site/writer/lib/content.mjs:238-242`), and for a release that copy is the release's own page on `github.com` ([plan](plan.md) entry 24). A release's text names its contributors by their handles. May that text be sent to the second model's provider as it is? | (a) yes, as it is: it is text GitHub already publishes, and the writer's own check (C13) refuses a post whose title, excerpt or prose outside its code blocks names a handle that a release it cites holds, with the exceptions in `writer.md`, "Limits"; (b) yes, with the handles taken out of the text before it is sent, which is a change in entry 25; (c) no: posts that cite a GitHub release are not checked by the second model, so the writer does not write from releases until this changes. | (a). | When 25 is briefed | 25 cannot send the second model a post that cites a GitHub release; its other real runs can |
 

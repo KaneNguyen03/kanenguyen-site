@@ -61,7 +61,7 @@ look again (8c). O20, the fetcher's name, is answered too (K37), so 10c no longe
 answers K35 and K36 call for, waits for none. 10b waits for none either: Kane's answer K39 has it merge as code, and
 moves the real dry runs and the thresholds to 25, whose real runs also wait for his key file (K38). 13 cannot merge
 before O11, which asks Kane about its pictures once they exist, as K18 says he sees them before the merge. O11 is
-answered (K40 and K41).
+answered (K40 and K41), and so is O19 (K42).
 
 Only the three in step 5, then 12 and 6b, then 16 and 17, then 18 and 8d, then 13 with each of 8d to 11, 19 with 13
 and with each of 9b to 11, 22a with 18, 22b and 13, 22b with 8d and 13, 23 with each of 9c, 19, 9b, 10a and 10b, 20
@@ -136,11 +136,12 @@ production before 13 is merged. The site goes live in 11; the writer's scheduled
 - **19 and 20 are new**, from Kane's second look at 8c's diagrams (K28) and from
   [the independent review of #29](https://github.com/KaneNguyen03/kanenguyen-site/pull/29#pullrequestreview-6493431666),
   which built 17. They take the next free numbers, as 16 to 18 did.
-  - 19, the wide drawings for a desktop: an entry of its own, which no entry depends on, so its wait for Kane (O19)
-    holds up no other, as the option he chose said: "bản vẽ ngang cho máy tính thành một mục riêng của kế hoạch, không
-    chặn việc khác". It comes after 18 and 8d, which may touch `apps/portfolio/src/kane/` and `apps/portfolio/public/`,
-    where its files are. It comes after 13 in the order and runs beside it: in `apps/portfolio/src/kane/` it touches
-    four named files, none of them a picture, and `apps/portfolio/src/kane/assets/**` is under its "Must not change".
+  - 19, the wide drawings for a desktop: an entry of its own, which no entry depends on, so its wait for Kane (O19,
+    answered: K42) holds up no other, as the option he chose said: "bản vẽ ngang cho máy tính thành một mục riêng của kế
+    hoạch, không chặn việc khác". It comes after 18 and 8d, which may touch `apps/portfolio/src/kane/` and
+    `apps/portfolio/public/`, where its files are. It comes after 13 in the order and runs beside it: in
+    `apps/portfolio/src/kane/` it touches four named files, none of them a picture, and
+    `apps/portfolio/src/kane/assets/**` is under its "Must not change".
     Its paths are disjoint from those of 9b to 11 and of 20, so it runs beside them too; 9c's are not (below).
   - 20, the scan's remaining weak points: a `docs(plan)` pull request that changes `site/checks/scan.sh`, as 17 was.
     Its paths are no other entry's but 21's, which comes after it, so it runs beside 8c, 18, 8d, 13, 19 and each of 9a
@@ -1867,15 +1868,19 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
     the coordinator ([#33's review](https://github.com/KaneNguyen03/kanenguyen-site/pull/33#pullrequestreview-6503532653),
     N9).
   - Way 2's enlargement stays for the narrow drawing between 768 and 1023 px, as 8c has it from 768 px up (K28). O19
-    shows him 1024 and 1440 px, where the wide drawing takes over; under its (b) he may change the layout, the width at
-    which the page switches drawings included.
-- **Waits for Kane:** cannot merge before O19: Kane has seen the twelve wide drawings on their posts, beside the narrow
-  ones, and said they may go on his site. He has seen one mock, of one post, in English, at one width (K28). In this
-  order: the builder pushes the pictures, CI is green, and it posts its verification comment; the coordinator asks O19,
-  showing him each wide drawing on its post beside the narrow one; his answer, naming that head, goes into
-  [decisions](decisions.md#kanes-decisions) through a `docs(plan)` pull request; then the review is requested. A change
-  he asks for under (b) is a new commit on the same branch, never a rewrite of pushed history, then O19 again for the
-  new head. Under (c), its pull request is closed without a merge.
+    (answered: K42) shows him 1024 and 1440 px, where the wide drawing takes over; under its (b) he could have
+    changed the layout, the width at which the page switches drawings included.
+- **Waits for Kane:** nothing at the head `8acc7e53` of this entry's pull request,
+  [#55](https://github.com/KaneNguyen03/kanenguyen-site/pull/55), which has not merged: O19 is answered for the entry's
+  files as they are at that head, by Kane's answer K42 ([decisions](decisions.md#kanes-decisions)). What the entry still
+  waits for is its review, requested once K42 is on `main`. Under O19's (b), a change he asked for would have been a new
+  commit on the same branch, never a rewrite of pushed history, then O19 again for the new head; under its (c), the pull
+  request would have been closed without a merge. The coordinator's reading, 29 December 2026 (coordinator): his answer
+  is for the twelve wide files and for the two files of the pull request that decide how a post shows them,
+  `apps/portfolio/src/kane/components/PostBody.tsx` and `apps/portfolio/src/kane/post-body.css`, as they are at
+  `8acc7e53`. A later head that differs from `8acc7e53` under `apps/portfolio/` and `packages/` and in `pnpm-lock.yaml`
+  in nothing but this entry's two test files and entry 13's seven pictures, as after GitHub brings the branch up to date
+  with `main` as it is now, needs no new answer; any other head is shown to him again.
 - **Depends on:** 18 and 8d, which may touch `apps/portfolio/src/kane/` and `apps/portfolio/public/`, where its files
   are, and 9c, which may touch `PostBody.tsx`, `post-body.css`, `diagrams.test.ts` and `post-body.test.tsx` too.
   **Runs beside:** 13, 20, 21, 9b, 23, 10a, 10b, 24, 25, 10c and 11. No entry depends on it.
