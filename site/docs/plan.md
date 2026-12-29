@@ -345,7 +345,8 @@ hand-written lines as the [rules](rules.md#size) define them; they are estimates
   - Live: on an empty local database,
     `wrangler d1 execute OBCF_D1 --local --env production --file apps/portfolio/db/init.sql` exits 0; then `seed`,
     `create-owner` and `finalize` each answer 200 with at most 50 queries; the owner signs in with at most 50; the
-    counts are in the comment (the trial's were 28, 41, 6 and 21: F11).
+    counts are in the comment (the trial's were 28, 41, 6 and 21: F11). The 50 was the trial's figure for Free (F10);
+    Cloudflare gives 1,000 now ([database](database.md)).
   - A migration: drop one table from a copy, run the migration script, apply its file, and the readiness check reports
     the database up to date; a second run on the up-to-date copy writes only statements that change nothing.
 - **Leaves:** the run against the real account (5) and production steps (11).

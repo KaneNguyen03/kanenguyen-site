@@ -70,8 +70,8 @@ Make the list before applying anything:
 - **Breaking:** renamed packages, removed exports, changed config shapes, a new `packageManager` or Node version.
 - **Manual steps:** new bindings, variables or secrets, and Cloudflare settings. These go in the pull request for Kane,
   never done from a worktree.
-- **Schema:** here the schema goes in as SQL from outside the Worker (entry 4, F10), never by the Worker's own
-  `ottaorm/init`. An update that changes the framework's schema writes `apps/portfolio/db/init.sql` again
+- **Schema:** here the schema goes in as SQL from outside the Worker (entry 4; [database](database.md) says why), never
+  by the Worker's own `ottaorm/init`. An update that changes the framework's schema writes `apps/portfolio/db/init.sql` again
   ([database](database.md#writing-dbinitsql-again)), and production moves by
   [the migration](database.md#a-migration), which is Kane's to run.
 
