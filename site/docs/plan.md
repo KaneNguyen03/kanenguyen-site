@@ -3088,12 +3088,24 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
     as the file creates it (`:6`, `enabled` 0).
   - It changes the agent's name with one `UPDATE` of the record's name: `users.name` of the record whose `id` is
     `ai-writer` (`apps/portfolio/db/agent-author.sql:1-2`).
+  - A tag renamed in the admin loses its place in a post's own order and falls to the end, on Kane's five posts too: a
+    post's recorded order holds the tags' names (`apps/portfolio/src/kane/pages/BlogPostPage.tsx:29-33`). In the
+    review's local run, `nodejs` renamed to `node` turned `#aws #nodejs #architecture` into `#aws #architecture #node`.
+    "For Kane to know before he renames a tag in the admin."
+    ([The review of #36](https://github.com/KaneNguyen03/kanenguyen-site/pull/36#pullrequestreview-6509122764), N3.)
+  - A brand kit or a blog theme made in production may add its styles to a post's page, and not to the page of a post
+    whose slug ends in a dot and letters or digits: the Worker's injectors run only for an address that does not end so
+    (`apps/portfolio/cloudflare-worker.ts:39-41`, `:148-160`). What they would add was not seen, since locally none was
+    active ([the first review of #35](https://github.com/KaneNguyen03/kanenguyen-site/pull/35#pullrequestreview-6507902869),
+    "Could not verify").
   - It takes a writer post down by deleting or archiving it, never by setting it back to a draft. The day counts
     writer posts live now (`apps/portfolio/worker/routes/blog-writer.ts:70` on `main` at `0483b550`), so a post set
     back to a draft no longer counts: another writer post can go live that day, and the key can publish this one
     again, that day or a later one (`:68`)
     ([the first review of #39](https://github.com/KaneNguyen03/kanenguyen-site/pull/39#pullrequestreview-6511098749),
-    N9).
+    N9). A post taken down can stay for up to an hour in a copy of a feed or of the sitemap that a reader or a crawler
+    already holds, since the three files are sent with `Cache-Control: public, max-age=3600`
+    (`apps/portfolio/worker/lib/kane-feeds.ts:174`; [#32](https://github.com/KaneNguyen03/kanenguyen-site/pull/32)'s body, "Tradeoffs").
   - It applies 9b's `apps/portfolio/db/migrations/0001-writer-check-reports.sql` after `init.sql`. Without it the
     key's report routes and its publish answer a bare 500 `BLOG_WRITER_FAILED` and publish nothing, while creating,
     translating and tagging a draft still work: only the two report routes and the publish read or write the table
@@ -3172,6 +3184,56 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
     `:143`; C30). The review of #44 did not check it.
   - That post in the admin, in Platform scope: it opens with its translation and its tags. The review of #44 did not
     check it.
+  - Nine more, each named by a review, or by a pull request's author, as not verified. Each says what to look at and
+    what a pass is; none is a new gate on the cutover (coordinator):
+    - `/sitemap.xml`, `/rss.xml` and `/vi/rss.xml` as deployed, at the `workers.dev` address and at
+      `https://kanenguyen.com` once it points at the new site. A pass: each answers 200 with its content type and
+      `Cache-Control: public, max-age=3600` (`apps/portfolio/worker/lib/kane-feeds.ts:162-176`) and lists the posts,
+      and Cloudflare's dashboard shows no request for them ended for its CPU time; the CPU time it shows is recorded.
+      Neither was seen on Cloudflare ([the first review of #32](https://github.com/KaneNguyen03/kanenguyen-site/pull/32#pullrequestreview-6502583932),
+      "Not verified"; so [the re-review](https://github.com/KaneNguyen03/kanenguyen-site/pull/32#pullrequestreview-6503573006) and
+      [the confirmation](https://github.com/KaneNguyen03/kanenguyen-site/pull/32#pullrequestreview-6503863062)).
+    - What a search engine reports of the sitemap, the pages' tags and `noindex`. A pass: it reads the sitemap with no
+      error, takes a blog post as one it may index, and takes `/admin` and `/login` as `noindex`. No entry opens an
+      account with a search engine, so the check is made only if Kane has one (coordinator). (The first review of #32,
+      "Not verified"; [the first review of #35](https://github.com/KaneNguyen03/kanenguyen-site/pull/35#pullrequestreview-6507902869)
+      and [its re-review](https://github.com/KaneNguyen03/kanenguyen-site/pull/35#pullrequestreview-6508787850), "Could not verify".)
+    - A feed reader given the address of a page, not of a feed: `/blog`, `/vi/blog`, and a post in each language. A
+      pass: from each it finds the feed of that page's language, by the link in the first HTML (22a). (The first review
+      of #35, "Could not verify".)
+    - `//`, `//about`, `/%2F` and `/about%2F` on Cloudflare, asked for as a browser does. A pass: each answers a
+      redirect, as the asset layer of `wrangler dev` answered 307 before the Worker ran, and none answers the
+      framework's shell. If `//` reached the Worker, "the Worker's own code would give it the shell"
+      (`apps/portfolio/cloudflare-worker.ts:28-33`, `:139-142`; the first review of #35, N5 and "Could not verify").
+    - A blog post in Safari, in Firefox, on a real phone, with a screen reader and in forced colours. A pass: the whole
+      post shows and can be read, its diagram and any warning, delimiter and references block included, and the screen
+      reader says the diagram's text alternative. The reviews ran headless Chromium only
+      ([the review of #36](https://github.com/KaneNguyen03/kanenguyen-site/pull/36#pullrequestreview-6509122764),
+      [the review of #42](https://github.com/KaneNguyen03/kanenguyen-site/pull/42#pullrequestreview-6513081106) and
+      [the review of #55](https://github.com/KaneNguyen03/kanenguyen-site/pull/55#pullrequestreview-6543768254), "Not verified").
+    - The five posts as deployed, in both languages and both themes, with their wide drawings, on a screen of a high
+      pixel density too. A pass: each post with a diagram shows the wide drawing from 1024 px and the narrow one below
+      it (19), whole, from Cloudflare. (The reviews of #36 and #55, "Not verified"; the second tried one post only at a
+      pixel density of 2.)
+    - The admin on Kane's own browser. A pass: it opens in Platform scope and lists the site's posts (23), and he sees
+      nothing wrong on its screens, which the review read from the DOM and did not look at
+      ([the review of #43](https://github.com/KaneNguyen03/kanenguyen-site/pull/43#pullrequestreview-6514107438), "What I could not
+      verify").
+    - The real rate limiter on the writer's routes, and what Cloudflare's edge does with a space after the key. A pass:
+      a call with a wrong key answers 401, and calls repeated from one address within a minute come to answer 429 (the
+      binding allows 10 a minute, and it is asked before the key is read:
+      `apps/portfolio/worker/routes/blog-writer.ts:127-135`); a read of a report with the right key and a space after it
+      is recorded, whichever it answers.
+      ([The author's verification of #39](https://github.com/KaneNguyen03/kanenguyen-site/pull/39#issuecomment-8076755364),
+      "Not verified".)
+    - The first real 403 or 429 from GitHub, recorded when it comes, from the work folder's `requests.jsonl`. A pass:
+      the writer asks that host nothing more in the run and nothing before the hold ends, and discovery goes on with the
+      other feeds ([`site/docs/writer.md`](writer.md), "GitHub's limit, and the count a day"). It was shown only on
+      made-up answers, and so GitHub's answer to a writer that reads it every day is not known
+      ([the author's verification of #51](https://github.com/KaneNguyen03/kanenguyen-site/pull/51#issuecomment-8157728872),
+      "Not verified").
+  - Kane's own checks on his own devices, "once the site is live (11)": entries 6a, 14, 15a and 15b say what each is,
+    and the runbook points to them there.
   - Two points that review could not run are not live checks. The batch as one transaction on the real D1: showing
     it needs a statement made to fail inside the batch, as the review's trigger did, and the runbook puts no trigger
     in the production database; 9b's test runs the publish batch in a transaction with such a trigger
