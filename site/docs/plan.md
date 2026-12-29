@@ -3296,8 +3296,9 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
   - Red runs, each made locally and never committed: the renderer imported statically (budget step and check 1); the
     Vietnamese pack imported statically by the home root (check 1); reduced motion taken out of the gate (check 2);
     forced colours taken out of it (its repeat of check 2); the off-screen stop taken out (check 4); the Pause button
-    not wired (check 4); one text in its ground's colour (check 5); the still's box without its size (check 6); a still
-    of the other scheme loaded too (check 1's list).
+    not wired (check 4); one text in its ground's colour (check 5); a block of 40 px added above the first screen's text
+    once the still has loaded (check 6), which the builder shows going red before relying on check 6; a still of the
+    other scheme loaded too (check 1's list).
 - **Leaves:** the projects (29); the other parts, the strings no code reads any more, and what the old look leaves in
   `index.css` (30).
 - **Size:** about 1,200 lines added, about 1,650 removed, and about 275 moved, which the count takes twice. Estimate,
@@ -3554,7 +3555,8 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
     page's texts in both languages, each with its key, in the comment.
   - Red runs, made locally and never committed: `MotionConfig` put back in the root, and then `index.css`, so the search
     of the listed files finds each one's string; a still of part 6 loaded at once (check 1); the bead not passed the
-    Pause button (check 4); a layer's word in its plate's colour (check 5); a still's box without its size (check 6); a
+    Pause button (check 4); a layer's word in its plate's colour (check 5); the size taken off one of part 5's two
+    cut-out objects, which stand in the flow (check 6), which the builder shows going red before relying on check 6; a
     rule another page uses taken out of `index.css`, so that page's capture differs; a loop word without its label, so
     the snapshot reads letters.
 - **Leaves:** what today's home page has and the finished draft does not. None is put back without a word from Kane.
