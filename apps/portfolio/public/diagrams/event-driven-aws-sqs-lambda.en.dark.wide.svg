@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="768" height="228" viewBox="0 0 768 228" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="event-driven-aws-sqs-lambda-en-dark-wide-title event-driven-aws-sqs-lambda-en-dark-wide-desc" id="event-driven-aws-sqs-lambda-en-dark-wide-root">
+        <title id="event-driven-aws-sqs-lambda-en-dark-wide-title">System Architecture Overview</title>
+        <desc id="event-driven-aws-sqs-lambda-en-dark-wide-desc">The new pipeline separates event production, buffering, and processing into independently scalable stages instead of one synchronous in-process call chain.</desc>
+        <defs>
+      <style>#event-driven-aws-sqs-lambda-en-dark-wide-root { --color-paper:   #020617;
+      --color-ink:     #f8fafc;
+      --color-muted:   #94a3b8;
+      --color-accent:  #4ade80;
+      --font-sans:     'Geist', system-ui, sans-serif;
+      --font-serif:    'Instrument Serif', 'Noto Serif', serif;
+      --font-mono:     'Geist Mono', ui-monospace, monospace; }
+      #event-driven-aws-sqs-lambda-en-dark-wide-root { font-family: var(--font-sans); color: var(--color-ink); }
+      #event-driven-aws-sqs-lambda-en-dark-wide-root .diagram-container { width: 100%; overflow-x: auto; }
+      @media print {
+#event-driven-aws-sqs-lambda-en-dark-wide-root .diagram-container { overflow-x: visible; }
+}</style>
+          <marker id="event-driven-aws-sqs-lambda-en-dark-wide-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#94a3b8"/></marker>
+          <marker id="event-driven-aws-sqs-lambda-en-dark-wide-arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#4ade80"/></marker>
+          <marker id="event-driven-aws-sqs-lambda-en-dark-wide-arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#38bdf8"/></marker>
+        </defs>
+        <rect width="100%" height="100%" fill="#020617"/>
+<path d="M 208.0,68 H 344.0" fill="none" stroke="#94a3b8" stroke-width="1.2" marker-end="url(#event-driven-aws-sqs-lambda-en-dark-wide-arrow)"/>
+<path d="M 464.0,68 H 552.0" fill="none" stroke="#94a3b8" stroke-width="1.2" marker-end="url(#event-driven-aws-sqs-lambda-en-dark-wide-arrow)"/>
+<path d="M 584.0,92 V 140" fill="none" stroke="#94a3b8" stroke-width="1.2" marker-end="url(#event-driven-aws-sqs-lambda-en-dark-wide-arrow)"/>
+<rect x="226" y="46" width="100" height="16" rx="2" fill="#020617"/>
+<text x="276" y="58" fill="#8090a6" font-size="12" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">SendMessage</text>
+<rect x="486" y="46" width="44" height="16" rx="2" fill="#020617"/>
+<text x="508" y="58" fill="#8090a6" font-size="12" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">poll</text>
+<rect x="592" y="108" width="68" height="16" rx="2" fill="#020617"/>
+<text x="626" y="120" fill="#8090a6" font-size="12" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">3x fail</text>
+<rect x="40" y="40" width="168.0" height="56" rx="6" fill="#020617"/>
+<rect x="40" y="40" width="168.0" height="56" rx="6" fill="#0b1222" stroke="#f8fafc" stroke-width="1"/>
+<text x="124" y="63.5" fill="#f8fafc" font-size="16" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Event Producer</text>
+<text x="124" y="83.5" fill="#f8fafc" font-size="16" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">API Server</text>
+<rect x="344.0" y="44" width="120.0" height="48" rx="6" fill="#020617"/>
+<rect x="344.0" y="44" width="120.0" height="48" rx="6" fill="#22c55e" stroke="#4ade80" stroke-width="1" fill-opacity="0.1"/>
+<text x="404" y="73.5" fill="#f8fafc" font-size="16" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">SQS Queue</text>
+<rect x="552.0" y="44" width="176.0" height="48" rx="6" fill="#020617"/>
+<rect x="552.0" y="44" width="176.0" height="48" rx="6" fill="#0b1222" stroke="#f8fafc" stroke-width="1"/>
+<text x="640" y="73.5" fill="#f8fafc" font-size="16" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Lambda Consumer</text>
+<rect x="528.0" y="140" width="200.0" height="48" rx="6" fill="#020617"/>
+<rect x="528.0" y="140" width="200.0" height="48" rx="6" fill="#f8fafc" stroke="#94a3b8" stroke-width="1" fill-opacity="0.05"/>
+<text x="628" y="169.5" fill="#f8fafc" font-size="16" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Dead-Letter Queue</text>
+      </svg>

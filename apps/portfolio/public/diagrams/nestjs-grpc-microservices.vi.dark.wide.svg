@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="768" height="416" viewBox="0 0 768 416" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="nestjs-grpc-microservices-vi-dark-wide-title nestjs-grpc-microservices-vi-dark-wide-desc" id="nestjs-grpc-microservices-vi-dark-wide-root">
+        <title id="nestjs-grpc-microservices-vi-dark-wide-title">Tổng Quan Kiến Trúc Hệ Thống</title>
+        <desc id="nestjs-grpc-microservices-vi-dark-wide-desc">BMCMS theo bố cục microservices với một dịch vụ xác thực gRPC riêng biệt nằm sau API gateway chính, phản ánh đúng kiến trúc cũng được hiển thị ở trang Dự án của trang này cho cùng hệ thống.</desc>
+        <defs>
+      <style>#nestjs-grpc-microservices-vi-dark-wide-root { --color-paper:   #020617;
+      --color-ink:     #f8fafc;
+      --color-muted:   #94a3b8;
+      --color-accent:  #4ade80;
+      --font-sans:     'Geist', system-ui, sans-serif;
+      --font-serif:    'Instrument Serif', 'Noto Serif', serif;
+      --font-mono:     'Geist Mono', ui-monospace, monospace; }
+      #nestjs-grpc-microservices-vi-dark-wide-root { font-family: var(--font-sans); color: var(--color-ink); }
+      #nestjs-grpc-microservices-vi-dark-wide-root .diagram-container { width: 100%; overflow-x: auto; }
+      @media print {
+#nestjs-grpc-microservices-vi-dark-wide-root .diagram-container { overflow-x: visible; }
+}</style>
+          <marker id="nestjs-grpc-microservices-vi-dark-wide-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#94a3b8"/></marker>
+          <marker id="nestjs-grpc-microservices-vi-dark-wide-arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#4ade80"/></marker>
+          <marker id="nestjs-grpc-microservices-vi-dark-wide-arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#38bdf8"/></marker>
+        </defs>
+        <rect width="100%" height="100%" fill="#020617"/>
+<path d="M 328,88 V 136" fill="none" stroke="#94a3b8" stroke-width="1.2" marker-end="url(#nestjs-grpc-microservices-vi-dark-wide-arrow)"/>
+<path d="M 412,64 H 604 Q 612,64 612,72 V 136" fill="none" stroke="#94a3b8" stroke-width="1.2" marker-end="url(#nestjs-grpc-microservices-vi-dark-wide-arrow)"/>
+<path d="M 284,184 V 188 Q 284,196 276,196 H 108 Q 100,196 100,204 V 232" fill="none" stroke="#94a3b8" stroke-width="1.2" marker-end="url(#nestjs-grpc-microservices-vi-dark-wide-arrow)"/>
+<path d="M 308,184 V 232" fill="none" stroke="#94a3b8" stroke-width="1.2" marker-end="url(#nestjs-grpc-microservices-vi-dark-wide-arrow)"/>
+<path d="M 328,184 V 212 Q 328,220 336,220 H 448 Q 456,220 456,228 V 232" fill="none" stroke="#94a3b8" stroke-width="1.2" marker-end="url(#nestjs-grpc-microservices-vi-dark-wide-arrow)"/>
+<path d="M 348,184 V 200 Q 348,208 356,208 H 528 Q 536,208 536,216 V 344 Q 536,352 544,352 H 560" fill="none" stroke="#94a3b8" stroke-width="1.2" marker-end="url(#nestjs-grpc-microservices-vi-dark-wide-arrow)"/>
+<path d="M 372,184 V 188 Q 372,196 380,196 H 636 Q 644,196 644,204 V 232" fill="none" stroke="#94a3b8" stroke-width="1.2" marker-end="url(#nestjs-grpc-microservices-vi-dark-wide-arrow)"/>
+<path d="M 600,280 V 328" fill="none" stroke="#94a3b8" stroke-width="1.2" marker-end="url(#nestjs-grpc-microservices-vi-dark-wide-arrow)"/>
+<rect x="472" y="96" width="132" height="16" rx="2" fill="#020617"/>
+<text x="538" y="108" fill="#8090a6" font-size="12" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">triển khai trên</text>
+<rect x="608" y="296" width="116" height="16" rx="2" fill="#020617"/>
+<text x="666" y="308" fill="#8090a6" font-size="12" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">ghi ngược lại</text>
+<rect x="244" y="40" width="168" height="48" rx="6" fill="#020617"/>
+<rect x="244" y="40" width="168" height="48" rx="6" fill="#94a3b8" stroke="#8090a6" stroke-width="1" fill-opacity="0.1"/>
+<text x="328" y="69.5" fill="#f8fafc" font-size="16" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">React Frontend</text>
+<rect x="264" y="136" width="128" height="48" rx="6" fill="#020617"/>
+<rect x="264" y="136" width="128" height="48" rx="6" fill="#22c55e" stroke="#4ade80" stroke-width="1" fill-opacity="0.1"/>
+<text x="328" y="165.5" fill="#f8fafc" font-size="16" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">NestJS API</text>
+<rect x="516" y="136" width="192" height="48" rx="6" fill="#020617"/>
+<rect x="516" y="136" width="192" height="48" rx="6" fill="#f8fafc" stroke="#f8fafc" stroke-width="1" fill-opacity="0.03" stroke-opacity="0.3"/>
+<text x="612" y="165.5" fill="#f8fafc" font-size="16" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">AWS EC2 / Docker</text>
+<rect x="40" y="232" width="120" height="48" rx="6" fill="#020617"/>
+<rect x="40" y="232" width="120" height="48" rx="6" fill="#0b1222" stroke="#f8fafc" stroke-width="1"/>
+<text x="100" y="261.5" fill="#f8fafc" font-size="16" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Auth gRPC</text>
+<rect x="216" y="232" width="128" height="48" rx="6" fill="#020617"/>
+<rect x="216" y="232" width="128" height="48" rx="6" fill="#f8fafc" stroke="#94a3b8" stroke-width="1" fill-opacity="0.05"/>
+<text x="280" y="261.5" fill="#f8fafc" font-size="16" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">PostgreSQL</text>
+<rect x="400" y="232" width="112" height="48" rx="6" fill="#020617"/>
+<rect x="400" y="232" width="112" height="48" rx="6" fill="#f8fafc" stroke="#94a3b8" stroke-width="1" fill-opacity="0.05"/>
+<text x="456" y="261.5" fill="#f8fafc" font-size="16" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">RabbitMQ</text>
+<rect x="560" y="232" width="168" height="48" rx="6" fill="#020617"/>
+<rect x="560" y="232" width="168" height="48" rx="6" fill="#0b1222" stroke="#f8fafc" stroke-width="1"/>
+<text x="644" y="261.5" fill="#f8fafc" font-size="16" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Ultralytics AI</text>
+<rect x="560" y="328" width="80" height="48" rx="6" fill="#020617"/>
+<rect x="560" y="328" width="80" height="48" rx="6" fill="#f8fafc" stroke="#94a3b8" stroke-width="1" fill-opacity="0.05"/>
+<text x="600" y="357.5" fill="#f8fafc" font-size="16" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Redis</text>
+      </svg>
