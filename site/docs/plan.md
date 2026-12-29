@@ -51,7 +51,8 @@ evidence behind each is in [what the trial settled](trial-findings.md) (F and R 
 | 25   | 10c | `feat(writer): the AI line, publishing, and the scheduled start`                          | 24, 25, 23 | 13, 19, 20, 21 |
 | 26   | 11  | `docs(ops): deploy and cutover runbook`                                                   | 10c, 5     | 13, 19, 20, 21 |
 
-Entries that wait for Kane ([Open for Kane](decisions.md#open-for-kane)): 25 cannot merge before O4's thresholds;
+Entries that wait for Kane ([Open for Kane](decisions.md#open-for-kane)): 25 cannot merge before O4's thresholds,
+and cannot send C06b a post that cites a GitHub release before O22;
 10c cannot merge before O9; 11 cannot merge before O5, O7, O15 and O21; 19 cannot merge before O19, which
 shows Kane its wide drawings once they exist. O1, O2, O3, O13, O14, O16, O17 and O18 are answered (K22 to K26, and K28
 to K32), and so are O4's first half, the sources (K33), and O8, the second model and its budget (K34), so 8d, 9a and
@@ -60,7 +61,7 @@ look again (8c). O20, the fetcher's name, is answered too (K37), so 10c no longe
 answers K35 and K36 call for, waits for none. 10b waits for none either: Kane's answer K39 has it merge as code, and
 moves the real dry runs and the thresholds to 25, whose real runs also wait for his key file (K38). 13 cannot merge
 before O11, which asks Kane about its pictures once they exist, as K18 says he sees them before the merge. O11 is
-answered (K40 and K41).
+answered (K40 and K41), and so is O19 (K42).
 
 Only the three in step 5, then 12 and 6b, then 16 and 17, then 18 and 8d, then 13 with each of 8d to 11, 19 with 13
 and with each of 9b to 11, 22a with 18, 22b and 13, 22b with 8d and 13, 23 with each of 9c, 19, 9b, 10a and 10b, 20
@@ -135,11 +136,12 @@ production before 13 is merged. The site goes live in 11; the writer's scheduled
 - **19 and 20 are new**, from Kane's second look at 8c's diagrams (K28) and from
   [the independent review of #29](https://github.com/KaneNguyen03/kanenguyen-site/pull/29#pullrequestreview-6493431666),
   which built 17. They take the next free numbers, as 16 to 18 did.
-  - 19, the wide drawings for a desktop: an entry of its own, which no entry depends on, so its wait for Kane (O19)
-    holds up no other, as the option he chose said: "bản vẽ ngang cho máy tính thành một mục riêng của kế hoạch, không
-    chặn việc khác". It comes after 18 and 8d, which may touch `apps/portfolio/src/kane/` and `apps/portfolio/public/`,
-    where its files are. It comes after 13 in the order and runs beside it: in `apps/portfolio/src/kane/` it touches
-    four named files, none of them a picture, and `apps/portfolio/src/kane/assets/**` is under its "Must not change".
+  - 19, the wide drawings for a desktop: an entry of its own, which no entry depends on, so its wait for Kane (O19,
+    answered: K42) holds up no other, as the option he chose said: "bản vẽ ngang cho máy tính thành một mục riêng của kế
+    hoạch, không chặn việc khác". It comes after 18 and 8d, which may touch `apps/portfolio/src/kane/` and
+    `apps/portfolio/public/`, where its files are. It comes after 13 in the order and runs beside it: in
+    `apps/portfolio/src/kane/` it touches four named files, none of them a picture, and
+    `apps/portfolio/src/kane/assets/**` is under its "Must not change".
     Its paths are disjoint from those of 9b to 11 and of 20, so it runs beside them too; 9c's are not (below).
   - 20, the scan's remaining weak points: a `docs(plan)` pull request that changes `site/checks/scan.sh`, as 17 was.
     Its paths are no other entry's but 21's, which comes after it, so it runs beside 8c, 18, 8d, 13, 19 and each of 9a
@@ -1682,10 +1684,27 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
     `apps/portfolio/src/kane/assets/`, so no later copy can bring a covered file back; such a copy would pass the copy
     check, since it would match its source. 19's files in `src/kane/` are not pictures, and its "Must not change" holds
     that folder.
+  - **As merged ([#52](https://github.com/KaneNguyen03/kanenguyen-site/pull/52)):** as `9deb34e4`, from the head
+    `8f2756d0`, GitHub's merge of `main` into `465f0172`, its one hand-written commit, which changes the seven files
+    and nothing else. [The review of #52](https://github.com/KaneNguyen03/kanenguyen-site/pull/52#pullrequestreview-6539971677)
+    passed `8f2756d0`, and found the seven files there the same as at `465f0172`, the head Kane answered for. The
+    built-site check and the live check were run by the author on the tree of `8f2756d0`
+    ([the second verification comment](https://github.com/KaneNguyen03/kanenguyen-site/pull/52#issuecomment-8173626185));
+    the review read that comment and did not run them again. Two named limits, each that review's:
+    - The measure reads each block 8 pixels in from its edges, so a box that falls short of what it covers by fewer
+      than 8 pixels on one side passes it, and only the reviewer's look catches that (N2). In that review, a box shrunk
+      6 pixels on its right side passed the measure, and its look found every box of the seven whole.
+    - The live check's words, "as 6a's live checks run `wrangler dev`", name no folder to serve: 6a's text names
+      `--persist-to` and fresh state but no assets folder, and without one `apps/portfolio/wrangler.jsonc:175-176`
+      serves `public`, not the build, so "The entry's words alone cannot pass" (N4). The run that passed served the
+      build with `--assets dist`, as the app's `dev:full` script does (`apps/portfolio/package.json:37`). A later
+      entry's live check of a build names, in its own words, the folder `wrangler dev` serves, as 14's three.js checks
+      do (`wrangler dev --assets <its dist>`); 6a's entry stays as it is (coordinator).
 - **Waits for Kane (K18, O11):** nothing at the head `465f0172` of this entry's pull request,
-  [#52](https://github.com/KaneNguyen03/kanenguyen-site/pull/52), which has not merged: O11 is answered for the seven
-  files as they are at that head, by Kane's answers K40 and K41 ([decisions](decisions.md#kanes-decisions)). What the
-  entry still waits for is its review. The coordinator's reading, 29 December 2026 (coordinator): his answer is for the
+  [#52](https://github.com/KaneNguyen03/kanenguyen-site/pull/52), which merged after its review ("As merged", above):
+  O11 is answered for the seven files as they are at that head, by Kane's answers K40 and K41
+  ([decisions](decisions.md#kanes-decisions)). The coordinator's reading, 29 December 2026 (coordinator): his answer
+  is for the
   seven files as they are at `465f0172`, so a later head that holds the same seven files byte for byte, as after GitHub
   brings the branch up to date with `main`, needs no new answer, and a head that changes one of them does. A box he
   wants added, moved or dropped, or another choice for the face,
@@ -1849,15 +1868,19 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
     the coordinator ([#33's review](https://github.com/KaneNguyen03/kanenguyen-site/pull/33#pullrequestreview-6503532653),
     N9).
   - Way 2's enlargement stays for the narrow drawing between 768 and 1023 px, as 8c has it from 768 px up (K28). O19
-    shows him 1024 and 1440 px, where the wide drawing takes over; under its (b) he may change the layout, the width at
-    which the page switches drawings included.
-- **Waits for Kane:** cannot merge before O19: Kane has seen the twelve wide drawings on their posts, beside the narrow
-  ones, and said they may go on his site. He has seen one mock, of one post, in English, at one width (K28). In this
-  order: the builder pushes the pictures, CI is green, and it posts its verification comment; the coordinator asks O19,
-  showing him each wide drawing on its post beside the narrow one; his answer, naming that head, goes into
-  [decisions](decisions.md#kanes-decisions) through a `docs(plan)` pull request; then the review is requested. A change
-  he asks for under (b) is a new commit on the same branch, never a rewrite of pushed history, then O19 again for the
-  new head. Under (c), its pull request is closed without a merge.
+    (answered: K42) shows him 1024 and 1440 px, where the wide drawing takes over; under its (b) he could have
+    changed the layout, the width at which the page switches drawings included.
+- **Waits for Kane:** nothing at the head `8acc7e53` of this entry's pull request,
+  [#55](https://github.com/KaneNguyen03/kanenguyen-site/pull/55), which has not merged: O19 is answered for the entry's
+  files as they are at that head, by Kane's answer K42 ([decisions](decisions.md#kanes-decisions)). What the entry still
+  waits for is its review, requested once K42 is on `main`. Under O19's (b), a change he asked for would have been a new
+  commit on the same branch, never a rewrite of pushed history, then O19 again for the new head; under its (c), the pull
+  request would have been closed without a merge. The coordinator's reading, 29 December 2026 (coordinator): his answer
+  is for the twelve wide files and for the two files of the pull request that decide how a post shows them,
+  `apps/portfolio/src/kane/components/PostBody.tsx` and `apps/portfolio/src/kane/post-body.css`, as they are at
+  `8acc7e53`. A later head that differs from `8acc7e53` under `apps/portfolio/` and `packages/` and in `pnpm-lock.yaml`
+  in nothing but this entry's two test files and entry 13's seven pictures, as after GitHub brings the branch up to date
+  with `main` as it is now, needs no new answer; any other head is shown to him again.
 - **Depends on:** 18 and 8d, which may touch `apps/portfolio/src/kane/` and `apps/portfolio/public/`, where its files
   are, and 9c, which may touch `PostBody.tsx`, `post-body.css`, `diagrams.test.ts` and `post-body.test.tsx` too.
   **Runs beside:** 13, 20, 21, 9b, 23, 10a, 10b, 24, 25, 10c and 11. No entry depends on it.
@@ -2453,9 +2476,36 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
   and 25 sets them (K39). 10a's refusal of a title, an excerpt, a tag or an author's name, over its limit or holding a
   character 10a refuses (a C0 control or U+007F, U+2028 or U+2029, a direction control), runs on the Vietnamese post
   too.
-  - **As Kane's answer K39 leaves it**, not as merged: [#48](https://github.com/KaneNguyen03/kanenguyen-site/pull/48),
-    which builds it, is open. The sentence on thresholds above, "Waits for Kane" and "Verification" say what K39
-    changes.
+  - **As merged ([#48](https://github.com/KaneNguyen03/kanenguyen-site/pull/48)):** as `1983622e`, from the head
+    `2c7ef946`, GitHub's merge of `main` into `fed0edfc`, which brings only `site/docs/plan.md` and
+    `site/docs/decisions.md`;
+    [the fourth review of #48](https://github.com/KaneNguyen03/kanenguyen-site/pull/48#pullrequestreview-6529845482),
+    a confirmation, passed `fed0edfc`. The sentence on thresholds above, "Waits for Kane" and "Verification" say what
+    K39 changed.
+    - The thresholds are [the writer study](writer-study.md)'s, none changed ("Thresholds are the study's, none
+      changed", #48's body, "Tradeoffs"). No model was called: each of the four reviews says that no model was called
+      by it or by any code it ran, and the author's verification at `fed0edfc` that "No model was called: K38's key
+      file is not there yet." The real runs with the second model and the thresholds are 25's (K39).
+    - What the rounds of review changed from this entry's first text, each in [`site/docs/writer.md`](writer.md):
+      the sentences the first review's S3 added, a quote's caption and a reference's title and note, which a reader
+      sees, are read by C06a and C06b but left out of C06b's 50% share and C09's section counts
+      ([the second review of #48](https://github.com/KaneNguyen03/kanenguyen-site/pull/48#pullrequestreview-6528437671),
+      S-A); a date written with slashes is read as a date in an English post too, either way round, and in a source
+      both ways round (the second review, S-B; the third, S-1, below); and the key is struck out of the second model's
+      reply, from its raw text
+      ([the first review of #48](https://github.com/KaneNguyen03/kanenguyen-site/pull/48#pullrequestreview-6525764802),
+      N3) and from each string value it decodes to (the second review, L3, closed by
+      [the third review of #48](https://github.com/KaneNguyen03/kanenguyen-site/pull/48#pullrequestreview-6529310062)).
+    - Its named limits are in [`site/docs/writer.md`](writer.md), "Limits". Three of them, each its review's:
+      - A source's date written with slashes whose day and month are both 12 or less grounds a post's date of either
+        reading (the third review, S-1). That review proposed a stricter rule: "when both readings of a source's slash
+        date are valid, ground only a post date written with the same slashes and digits (the post's own two-reading
+        key), and give a source a reading's keys only when it is the one valid reading." #48 recorded the limit
+        instead, with the line the coordinator chose (the author's verification at `fed0edfc`); the rule is a later
+        change, which 25 shows Kane (25; coordinator).
+      - "a quotation may end at an apostrophe or a hyphen inside a word" (the second review, L1), in C04 and as
+        C06b's evidence.
+      - The unit rule refuses some good posts (the second review, L2); 25's real runs measure how often (25).
   - **What the reviews of 10a leave to this entry** ([#46](https://github.com/KaneNguyen03/kanenguyen-site/pull/46)).
     The second and third confirmations give N-f and N-g to this entry; every other item here, and what 10b does with
     each, is the coordinator's reading of the reviews (coordinator):
@@ -2501,11 +2551,14 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
 - **Verification:** unit tests per check, as in 10a, run by the CI step 10a adds; dry runs with the new checks, made
   with a stand-in for the second model and no model call, their measured values against the thresholds in the
   comment. The real dry runs, with the second model, are 25's (K39). By its author, for
-  [#48](https://github.com/KaneNguyen03/kanenguyen-site/pull/48), which builds this entry and is not merged: at its
-  head `fed0edfc`, CI's writer step ran 354 tests, 354 passing, and no model was called, since K38's key file was not
+  [#48](https://github.com/KaneNguyen03/kanenguyen-site/pull/48), which built this entry: at its head `fed0edfc`,
+  CI's writer step ran 354 tests, 354 passing, and no model was called, since K38's key file was not
   there ([the verification at `fed0edfc`](https://github.com/KaneNguyen03/kanenguyen-site/pull/48#issuecomment-8148464625));
   the three dry runs used the stand-in, "said so in each report" (#48's body, "Tradeoffs").
-- **Size:** about 600 (estimate).
+- **Size:** about 600 (estimate). It merged at 2,404 hand-written lines, by its author, as `site/checks/count.sh`
+  counts them on its branch at `fed0edfc` (#48's body, "Tradeoffs", and the verification at `fed0edfc`); the fourth
+  review of #48 found the same count. Why, in the body's words: "The estimate counted the checks; the entry also asks
+  for the model's client, both languages and the inherited list, each with its tests."
 
 ### 24. `feat(writer): GitHub releases through the REST API`
 
@@ -2655,6 +2708,49 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
     GitHub contact us via https://support.github.com?tags=dotcom-robots". Whether a daily reader of three pages is the
     crawling it asks to be told about, the investigation left open, and named GitHub as who could settle it (the
     investigation's report of 27 December 2026, "What I could not settle, and who could", item 5).
+  - **As merged ([#51](https://github.com/KaneNguyen03/kanenguyen-site/pull/51)):** as `e3d02887`, from the head
+    `0353290f`, which
+    [the third review of #51](https://github.com/KaneNguyen03/kanenguyen-site/pull/51#pullrequestreview-6537716473), a
+    confirmation, passed.
+    - **The hold-off between runs**, which this entry's text did not name
+      ([the first review of #51](https://github.com/KaneNguyen03/kanenguyen-site/pull/51#pullrequestreview-6534461705),
+      N12): after an answer whose `x-ratelimit-remaining` is 0, the fetcher asks that host nothing before its
+      `x-ratelimit-reset`; after a `retry-after`, nothing for that many seconds; after a 403 or a 429, nothing for at
+      least a minute (`site/writer/lib/fetch.mjs:226-237`). The latest of these is kept in the work folder's
+      `wait.json`, which is read as the script starts, for every stage (`site/writer/dry-run.mjs:34-35`), and written
+      again at the end of the discover and fetch stages (`:36-39`, `:69`, `:100`). Its
+      two caps: a reset counts as at most an hour away and a `retry-after` as at most a day (`fetch.mjs:232-233`), and
+      a stored hold is read as at most a day from now (`:214-218`). Before the caps, one header could hold the host
+      until the year 33658 (the first review, S1).
+    - **The check for handles, C13** (coordinator, as above): a post's title, excerpt and prose, outside its code
+      blocks, may hold no handle that the text of a release it cites holds; a login is compared without case, an npm
+      scope, a decorator called with `()` and an email address are not handles, and a field that takes inline markup is
+      read also as an HTML view shows it, its tags removed and its character references decoded
+      (`site/writer/lib/checks.mjs:338-348`; [`site/docs/writer.md`](writer.md), "Handles, C13").
+    - **The sources as they are**, in `site/writer/allowlist.json`: thirteen of its eighteen entries are on, 10a's six
+      and this entry's seven. Off are the Cloudflare docs and changelog, the WHATWG blog and the RFC Editor, for the
+      reasons 10a's "As merged" gives, and TypeScript and workerd, for the reasons above.
+    - **Known behaviours**, each its review's or read in the code:
+      - Without a key, the check stage reports the second model's check, C06b, as `error`, not as "not run" (the first
+        review, N9; `site/writer/lib/claims.mjs:155`), against this entry's Verification; its dry run made no call to
+        the second model.
+      - When the site answers the tag request with 422 `UNKNOWN_TAG`, the draft stage goes on: the report is sent
+        with an empty tag set and the stage ends with status 0 (the first review, N10;
+        `site/writer/dry-run.mjs:158-159`).
+      - Every release of an allowed repository that is neither a draft nor flagged a prerelease, and whose tag's
+        version after its last `@` has no prerelease part, counts as news, whatever package of that repository its tag
+        is for: the rule does not tell a package the repository keeps for its own use from one it publishes for others
+        (`site/writer/lib/text.mjs:195-199`).
+      - A release's date is its `published_at` in UTC, so C06a grounds the UTC day
+        ([`site/docs/writer.md`](writer.md), "Limits"; the first review, item 7).
+      - A host already refused in the run keeps its stored hold as written for that run, neither capped nor stored
+        again, since the fetcher refuses it before it reads the hold; the hold still never takes effect for more than a
+        day
+        ([the third review of #51](https://github.com/KaneNguyen03/kanenguyen-site/pull/51#pullrequestreview-6537716473),
+        N2; `site/writer/lib/fetch.mjs:251-252`).
+      - C13 reads a hexadecimal character reference with a capital `X`, by the `i` flag at
+        `site/writer/lib/checks.mjs:340`, but no test holds it: with that flag removed every test passes (the third
+        review, N1, which asks for a test case `&#X40zoe-dev`; 25).
 - **Depends on:** 10b: both may touch `site/writer/**` and `site/docs/writer.md`. **Runs beside:** 13, 19, 20 and 21:
   its paths are outside every glob of theirs ([the check](#checking-the-may-touch-globs)). 10c waits for this entry's
   merge, so that 10c's gate, which fetches again every address a post cites, is built with these sources in the list
@@ -2670,11 +2766,17 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
   each answer and how many requests each host got, and that takes one release through the checks to a draft on a local
   Worker, not a deployed site; and the robots verdict for each address it reads, `api.github.com`'s and `github.com`'s
   robots.txt included. That dry run makes no call to the second model: it runs every check that needs no model call
-  and reports the second model's check as not run, because Kane's answer on the key (K38) is for 10b's dry runs, which
-  the question he answered named, and a real call there would need a new answer of his (coordinator).
+  and reports the second model's check as not run, because Kane's answer on the key (K38) named 10b's dry runs, and
+  K39 moved the real runs with the second model to 25 (coordinator). As merged, the check stage reports that check as
+  `error` without a key ("As merged", above).
 - **Size:** about 120 (estimate: the investigation's sketch of a reader beside `parseFeed`, the seven entries and
   their tests; it did not count the handle check or the fetcher's name). 10a's estimate was about 550, and it merged at
-  2,165 hand-written lines, about four times as many (10a, "Size"); this estimate is read with that in mind.
+  2,165 hand-written lines, about four times as many (10a, "Size"); this estimate is read with that in mind. It merged
+  at 659 hand-written lines, by its author, as `site/checks/count.sh` counts them on its branch at `0353290f` (#51's
+  body, "Tradeoffs", and [its verification at `0353290f`](https://github.com/KaneNguyen03/kanenguyen-site/pull/51#issuecomment-8165747111));
+  the second review of #51 counted 625 at `2da6ddfb`, before the last round. The body gives the size against the
+  rules' 600, not this estimate: "659 hand-written lines against about 600, after the reviews' fixes (S1, S2, N6, N7,
+  then B1 and N1), of which 152 lines are their tests and code".
 
 ### 25. `feat(writer): the real dry runs with the second model, and the thresholds`
 
@@ -2686,9 +2788,10 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
     each answer of his through one (step 3), and this entry may not touch `site/docs/decisions.md`;
   - the checks' thresholds in `site/writer/config.json` set to what he answers;
   - a fix, with its test, for anything the first real replies show that the stand-in could not.
-  - **What the real runs are known to decide**, the first three each the finding of a review of
-    [#48](https://github.com/KaneNguyen03/kanenguyen-site/pull/48), which builds 10b and is not merged, at the head
-    that review read, and the last its author's report; none is a fact about merged code:
+  - **What the real runs are known to decide**, the first five each the finding of a review of
+    [#48](https://github.com/KaneNguyen03/kanenguyen-site/pull/48), which built 10b and merged as `1983622e` (10b), at
+    the head that review read, and the last its author's report; each is said as its review found it, not as a fact
+    read in the merged code:
     - whether the reply's model name equals the name C06b compares it with: C06b needs the reply's `model` to be
       `claude-haiku-5-5` exactly, and "If the provider answers with a dated id, every post fails. The first real call
       will show it." ([the first review of #48](https://github.com/KaneNguyen03/kanenguyen-site/pull/48#pullrequestreview-6525764802),
@@ -2703,12 +2806,41 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
       posts the unit rule refused, among them a Vietnamese time word after a version ("Widget 2.0 lần này") and "40
       minutes" against a source's "40-minute"; the first review's N8, at `528bda0e`, finds that the names rule refuses
       a post that names something no cited source names, and a correct date written "Dec. 18";
+    - whether a real reply quotes part of a code word: the stand-in quotes on word boundaries, but "The code still
+      refuses a part-word example quotation", and "A real reply that quotes part of a code word will be refused, which
+      is a false refusal and the safe direction"
+      ([the second review of #48](https://github.com/KaneNguyen03/kanenguyen-site/pull/48#pullrequestreview-6528437671),
+      N-b, at `fe3b0b6b`);
+    - what to do with a source's date written with slashes whose day and month are both 12 or less, which grounds a
+      post's date of either reading
+      ([the third review of #48](https://github.com/KaneNguyen03/kanenguyen-site/pull/48#pullrequestreview-6529310062),
+      S-1, at `7ac48012`), a named limit as 10b merged (10b, "As merged"). That review proposed a stricter rule:
+      "ground only a post date written with the same slashes and digits (the post's own two-reading key), and give a
+      source a reading's keys only when it is the one valid reading." This entry shows Kane the rule beside the real
+      runs' measured values: how many of the stored documents hold such a date, and which posts the rule would refuse
+      (coordinator). #48's author found none in the 19 stored documents of 10a's and 10b's dry runs, read as the
+      checks read them ([the verification at `fed0edfc`](https://github.com/KaneNguyen03/kanenguyen-site/pull/48#issuecomment-8148464625));
     - the stand-in runs' own results, as #48's author reports them: in the three dry runs, checked again at `7ac48012`
       with the stand-in and no model call, two are refused by C07's area rule ("web-platform is the previous post's
       area"), and one, of 17 December, has C06b's sourced and example sentences at 38.2%, under its 50%; the
       Vietnamese posts' prose is 754, 755 and 818 words against the English posts' 632, 659 and 637
       ([the verification at `7ac48012`](https://github.com/KaneNguyen03/kanenguyen-site/pull/48#issuecomment-8147053613));
       the author's verification at `fed0edfc` says nothing under `site/writer/lib/` changed since.
+  - **What the reviews left in its paths**, which a `docs(plan)` pull request may not change and this entry may; that
+    it takes them is the coordinator's reading (coordinator):
+    - the doc comment at `site/writer/lib/model.mjs:29`, "every text it gives has the key struck out", which "still says
+      more than the code does": the message it gives still holds the key when a reply writes it escaped as a property
+      name, or inside the claim table's JSON; "align the comment when `lib` is next touched. It changes no behaviour."
+      ([the fourth review of #48](https://github.com/KaneNguyen03/kanenguyen-site/pull/48#pullrequestreview-6529845482),
+      N-1);
+    - the limit line in [`site/docs/writer.md`](writer.md), "Limits", on a key a reply writes escaped, which names a
+      property name and a claim's id: a key escaped as a quotation's `source_id` inside the claim table's JSON also
+      reaches the report, and the same review gives the wider line, "A key that a reply writes escaped, as a property
+      name or anywhere inside its claim table's JSON, such as a claim's id or a quotation's source id, is not struck
+      out." (the fourth review, L-1b; the narrower cases are the third review's L-1);
+    - a test that C13 reads a hexadecimal character reference with a capital `X`, "`&#X40zoe-dev`", which no test holds
+      ([the third review of #51](https://github.com/KaneNguyen03/kanenguyen-site/pull/51#pullrequestreview-6537716473),
+      N1; 24, "As merged").
   - **The limits on the real runs** (coordinator, 28 December 2026; Kane may change them):
     - the key reaches the runs only as the path of the file Kane wrote (K38); no agent opens, prints or copies it;
     - at most 30 calls to the second model, and USD 1, for the whole entry;
@@ -2718,8 +2850,10 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
   file (K38) and O4. **Runs beside:** 13, 19, 20 and 21: its paths are outside every glob of theirs
   ([the check](#checking-the-may-touch-globs)). 10c depends on this entry, so that nothing can be published under
   thresholds Kane has not set (coordinator).
-- **Waits for Kane:** cannot start its real runs before the key file is on the build machine (K38), and cannot merge
-  before O4's thresholds.
+- **Waits for Kane:** cannot start its real runs before the key file is on the build machine (K38), cannot send C06b
+  a post that cites a GitHub release before O22, whether a release's text may go to the second model's provider as it
+  is, and cannot merge before O4's thresholds. A real run whose post cites no GitHub release sends no release's text,
+  since C06b sends only the sources a post cites, and does not wait for O22.
 - **May touch:** `site/writer/**`, `site/docs/writer.md`.
 - **Must not change:** `apps/**`, `packages/**`.
 - **Verification:** the three runs' reports in the comment, every measured value beside its threshold; every call to the
@@ -2727,7 +2861,7 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
   published; unit tests for any fix, run by the CI step 10a adds, with no model call.
 - **Size:** about 100 (estimate: the thresholds in `site/writer/config.json`, and a fix with its test for what the first
   real replies show, which cannot be counted before they come). 10a's estimate was about 550, and it merged at 2,165
-  hand-written lines (10a, "Size"); 10b's was about 600, and #48's body gives 2,404 at its head `fed0edfc`, not merged.
+  hand-written lines (10a, "Size"); 10b's was about 600, and it merged at 2,404 (10b, "Size").
   This estimate is read with that in mind.
 
 ### 10c. `feat(writer): the AI line, publishing, and the scheduled start`
@@ -2828,6 +2962,35 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
       redirects, each answered after 15 s, took one call 75 s in that review's local run on `cce433ea`; and the draft
       stage sends the key to `127.0.0.1` on whatever port it is given, since it cannot tell a Worker from another local
       listener. 10c's scheduled start answers both: how long a run may take, and where the key may go.
+  - **What the reviews of 10b and 24 leave to this entry**
+    ([#48](https://github.com/KaneNguyen03/kanenguyen-site/pull/48), [#51](https://github.com/KaneNguyen03/kanenguyen-site/pull/51)). Each is its review's finding, in its words. The
+    first review of #48 gives N5 to 10c's environment item; which entry takes each of the others, and that 10c closes
+    each or says why it stays a limit, is the coordinator's reading of the reviews (coordinator):
+    - **What answered C06b**
+      ([the first review of #48](https://github.com/KaneNguyen03/kanenguyen-site/pull/48#pullrequestreview-6525764802),
+      N5): "A report does not say what answered C06b. Under the stand-in, `report.json` and `checker-calls.jsonl` look
+      exactly like a real run". Whoever sets the run's environment can choose the answerer: `NODE_OPTIONS=--import`,
+      or a hosts entry with `NODE_EXTRA_CA_CERTS`. The review calls it "a limit for 10c's environment item", the item
+      above on the environment the writer runs in.
+    - **The request's size** (the same review, N13): "Spending per run is bounded, but the request size is not." C06b
+      "sends every cited stored document whole, and it is asked even when C02 has already refused the candidate", so
+      the cost of a call "is bounded only by the model's context window"; a check stage makes at most 4 calls, and its
+      worst wall time is "about 24 min".
+    - **An earlier candidate without its fields**
+      ([the second review of #48](https://github.com/KaneNguyen03/kanenguyen-site/pull/48#pullrequestreview-6528437671),
+      N-d): "An earlier candidate that parses but lacks fields (`{}`) makes C07 throw", and the check stage writes no
+      report; "It fails safe." Its remedy: "return `problem` for a candidate without `blocks`, `title` and
+      `primary_source_url`".
+    - **A stale report**
+      ([the third review of #48](https://github.com/KaneNguyen03/kanenguyen-site/pull/48#pullrequestreview-6529310062),
+      N-3): "when C07 throws, the check stage writes no report, but an earlier run's `report.json` for the same date
+      stays, and the draft stage can read it. In 10b `passed` is always false."
+    - **A broken `wait.json`**
+      ([the first review of #51](https://github.com/KaneNguyen03/kanenguyen-site/pull/51#pullrequestreview-6534461705),
+      N3): "When the file is not JSON or is cut short, every stage of every date, `check` and `draft` included, stops
+      with `SyntaxError` before its own error handler runs." On `main` the file is parsed as the script starts, outside
+      the stages' error handling (`site/writer/dry-run.mjs:35`, `:173-178`), and no run gets past it until a person
+      removes the file ([`site/docs/writer.md`](writer.md), "Limits").
 - **Depends on:** 24, which comes after 10b, so that the gate, which fetches again every address a post cites, is built
   with 24's seven GitHub sources in the list (coordinator); 25, so that nothing can be published under thresholds Kane
   has not set (coordinator); and 23, which makes Platform scope the admin's default,
