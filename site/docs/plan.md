@@ -3070,6 +3070,22 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
       green (the review of #55, N4, "a limit"). Read in the code, not run:
       `apps/portfolio/src/kane/__tests__/post-body-css.test.ts:13-18`, which that review does not name, counts the
       rules that hold `437px`, so it would fail at that value, but not at another width.
+  - **As merged ([#59](https://github.com/KaneNguyen03/kanenguyen-site/pull/59)):** as `804e3fce`, from the head
+    `f58f793c`, GitHub's merge of `main` into `4a6f78a3`, which
+    [the re-review of #59](https://github.com/KaneNguyen03/kanenguyen-site/pull/59#pullrequestreview-6550397675)
+    passed. Five limits of its tests, each a Note of
+    [the first review of #59](https://github.com/KaneNguyen03/kanenguyen-site/pull/59#pullrequestreview-6548596240):
+    - Two older cases still read only the first robots tag, so a second one, `index, follow`, on a post whose noindex
+      switch is on passes (N1; `kane-feeds.test.ts:187`, `:391`).
+    - The stray-alternate case renders only posts in both languages and refuses only an untyped or HTML link, so a stray
+      link on posts in one language, or one typed `application/xhtml+xml`, passes (N2; `blog-seo-inject.test.ts:189-195`).
+    - A second feed link typed `application/xml` or `application/json`, on posts alone or on the Vietnamese list alone,
+      is not counted (N3; `kane-feeds.test.ts:682`).
+    - The case of the tags a recorded order leaves out runs in English only, so name order under `/vi/` alone passes
+      (N4; `five-posts.test.tsx:144-149`).
+    - Three correct pages would fail: one with a second robots tag that holds only `max-image-preview:large`, a post's
+      page with an untyped `alternate stylesheet` link, and one with a link typed `application/rdf+xml` to data that is
+      no feed (N5; `kane-feeds.test.ts:577`, `:682`; `blog-seo-inject.test.ts:190-194`).
 - **Depends on:** nothing: the files it touches are on `main`. **Runs beside:** 25, 10c, 11, 27, 28, 29 and 30:
   its three files are outside every glob of theirs ([the check](#checking-the-may-touch-globs)).
 - **Waits for Kane:** nothing.
@@ -3085,7 +3101,7 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
   change its line names (the check taken out, the fixture removed, the tag or the link added, the value changed, the
   other tags put in name order): its new test fails for that reason, and passes again once the file is restored. The
   comment gives each red run. `git diff --name-only origin/main...HEAD` prints the three files and nothing else.
-- **Leaves:** the two limits above.
+- **Leaves:** the two limits above, and the five under "As merged".
 - **Size:** about 30 (estimate: a few lines for each of the six).
 
 ### 28. `feat(home): Archivo, the new colours, the bar and the first screen with its tower`
