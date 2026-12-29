@@ -61,7 +61,7 @@ and cannot send C06b a post that cites a GitHub release, or an address that redi
 10c cannot merge before O9; 27 cannot merge before O21; 28 cannot merge before O26; 29 cannot merge before O27; 30
 cannot merge before O28; O23, O24 and O25 are answered (K49, K51 and K52), so 28 has started, on 29 December 2026, and
 its merge no longer waits for O25, nor 30's start for O24; what 30's "Leaves" lists stays out (K50, with the coordinator's
-reading of how far that answer reaches); 11 waits for no answer of his:
+reading of how far that answer reaches); 11, which has merged, waited for no answer of his:
 O5, O7 and O15 are answered (K46 to K48); 19 cannot merge before O19, which
 shows Kane its wide drawings once they exist. O1, O2, O3, O13, O14, O16, O17 and O18 are answered (K22 to K26, and K28
 to K32), and so are O4's first half, the sources (K33), and O8, the second model and its budget (K34), so 8d, 9a and
@@ -3759,7 +3759,7 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
 - **Delivers:** `site/docs/runbook.md`, and its line in the [index](README.md), for a site with no writer (K44; what
   needs the writer is 27's): the resources (D1, KV, the rate-limiter ids, the Worker), the secrets and build variables,
   the writer's key left out, first setup through 4's SQL, the five posts' import, the deploy command, the custom
-  domain in `apps/portfolio/wrangler.jsonc`, moving `kanenguyen.com`'s name servers to Cloudflare (only Kane can, at the
+  domain, which the deploy of the runbook's step 8.7 binds with `--domain`, moving `kanenguyen.com`'s name servers to Cloudflare (only Kane can, at the
   registrar), keeping the old hosting for 14 days after the new site serves and then turning it off (K47; after
   a rollback, the 14 days count again from when the new site serves again (coordinator)), and rollback
   for each step (the previous Worker version; the old name servers while the old hosting still exists). Its first
@@ -3885,6 +3885,16 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
     session root sets again when the session changes (`apps/portfolio/src/lib/auth.ts:124-149`), and across tabs it
     listens only for the session's own key (`:162-163`). In that review's local run at `5afdda70` another tab showed the new label
     and still sent its old `X-Org-Id` until it reloaded.
+- **As merged ([#60](https://github.com/KaneNguyen03/kanenguyen-site/pull/60)):** as `79adc162`, from the head `2e4d1494`, which
+  [the third review of #60](https://github.com/KaneNguyen03/kanenguyen-site/pull/60#pullrequestreview-6550050126)
+  passed. It changed `site/docs/runbook.md` and its line in the index, and nothing else.
+  - **The custom domain is in no tracked file**, and `apps/portfolio/wrangler.jsonc` did not change. This entry's first
+    text put the domain in that file. The runbook gives it with `--domain` on the command of step 8.7
+    ([the runbook](runbook.md#87-switch-cloudflare-only)), because a domain in the file would attach on the first
+    deploy, and a test pins the file's keys (`apps/portfolio/src/__tests__/wrangler-bindings.test.ts:39-46`;
+    [the first review of #60](https://github.com/KaneNguyen03/kanenguyen-site/pull/60#pullrequestreview-6547315355), item 8).
+  - A named limit: the runbook's words on Windows line ends in step 1.6 hold, and no build was made with such a file
+    (the third review of #60, N15).
 - **Depends on:** 5's result. It no longer waits for the writer's entries, 25 and 10c (K44). **Runs beside:** 13, which
   must be merged before the first production deploy; 19, 20, 21, 25, 10c and 26; 28, 29 and 30, which must be merged
   before it too.
@@ -3954,7 +3964,7 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
       "Not verified", for the limiter.)
     - Kane's own checks on his own devices, "once the site is live (11)": entries 6a, 14, 15a and 15b say what each is,
       and the runbook points to them there.
-- **Size:** a document, plus a few lines of configuration.
+- **Size:** a document. No line of configuration ("As merged", above).
 
 ### 27. `docs(ops): the runbook's second part, the writer on the live site`
 
