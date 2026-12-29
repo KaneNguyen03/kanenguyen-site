@@ -234,7 +234,9 @@ it prints nothing. An argument it cannot read is a finding, and so is a `git` st
 unread, as `cannot read: git <its arguments>`; run anywhere but a branch with `origin/main`, it stops with status 2, and
 so it does where it cannot make its temporary folder: with no `mktemp`, or a TMPDIR that is missing or read-only. A copy
 it cannot write whole in that folder, because a file-size limit cuts it or the folder cannot be written, is a finding
-too, as `cannot read: its temporary copy`. The folder holds the last text it copied, the last binary file and the base
+too, as `cannot read: its temporary copy`. But a copy of a text or a binary file that it wrote whole and then cannot
+read back is not told apart from one without a match: the scan can print no finding and exit 0, with only its tools'
+errors on stderr. The folder holds the last text it copied, the last binary file and the base
 lockfile; the scan removes it when it ends, but a SIGKILL to its process group leaves it, with them.
 
 It reads the same whatever runs it, but for what bash takes from the caller before the scan's first line runs
@@ -250,7 +252,10 @@ accents or other characters beyond ASCII it holds. A match of that reading is no
 ASCII pattern finds inside it is allowed, and there is at least one; in Kane's own pages, when every such address is his
 public one. So an allowed address stays allowed when characters beyond ASCII stand next to it, whatever lies beyond
 them, and an address with characters beyond ASCII in it is reported whole unless the ASCII pattern finds only allowed
-addresses inside it. Whatever the caller's locale, a character beyond ASCII next to a match is part of what it reports
+addresses inside it. So an allowed address with a zero-width or other invisible character beyond ASCII inside it is
+another address, and is reported unless that same exception holds, as for `a<zero-width space>b@example.com`, where the
+ASCII pattern finds `b@example.com`.
+Whatever the caller's locale, a character beyond ASCII next to a match is part of what it reports
 only in an email address. Its `git` reads neither the caller's `GIT_CONFIG_PARAMETERS` and `GIT_CONFIG_COUNT` nor the
 global and system configuration, follows no replace ref, and reads neither the caller's `GIT_ATTR_SOURCE` nor a global
 or system attributes file; it sets `diff.relative`, the `i18n` output encoding and textconv itself, so the repository's
