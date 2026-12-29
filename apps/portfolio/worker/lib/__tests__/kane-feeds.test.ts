@@ -679,7 +679,7 @@ describe('the feed links', () => {
         const html = await response.text();
         const feeds = [...html.matchAll(/<link\b[^>]*>/gi)]
             .map(([tag]) => tag)
-            .filter((tag) => /\stype\s*=\s*["']?application\/rss\+xml["'\s>]/i.test(tag));
+            .filter((tag) => /\stype\s*=\s*["']?\s*application\/(?:(?:rss|atom|rdf)\+xml|feed\+json)\b/i.test(tag));
         expect(feeds.map((tag) => /\shref\s*=\s*["']?([^"'\s>]+)/i.exec(tag)?.[1])).toEqual([SITE + feed]);
     });
 });
