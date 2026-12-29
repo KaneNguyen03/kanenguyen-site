@@ -68,8 +68,8 @@ Only the three in step 5, then 12 and 6b, then 16 and 17, then 18 and 8d, then 1
 and with each of 9b to 11, 22a with 18, 22b and 13, 22b with 8d and 13, 23 with each of 9c, 19, 9b, 10a and 10b, 20
 with each of 8c, 18, 8d, 13, 19 and 9a to 11, 21 with each of 18, 8d, 13, 19, 22a, 22b and 9a to 11, and 26 with each
 of 25, 10c and 11, run at the same time: 5 changes no file, the "May touch" globs of 12 are disjoint from those of 6a
-and of 6b, those of 17 from those of 16, those of 18 from those of 8d, 13's seven files are outside every glob of 8d to 11, 19's files outside
-every glob of 13 and of 9b to 11, 22a's outside every glob of 18 and of 22b, 22b's outside every glob of 8d, 23's two
+and of 6b, those of 17 from those of 16, those of 18 from those of 8d, 13's seven files are
+outside every glob of 8d to 11, 19's files outside every glob of 13 and of 9b to 11, 22a's outside every glob of 18 and of 22b, 22b's outside every glob of 8d, 23's two
 outside every glob of 9c, 19, 9b, 10a and 10b, 20's three outside every glob of 8c, 18, 8d, 13, 19 and 9a to 11,
 21's, the same three, outside every glob of 18, 8d, 13, 19, 22a, 22b and 9a to 11, and 26's three outside every glob
 of 25, 10c and 11
