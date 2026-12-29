@@ -30,9 +30,9 @@ walk away. Each step carries one of three marks:
 - Every Wrangler command prints two warnings: `"unsafe" fields are experimental`, and one that asks you to add
   `AUTH_ALLOW_INSECURE_DEV_SECRET` and `R2_PUBLIC_URL`. Ignore both. **Do not add them**: the first is for local work.
 - Never press **Create tables and run migrations** on the setup page, or **Migrate** in the admin. The first empties the
-  live KV, sign-ins included, and puts the site back to setup. The second changes the live database in a way this site
-  does not use: here a change to it comes as a file ([the migration](database.md#a-migration)). The number of queries is
-  no longer the reason: Cloudflare allows 1,000 in one request on Free ([D1
+  KV; once setup is done, the page no longer offers it. The second is refused on this site, since `MIGRATION_SECRET` is
+  not set: leave it unset. Here a change to the database comes as a file ([the migration](database.md#a-migration)). The
+  number of queries is no longer the reason: Cloudflare allows 1,000 in one request on Free ([D1
   limits](https://developers.cloudflare.com/d1/platform/limits/)), and each button sends fewer.
 - When what you see is not on this page, stop. Up to step 8.3, stopping leaves `kanenguyen.com` as it is.
 
@@ -110,7 +110,7 @@ pnpm audit --prod
   code or not? Ask the coordinator, and stop here until it is answered. The [plan](plan.md), entry 11, holds the old
   sorting.
 
-### 1.6 Build (A and B Tried, with made-up values and `--concurrency=1`; C not tried on a build)
+### 1.6 Build (A and B Tried, with made-up values and `--concurrency=1`; C Tried on a real build)
 
 **A.** Give the contact form its three values. The build puts them into the contact page, so they must be there before
 it runs, **in every checkout you deploy from**. Take them from your EmailJS account, or from the build settings of the
@@ -137,9 +137,8 @@ pnpm otta build portfolio
 - *See:* each ends without an error, and `ls apps/portfolio/dist/index.html` finds the file. The first can take minutes.
 - *If not:* if the machine ran out of memory, run `pnpm build:pkg --concurrency=1`, then the second line.
 
-**C.** Check that the three are in what you are about to deploy. This prints their names, never their values. (After B
-with made-up values, a search found each of the three in the built files. This line itself was run only on a small
-made-up folder, and no message was ever sent.)
+**C.** Check that the three are in what you are about to deploy. This prints their names, never their values. (Tried on
+a real build with made-up values. No message was ever sent.)
 
 ```sh
 for n in VITE_SERVICE_ID VITE_TEMPLATE_ID VITE_PUBLIC_KEY; do v=$(sed -n "s/^$n=//p" apps/portfolio/.env.local); if [ -n "$v" ] && grep -rqF -- "$v" apps/portfolio/dist; then echo "$n is in the build"; else echo "$n is MISSING"; fi; done
@@ -147,7 +146,8 @@ for n in VITE_SERVICE_ID VITE_TEMPLATE_ID VITE_PUBLIC_KEY; do v=$(sed -n "s/^$n=
 
 - *See:* three lines that end with `is in the build`.
 - *If not:* `is MISSING`: the name is mistyped, its value is empty or in quotes, or the file was changed after the
-  build. Fix the file, then run `pnpm otta build portfolio` and C again.
+  build. C also says it for a file with Windows line ends, or for a value with a space after it, though the build takes
+  such a value. Fix the file, then run `pnpm otta build portfolio` and C again.
 - *If you skip A:* the site works, but its contact form no longer sends. A visitor who presses **Send Message** gets
   their own mail program with the message filled in, and the page says `Email client opened!`. You get the message only
   if they send it from there; someone with no mail program on that device cannot.
@@ -191,8 +191,9 @@ pnpm exec wrangler kv namespace list
 - *See:* no `ottabase-portfolio-db` and no `portfolio-kv`. In the dashboard, under Workers, there is no
   `portfolio-production`, and the plan is Free (K15).
 - *If not:* if only the database is there, because you stopped after 2.3, go on at 2.4 with its id, which `d1 list`
-  shows. If both are left from an earlier try of this page, go to [Start again](#start-again-from-empty). If you do not
-  know what they are, stop.
+  shows. If both are there, because you stopped after 2.4, and you have no `wrangler.production.jsonc` yet, go on at 2.5
+  with the two ids. If both are left from an earlier try of this page, go to [Start again](#start-again-from-empty). If
+  you do not know what they are, stop.
 
 ### 2.3 Create the database (Cloudflare only)
 
@@ -577,9 +578,10 @@ pnpm exec wrangler deploy --env production --config wrangler.production.jsonc --
     - `Publishing to Custom Domain "kanenguyen.com" was skipped`, or with two names `Publishing to 2 Custom Domains was
       skipped`: the question was answered no. Run the command again.
     - Any other reason, for a name that has a `CNAME`: this is the refusal, in Cloudflare's own words, which are not
-      known here. The old site still shows. In Cloudflare's DNS list, delete the `CNAME` of that name only, and at once
-      run the whole command again. **That name serves nothing from the delete until the command has worked.** If it
-      fails again, put the `CNAME` back as DNS only, and stop.
+      known here. The old site still shows. If the reason does not speak of a DNS record, run the command again first.
+      In Cloudflare's DNS list, delete the `CNAME` of that name only, and at once run the whole command again. **That
+      name serves nothing from the delete until the command has worked.** If it fails again, put the `CNAME` back as DNS
+      only, and stop.
   - It says the Worker was last updated `via the script API` and asks to continue: that is your own change of a secret.
     Answer yes. If it shows differences from the dashboard instead, read them, and answer no if you did not make them.
 
@@ -654,9 +656,11 @@ commands Cloudflare only; the result Tried.)
    *See:* `About to delete remote database` with your id, and a question: yes.
 2. Delete the KV too, with the undo of 2.4. An old KV beside a new database makes the setup page say `This platform is
    already set up`, and there is then no way through it.
-3. Go to 2.3. Put the **new** ids in your file. In part 4, deploy again. In a new checkout, do part 1 first, with the
-   three values of 1.6 A. Secrets you had set are still there, so 4.5 shows what is missing; after 5.5 that is the setup
-   token of 4.4. The deploy can ask the question about `via the script API` of 8.7: answer it as there.
+3. Go to 2.3. Put the **new** ids in your file. Then replace the copy of `wrangler.production.jsonc` in the run folder
+   with this one: the old copy would bring the old ids back at the next deploy. In part 4, deploy again. In a new
+   checkout, do part 1 first, with the three values of 1.6 A. Secrets you had set are still there, so 4.5 shows what is
+   missing; after 5.5 that is the setup token of 4.4. The deploy can ask the question about `via the script API` of 8.7:
+   answer it as there.
 
 ### Take the five posts out
 
@@ -770,9 +774,13 @@ and sign-in were back.)
    the three values of 1.6 A.
 6. Sign in, and look at `/blog`. Write down the new good version (7.3): every older version still uses the old database,
    so do not roll back to one. Keep the old database for a while, and delete it in the dashboard, not with the command
-   of [Start again](#start-again-from-empty), which would now delete the new one.
+   of [Start again](#start-again-from-empty), which would now delete the new one. Then replace the copy of
+   `wrangler.production.jsonc` in the run folder with this one: the old copy would bring the old database back at the
+   next deploy.
 
-What was written after the save is lost. *Undo:* put the old id back, and do 5 again.
+What was written after the save is lost. *Undo:* put the old id back, and do 5 again. Then replace the copy of
+`wrangler.production.jsonc` in the run folder with this one: the other copy would bring the new database back at the
+next deploy.
 
 ## A forgotten password
 
@@ -855,7 +863,7 @@ SITE="..."
 | 8  | The admin in your own browser                                                                          | It opens in **Platform**, lists the five posts, and looks right.                                                                                                                                                              |
 | 9  | An upload in the admin's Media Library                                                                 | Expected: refused with 503, `STORAGE_UNAVAILABLE`, since the site has no file storage (C6). If it works after all, write down which organization holds the file and whether the public site shows it.                          |
 | 10 | The home page on your own devices, as entries [6a](plan.md#6a-feathome-kanes-home-page-as-its-own-html-entry-its-fonts-from-the-site), [14](plan.md#14-feathome-the-lit-stack-in-the-hero), [15a](plan.md#15a-feathome-selected-work-on-a-sticky-stage-beside-its-texts-on-a-desktop) and [15b](plan.md#15b-feathome-the-project-gallery-in-threejs-on-that-stage) ask, and the new look's own entries | Smooth at your screen's rate, in both themes; your phone and a touch tablet; Safari and Firefox; a screen of high pixel density; a screen reader.                                                                              |
-| 11 | The contact page, only at `https://kanenguyen.com`: send yourself one message through the form. Not tried by anyone: no agent sends mail | The page says `Message sent!`, no mail program opens, and the message arrives in your mailbox. If your mail program opens, the build lacks the values of 1.6 A. |
+| 11 | The contact page, only at `https://kanenguyen.com`: send yourself one message through the form. Not tried by anyone: no agent sends mail | The page says `Message sent!`, no mail program opens, and the message arrives in your mailbox. If your mail program opens, the build lacks the values of 1.6 A. If the page says `Failed to send.`, the values are there, and EmailJS refused or could not be reached. |
 
 L1 (Tried):
 
