@@ -51,7 +51,8 @@ evidence behind each is in [what the trial settled](trial-findings.md) (F and R 
 | 25   | 10c | `feat(writer): the AI line, publishing, and the scheduled start`                          | 24, 25, 23 | 13, 19, 20, 21 |
 | 26   | 11  | `docs(ops): deploy and cutover runbook`                                                   | 10c, 5     | 13, 19, 20, 21 |
 
-Entries that wait for Kane ([Open for Kane](decisions.md#open-for-kane)): 25 cannot merge before O4's thresholds;
+Entries that wait for Kane ([Open for Kane](decisions.md#open-for-kane)): 25 cannot merge before O4's thresholds,
+and cannot start its real runs on a GitHub release before O22;
 10c cannot merge before O9; 11 cannot merge before O5, O7, O15 and O21; 19 cannot merge before O19, which
 shows Kane its wide drawings once they exist. O1, O2, O3, O13, O14, O16, O17 and O18 are answered (K22 to K26, and K28
 to K32), and so are O4's first half, the sources (K33), and O8, the second model and its budget (K34), so 8d, 9a and
@@ -2839,8 +2840,9 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
   file (K38) and O4. **Runs beside:** 13, 19, 20 and 21: its paths are outside every glob of theirs
   ([the check](#checking-the-may-touch-globs)). 10c depends on this entry, so that nothing can be published under
   thresholds Kane has not set (coordinator).
-- **Waits for Kane:** cannot start its real runs before the key file is on the build machine (K38), and cannot merge
-  before O4's thresholds.
+- **Waits for Kane:** cannot start its real runs before the key file is on the build machine (K38), cannot start its
+  real runs on a GitHub release before O22, whether a release's text may go to the second model's provider as it is,
+  and cannot merge before O4's thresholds. Its runs on the other sources do not wait for O22.
 - **May touch:** `site/writer/**`, `site/docs/writer.md`.
 - **Must not change:** `apps/**`, `packages/**`.
 - **Verification:** the three runs' reports in the comment, every measured value beside its threshold; every call to the
