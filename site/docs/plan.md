@@ -2453,9 +2453,36 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
   and 25 sets them (K39). 10a's refusal of a title, an excerpt, a tag or an author's name, over its limit or holding a
   character 10a refuses (a C0 control or U+007F, U+2028 or U+2029, a direction control), runs on the Vietnamese post
   too.
-  - **As Kane's answer K39 leaves it**, not as merged: [#48](https://github.com/KaneNguyen03/kanenguyen-site/pull/48),
-    which builds it, is open. The sentence on thresholds above, "Waits for Kane" and "Verification" say what K39
-    changes.
+  - **As merged ([#48](https://github.com/KaneNguyen03/kanenguyen-site/pull/48)):** as `1983622e`, from the head
+    `2c7ef946`, GitHub's merge of `main` into `fed0edfc`, which brings only `site/docs/plan.md` and
+    `site/docs/decisions.md`;
+    [the fourth review of #48](https://github.com/KaneNguyen03/kanenguyen-site/pull/48#pullrequestreview-6529845482),
+    a confirmation, passed `fed0edfc`. The sentence on thresholds above, "Waits for Kane" and "Verification" say what
+    K39 changed.
+    - The thresholds are [the writer study](writer-study.md)'s, none changed ("Thresholds are the study's, none
+      changed", #48's body, "Tradeoffs"). No model was called: each of the four reviews says that no model was called
+      by it or by any code it ran, and the author's verification at `fed0edfc` that "No model was called: K38's key
+      file is not there yet." The real runs with the second model and the thresholds are 25's (K39).
+    - What the rounds of review changed from this entry's first text, each in [`site/docs/writer.md`](writer.md):
+      sentences the page adds, a quote's caption and a reference's title and note, are read by C06a and C06b but
+      left out of C06b's 50% share and C09's section counts
+      ([the second review of #48](https://github.com/KaneNguyen03/kanenguyen-site/pull/48#pullrequestreview-6528437671),
+      S-A); a date written with slashes is read as a date in an English post too, either way round, and in a source
+      both ways round (the second review, S-B; the third, S-1, below); and the key is struck out of the second model's
+      reply, from its raw text
+      ([the first review of #48](https://github.com/KaneNguyen03/kanenguyen-site/pull/48#pullrequestreview-6525764802),
+      N3) and from each string value it decodes to (the second review, L3, closed by
+      [the third review of #48](https://github.com/KaneNguyen03/kanenguyen-site/pull/48#pullrequestreview-6529310062)).
+    - Its named limits are in [`site/docs/writer.md`](writer.md), "Limits". Three of them, each its review's:
+      - A source's date written with slashes whose day and month are both 12 or less grounds a post's date of either
+        reading (the third review, S-1). That review proposed a stricter rule: "when both readings of a source's slash
+        date are valid, ground only a post date written with the same slashes and digits (the post's own two-reading
+        key), and give a source a reading's keys only when it is the one valid reading." #48 recorded the limit
+        instead, with the line the coordinator chose (the author's verification at `fed0edfc`); the rule is a later
+        change, which 25 shows Kane (25).
+      - "a quotation may end at an apostrophe or a hyphen inside a word" (the second review, L1), in C04 and as
+        C06b's evidence.
+      - The unit rule refuses some good posts (the second review, L2); 25's real runs measure how often (25).
   - **What the reviews of 10a leave to this entry** ([#46](https://github.com/KaneNguyen03/kanenguyen-site/pull/46)).
     The second and third confirmations give N-f and N-g to this entry; every other item here, and what 10b does with
     each, is the coordinator's reading of the reviews (coordinator):
@@ -2501,11 +2528,14 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
 - **Verification:** unit tests per check, as in 10a, run by the CI step 10a adds; dry runs with the new checks, made
   with a stand-in for the second model and no model call, their measured values against the thresholds in the
   comment. The real dry runs, with the second model, are 25's (K39). By its author, for
-  [#48](https://github.com/KaneNguyen03/kanenguyen-site/pull/48), which builds this entry and is not merged: at its
-  head `fed0edfc`, CI's writer step ran 354 tests, 354 passing, and no model was called, since K38's key file was not
+  [#48](https://github.com/KaneNguyen03/kanenguyen-site/pull/48), which built this entry: at its head `fed0edfc`,
+  CI's writer step ran 354 tests, 354 passing, and no model was called, since K38's key file was not
   there ([the verification at `fed0edfc`](https://github.com/KaneNguyen03/kanenguyen-site/pull/48#issuecomment-8148464625));
   the three dry runs used the stand-in, "said so in each report" (#48's body, "Tradeoffs").
-- **Size:** about 600 (estimate).
+- **Size:** about 600 (estimate). It merged at 2,404 hand-written lines, by its author, as `site/checks/count.sh`
+  counts them on its branch at `fed0edfc` (#48's body, "Tradeoffs", and the verification at `fed0edfc`); the fourth
+  review of #48 found the same count. Why, in the body's words: "The estimate counted the checks; the entry also asks
+  for the model's client, both languages and the inherited list, each with its tests."
 
 ### 24. `feat(writer): GitHub releases through the REST API`
 
