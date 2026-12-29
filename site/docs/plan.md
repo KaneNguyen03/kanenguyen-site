@@ -3264,11 +3264,11 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
     review's local run, `nodejs` renamed to `node` turned `#aws #nodejs #architecture` into `#aws #architecture #node`.
     "For Kane to know before he renames a tag in the admin."
     ([The review of #36](https://github.com/KaneNguyen03/kanenguyen-site/pull/36#pullrequestreview-6509122764), N3.)
-  - A brand kit or a blog theme made in production may add its styles to a post's page, and not to the page of a post
-    whose slug ends in a dot and letters or digits: the Worker's injectors run only for an address that does not end so
-    (`apps/portfolio/cloudflare-worker.ts:39-41`, `:148-160`). What they would add was not seen, since locally none was
-    active ([the first review of #35](https://github.com/KaneNguyen03/kanenguyen-site/pull/35#pullrequestreview-6507902869),
-    "Could not verify").
+  - A brand kit or a blog theme made in production adds nothing to a post's page, whatever its slug, nor to `/vi/blog`:
+    the Worker returns those pages (`apps/portfolio/cloudflare-worker.ts:138`) before its injectors run (`:148-160`).
+    Nor to `/blog`, which the static assets serve before the Worker runs (8b). This is read in the code, not run;
+    [the first review of #35](https://github.com/KaneNguyen03/kanenguyen-site/pull/35#pullrequestreview-6507902869)
+    left what they would add to a post as not verified.
   - It takes a writer post down by deleting or archiving it, never by setting it back to a draft. The day counts
     writer posts live now (`apps/portfolio/worker/routes/blog-writer.ts:70` on `main` at `0483b550`), so a post set
     back to a draft no longer counts: another writer post can go live that day, and the key can publish this one
