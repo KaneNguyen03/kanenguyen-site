@@ -3267,7 +3267,7 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
 
     By that audit, none of the six can be reached with the configuration in the repository, and two of `nodemailer`'s,
     GHSA-2x7j-588g-ccc2 and GHSA-v53p-9fqp-m79j, can be reached by a visitor who is not signed in once SMTP carries the
-    sign-in mail (the next line). It did not sort the moderate and the low ones, and it holds for the lockfile and the
+    sign-in mail (the line on SMTP below). It did not sort the moderate and the low ones, and it holds for the lockfile and the
     code at `e16d5d45`, not for a later change to either.
   - Set no secret for mail, and leave `EMAIL_PROVIDER` unset (coordinator). The secrets that
     [first setup](database.md#first-setup) names are `AUTH_SECRET`, `AUTH_URL` and `BOOTSTRAP_OWNER_SECRET`, and no
