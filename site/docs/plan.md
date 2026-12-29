@@ -3399,9 +3399,11 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
     - The writer's routes before their key is set on the Worker, with the real rate limiter. A pass: a call answers 503
       `WRITER_NOT_CONFIGURED`, and calls repeated from one address within a minute come to answer 429: the binding allows
       10 a minute, and it is asked before the key is read (`apps/portfolio/worker/routes/blog-writer.ts:127-135`). A 500
-      would mean that neither the limiter nor the KV that stands in for it is bound
-      (`apps/portfolio/worker/lib/rate-limiting.ts:111-125`). A key counts as none unless it is 32 or more printable
-      characters with no space (`apps/portfolio/worker/lib/blog-writer.ts:9-13`).
+      with the code `CONFIG_ERROR` is the limiter's own: the binding is missing or gave no verdict, and no KV is bound to
+      stand in for it (`apps/portfolio/worker/lib/rate-limiting.ts:89-125`, `:25-27`, `:222-223`). A key counts as none
+      unless it is 32 or more printable ASCII characters, `!` to `~`, so with no space
+      (`apps/portfolio/worker/lib/blog-writer.ts:9-13`;
+      [the confirmation of #57](https://github.com/KaneNguyen03/kanenguyen-site/pull/57#pullrequestreview-6545131904), N-a).
       ([The author's verification of #39](https://github.com/KaneNguyen03/kanenguyen-site/pull/39#issuecomment-8076755364),
       "Not verified", for the limiter.)
     - Kane's own checks on his own devices, "once the site is live (11)": entries 6a, 14, 15a and 15b say what each is,

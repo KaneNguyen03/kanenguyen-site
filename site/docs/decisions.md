@@ -692,8 +692,8 @@ What the coordinator adds (coordinator):
   and (c).
 
 His answer of 29 December 2026 to O19, the question entry 19 waited on, about the twelve wide drawings of its pull
-request, [#55](https://github.com/KaneNguyen03/kanenguyen-site/pull/55), at its head `8acc7e53`, which has not merged.
-The question is the coordinator's wording, as it was put to him; the choice is Kane's.
+request, [#55](https://github.com/KaneNguyen03/kanenguyen-site/pull/55), at its head `8acc7e53`; it merged that day,
+as `e16d5d45`. The question is the coordinator's wording, as it was put to him; the choice is Kane's.
 
 | #   | Date        | Question (the coordinator's)                                                           | Kane's choice               | English gloss                       |
 | --- | ----------- | -------------------------------------------------------------------------------------- | --------------------------- | ----------------------------------- |
