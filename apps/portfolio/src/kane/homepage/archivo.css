@@ -1,0 +1,30 @@
+@font-face {
+	font-family: "Archivo Fallback";
+	src: local("Arial"), local("ArialMT"), local("Liberation Sans");
+	font-weight: 400 500;
+	size-adjust: 98.6%;
+	ascent-override: 89%;
+	descent-override: 21.3%;
+	line-gap-override: 0%;
+}
+
+@font-face {
+	font-family: "Archivo Fallback";
+	src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold");
+	font-weight: 600;
+	size-adjust: 95%;
+	ascent-override: 92.4%;
+	descent-override: 22.1%;
+	line-gap-override: 0%;
+}
+
+@font-face {
+	font-family: "Archivo Fallback";
+	src: local("Arial"), local("ArialMT"), local("Liberation Sans");
+	font-weight: 300;
+	font-stretch: 125%;
+	size-adjust: 126.5%;
+	ascent-override: 69.4%;
+	descent-override: 16.6%;
+	line-gap-override: 0%;
+}
