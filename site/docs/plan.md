@@ -3100,7 +3100,7 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
     sentence of its own.** Six short texts are in no string or data file, and stay fixed text in the code, all but the
     draft's "CV" as today: "Kane Nguyen" (`Header.tsx:135`), "CV", "EN" and "VI" (`Header.tsx:48`), the language group's
     label "Language" (`:33`) and "Skip to content" (`mount.tsx:22`), the last two marked `lang="en"`. No key is added
-    for them.
+    for them (for the name in large letters, see "Waits for Kane").
     - "Email me" opens a mail to `P.personalInfo.email`, and the CV is the file `HeroSection.tsx:18` imports.
     - The bar's links and the tower's labels go to the ids the sections have today: `record-title`, `work-title`,
       `ship-title`, `stack-title`, `credentials-title`, `writing-title` and `cta-title`. 29 and 30 keep those ids, so no
@@ -3234,20 +3234,26 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
   of theirs ([the check](#checking-the-may-touch-globs)).
 - **Waits for Kane:** it cannot start before O23, his yes to the finished draft. It cannot merge before O26, his look at
   pictures of the built part, or before O25, which holds only the name on the Vietnamese page: until its answer the
-  Vietnamese page shows `P.personalInfo.name`, as today. A change he asks for is a new commit on the same branch, never
-  a rewrite of pushed history, then O26 again for the new head. A later commit that changes how the part looks is shown
-  to him again.
+  Vietnamese page shows `P.personalInfo.name`, as today. O25 asks about the name in large letters on the Vietnamese home
+  page's first screen, and no other place (coordinator). A new spelling is shown there only, from a string of the home
+  page's own, `home.heroName`, which is then added with today's spelling in English. The data does not change, since
+  `personalInfo.name` also feeds the footer (`Footer.tsx:91`), the title, author, keywords and structured data of every
+  page that uses `SEO` (`SEO.tsx:103`, `:110`, `:128`, `:150`) and the about page (`AboutPage.tsx:55`). Those keep the
+  name as it is until Kane says they follow, which the coordinator asks him if his answer is (b); until he has answered
+  that, the Vietnamese home page shows the name in two spellings. A change he asks for is a new commit on the same
+  branch, never a rewrite of pushed history, then O26 again for the new head. A later commit that changes how the part
+  looks is shown to him again.
 - **May touch:** `apps/portfolio/src/kane/homepage/**`, `apps/portfolio/src/kane/entry.tsx`,
   `apps/portfolio/src/kane/mount.tsx`, `apps/portfolio/src/kane/pages/HomePage.tsx`,
   `apps/portfolio/src/kane/components/HeroSection.tsx`, `apps/portfolio/src/kane/components/stack/**`,
   `apps/portfolio/src/kane/i18n/**`, `apps/portfolio/src/kane/data/portfolio.ts`,
-  `apps/portfolio/src/kane/data/blog.ts`, `apps/portfolio/src/kane/data/portfolio.vi.ts` (the name only, and only if
-  O25's answer changes it), `apps/portfolio/src/kane/contexts/LanguageContext.tsx`, `apps/portfolio/index.html`,
-  `apps/portfolio/vitest.setup.ts`, `apps/portfolio/package.json`, `pnpm-lock.yaml`.
+  `apps/portfolio/src/kane/data/blog.ts`, `apps/portfolio/src/kane/contexts/LanguageContext.tsx`,
+  `apps/portfolio/index.html`, `apps/portfolio/vitest.setup.ts`, `apps/portfolio/package.json`, `pnpm-lock.yaml`.
 - **Must not change:** every other path: the pictures (`apps/portfolio/src/kane/assets/**`), `index.css`, `fonts.ts`,
   `Header.tsx`, `Footer.tsx` and the other sections, every other HTML entry, `apps/portfolio/vite.config.ts`, the budget
   script (`apps/portfolio/scripts/**`), `apps/portfolio/worker/**`, `apps/portfolio/public/**`, `packages/**`, and the
-  tests that exist. In `package.json`, one line. In the strings, no word but the two above.
+  tests that exist. In `package.json`, one line. In the strings, no word but the two above, and `home.heroName` if O25's
+  answer is (b).
 - **Verification:**
   - CI, with the budget step's lines for every page in the comment; the size count. `pnpm-lock.yaml` in a commit of its
     own ([rules](rules.md#size)).
