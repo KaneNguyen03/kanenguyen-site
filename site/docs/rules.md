@@ -176,6 +176,13 @@ The same install and the same repository scripts as a builder, in a worktree of 
 the lockfile is `HUSKY=0 pnpm install` without `--frozen-lockfile`. One review for each head commit it is asked to
 review, with its verdict on that commit. A reviewer pushes nothing and merges nothing.
 
+## Builds in a container
+
+A build or a test run that a builder or a reviewer makes in a container on the build machine sets `DO_NOT_TRACK=1`,
+`TURBO_TELEMETRY_DISABLED=1` and `WRANGLER_SEND_METRICS=false`, and the container has the network for the install only
+(coordinator). On 29 December 2026 a build with the network on let the build tool's usage telemetry run for about a
+minute before it was cut.
+
 ## What is never done from a worktree
 
 Not by a builder, not by a reviewer, not with any token:
