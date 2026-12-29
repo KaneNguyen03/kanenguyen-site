@@ -1,5 +1,5 @@
 import { MotionConfig } from "framer-motion";
-import { StrictMode, useEffect } from "react";
+import { StrictMode, useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import "../fonts";
 import "@fontsource-variable/archivo/wdth.css";
@@ -16,6 +16,9 @@ import "./home.css";
 const loadVietnamese = () => import("../i18n/pack.vi");
 
 const Home = () => {
+	const [live, setLive] = useState(false);
+	const [paused, setPaused] = useState(false);
+
 	useEffect(() => whenIdleAfterLoad(() => loadVietnamese().catch(() => {})), []);
 
 	return (
@@ -26,10 +29,10 @@ const Home = () => {
 						<a href="#main" className="hm-skip" lang="en">
 							Skip to content
 						</a>
-						<Bar />
+						<Bar live={live} paused={paused} onPause={() => setPaused(!paused)} />
 						<main id="main" tabIndex={-1} className="flex flex-1 flex-col outline-none">
 							<div className="flex-1">
-								<HomePage />
+								<HomePage live={live} paused={paused} onLiveChange={setLive} />
 							</div>
 						</main>
 						<Footer />

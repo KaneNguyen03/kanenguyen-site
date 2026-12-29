@@ -1,17 +1,34 @@
-import { Fragment } from "react";
+import { Fragment, useRef } from "react";
 import cvFile from "../assets/Kane_Nguyen_CV.pdf";
+import StackScene from "../components/stack/StackScene";
+import { STACK_LAYERS } from "../components/stack/types";
 import { usePortfolioData } from "../data/portfolio";
 import { useTranslation } from "../i18n/useTranslation";
 import Words from "./Words";
 
-const FirstScreen = () => {
+interface FirstScreenProps {
+	live: boolean;
+	paused: boolean;
+	onLiveChange: (live: boolean) => void;
+}
+
+const FirstScreen = ({ live, paused, onLiveChange }: FirstScreenProps) => {
 	const { personalInfo } = usePortfolioData();
 	const { t } = useTranslation();
+	const nameRef = useRef<HTMLSpanElement>(null);
 	const { title } = personalInfo;
 	const cut = title.lastIndexOf(" ", title.indexOf(","));
 
 	return (
-		<section className="hm hm-first" aria-labelledby="hero-title">
+		<section className="hm hm-first" aria-labelledby="hero-title" data-live={live}>
+			<StackScene
+				name={nameRef}
+				title={t.home.stackTitle}
+				labels={STACK_LAYERS.map((layer) => t.home.stackLayers[layer].label)}
+				paused={paused}
+				live={live}
+				onLiveChange={onLiveChange}
+			/>
 			<p className="hm-open">
 				<strong>{t.home.heroStatus}</strong>
 				<span>
@@ -19,7 +36,7 @@ const FirstScreen = () => {
 				</span>
 			</p>
 			<h1 id="hero-title">
-				<span className="hm-name">
+				<span ref={nameRef} className="hm-name">
 					<i className="hm-tower hm-rear" aria-hidden="true" />
 					{personalInfo.name.split(" ").map((word) => (
 						<Fragment key={word}>

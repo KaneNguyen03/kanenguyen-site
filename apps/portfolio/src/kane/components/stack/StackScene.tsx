@@ -1,16 +1,16 @@
-import { type MotionValue, useMotionValueEvent } from "framer-motion";
-import { memo, useEffect, useRef, useState } from "react";
+import { type RefObject, useEffect, useRef, useState } from "react";
 import { useTheme } from "../../contexts/ThemeContext";
-import { cn } from "../../lib/utils";
 import type { StackHandle } from "./stackRenderer";
-import StackPoster from "./StackPoster";
-import { STACK_LAYERS, type StackLayer } from "./types";
+import { STACK_LAYERS } from "./types";
+
+const matches = (query: string) => window.matchMedia(query).matches;
 
 export function canRunScene(): boolean {
 	const nav = navigator as Navigator & { connection?: { saveData?: boolean }; deviceMemory?: number };
 	if (nav.connection?.saveData) return false;
 	if (nav.deviceMemory !== undefined && nav.deviceMemory <= 2) return false;
 	if ((navigator.hardwareConcurrency || 4) <= 2) return false;
+	if (matches("(forced-colors: active)") || matches("(prefers-reduced-data: reduce)")) return false;
 	try {
 		const gl = document.createElement("canvas").getContext("webgl2", { failIfMajorPerformanceCaveat: true });
 		if (!gl) return false;
@@ -21,18 +21,21 @@ export function canRunScene(): boolean {
 	}
 }
 
-const REDUCE_QUERY = "(prefers-reduced-motion: reduce)";
-
-function usePrefersReducedMotion(): boolean {
-	const [reduce, setReduce] = useState(() => window.matchMedia(REDUCE_QUERY).matches);
+function useMedia(query: string): boolean {
+	const [on, setOn] = useState(() => matches(query));
 	useEffect(() => {
-		const mq = window.matchMedia(REDUCE_QUERY);
-		const onChange = () => setReduce(mq.matches);
-		mq.addEventListener("change", onChange);
-		return () => mq.removeEventListener("change", onChange);
-	}, []);
-	return reduce;
+		const media = window.matchMedia(query);
+		const read = () => setOn(media.matches);
+		read();
+		media.addEventListener("change", read);
+		return () => media.removeEventListener("change", read);
+	}, [query]);
+	return on;
 }
+
+export const usePrefersReducedMotion = () => useMedia("(prefers-reduced-motion: reduce)");
+
+export const useCompactScene = () => useMedia("(max-width: 767px), (pointer: coarse)");
 
 export function whenIdleAfterLoad(cb: () => void): () => void {
 	let idleId = 0;
@@ -50,130 +53,107 @@ export function whenIdleAfterLoad(cb: () => void): () => void {
 	};
 }
 
+let tooSlow = false;
+
 interface StackSceneProps {
-	labels: Record<StackLayer, string>;
-	active: StackLayer | null;
+	name: RefObject<HTMLElement | null>;
+	title: string;
+	labels: string[];
 	paused: boolean;
-	progress: MotionValue<number>;
-	pingSignal: number;
+	live: boolean;
 	onLiveChange: (live: boolean) => void;
-	onPick: (layer: StackLayer) => void;
-	onHover: (layer: StackLayer | null) => void;
-	className?: string;
 }
 
-const StackScene = memo(({ labels, active, paused, progress, pingSignal, onLiveChange, onPick, onHover, className }: StackSceneProps) => {
+const StackScene = ({ name, title, labels, paused, live, onLiveChange }: StackSceneProps) => {
 	const { theme } = useTheme();
 	const reduceMotion = usePrefersReducedMotion();
-	const containerRef = useRef<HTMLDivElement>(null);
-	const canvasRef = useRef<HTMLCanvasElement>(null);
-	const labelRefs = useRef<Partial<Record<StackLayer, HTMLSpanElement | null>>>({});
-	const handleRef = useRef<StackHandle | null>(null);
-	const latest = useRef({ theme, active, paused, onLiveChange, onPick, onHover });
-	useEffect(() => {
-		latest.current = { theme, active, paused, onLiveChange, onPick, onHover };
-	});
-	const [live, setLive] = useState(false);
+	const compact = useCompactScene();
+	const scene = useRef<HTMLDivElement>(null);
+	const canvas = useRef<HTMLCanvasElement>(null);
+	const glass = useRef<HTMLCanvasElement>(null);
+	const tags = useRef<HTMLUListElement>(null);
+	const handle = useRef<StackHandle | null>(null);
+	const latest = useRef({ theme, paused });
 	const [still, setStill] = useState(false);
 	const [canvasKey, setCanvasKey] = useState(0);
 
 	useEffect(() => {
-		handleRef.current?.setTheme(theme);
-	}, [theme]);
+		latest.current = { theme, paused };
+		handle.current?.setTheme(theme);
+		handle.current?.setPaused(paused);
+	}, [theme, paused]);
 
 	useEffect(() => {
-		handleRef.current?.setActive(active);
-	}, [active]);
-
-	useEffect(() => {
-		handleRef.current?.setPaused(paused);
-	}, [paused]);
-
-	useEffect(() => {
-		if (pingSignal > 0) handleRef.current?.ping();
-	}, [pingSignal]);
-
-	useEffect(() => {
-		latest.current.onLiveChange(live);
-	}, [live]);
-
-	useMotionValueEvent(progress, "change", (v) => handleRef.current?.setScroll(v));
-
-	useEffect(() => {
-		if (reduceMotion || !canRunScene()) {
+		if (reduceMotion || tooSlow || !canRunScene()) {
 			setStill(true);
 			return;
 		}
 		setStill(false);
 		let cancelled = false;
 		const teardown = () => {
-			handleRef.current?.dispose();
-			handleRef.current = null;
-			setLive(false);
-			setCanvasKey((k) => k + 1);
+			if (cancelled) return;
+			cancelled = true;
+			onLiveChange(false);
+			if (!handle.current) return;
+			handle.current.dispose();
+			handle.current = null;
+			setCanvasKey((key) => key + 1);
+		};
+		const giveUp = () => {
+			if (cancelled) return;
+			teardown();
+			setStill(true);
 		};
 		const cancelSchedule = whenIdleAfterLoad(() => {
 			import("./stackRenderer")
 				.then(({ createStack }) => {
-					const canvas = canvasRef.current;
-					const container = containerRef.current;
-					if (cancelled || !canvas || !container) return;
-					const handle = createStack({
-						canvas,
-						container,
-						labels: labelRefs.current,
-						theme: latest.current.theme,
-						compact: window.matchMedia("(max-width: 767px), (pointer: coarse)").matches,
-						onPick: (layer) => latest.current.onPick(layer),
-						onHover: (layer) => latest.current.onHover(layer),
-						onContextLost: teardown,
+					const section = scene.current?.parentElement;
+					if (cancelled || !section || !canvas.current || !glass.current || !name.current || !tags.current) return;
+					handle.current = createStack({
+						canvas: canvas.current,
+						glass: glass.current,
+						section,
+						name: name.current,
+						labels: [...tags.current.children] as HTMLElement[],
+						...latest.current,
+						compact,
+						onReady: () => onLiveChange(true),
+						onStop: (slow) => {
+							tooSlow ||= slow;
+							giveUp();
+						},
 					});
-					if (!handle) return;
-					handle.setScroll(progress.get());
-					handle.setActive(latest.current.active);
-					handle.setPaused(latest.current.paused);
-					handleRef.current = handle;
-					setLive(true);
+					if (!handle.current) giveUp();
 				})
-				.catch(() => setLive(false));
+				.catch(giveUp);
 		});
 		return () => {
-			cancelled = true;
 			cancelSchedule();
-			if (handleRef.current) teardown();
+			teardown();
 		};
-	}, [reduceMotion, progress]);
+	}, [reduceMotion, compact, name, onLiveChange]);
 
 	return (
-		<div ref={containerRef} aria-hidden="true" data-scene="stack" data-state={live ? "live" : still ? "still" : "poster"} className={cn("relative overflow-hidden", live && "touch-pan-y touch-pinch-zoom select-none", className)}>
-			<StackPoster
-				labels={labels}
-				active={active}
-				className={cn("absolute inset-0 h-full w-full transition-opacity duration-700 ease-orbit", live ? "opacity-0" : "opacity-100")}
-			/>
-			<canvas
-				key={canvasKey}
-				ref={canvasRef}
-				className={cn("absolute inset-0 h-full w-full transition-opacity duration-1000 ease-orbit", live ? "opacity-100" : "opacity-0")}
-			/>
-			{STACK_LAYERS.map((layer, i) => (
-				<span
-					key={layer}
-					ref={(el) => {
-						labelRefs.current[layer] = el;
-					}}
-					className={cn(
-						"pointer-events-none absolute left-0 top-0 whitespace-nowrap rounded bg-paper px-1.5 py-0.5 font-mono text-[11px] uppercase leading-4 tracking-[0.16em] text-ink will-change-transform",
-						live ? "hidden md:block" : "hidden",
-					)}
-				>
-					<span style={{ color: `var(--layer-${layer})` }}>0{i + 1}</span> {labels[layer]}
-				</span>
-			))}
-		</div>
+		<>
+			<div
+				ref={scene}
+				className="hm-scene"
+				aria-hidden="true"
+				data-scene="stack"
+				data-state={live ? "live" : still ? "still" : "poster"}
+			>
+				<canvas key={canvasKey} ref={canvas} />
+			</div>
+			<canvas key={`glass-${canvasKey}`} ref={glass} className="hm-glass" aria-hidden="true" />
+			<ul ref={tags} className="hm-tags" aria-label={title}>
+				{STACK_LAYERS.map((layer, i) => (
+					<li key={layer}>
+						<a href="#stack-title">{labels[i]}</a>
+					</li>
+				))}
+			</ul>
+		</>
 	);
-});
-
-StackScene.displayName = "StackScene";
+};
 
 export default StackScene;

@@ -3,12 +3,20 @@ import { useEffect, useRef, useState } from "react";
 import cvFile from "../assets/Kane_Nguyen_CV.pdf";
 import { useLanguage } from "../contexts/LanguageContext";
 import { useTheme } from "../contexts/ThemeContext";
+import { usePrefersReducedMotion } from "../components/stack/StackScene";
 import { useTranslation } from "../i18n/useTranslation";
 
-const Bar = () => {
+interface BarProps {
+	live: boolean;
+	paused: boolean;
+	onPause: () => void;
+}
+
+const Bar = ({ live, paused, onPause }: BarProps) => {
 	const { t } = useTranslation();
 	const { theme, toggleTheme } = useTheme();
 	const { language, setLanguage } = useLanguage();
+	const reduceMotion = usePrefersReducedMotion();
 	const [scrolled, setScrolled] = useState(false);
 	const [open, setOpen] = useState(false);
 	const menu = useRef<HTMLElement>(null);
@@ -72,6 +80,18 @@ const Bar = () => {
 				))}
 			</div>
 			<div className="hm-knobs">
+				{!reduceMotion && (
+					<button
+						type="button"
+						className={live ? undefined : "hm-waits"}
+						aria-label={paused ? t.home.playMotion : t.home.pauseMotion}
+						onClick={onPause}
+					>
+						<svg viewBox="0 0 24 24" aria-hidden="true">
+							<path d={paused ? "M8 5.5v13l10-6.5z" : "M9 6v12M15 6v12"} />
+						</svg>
+					</button>
+				)}
 				<button
 					type="button"
 					aria-label={theme === "light" ? t.common.switchToDark : t.common.switchToLight}

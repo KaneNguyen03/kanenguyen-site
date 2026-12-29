@@ -1,4 +1,4 @@
-import { memo } from "react";
+import { type ComponentProps, memo } from "react";
 import BlogSection from "../components/BlogSection";
 import HomeCredentials from "../components/HomeCredentials";
 import HomeCtaBand from "../components/HomeCtaBand";
@@ -10,12 +10,12 @@ import TechStack from "../components/TechStack";
 import FirstScreen from "../homepage/FirstScreen";
 import { useTranslation } from "../i18n/useTranslation";
 
-const HomePage = () => {
+const HomePage = (scene: ComponentProps<typeof FirstScreen>) => {
 	const { t } = useTranslation();
 	return (
 		<>
 			<SEO description={t.seo.pages.home.description} />
-			<FirstScreen />
+			<FirstScreen {...scene} />
 			<HomeImpactStats />
 			<HomeProjectTeaser />
 			<HomeShipLoop />
