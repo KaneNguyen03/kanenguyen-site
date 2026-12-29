@@ -3067,6 +3067,215 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
 - **Leaves:** the two limits above.
 - **Size:** about 30 (estimate: a few lines for each of the six).
 
+### 28. `feat(home): Archivo, the new colours, the bar and the first screen with its tower`
+
+- **Delivers:** the first part of Kane's look C (K43): the bar and the first screen of the finished draft, in its type
+  and colours, in both schemes, on a wide window and on a phone. The finished draft is a throwaway page and its notes
+  for builders; the coordinator's brief says where they are. Its words, order and look count, and its code does not:
+  this entry writes the site's own code, and every fact about this repository comes from the code on `main`.
+  - **The parts it builds**, as the draft's notes name them, and where their words come from. `h` is `home` in
+    `apps/portfolio/src/kane/i18n/strings.ts`, and `P` the data in `apps/portfolio/src/kane/data/portfolio.<lang>.ts`:
+
+    | Part | Words |
+    | ---- | ----- |
+    | Bar | Links to the parts of the page: `nav.experience`, `nav.projects`, `h.shipEyebrow`, `h.stackEyebrow`, `h.credentialsEyebrow`, `h.writingEyebrow`, `nav.contact`. `common.menu`; the theme button `common.switchToDark` and `common.switchToLight`; the Pause button `h.pauseMotion` and `h.playMotion`; the CV link is labelled `heroSection.downloadCv` |
+    | 1 First screen | `h.heroStatus`, `h.heroWhere`, `h.heroLead`, `h.heroProof`, `h.ctaSecondary`; `heroSection.viewProjects`, `heroSection.downloadCv`; `P.personalInfo.name` and `.title`; the tower's four labels, `h.stackLayers.*.label`, their list named `h.stackTitle` |
+
+    **Every word of the page comes from the site's own strings and data: the builder writes no claim, no figure and no
+    sentence of its own.** Six short texts are in no string or data file, and stay fixed text in the code, all but the
+    draft's "CV" as today: "Kane Nguyen" (`Header.tsx:135`), "CV", "EN" and "VI" (`Header.tsx:48`), the language group's
+    label "Language" (`:33`) and "Skip to content" (`mount.tsx:22`), the last two marked `lang="en"`. No key is added
+    for them.
+    - "Email me" opens a mail to `P.personalInfo.email`, and the CV is the file `HeroSection.tsx:18` imports.
+    - The bar's links and the tower's labels go to the ids the sections have today: `record-title`, `work-title`,
+      `ship-title`, `stack-title`, `credentials-title`, `writing-title` and `cta-title`. 29 and 30 keep those ids, so no
+      link breaks between the three entries, and each place clears the fixed bar; 30 then gives each tower label its own
+      layer. The other pages stay reachable from the footer.
+  - **Changed strings**, in Vietnamese only, to sentence case as the draft's notes ask. Only the home page reads either
+    key:
+    - `heroSection.viewProjects`: "Xem Dự Án" becomes "Xem dự án";
+    - `home.credentialsEyebrow`: "Chứng Nhận" becomes "Chứng nhận".
+  - **The font.** One new package, `@fontsource-variable/archivo` 6.0.1 (OFL-1.1), the newest version the npm registry
+    listed on 29 December 2026 (K45). It is the variable package because the draft needs Archivo at a width of 125 %,
+    and the registry's page gives this package the axes `wdth` and `wght`, weights 100 to 900, and the subsets Latin,
+    Latin extended and Vietnamese; `@fontsource/archivo`, the static one, lists no width. The draft really uses width
+    125 at 300 and 900, and at 500 for the step numbers only, where its notes say 300 would do; and width 100 at 400,
+    500 and 600. The builder:
+    - reads the licence text in the installed package, and checks that the stylesheet it imports has the `wdth` range up
+      to 125 %, the weights above, and one `@font-face` for the Vietnamese subset. It imports the upright style that
+      carries both axes and no italic;
+    - gives the size of each `.woff2` file its stylesheet names, as the budget step prints it, and of the files the page
+      really loads in English and in Vietnamese;
+    - names the family as the package does (its page says "Archivo Variable"), not "Archivo" as the draft does, in the
+      stylesheet and in the text the scene draws;
+    - adds a fallback face with metrics fitted to Archivo at each width, as `apps/portfolio/src/kane/index.css:7-34`
+      does for today's fonts, so that the swap moves nothing it did not move on `main`.
+
+    The other pages keep IBM Plex Sans, JetBrains Mono and Space Grotesk: `mount.tsx:4` imports them for every page but
+    this one after 30. Until then the home page loads both sets, for the sections the new look has not reached.
+  - **Colours.** The draft's palette in both schemes, from its notes, in a stylesheet of the home page's own under
+    `apps/portfolio/src/kane/homepage/`. Its custom properties and classes have names that `index.css` does not use,
+    since both stylesheets are on this page until 30 and both have an `--ink` and a `--line` otherwise. So the sections
+    below the first screen look as they do on `main`, seam included; the pictures Kane sees say so.
+  - **The home page's own root.** `mount.tsx` gives every page the shared header, footer, fonts and stylesheet, and
+    eight other pages use it. The home page gets a root of its own in `apps/portfolio/src/kane/homepage/`, which
+    `entry.tsx` calls, with the new bar in place of `Header`. It keeps `ThemeProvider` and `LanguageProvider`, and until
+    30 also `Footer`, `index.css`, the old fonts and `MotionConfig`, for the old sections.
+  - **`index.html`.** What the page draws before its script is the new first screen: the same words it holds today, in
+    the new type, colours and places, with the tower's still. Its title, description, canonical, Open Graph tags and its
+    theme script stay; `kane-feeds.test.ts:537` reads the title. The preload of `/kane-logo.webp` goes, since the new
+    bar shows the name as text, and `theme-color` becomes the new dark ground, `#090f12`. Its other lines, the jobs, the
+    projects and the links, stay in the HTML below the first screen for a reader with no script.
+  - **The tower**, in three.js, as the draft's notes describe it under "The objects": four glass plates, their parts,
+    the light that passes through, two layers so that the text stands between the tower's halves, and never over NGUYEN.
+    It floats by itself, turns with the pointer and with the scroll. `stackRenderer.ts` is rewritten for it. Its element
+    keeps `data-scene="stack"` and `data-state` (`poster`, `live`, `still`), and the section keeps
+    `aria-labelledby="hero-title"`, which the checks read.
+  - **The Vietnamese half leaves the first load.** Today `useTranslation.ts`, `data/portfolio.ts` and `data/blog.ts`
+    import both languages, so every page's entry holds both. The Vietnamese strings move to
+    `apps/portfolio/src/kane/i18n/strings.vi.ts`, in a commit that moves them unchanged; `strings.ts` still exports
+    `strings` with both, which `five-posts.test.tsx:14` reads and no page then imports. The three modules read
+    Vietnamese from one pack, which holds the strings, the data and the posts:
+    - on the home page the pack is a chunk of its own, asked for after `load`. One exception: it is asked for at once
+      when the visitor's stored choice is Vietnamese, or when they press "VI" before it came. The page then changes
+      language when the pack is there, and never shows half of each; a pack that fails to load leaves the page as it was
+      (coordinator);
+    - `mount.tsx` imports the pack statically, so the other pages behave as today; `vitest.setup.ts` does too, so no
+      test changes.
+- **What it replaces and what stays** of what 14 built (K43 stands beside K21: the stack of four layers stays as the
+  idea).
+  - Removed: `HeroSection.tsx` and `StackPoster.tsx`, with the card, the layer buttons and their panel, "Send a
+    request", turning the stack by dragging, the bloom, the halo and the particles.
+  - Rewritten: `stackRenderer.ts`, `StackScene.tsx`, and in `types.ts` the layers' colours.
+  - Kept, and 29's scene keeps them too: `canRunScene` and `whenIdleAfterLoad`, exported from `StackScene.tsx`, which
+    `WorkGallery.tsx` imports until 29; the still under the canvas until the scene is ready; a fresh canvas after a lost
+    context; every GPU object disposed at teardown; the stop off screen and in a hidden tab
+    (`stackRenderer.ts:907-927`); the lighter path at 767 px or less or with a coarse pointer (`StackScene.tsx:126`);
+    the Pause control, now one button in the bar.
+- **The limits.** Each is a line this entry must meet, with where it is checked. 29 and 30 hold them too.
+  - **First load (C13):** the entry script, its modulepreloads and its stylesheets are at most 192,081 bytes gzipped.
+    Checked by the budget step in CI, `apps/portfolio/scripts/first-load.mjs`, which this entry does not change. `main`
+    is at 186,427 for `index.html` ([run at
+    `7b97e7b3`](https://github.com/KaneNguyen03/kanenguyen-site/actions/runs/52537283807)), 5,654 under. The Vietnamese
+    half is about 20,100 bytes gzipped as source (4,740 for the strings, 7,900 for the data, 7,489 for the posts), so
+    taking it out makes the room. If a build cannot stay within it, the builder stops and tells the coordinator: no
+    entry raises the budget.
+  - **After `load`:** three.js is never in the entry (the budget step) and is requested only after `load`, as the
+    scene's code and the Vietnamese pack are, but for the pack's exception above (check 1).
+  - **Pictures of the first view:** at most two stills are requested before `load`, the tower's back half and its front
+    half, of the scheme and the width in use only, as AVIF, which the browsers of the site's floor (15b) show. Together
+    at most 120,000 bytes on a wide window and 60,000 on a phone (coordinator). The figure is apart from C13, as the
+    font files are (C26). It is a ceiling the coordinator set and nobody measured: the draft's notes give its two at
+    about 300 kB of WebP and ask for less, and its four full-screen world stills are 21 to 43 kB each. If they cannot be
+    made to look right within it, the builder stops and tells the coordinator. No other picture is requested before
+    `load`. Each has its box reserved in `index.html`, so nothing moves when it comes (checks 1 and 6).
+  - **When no scene runs**, the stills take the same places and three.js is not requested: reduced motion; no WebGL 2,
+    or only with a major performance caveat; data saver (`saveData`), and `prefers-reduced-data` as in the draft; forced
+    colours; 2 GB of memory or less; two cores or fewer. `canRunScene` has all of these but forced colours and
+    `prefers-reduced-data`, which this entry adds (checks 2 and 3).
+  - **A slow frame:** above 30 ms a frame on average the resolution steps down; above 90 ms the stills come back, for
+    good on that visit. The rule is a function of its own, with a unit test on lists of frame times. It leaves out only
+    a frame that follows a stop; the draft also leaves out every frame of 400 ms or more, so there the slowest device
+    never gets the still. Today's renderer steps down and has no way back to the still (`stackRenderer.ts:853-871`).
+  - **A phone** gets the lighter path: a pixel ratio of at most 1.5, and no multisampling, as in the draft.
+  - **Stops:** nothing is drawn off screen or in a hidden tab, or while paused with nothing moving (check 4).
+  - **Pause (WCAG 2.2.2):** motion that starts by itself, the float and the light, stops at the Pause button; what
+    follows the visitor's own pointer and scroll goes on. The button shows only while a scene that moves by itself is
+    live.
+  - **Contrast:** every text at 4.5:1 or more in both schemes (check 5).
+  - **Layout shift:** no worse than `main`'s (check 6).
+  - **Fonts** from the site and never from another host (K16, C26), checked by the budget step.
+  - **Its own HTML entry:** no framework script, stylesheet or provider on `/` (check 1's list).
+- **The draft's shortcuts this entry replaces:**
+  - it takes the font from Google and three.js 0.170.0 from another host: the site's own files, and the `three` 0.187.0
+    already installed. The scene is looked at again, since it was drawn with another version;
+  - "Email me" goes to the contact page, the CV is not there, and links name a fixed host: the site's data, the imported
+    file, and paths on the site;
+  - it holds every word twice more, in the page and in a list, and swaps them with `innerHTML`; a pattern sets the
+    no-break spans: React text from the strings, with the spans as elements;
+  - it keeps its own `lang` and theme keys and uses `light-dark()` and the `popover` attribute, both newer than the
+    site's floor of Chrome 111 and Safari 16.4: the site's two providers with their keys, the `.dark` class, and a menu
+    that opens, takes the focus, closes on Escape and gives the focus back in every browser of that floor;
+  - its tower stills load even where WebGL runs. They stay the first picture everywhere, since the scene comes only
+    after `load` and the place would be empty until then, but within the figure above. This one is kept on purpose,
+    smaller;
+  - without a script a visitor with a dark system gets the light still: with no class on `<html>`, `index.html` follows
+    `prefers-color-scheme`;
+  - it reads the window's width once: the light path and the stills follow a resize;
+  - its address options for a still, a language or a part are for taking pictures: none is in the site;
+  - its "Skip to content" jumps past the first screen: `#main`, as today;
+  - its scene frees nothing: disposed, as 14 does;
+  - its tower's place in the name is set by hand for "Kha (Kane) Nguyen". Kept as numbers for that name, and set again
+    if O25's answer changes the letters.
+- **The stills** are captures of this entry's own tower at rest, without text and without grain, made in the checks'
+  browser and encoded with sharp 0.35.6, as 13's tool is installed. The draft's own stills show what they look like, and
+  may be encoded instead where they lie on the scene to the pixel. The comment names which was used for each, and its
+  size.
+- **What could not be tested, and who tests it.** The build machine has no graphics card, so smoothness is never judged
+  there. Safari, Firefox, a real phone and a screen reader have seen nothing of the draft. The checks measure what 14's
+  measure instead. Kane looks at the rest: his own phone at 29, and once the site is live (11) the frame rate on a real
+  graphics card, Safari and Firefox, a high-DPI screen, and a screen reader. Until then they are listed as not verified.
+- **Depends on:** 15b, whose page it changes. **Runs beside:** 25, 26, 10c, 11 and 27: its paths are outside every glob
+  of theirs ([the check](#checking-the-may-touch-globs)).
+- **Waits for Kane:** it cannot start before O23, his yes to the finished draft. It cannot merge before O26, his look at
+  pictures of the built part, or before O25, which holds only the name on the Vietnamese page: until its answer the
+  Vietnamese page shows `P.personalInfo.name`, as today. A change he asks for is a new commit on the same branch, never
+  a rewrite of pushed history, then O26 again for the new head. A later commit that changes how the part looks is shown
+  to him again.
+- **May touch:** `apps/portfolio/src/kane/homepage/**`, `apps/portfolio/src/kane/entry.tsx`,
+  `apps/portfolio/src/kane/mount.tsx`, `apps/portfolio/src/kane/pages/HomePage.tsx`,
+  `apps/portfolio/src/kane/components/HeroSection.tsx`, `apps/portfolio/src/kane/components/stack/**`,
+  `apps/portfolio/src/kane/i18n/**`, `apps/portfolio/src/kane/data/portfolio.ts`,
+  `apps/portfolio/src/kane/data/blog.ts`, `apps/portfolio/src/kane/data/portfolio.vi.ts` (the name only, and only if
+  O25's answer changes it), `apps/portfolio/src/kane/contexts/LanguageContext.tsx`, `apps/portfolio/index.html`,
+  `apps/portfolio/vitest.setup.ts`, `apps/portfolio/package.json`, `pnpm-lock.yaml`.
+- **Must not change:** every other path: the pictures (`apps/portfolio/src/kane/assets/**`), `index.css`, `fonts.ts`,
+  `Header.tsx`, `Footer.tsx` and the other sections, every other HTML entry, `apps/portfolio/vite.config.ts`, the budget
+  script (`apps/portfolio/scripts/**`), `apps/portfolio/worker/**`, `apps/portfolio/public/**`, `packages/**`, and the
+  tests that exist. In `package.json`, one line. In the strings, no word but the two above.
+- **Verification:**
+  - CI, with the budget step's lines for every page in the comment; the size count. `pnpm-lock.yaml` in a commit of its
+    own ([rules](rules.md#size)).
+  - The moved Vietnamese strings: the lines `strings.ts` loses are the lines `strings.vi.ts` gains, shown by a `diff`
+    that prints only the two changed strings and the file's frame.
+  - **The home look's checks**, which 29 and 30 run too: 14's three.js checks, each on its head against its parent, with
+    the same harness, browser, container and two builds, and each result in the comment as 14 says. What differs:
+    - the harness is 14's, which the coordinator keeps for these entries. The reviewer reads the builder's diff of it.
+    - Its clock. Software drawing takes about a second a frame, so the slow-frame rule would rightly bring the stills
+      back at once. In every check the harness gives the page's `requestAnimationFrame` and `performance.now` a clock
+      that moves 16 ms a frame, and measures its own waits and check 8's times with the true one. One more run, with
+      the page on the true clock, shows the stills come back, with no error.
+    - Check 1 also lists every picture requested before `loadEventEnd`, with its bytes, against the figure above; the
+      Vietnamese pack's start, with English stored, with Vietnamese stored, and with "VI" pressed; and no request to
+      another host.
+    - Checks 2 and 3 are repeated for forced colours, data saver, 2 GB and two cores, each emulated alone.
+    - Check 4 also presses Pause: within 2 seconds of the pointer's last move the draws are 0; Play brings them back.
+    - Check 5 runs at the top of the page and at each part this entry builds, at 1440×900 and at 390×844, in both
+      languages. A text drawn as an outline is read by its stroke's colour.
+    - Check 6 asks the same of the head as in 14, and in place of 14's known flake compares each build's CLS over five
+      loads: the head's highest is no more than the parent's highest.
+    - Check 7's captures are at 1440×900 and 390×844, in both schemes and both languages, of each part this entry
+      builds, live and with reduced motion, the ones O26 shows Kane. Everything below the first screen is the parent's
+      to the pixel, but for the live gallery's own motion.
+    - The bar and its menu by keyboard at 390×844 and 1440×900: every control reached, named and shown in focus; Escape
+      closes the menu. No sideways scroll at 320, 390, 820, 821, 1100, 1180 and 1440 px.
+  - The other pages: captures of the eight at 1440×900, in both languages, are the parent's, the two blog pages on one
+    local database.
+  - Red runs, each made locally and never committed: the renderer imported statically (budget step and check 1); the
+    Vietnamese pack imported statically by the home root (check 1); reduced motion taken out of the gate (check 2);
+    forced colours taken out of it (its repeat of check 2); the off-screen stop taken out (check 4); the Pause button
+    not wired (check 4); one text in its ground's colour (check 5); the still's box without its size (check 6); a still
+    of the other scheme loaded too (check 1's list).
+- **Leaves:** the projects (29); the other parts, the strings no code reads any more, and what the old look leaves in
+  `index.css` (30).
+- **Size:** about 1,200 lines added, about 1,650 removed, and about 275 moved, which the count takes twice. Estimate,
+  from the length of the draft's own code at this repository's line length: the renderer about 550; the root, the bar
+  with its menu and the first screen about 270; the stylesheet about 200; `index.html` about 70; the language pack about
+  50; the tests about 60. Removed: `HeroSection.tsx`'s 347 lines, `StackPoster.tsx`'s 55, `stackRenderer.ts`'s 1,008,
+  and parts of others. The body gives the reason ([rules](rules.md#size)): the removed files are read by their names and
+  the moved strings by the `diff` above. The commits come in this order, each building and passing its tests, so that
+  each is read alone: the font; the Vietnamese half; the bar and the first screen with its stills; the tower.
+
 ### 10c. `feat(writer): the AI line, publishing, and the scheduled start`
 
 - **Delivers:**
