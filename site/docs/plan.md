@@ -3200,7 +3200,8 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
     a frame that follows a stop (coordinator); the draft also leaves out every frame of 400 ms or more, so there the
     slowest device never gets the still. Today's renderer steps down and has no way back to the still
     (`stackRenderer.ts:853-871`).
-  - **A phone** gets the lighter path: a pixel ratio of at most 1.5, and no multisampling, as in the draft.
+  - **A phone** gets the lighter path: a pixel ratio of at most 1.5, and no multisampling, as in the draft. No check
+    reads this, nor that the light path and the stills follow a resize: the reviewer reads both in the code.
   - **Stops:** nothing is drawn off screen or in a hidden tab, or while paused with nothing moving (check 4).
   - **Pause (WCAG 2.2.2):** motion that starts by itself, the float and the light, stops at the Pause button; what
     follows the visitor's own pointer and scroll goes on. The button shows only while a scene that moves by itself is
@@ -3365,7 +3366,8 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
   - **No scene** (reduced motion, no WebGL 2, data saver, forced colours, 2 GB or two cores or less) and a **slow
     frame**: the four stills, on the same stage. With reduced motion the worlds change with no turn between them, and
     the page does not scroll smoothly (checks 2 and 3).
-  - **A phone:** the lighter path, with a pixel ratio of at most 1.5 and 44 motes in place of 130.
+  - **A phone:** the lighter path, with a pixel ratio of at most 1.5, no multisampling, and 44 motes in place of 130. No
+    check reads this, nor that the light path and the stills follow a resize: the reviewer reads both in the code.
   - **Stops:** nothing is drawn off screen, in a hidden tab, or behind the open large picture; the tower and the worlds
     draw together only while both are in view (check 4).
   - **Pause (WCAG 2.2.2):** the objects sway and the motes drift by themselves, so 28's button stops them too. The turn
@@ -3377,8 +3379,8 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
     its own proportions, and the large view shows the same file. The draft shows a part of each: its box has other
     proportions than all four files, and it enlarges them behind it. A crop is a new picture, and this entry makes none
     (coordinator). None of the four is among the seven 13 covered: 13 lists all four among the pictures that show no one
-    else's detail. The picture of B-eInvoice is the login page, `beinvoice.webp`, and nothing else of that employer is
-    shown. `apps/portfolio/src/kane/assets/**` does not change.
+    else's detail. The picture of B-eInvoice is `beinvoice.webp`, and no other picture of that employer is shown.
+    `apps/portfolio/src/kane/assets/**` does not change.
 - **The draft's shortcuts this entry replaces:**
   - its links to a project are marks at fixed heights, so on a sideways phone those to projects 2 to 4 land wrong: each
     link goes to its project where it is, in both layouts;
@@ -3413,7 +3415,9 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
     - check 1: the worlds' chunk is not requested at the top of the page, and is once the stage is within a screen, at
       1440×900 and at 390×844; never with reduced motion;
     - checks 2 to 5 at each of the four worlds at rest, as 28 counts it in the page's clock, at both sizes, and check 5
-      in both languages; on the head the stage's `data-state` is `live` first, and a wait that runs out fails the place;
+      in both languages; on the head the stage's `data-state` is `live` first, and a wait that runs out fails the place.
+      Check 4 also opens the large picture over each world: once the page has settled, the draws in 2 true seconds are
+      0, and above 0 again after it closes;
     - check 6: the parent's stage is another one, so its box is not compared. At each world the head's stage is as high
       as the window and its top is at 0, within 0.6 px, two frames after the scroll and 3 seconds later;
     - check 7's captures are of the four worlds, live and as stills, the ones O27 shows Kane, and of a sideways window
