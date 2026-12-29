@@ -2988,6 +2988,14 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
       redirects, each answered after 15 s, took one call 75 s in that review's local run on `cce433ea`; and the draft
       stage sends the key to `127.0.0.1` on whatever port it is given, since it cannot tell a Worker from another local
       listener. 10c's scheduled start answers both: how long a run may take, and where the key may go.
+    - **A throwaway key for the dry runs: not decided** (coordinator). The fourth confirmation of #46 (item 6) calls it
+      CodeRabbit's remedy for the second of those two limits. Whether dry runs use one is settled when this entry is
+      briefed, and creating any key is Kane's own act.
+  - **The sources' licences, before the first post is published** (coordinator): the coordinator reads each enabled
+    source's licence against the use 10b and this entry make of it, and tells Kane what he found. #46's author named it
+    as what "only a person can check"
+    ([the verification of #46](https://github.com/KaneNguyen03/kanenguyen-site/pull/46#issuecomment-8120151708),
+    "Not verified"), when six sources were enabled; 24 enabled seven more (24, "As merged").
   - **What the reviews of 10b and 24 leave to this entry**
     ([#48](https://github.com/KaneNguyen03/kanenguyen-site/pull/48), [#51](https://github.com/KaneNguyen03/kanenguyen-site/pull/51)). Each is its review's finding, in its words. The
     first review of #48 gives N5 to 10c's environment item; which entry takes each of the others, and that 10c closes
