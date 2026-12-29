@@ -739,6 +739,44 @@ What the coordinator adds (coordinator):
   same branch and shown to him again; (c) none of them: the three posts keep the narrow drawing at every width, as 8c
   shows it, and 19's pull request is closed without a merge. Its recommendation was none beyond showing them.
 
+His answers of 29 December 2026 to two questions on the home page's new look and on when the new site goes live. The
+questions are the coordinator's wording, as they were put to him; the choices are Kane's.
+
+| #   | Date        | Question (the coordinator's)                          | Kane's choice                                    | English gloss                                                                      |
+| --- | ----------- | ----------------------------------------------------- | ------------------------------------------------ | ---------------------------------------------------------------------------------- |
+| K43 | 29 Dec 2026 | "Trang chủ mới đi theo bản nào?"                      | "C, pha hai mẫu"                                 | C, a blend of two samples.                                                         |
+| K44 | 29 Dec 2026 | "Đưa giao diện mới lên kanenguyen.com theo cách nào?" | "Trang mới lên trước, phần tự viết blog làm sau" | The new site goes up first; the part that writes the blog by itself is done after. |
+
+The questions in English: which draft does the new home page follow? In which way is the new look put on
+kanenguyen.com? Both were asked on his tracking item, with three throwaway drafts shown as pictures, and he answered
+both there at 19:10 on 29 December 2026, UTC+7. The text above the questions said, in the coordinator's account of it,
+not as a quotation, that under the plan as it then stood the new site waited for the blog writer before it replaced the
+old one (coordinator).
+
+The options, each label and its detail quoted as the item showed them, with an English gloss after each; each
+recommendation was the coordinator's:
+
+| #   | Options shown | Recommended |
+| --- | ------------- | ----------- |
+| K43 | (a) "C, pha hai mẫu" ("Đủ nội dung hiện tại, tên lớn, khối kính, dự án là các thế giới màu"): C, a blend of two samples: all of today's content, a large name, a block of glass, the projects as worlds of colour; (b) "A, bốn thế giới" ("Nền tối, mỗi dự án một màn, ấn tượng nhất"): A, four worlds: a dark background, a screen for each project, the most striking; (c) "B, kể chuyện" ("Nền sáng, chữ khổng lồ, khối gạch 3D"): B, telling a story: a light background, giant letters, a block of 3D bricks | (a) |
+| K44 | (a) "Trang mới lên trước, phần tự viết blog làm sau" ("Dựng một lần, lên sớm hơn kế hoạch cũ"): the new site goes up first, the part that writes the blog by itself is done after: built once, up sooner than under the old plan; (b) "Giữ thứ tự cũ" ("Chờ phần tự viết blog xong rồi thay trang"): keep the old order: wait until the part that writes the blog is done, then replace the site; (c) "Làm luôn trên trang đang chạy" ("Khách thấy sớm nhất, nhưng phải làm hai lần"): do it right on the site that is running: visitors see it soonest, but it has to be done twice | (a) |
+
+What the coordinator adds (coordinator):
+
+- K43 and K44 chose the item's recommendations. One event asked both questions, and they are a row each, as K36 to K38
+  are.
+- K43 is a new decision beside K21. K21's two ideas stay, the four-layer stack in the hero and the four projects in
+  three.js; their look and their staging change. [Plan](plan.md) entries 14, 15a and 15b stay as the record of what
+  merged. The entries that build the new look are not written yet: they come in a later plan change, and no builder
+  starts on the home page's look before they are on `main`. The limits that hold for them are already on this page:
+  C13, K16 with C26, K40 and K41.
+- K44: how: [plan](plan.md) entry 11, the cutover, no longer depends on 10c and keeps what a site with no writer needs;
+  a new entry, 27, which depends on 10c and on 11, takes what needs the writer, and O21 with it. The coordinator reads
+  "the new site" as the site with its new look, so the first production deploy waits until the entries that build that
+  look are merged on `main`; 11's pull request does not.
+- Neither question had been written as a row of Open for Kane first, so rule 1 of
+  [questions for Kane](rules.md#questions-for-kane) was skipped for them too.
+
 ### The Free-plan test's records, 17 Dec 2026
 
 Entry 5 ran on 17 December 2026, from 02:34 to 05:13 UTC, with the checkout's Wrangler 4.145.0 and on the
