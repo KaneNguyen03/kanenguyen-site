@@ -10,8 +10,8 @@ The figure of 50 is out of date: Cloudflare gives 1,000 queries for one Worker i
 limits](https://developers.cloudflare.com/d1/platform/limits/), read on 29 December 2026), and both send fewer. The SQL
 file stays the way in for other reasons. Its import and the steps after it ran on a real account on Free ([the
 records](decisions.md#the-free-plan-tests-records-17-dec-2026)); the framework's own setup was not tried there. A
-migration's file can be read before it is applied. And neither button is one to press on the live site, for what it does
-there ([below](#which-init-each-procedure-uses)).
+migration's file can be read before it is applied. And neither button is one to press on the live site, for the reasons
+given [below](#which-init-each-procedure-uses).
 
 The Free-plan test (entry 5) and the runbook (entry 11) apply the file to the real account. A builder or reviewer runs
 only the local steps (`--local`); every `--remote` command below is the runbook's.

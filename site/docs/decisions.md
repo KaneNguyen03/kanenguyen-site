@@ -860,7 +860,7 @@ What the coordinator adds (coordinator):
 - K49 to K52 chose the item's recommendations. One event asked all four, and they are a row each, as K36 to K38 are.
 - K49, K51 and K52 answer O23, O24 and O25, each with its row's option (a), and the three rows leave Open for Kane.
   The three were asked on his tracking item before they were rows there, so rule 1 of
-  [questions for Kane](rules.md#questions-for-kane) was skipped for them, as it was for K43 to K48.
+  [questions for Kane](rules.md#questions-for-kane) was skipped for them, as it was for K43 to K45.
 - K49: [plan](plan.md) entry 28 started on 29 December 2026.
 - K50's question was asked without a row of Open for Kane first, as those of K43 to K45 were. His answer covers the
   list on his tracking item, which the question stood under, and nothing else (coordinator). That list was shorter than

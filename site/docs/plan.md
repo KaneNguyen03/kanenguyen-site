@@ -3428,8 +3428,9 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
     - checks 2 to 5 at each of the four worlds at rest, as 28 counts it in the page's clock, at both sizes, and check 5
       in both languages; on the head the stage's `data-state` is `live` first, and a wait that runs out fails the place.
       A wait of 5 true minutes for 125 frames needs 0.42 frames a second; heavier scenes may draw slower on the build
-      machine, and then the builder reports the rate and the wait is not loosened ([the confirmation of
-      #61](https://github.com/KaneNguyen03/kanenguyen-site/pull/61#pullrequestreview-6547460737), N2).
+      machine, and then the builder reports the rate ([the confirmation of
+      #61](https://github.com/KaneNguyen03/kanenguyen-site/pull/61#pullrequestreview-6547460737), N2); the wait stays as
+      28 has it.
       Check 4 also opens the large picture over each world: once the page has settled, the draws in 2 true seconds are
       0, and above 0 again after it closes;
     - check 6: the parent's stage is another one, so its box is not compared. At each world the head's stage is as high
