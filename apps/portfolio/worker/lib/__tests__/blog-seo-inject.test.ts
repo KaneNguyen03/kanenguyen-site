@@ -185,6 +185,20 @@ describe("a blog post's first HTML", () => {
     });
 });
 
+describe("a post page's alternate links", () => {
+    it.each(['en', 'vi'] as const)('each name a language, once, or a format other than HTML: none is stray, in %s', async (language) => {
+        const { doc } = await render('blog-post.html', language, language === 'en' ? en : vi);
+        const links = Array.from(doc.querySelectorAll('link[rel~="alternate" i]'));
+        const languages = links.flatMap((link) => link.getAttribute('hreflang')?.toLowerCase() || []);
+        const stray = links.filter(
+            (link) => !link.getAttribute('hreflang') && /^(?:text\/html\b.*)?$/i.test(link.getAttribute('type') ?? ''),
+        );
+        expect(stray.map((link) => link.outerHTML)).toEqual([]);
+        expect(languages).toEqual([...new Set(languages)]);
+        expect(languages).toContain(language);
+    });
+});
+
 describe("the blog lists' first HTML", () => {
     it('gives the Vietnamese list its own tags, from the one blog.html', async () => {
         const { doc, one, alternates, jsonLd } = await render('blog.html', 'vi');
