@@ -690,6 +690,50 @@ What the coordinator adds (coordinator):
   questions stand for them: O11's (a) is the first option of each; its (b) is K40's (b); its (c) and (d) are K41's (b)
   and (c).
 
+His answer of 29 December 2026 to O19, the question entry 19 waited on, about the twelve wide drawings of its pull
+request, [#55](https://github.com/KaneNguyen03/kanenguyen-site/pull/55), at its head `8acc7e53`, which has not merged.
+The question is the coordinator's wording, as it was put to him; the choice is Kane's.
+
+| #   | Date        | Question (the coordinator's)                                                           | Kane's choice               | English gloss                        |
+| --- | ----------- | -------------------------------------------------------------------------------------- | --------------------------- | ------------------------------------ |
+| K42 | 29 Dec 2026 | "Mười hai bản vẽ ngang của sơ đồ, như trong ảnh kèm, có được lên trang của anh không?" | "Được, cả mười hai như ảnh" | Yes, all twelve as in the pictures. |
+
+The question in English: may the twelve wide drawings of the diagrams, as in the attached pictures, go on your site? It
+was asked on the project's tracking item at 13:53 on 29 December 2026, UTC+7, and he answered there at 14:01.
+
+The text above the question, given here in English as the coordinator's account of it, not as a quotation
+(coordinator): he was shown 24 pairs of pictures on the tracking item, twelve at 1024 px and twelve at 1440 px: for
+each of the three posts, in both languages and both themes, the post's diagram section as `main` shows it, with the
+narrow drawing, on the left, and as pull request 55 shows it at its head `8acc7e53`, with the wide drawing, on the
+right. The text said what the coordinator saw: the wide drawing takes the whole width of the post's column, 768 px,
+where the narrow one sits in the middle of it, and is much lower; it has the same boxes, arrows and words, in both
+languages and both themes; its text is smaller than what a desktop shows today, because the narrow drawing is shown
+1.25 times larger on a wide screen and the wide one is not, its smallest label being about 12 px, the size it has on a
+phone; the NestJS drawing is the mock he saw on 24 December, whose captures the builder found byte for byte the same;
+in the other two drawings three boxes run left to right and the fourth sits under the third, which the builder
+reported as what fits 768 px at that text size; and at 1024 and at 1440 px the pictures look the same, the column
+being as wide at both. It said what was checked, by the builder's report and by the coordinator's own read on GitHub:
+the pull request adds the twelve wide files and changes four files of the post page; the twelve drawings he approved
+before are unchanged; CI is green; the page uses the narrow drawing under 1024 px and the wide one from 1024 px; the
+theme switches with no reload; there is no sideways scroll at the six widths tried; the diagram check covers all 24
+files, and 80 hostile drawings from three earlier reviews are test cases that CI runs. It said what was not checked:
+Firefox and Safari, screens of a high pixel density, and fonts the build machine does not have. It said what follows
+his answer: a pull request records it, then the independent review, then the merge; and that a change he asks for is
+made on the same branch and shown to him again.
+
+The options, each a label with no detail of its own, quoted as the item showed them, with an English gloss after each;
+the item marked none of them as recommended:
+
+| #   | Options shown | Recommended |
+| --- | ------------- | ----------- |
+| K42 | (a) "Được, cả mười hai như ảnh": yes, all twelve as in the pictures; (b) "Cần sửa, tôi ghi rõ sơ đồ, giao diện và ngôn ngữ": a change is needed, and I write which diagram, theme and language; (c) "Không dùng bản ngang, giữ bản hẹp ở mọi cỡ màn hình": do not use the wide version, keep the narrow one at every screen size | none |
+
+What the coordinator adds (coordinator):
+
+- The item's three options stand for O19's (a), (b) and (c), in that order, so K42 answers O19 with its option (a),
+  and the row leaves Open for Kane. O19's row recommended none beyond showing him the drawings. How: [plan](plan.md)
+  entry 19's "Waits for Kane" names K42.
+
 ### The Free-plan test's records, 17 Dec 2026
 
 Entry 5 ran on 17 December 2026, from 02:34 to 05:13 UTC, with the checkout's Wrangler 4.145.0 and on the
