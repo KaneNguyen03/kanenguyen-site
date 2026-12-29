@@ -60,9 +60,10 @@ Entries that wait for Kane ([Open for Kane](decisions.md#open-for-kane)): 25 can
 and cannot send C06b a post that cites a GitHub release, or an address that redirects to one (coordinator), before O22;
 10c cannot merge before O9; 27 cannot merge before O21; 28 cannot merge before O26; 29 cannot merge before O27; 30
 cannot merge before O28; O23, O24 and O25 are answered (K49, K51 and K52), so 28 has started, on 29 December 2026, and
-its merge no longer waits for O25, nor 30's start for O24; what the list on his tracking item named stays
-out (K50), and each of the eleven things that 30's "Leaves" holds beyond that list, named at K50, is put to him with the
-pictures of the entry that would drop it, 28, 29 or 30, before that entry merges (O26 to O28; coordinator); 11, which has merged, waited for no answer of his:
+its merge no longer waits for O25, nor 30's start for O24; what the list on Kane's tracking item named
+stays out (K50), and each of the eleven things that 30's "Leaves" holds beyond that list, named at K50, is put to him
+with the pictures of the entry that would drop it, 28, 29 or 30, before that entry merges (O26 to O28; coordinator);
+11, which has merged, waited for no answer of his:
 O5, O7 and O15 are answered (K46 to K48); 19 cannot merge before O19, which
 shows Kane its wide drawings once they exist. O1, O2, O3, O13, O14, O16, O17 and O18 are answered (K22 to K26, and K28
 to K32), and so are O4's first half, the sources (K33), and O8, the second model and its budget (K34), so 8d, 9a and
