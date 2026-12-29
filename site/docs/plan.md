@@ -53,7 +53,7 @@ evidence behind each is in [what the trial settled](trial-findings.md) (F and R 
 | 26   | 11  | `docs(ops): deploy and cutover runbook`                                                   | 10c, 5     | 13, 19, 20, 21, 26 |
 
 Entries that wait for Kane ([Open for Kane](decisions.md#open-for-kane)): 25 cannot merge before O4's thresholds,
-and cannot send C06b a post that cites a GitHub release, or an address that redirects to one, before O22;
+and cannot send C06b a post that cites a GitHub release, or an address that redirects to one (coordinator), before O22;
 10c cannot merge before O9; 11 cannot merge before O5, O7, O15 and O21; 19 cannot merge before O19, which
 shows Kane its wide drawings once they exist. O1, O2, O3, O13, O14, O16, O17 and O18 are answered (K22 to K26, and K28
 to K32), and so are O4's first half, the sources (K33), and O8, the second model and its budget (K34), so 8d, 9a and
