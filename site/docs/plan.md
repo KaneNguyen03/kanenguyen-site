@@ -3400,14 +3400,20 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
       nothing wrong on its screens, which the review read from the DOM and did not look at
       ([the review of #43](https://github.com/KaneNguyen03/kanenguyen-site/pull/43#pullrequestreview-6514107438), "What I could not
       verify").
+    - The writer's routes before their key is set on the Worker, with the real rate limiter. A pass: a call answers 503
+      `WRITER_NOT_CONFIGURED`, and calls repeated from one address within a minute come to answer 429: the binding allows
+      10 a minute, and it is asked before the key is read (`apps/portfolio/worker/routes/blog-writer.ts:127-135`). A 500
+      would mean that neither the limiter nor the KV that stands in for it is bound
+      (`apps/portfolio/worker/lib/rate-limiting.ts:111-125`). A key counts as none unless it is 32 or more printable
+      characters with no space (`apps/portfolio/worker/lib/blog-writer.ts:9-13`).
+      ([The author's verification of #39](https://github.com/KaneNguyen03/kanenguyen-site/pull/39#issuecomment-8076755364),
+      "Not verified", for the limiter.)
     - Kane's own checks on his own devices, "once the site is live (11)": entries 6a, 14, 15a and 15b say what each is,
       and the runbook points to them there.
   - The second run needs the writer's key, a run of the writer or a writer's post:
-    - The real rate limiter on the writer's routes, and what Cloudflare's edge does with a space after the key. A pass:
-      a call with a wrong key answers 401, and calls repeated from one address within a minute come to answer 429 (the
-      binding allows 10 a minute, and it is asked before the key is read:
-      `apps/portfolio/worker/routes/blog-writer.ts:127-135`); a read of a report with the right key and a space after it
-      is recorded, whichever it answers. With no key set on the Worker, the routes answer 503, not 401 (`:132`).
+    - The key on the writer's routes, and what Cloudflare's edge does with a space after it. A pass: a call with a wrong
+      key answers 401 (`apps/portfolio/worker/routes/blog-writer.ts:133-134`); a read of a report with the right key and
+      a space after it is recorded, whichever it answers.
       ([The author's verification of #39](https://github.com/KaneNguyen03/kanenguyen-site/pull/39#issuecomment-8076755364),
       "Not verified".)
     - The first real 403 or 429 from GitHub, recorded when it comes, from the work folder's `requests.jsonl`. A pass:
