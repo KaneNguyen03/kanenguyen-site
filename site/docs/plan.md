@@ -47,9 +47,10 @@ evidence behind each is in [what the trial settled](trial-findings.md) (F and R 
 | 21   | 10a | `feat(writer): sources, candidate format, structural checks and a dry run`                | 9b         | 13, 19, 20, 21, 23 |
 | 22   | 10b | `feat(writer): content checks against the sources, in both languages`                     | 10a        | 13, 19, 20, 21, 23 |
 | 23   | 24  | `feat(writer): GitHub releases through the REST API`                                      | 10b        | 13, 19, 20, 21 |
-| 24   | 25  | `feat(writer): the real dry runs with the second model, and the thresholds`               | 10b, 24    | 13, 19, 20, 21 |
-| 25   | 10c | `feat(writer): the AI line, publishing, and the scheduled start`                          | 24, 25, 23 | 13, 19, 20, 21 |
-| 26   | 11  | `docs(ops): deploy and cutover runbook`                                                   | 10c, 5     | 13, 19, 20, 21 |
+| 24   | 25  | `feat(writer): the real dry runs with the second model, and the thresholds`               | 10b, 24    | 13, 19, 20, 21, 26 |
+| 24   | 26  | `test(blog): the rules of the blog that no test holds`                                    | none       | 25, 10c, 11 |
+| 25   | 10c | `feat(writer): the AI line, publishing, and the scheduled start`                          | 24, 25, 23 | 13, 19, 20, 21, 26 |
+| 26   | 11  | `docs(ops): deploy and cutover runbook`                                                   | 10c, 5     | 13, 19, 20, 21, 26 |
 
 Entries that wait for Kane ([Open for Kane](decisions.md#open-for-kane)): 25 cannot merge before O4's thresholds,
 and cannot send C06b a post that cites a GitHub release, or an address that redirects to one, before O22;
@@ -65,12 +66,13 @@ answered (K40 and K41), and so is O19 (K42).
 
 Only the three in step 5, then 12 and 6b, then 16 and 17, then 18 and 8d, then 13 with each of 8d to 11, 19 with 13
 and with each of 9b to 11, 22a with 18, 22b and 13, 22b with 8d and 13, 23 with each of 9c, 19, 9b, 10a and 10b, 20
-with each of 8c, 18, 8d, 13, 19 and 9a to 11, and 21 with each of 18, 8d, 13, 19, 22a, 22b and 9a to 11, run at the
-same time: 5 changes no file, the "May touch" globs of 12 are disjoint from those of 6a and of 6b, those of 17 from
+with each of 8c, 18, 8d, 13, 19 and 9a to 11, 21 with each of 18, 8d, 13, 19, 22a, 22b and 9a to 11, and 26 with each
+of 25, 10c and 11, run at the same time: 5 changes no file, the "May touch" globs of 12 are disjoint from those of 6a and of 6b, those of 17 from
 those of 16, those of 18 from those of 8d, 13's seven files are outside every glob of 8d to 11, 19's files outside
 every glob of 13 and of 9b to 11, 22a's outside every glob of 18 and of 22b, 22b's outside every glob of 8d, 23's two
-outside every glob of 9c, 19, 9b, 10a and 10b, 20's three outside every glob of 8c, 18, 8d, 13, 19 and 9a to 11, and
-21's, the same three, outside every glob of 18, 8d, 13, 19, 22a, 22b and 9a to 11
+outside every glob of 9c, 19, 9b, 10a and 10b, 20's three outside every glob of 8c, 18, 8d, 13, 19 and 9a to 11,
+21's, the same three, outside every glob of 18, 8d, 13, 19, 22a, 22b and 9a to 11, and 26's three outside every glob
+of 25, 10c and 11
 ([the check](#checking-the-may-touch-globs)). 21 starts after 20, whose paths
 are its own; 22a starts after 8d and 22b after 18, and 9a after both, since it may touch `apps/portfolio/worker/` and
 `apps/portfolio/db/` too. 9c starts after 9a, whose boundary refuses the three blocks 9c's page shows; 9b and 19 start
@@ -187,6 +189,9 @@ production before 13 is merged. The site goes live in 11; the writer's scheduled
   waits for nothing of Kane's and goes first (coordinator). 10c now depends on it, so that nothing can be published
   under thresholds Kane has not set (coordinator). Its paths are outside every glob of 13, 19, 20 and 21, so it runs
   beside each of them.
+- **26 is new**, from the reviews of 8d, 22a, 22b and 19: tests only, for rules of the blog that no test holds. It takes
+  the next free number, as 16 to 25 did. It depends on nothing and waits for nothing of Kane's, no entry depends on it,
+  and its three files are outside every glob of 25, 10c and 11, so it runs beside each of them.
 
 ## The entries
 
@@ -1338,7 +1343,7 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
     passed. Its named limits, each its review's; the measures are from the reviews' local runs, and "the first review"
     is [#34's](https://github.com/KaneNguyen03/kanenguyen-site/pull/34#pullrequestreview-6505446968):
     - The helper `animationsEnded()` waits until the list's items have not changed in number for 4 s
-      (`__tests__/blog-list.test.tsx:30-42`), so it takes a wrong list for settled if a removal takes 4 s or more: "it
+      (`__tests__/blog-list.test.tsx:30-42`), so it takes a wrong list for settled if a removal takes 4 s or more: "this
       needs a second wrong change, to the page's own exit. It is a limit, not a gap" (the first review, N1). It no longer
       checks opacity, "so an entry stuck at 0.5 would pass" (the first review, N3).
     - "The delay tests check that the first post a load adds becomes visible within 1 s. They do not pin the delay at
@@ -2948,7 +2953,7 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
     - no model call by a unit test or by CI.
 - **Depends on:** 10b, and 24: both 24 and this entry may touch `site/writer/**` and `site/docs/writer.md`, so they are
   not open at once, and 24, which waits for nothing of Kane's, goes first (coordinator); this entry waits for his key
-  file (K38) and O4. **Runs beside:** 13, 19, 20 and 21: its paths are outside every glob of theirs
+  file (K38) and O4. **Runs beside:** 13, 19, 20, 21 and 26: its paths are outside every glob of theirs
   ([the check](#checking-the-may-touch-globs)). 10c depends on this entry, so that nothing can be published under
   thresholds Kane has not set (coordinator).
 - **Waits for Kane:** cannot start its real runs before the key file is on the build machine (K38), cannot send C06b
@@ -2978,6 +2983,75 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
   real replies show, which cannot be counted before they come). 10a's estimate was about 550, and it merged at 2,165
   hand-written lines (10a, "Size"); 10b's was about 600, and it merged at 2,404 (10b, "Size").
   This estimate is read with that in mind.
+
+### 26. `test(blog): the rules of the blog that no test holds`
+
+- **Delivers:** what the reviews of [#32](https://github.com/KaneNguyen03/kanenguyen-site/pull/32),
+  [#35](https://github.com/KaneNguyen03/kanenguyen-site/pull/35),
+  [#36](https://github.com/KaneNguyen03/kanenguyen-site/pull/36) and
+  [#55](https://github.com/KaneNguyen03/kanenguyen-site/pull/55) found that a wrong change could do with every test
+  green: nine Notes, of which two are the same one. No shipped line changes. No review made a test for any of them a
+  condition of its merge; that this entry adds a test for each of the first six points, seven of the Notes, and only
+  names the last two is the coordinator's reading (coordinator). Each line names its file and line on `main` at
+  `e16d5d45`.
+  - Tests this entry adds:
+    - **Another app's translation in a feed.** With `row.get('appId') === appId` taken out of the feed's read
+      (`apps/portfolio/worker/lib/kane-feeds.ts:101`), every test passed: no fixture hangs another app's translation on
+      this app's post ([the re-review of #32](https://github.com/KaneNguyen03/kanenguyen-site/pull/32#pullrequestreview-6503573006),
+      N4, which calls it "a limit, not a test the brief names", since the app itself cannot write such a row;
+      [the confirmation of #32](https://github.com/KaneNguyen03/kanenguyen-site/pull/32#pullrequestreview-6503863062),
+      N2: "N4 still stands as a limit"). A fixture and an assertion in
+      `apps/portfolio/worker/lib/__tests__/kane-feeds.test.ts`.
+    - **The French fixture is there.** The case of a post whose only translation is in a third language asserts
+      absence only (`kane-feeds.test.ts:603-608`), so it passes when its fixture (`:571-575`) is gone (the
+      confirmation of #32, N1: "One positive line would anchor it, for example an assertion that the French row
+      exists").
+    - **Every robots tag of a page, and the 404's own value.** The test of the first HTML reads only the first robots
+      tag (`kane-feeds.test.ts:508-511`) and compares Kane's 404 with its own file (`:547`, `:553`), so a second tag
+      after `about.html`'s own, and `404.html`'s tag turned into `noindex`, each passed
+      ([the first review of #35](https://github.com/KaneNguyen03/kanenguyen-site/pull/35#pullrequestreview-6507902869),
+      N2: "Reading every robots tag would close it"). The value to hold is `noindex, nofollow`
+      (`apps/portfolio/404.html:11`).
+    - **No stray alternate on a post's page.** The helper reads only `link[rel="alternate"][hreflang]`
+      (`apps/portfolio/worker/lib/__tests__/blog-seo-inject.test.ts:58-63`), so a `<link rel="alternate" href="…">` on
+      post pages alone passed (the first review of #35, N3).
+    - **Every feed link is counted.** The count (`kane-feeds.test.ts:636-639`) does not see a second link typed
+      `application/rss+xml; charset=utf-8` or `application/atom+xml`
+      ([the re-review of #35](https://github.com/KaneNguyen03/kanenguyen-site/pull/35#pullrequestreview-6508787850),
+      L3, under "Limits (not held)").
+    - **The tags a recorded order does not name keep the API's order.** The cases use tags the API gives in name order
+      (`apps/portfolio/src/kane/__tests__/five-posts.test.tsx:135-142`), so a page that put the others in name order
+      passed ([the review of #36](https://github.com/KaneNguyen03/kanenguyen-site/pull/36#pullrequestreview-6509122764),
+      N2: "A disagreeing case whose unrecorded tags come in an order other than name order would close it").
+  - Limits, named here with no test asked:
+    - **The diagram check's own rules.** "Nine of the check's 22 rules can be undone one at a time with every test
+      still green" (`apps/portfolio/src/kane/__tests__/diagrams.test.ts:17-57`), since other rules refuse the same
+      cases: the not-well-formed test, `javascript:`, `data:`, `foreignObject`, a backslash in a style, a backslash in
+      an attribute, an address in the text, and the two normalising steps, dropping tabs and newlines and reading `\`
+      as `/`. "The remedy is new cases beyond the reviews' list, so this is a limit to record."
+      ([The review of #55](https://github.com/KaneNguyen03/kanenguyen-site/pull/55#pullrequestreview-6543768254), N1.)
+    - **The stylesheet's width rule from 1024 px.** "No test reads the width rule in the stylesheet": with
+      `width: auto` changed to `437px` (`apps/portfolio/src/kane/post-body.css:300-304`), `post-body.test.tsx` stayed
+      green (the review of #55, N4, "a limit"). Read in the code, not run:
+      `apps/portfolio/src/kane/__tests__/post-body-css.test.ts:13-18`, which that review does not name, counts the
+      rules that hold `437px`, so it would fail at that one value and at no other.
+- **Depends on:** nothing: the files it touches are on `main`. **Runs beside:** 25, 10c and 11: its three files are
+  outside every glob of theirs ([the check](#checking-the-may-touch-globs)).
+- **Waits for Kane:** nothing.
+- **May touch:** `apps/portfolio/worker/lib/__tests__/kane-feeds.test.ts`,
+  `apps/portfolio/worker/lib/__tests__/blog-seo-inject.test.ts`,
+  `apps/portfolio/src/kane/__tests__/five-posts.test.tsx`.
+- **Must not change:** every other path, and so every file the site ships: `apps/portfolio/*.html`,
+  `apps/portfolio/cloudflare-worker.ts`, `apps/portfolio/public/**`, `apps/portfolio/db/**`,
+  `apps/portfolio/ottabase/**`, `packages/**`, `apps/portfolio/package.json`, `pnpm-lock.yaml`, and everything in
+  `apps/portfolio/worker/**` and `apps/portfolio/src/**` but the three test files above. No test is removed or
+  weakened.
+- **Verification:** CI. In a scratch copy, never committed, each of the six is undone, one at a time, by the wrong
+  change its line names (the check taken out, the fixture removed, the tag or the link added, the value changed, the
+  other tags put in name order): its new test fails for that reason, and passes again once the file is restored. The
+  comment gives each red run. `git diff --name-only origin/main...HEAD` prints the three files and nothing else.
+- **Leaves:** the two limits above.
+- **Size:** about 30 (estimate: a few lines for each of the six).
 
 ### 10c. `feat(writer): the AI line, publishing, and the scheduled start`
 
@@ -3247,7 +3321,7 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
     listens only for the session's own key (`:162-163`). In that review's local run at `5afdda70` another tab showed the new label
     and still sent its old `X-Org-Id` until it reloaded.
 - **Depends on:** 10c, and 5's result. **Runs beside:** 13, which must be merged before the first production deploy;
-  19, 20 and 21.
+  19, 20, 21 and 26.
 - **Waits for Kane:** cannot merge before O5 (who deploys), O7 (when the old hosting goes), O15 (upstream's
   `e3ffde69`) and O21 (a test post on the deployed site). O6 is answered: the Free plan (K15).
 - **May touch:** `site/docs/runbook.md`, `site/docs/README.md`, `apps/portfolio/wrangler.jsonc`.
@@ -3346,8 +3420,8 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
 Two things must hold: every glob matches a path that exists now or that its own entry or an earlier one creates, and no
 path can match two entries that run at the same time (12 beside 6a, 12 beside 6b, 16 beside 17, 18 beside 8d and 22a,
 8d beside 22b, 13 beside each of 8d to 11, 19 beside 13 and each of 9b to 11, 22a beside 22b, 23 beside each of 9c,
-19, 9b, 10a and 10b, 20 beside each of 8c, 18, 8d, 13, 19 and 9a to 11, and 21 beside each of 18, 8d, 13, 19, 22a, 22b
-and 9a to 11).
+19, 9b, 10a and 10b, 20 beside each of 8c, 18, 8d, 13, 19 and 9a to 11, 21 beside each of 18, 8d, 13, 19, 22a, 22b
+and 9a to 11, and 26 beside each of 25, 10c and 11).
 This reads the globs from this page, takes today's paths from Git, maps the template's paths to `apps/portfolio` for
 what 2 creates, and adds the paths each later entry names as new. For the overlap it compares the globs themselves: a
 path matched by two globs starts with both their literal prefixes (the text before the first `*`, `?` or `[`), so if
@@ -3358,13 +3432,14 @@ python3 -I - site/docs/plan.md <<'EOF'
 import fnmatch, re, subprocess, sys
 text = open(sys.argv[1], encoding="utf-8").read()
 order = ["1", "2", "3", "4", "12", "6a", "6b", "7a", "7b", "14", "15a", "15b", "8a", "8b", "16", "17", "8c", "20", "18",
-         "8d", "21", "13", "22a", "22b", "9a", "9c", "23", "19", "9b", "10a", "10b", "24", "25", "10c", "11"]
+         "8d", "21", "13", "22a", "22b", "9a", "9c", "23", "19", "9b", "10a", "10b", "24", "25", "26", "10c", "11"]
 together = [("12", "6a"), ("12", "6b"), ("16", "17"), ("18", "8d"), ("22a", "18"), ("22a", "22b"), ("22b", "8d")]
 together += [("23", "9c"), ("23", "9b"), ("23", "10a"), ("23", "10b")]
 together += [("13", e) for e in ("8d", "22a", "22b", "9a", "9c", "9b", "23", "10a", "10b", "24", "25", "10c", "11")]
 together += [("19", e) for e in ("13", "9b", "23", "10a", "10b", "24", "25", "10c", "11")]
 together += [("20", e) for e in ("8c", "18", "8d", "13", "19", "9a", "9c", "9b", "23", "10a", "10b", "24", "25", "10c", "11")]
 together += [("21", e) for e in ("18", "8d", "13", "19", "22a", "22b", "9a", "9c", "9b", "23", "10a", "10b", "24", "25", "10c", "11")]
+together += [("26", e) for e in ("25", "10c", "11")]
 git = subprocess.run(["git", "ls-files"], capture_output=True, text=True, check=True).stdout.split()
 template = [p.replace("apps/otta-web/", "apps/portfolio/", 1) for p in git if p.startswith("apps/otta-web/")]
 created = {
