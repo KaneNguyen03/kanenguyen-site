@@ -3250,12 +3250,42 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
     a named limit: no entry may yet change the Worker for it, and this one may not touch `apps/portfolio/worker/**`
     ([#33's review](https://github.com/KaneNguyen03/kanenguyen-site/pull/33#pullrequestreview-6503532653), N8).
   - The dependency audit (`pnpm audit --prod`): 143 advisories in the workspace, 13 low, 72 moderate, 52 high and 6
-    critical, the same before and after the first update. The six critical are not in what the site ships: four, in
+    critical, the same before and after the first update, and the same in the coordinator's audit of 29 December 2026, at
+    `e16d5d45`, which found the same six critical ones. The six critical are not in what the site ships: four, in
     `next`, are in an upstream app the site does not build (`apps/otta-landing`); two, in `seroval`, are tree-shaken
     out of the Worker and the pages
     ([#22's review](https://github.com/KaneNguyen03/kanenguyen-site/pull/22#pullrequestreview-6482628068), item 8).
-    The 52 high are not yet sorted, and sorting them, each into what the site ships or not, is a precondition of the
-    first production deploy, beside 13's merge: both are the coordinator's, of 23 December 2026.
+    Sorting the 52 high, each into what the site ships or not, is a precondition of the first production deploy, beside
+    13's merge: both are the coordinator's, of 23 December 2026. It is met: that audit sorted them, and these are its
+    figures. 23 are in what the site does not build, 2 are used at build time only, 21 are reachable from the site's
+    code and left out of what it ships, and 6 are in what it ships. It took the lists of what ships from the bundlers'
+    own output of one build, with nothing deployed. The six, with the installed version and the first patched one:
+    - `dompurify` 3.4.0: GHSA-hrxw-jjj6-2g2j, patched in 3.5.0;
+    - `nodemailer` 7.0.12: GHSA-r7g4-qg5f-qqm2, patched in 8.0.8; GHSA-p6gq-j5cr-w38f, in 9.0.1; GHSA-2x7j-588g-ccc2, in
+      9.1.0; GHSA-v53p-9fqp-m79j, in 10.0.6;
+    - `zod` 3.25.76: GHSA-mrhx-c7xc-m3w5, patched in 4.6.6.
+
+    By that audit, none of the six can be reached with the configuration in the repository, and two of `nodemailer`'s,
+    GHSA-2x7j-588g-ccc2 and GHSA-v53p-9fqp-m79j, can be reached by a visitor who is not signed in once SMTP carries the
+    sign-in mail (the next line). It did not sort the moderate and the low ones, and it holds for the lockfile and the
+    code at `e16d5d45`, not for a later change to either.
+  - Set no secret for mail, and leave `EMAIL_PROVIDER` unset (coordinator). The secrets that
+    [first setup](database.md#first-setup) names are `AUTH_SECRET`, `AUTH_URL` and `BOOTSTRAP_OWNER_SECRET`, and no
+    entry gives the site a mail provider; whether it gets one later is open. With none, the sign-in link route answers
+    500 `MAGIC_LINK_UNAVAILABLE` (`packages/auth/src/backend-handler.ts:575-582`), and a request for a password reset
+    answers 500 `CONFIG_ERROR` (`apps/portfolio/worker/routes/auth.ts:297-305`): Kane signs in with his password, and no
+    mail can reset it.
+  - In any case, while `nodemailer` is below 10.0.6, leave `EMAIL_SERVER` unset and do not name SMTP, `nodemailer`, in
+    `EMAIL_PROVIDER`. The Worker picks the provider of its sign-in mail from its environment
+    (`packages/email/src/streams.ts:102-115`, `:163-206`): first the dev trap, which delivers nothing, when
+    `DEV_EMAIL_TRAP_ENABLED` is on and KV is bound; then the one `EMAIL_PROVIDER` names, if it is configured; else the
+    first configured of Cloudflare's `OBCF_EMAIL` binding, which `apps/portfolio/wrangler.jsonc` holds commented out
+    (`:126-130`, `:270-274`), SES (`AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY`), Resend (`EMAIL_RESEND_API_KEY`) and
+    SMTP (`EMAIL_SERVER`), the last. Once one is picked, `POST /api/auth/signin/email` takes any text that is not empty
+    as an address, checks neither its form nor its length, looks up no account, and hands it to the mailer
+    (`packages/auth/src/backend-handler.ts:556-614`). Before that stand a limit of 10 a minute for one IP address, the
+    bot check, which runs only when its keys are set, a minute's pause for an address just mailed, and a CSRF token
+    (`apps/portfolio/worker/routes/auth.ts:978-1016`; `packages/auth/src/backend-handler.ts:567`).
   - `apps/portfolio/ottabase/packages/core.ts:138-142` describes a rate-limiter binding for API keys,
     `OBCF_RATE_LIMITER_API_KEYS`, as "Required in production". It is for a package this site does not install, and is
     not needed ([#22's review](https://github.com/KaneNguyen03/kanenguyen-site/pull/22#pullrequestreview-6482628068),
