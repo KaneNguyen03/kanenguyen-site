@@ -881,6 +881,9 @@ importers:
       '@emailjs/browser':
         specifier: 4.4.1
         version: 4.4.1
+      '@fontsource-variable/archivo':
+        specifier: 6.0.1
+        version: 6.0.1
       '@fontsource/ibm-plex-sans':
         specifier: 5.3.1
         version: 5.3.1
@@ -5746,6 +5749,9 @@ packages:
 
   '@floating-ui/utils@0.2.10':
     resolution: {integrity: sha512-aGTxbpbg8/b5JfU1HXSrbH3wXZuLPJcNEcZQFMxLs3oSzgtVu6nFPkbbGGUvBcUjKV2YyB9Wxxabo+HEH9tcRQ==}
+
+  '@fontsource-variable/archivo@6.0.1':
+    resolution: {integrity: sha512-e28Wt+ngitAEXLJ71rhouPdTuZx9NPD7rN8jOwEk4Y5ptb7dkXnnK6jsU3tGoN8HcGiFSBiSwPtW4UL7CQHyXw==}
 
   '@fontsource-variable/figtree@5.2.10':
     resolution: {integrity: sha512-a5Gumbpy3mdd+Yg31g6Qb7CmjYbrfyutJa3bWfP5q8A4GclIOwX7mI+ZuSHsJnw/mHvW6r9oh1AHJcJTIxK4JA==}
@@ -15174,6 +15180,8 @@ snapshots:
       tabbable: 6.3.0
 
   '@floating-ui/utils@0.2.10': {}
+
+  '@fontsource-variable/archivo@6.0.1': {}
 
   '@fontsource-variable/figtree@5.2.10': {}
 
