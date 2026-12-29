@@ -3475,9 +3475,12 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
     `.ctaEyebrow`, `.ctaPrimary`, the `tech` of each of `.stackLayers`, and `heroSection.awsBadge`, which nothing reads
     on `main` either. Again shown by `grep`.
 - **The limits.** All of 28's hold, with the same checks. For these parts:
-  - **First load (C13)**, 192,081 bytes gzipped: the budget step, whose list for `index.html` now names no framer-motion
-    chunk, no `index.css`, and Archivo's files only. If a build cannot stay within it, the builder stops and tells the
-    coordinator.
+  - **First load (C13)**, 192,081 bytes gzipped: the budget step, whose list for `index.html` names no `.woff2` file but
+    Archivo's. The step prints built file names, and framer-motion and `index.css` show in none of them, on `main`
+    either. So the files it lists for `index.html` are searched for two strings: one that only framer-motion holds, and
+    one that only `index.css` holds and this entry leaves there, such as `--grid-dot`. Each is first shown present in
+    the parent's files, and then absent from the head's. If a build cannot stay within it, the builder stops and tells
+    the coordinator.
   - **Pictures:** none of these parts' stills is requested before `load`; each is asked for when it is within a screen
     (check 1), and has its box from the start (check 6).
   - **Motion:** the bead that goes round the loop and any other motion that starts by itself and does not end stop at
@@ -3530,10 +3533,11 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
     link lands below the bar.
   - No word of the page is outside the strings, the data, `CLUSTERS` and 28's list of fixed texts: the builder lists the
     page's texts in both languages, each with its key, in the comment.
-  - Red runs, made locally and never committed: `MotionConfig` put back in the root, so the budget step's list names
-    framer-motion; a still of part 6 loaded at once (check 1); the bead not passed the Pause button (check 4); a layer's
-    word in its plate's colour (check 5); a still's box without its size (check 6); a rule another page uses taken out
-    of `index.css`, so that page's capture differs; a loop word without its label, so the snapshot reads letters.
+  - Red runs, made locally and never committed: `MotionConfig` put back in the root, and then `index.css`, so the search
+    of the listed files finds each one's string; a still of part 6 loaded at once (check 1); the bead not passed the
+    Pause button (check 4); a layer's word in its plate's colour (check 5); a still's box without its size (check 6); a
+    rule another page uses taken out of `index.css`, so that page's capture differs; a loop word without its label, so
+    the snapshot reads letters.
 - **Leaves:** what today's home page says and the finished draft does not: the line on how he works with agents under
   the lead (`home.heroSub`) and the row of eight technologies there (`HeroSection.tsx:27`); each layer's short `tech`
   line; Data's own `proof`, and the first sentence of Cloud's; the line under the certificates' title; the link to Poke
