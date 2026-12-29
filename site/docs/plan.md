@@ -3101,7 +3101,9 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
     draft's "CV" as today: "Kane Nguyen" (`Header.tsx:135`), "CV", "EN" and "VI" (`Header.tsx:48`), the language group's
     label "Language" (`:33`) and "Skip to content" (`mount.tsx:22`), the last two marked `lang="en"`. No key is added
     for them (for the name in large letters, see "Waits for Kane").
-    - "Email me" opens a mail to `P.personalInfo.email`, and the CV is the file `HeroSection.tsx:18` imports.
+    - "View Projects" goes to the projects on the page, as in the draft; today it goes to `/projects`
+      (`HeroSection.tsx:140`). "Email me" opens a mail to `P.personalInfo.email`, and the CV is the file
+      `HeroSection.tsx:18` imports.
     - The bar's links and the tower's labels go to the ids the sections have today: `record-title`, `work-title`,
       `ship-title`, `stack-title`, `credentials-title`, `writing-title` and `cta-title`. 29 and 30 keep those ids, so no
       link breaks between the three entries, and each place clears the fixed bar; 30 then gives each tower label its own
@@ -3112,10 +3114,10 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
     - `home.credentialsEyebrow`: "Chứng Nhận" becomes "Chứng nhận".
   - **The font.** One new package, `@fontsource-variable/archivo` 6.0.1 (OFL-1.1), the newest version the npm registry
     listed on 29 December 2026 (K45). It is the variable package because the draft needs Archivo at a width of 125 %,
-    and the registry's page gives this package the axes `wdth` and `wght`, weights 100 to 900, and the subsets Latin,
-    Latin extended and Vietnamese; `@fontsource/archivo`, the static one, lists no width. The draft really uses width
-    125 at 300 and 900, and at 500 for the step numbers only, where its notes say 300 would do; and width 100 at 400,
-    500 and 600. The builder:
+    and the registry's page gives this package the axes `wdth` and `wght`, weights 100 to 900, and the subsets `extra`,
+    `latin`, `latin-ext` and `vietnamese`; `@fontsource/archivo`, the static one, lists no width. The draft really uses
+    width 125 at 300 and 900, and at 500 for the step numbers only, where its notes say 300 would do; and width 100 at
+    400, 500 and 600. The builder:
     - reads the licence text in the installed package, and checks that the stylesheet it imports has the `wdth` range up
       to 125 %, the weights above, and one `@font-face` for the Vietnamese subset. It imports the upright style that
       carries both axes and no italic;
@@ -3135,12 +3137,13 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
   - **The home page's own root.** `mount.tsx` gives every page the shared header, footer, fonts and stylesheet, and
     eight other pages use it. The home page gets a root of its own in `apps/portfolio/src/kane/homepage/`, which
     `entry.tsx` calls, with the new bar in place of `Header`. It keeps `ThemeProvider` and `LanguageProvider`, and until
-    30 also `Footer`, `index.css`, the old fonts and `MotionConfig`, for the old sections.
+    30 also `Footer`, `index.css`, the old fonts, `MotionConfig` and the grain layer (`mount.tsx:28`), for the old
+    sections.
   - **`index.html`.** What the page draws before its script is the new first screen: the same words it holds today, in
     the new type, colours and places, with the tower's still. Its title, description, canonical, Open Graph tags and its
     theme script stay; `kane-feeds.test.ts:537` reads the title. The preload of `/kane-logo.webp` goes, since the new
-    bar shows the name as text, and `theme-color` becomes the new dark ground, `#090f12`. Its other lines, the jobs, the
-    projects and the links, stay in the HTML below the first screen for a reader with no script.
+    bar shows the name as text, and `theme-color` becomes the new dark ground, `#090f12` (both coordinator). Its other
+    lines, the jobs, the projects and the links, stay in the HTML below the first screen for a reader with no script.
   - **The tower**, in three.js, as the draft's notes describe it under "The objects": four glass plates, their parts,
     the light that passes through, two layers so that the text stands between the tower's halves, and never over NGUYEN.
     It floats by itself, turns with the pointer and with the scroll. `stackRenderer.ts` is rewritten for it. Its element
@@ -3194,8 +3197,9 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
     adds. This entry exports the reduced-motion hook too, for 29 (checks 2 and 3).
   - **A slow frame:** above 30 ms a frame on average the resolution steps down; above 90 ms the stills come back, for
     good on that visit. The rule is a function of its own, with a unit test on lists of frame times. It leaves out only
-    a frame that follows a stop; the draft also leaves out every frame of 400 ms or more, so there the slowest device
-    never gets the still. Today's renderer steps down and has no way back to the still (`stackRenderer.ts:853-871`).
+    a frame that follows a stop (coordinator); the draft also leaves out every frame of 400 ms or more, so there the
+    slowest device never gets the still. Today's renderer steps down and has no way back to the still
+    (`stackRenderer.ts:853-871`).
   - **A phone** gets the lighter path: a pixel ratio of at most 1.5, and no multisampling, as in the draft.
   - **Stops:** nothing is drawn off screen or in a hidden tab, or while paused with nothing moving (check 4).
   - **Pause (WCAG 2.2.2):** motion that starts by itself, the float and the light, stops at the Pause button; what
@@ -3217,7 +3221,7 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
     that opens, takes the focus, closes on Escape and gives the focus back in every browser of that floor;
   - its tower stills load even where WebGL runs. They stay the first picture everywhere, since the scene comes only
     after `load` and the place would be empty until then, but within the figure above. This one is kept on purpose,
-    smaller;
+    smaller (coordinator);
   - without a script a visitor with a dark system gets the light still: with no class on `<html>`, `index.html` follows
     `prefers-color-scheme`;
   - it reads the window's width once: the light path and the stills follow a resize;
@@ -3483,7 +3487,7 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
 - **What it replaces.** The home page's old sections go: `HomeImpactStats.tsx`, `HomeShipLoop.tsx`, `TechStack.tsx`,
   `HomeCredentials.tsx`, `BlogSection.tsx`, `HomeCtaBand.tsx`, and `SectionHeading.tsx` and `MagneticButton.tsx`, which
   only they and 28's and 29's removed files used. The home page's root stops loading what was there for them: `Footer`,
-  `index.css`, the three old font families and `MotionConfig`, and with it framer-motion.
+  `index.css`, the three old font families, the grain layer, and `MotionConfig` with framer-motion.
   - **What stays:** `Footer.tsx`, `Header.tsx`, `fonts.ts`, `CertificationCard.tsx`, `CountUp.tsx` and
     `ProjectPlaceholder.tsx`, which other pages use, and the other pages' look.
   - **`index.css`** loses the rules only the old home page used: `.section-padding`, `.surface`, `.stage`,
