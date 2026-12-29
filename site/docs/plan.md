@@ -3274,9 +3274,9 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
     By that audit, none of the six can be reached with the configuration in the repository, and two of `nodemailer`'s,
     GHSA-2x7j-588g-ccc2 and GHSA-v53p-9fqp-m79j, can be reached by a visitor who is not signed in once SMTP carries the
     sign-in mail (the line on SMTP below). It did not sort the moderate and the low ones, and it holds for the lockfile and the
-    code at `e16d5d45`, not for a later change to either. If the lockfile has changed between that commit and the head
-    that is first deployed, `pnpm audit --prod` is run again at that head, its counts are set beside these, and a high or
-    critical advisory that is new is sorted before the deploy (coordinator).
+    code at `e16d5d45`, not for a later change to either. Before the first production deploy, `pnpm audit --prod`
+    is run again at the head that is deployed, its counts are set beside these, and a high or critical advisory that is
+    new is sorted before the deploy (coordinator).
   - Set no secret for mail, bind no mail provider, and leave `EMAIL_PROVIDER` unset (coordinator; C35). The secrets that
     [first setup](database.md#first-setup) names are `AUTH_SECRET`, `AUTH_URL` and `BOOTSTRAP_OWNER_SECRET`, and no
     entry gives the site a mail provider. So no sign-in link and no reset mail goes out: the sign-in link route answers
