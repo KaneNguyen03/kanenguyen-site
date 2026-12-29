@@ -1682,10 +1682,26 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
     `apps/portfolio/src/kane/assets/`, so no later copy can bring a covered file back; such a copy would pass the copy
     check, since it would match its source. 19's files in `src/kane/` are not pictures, and its "Must not change" holds
     that folder.
+  - **As merged ([#52](https://github.com/KaneNguyen03/kanenguyen-site/pull/52)):** as `9deb34e4`, from the head
+    `8f2756d0`, GitHub's merge of `main` into `465f0172`, its one hand-written commit, which changes the seven files
+    and nothing else. [The review of #52](https://github.com/KaneNguyen03/kanenguyen-site/pull/52#pullrequestreview-6539971677)
+    passed `8f2756d0`, and found the seven files there the same as at `465f0172`, the head Kane answered for. The
+    built-site check and the live check were run by the author on the tree of `8f2756d0`
+    ([the second verification comment](https://github.com/KaneNguyen03/kanenguyen-site/pull/52#issuecomment-8173626185));
+    the review read that comment and did not run them again. Two named limits, each that review's:
+    - The measure reads each block 8 pixels in from its edges, so a box that falls short of what it covers by fewer
+      than 8 pixels on one side passes it, and only the reviewer's look catches that (N2). In that review, a box shrunk
+      6 pixels on its right side passed the measure, and its look found every box of the seven whole.
+    - The live check's words, "as 6a's live checks run `wrangler dev`", name no folder to serve: 6a's text names
+      `--persist-to` and fresh state but no assets folder, and without one `apps/portfolio/wrangler.jsonc:175-176`
+      serves `public`, not the build, so "The entry's words alone cannot pass" (N4). The run that passed served the
+      build with `--assets dist`, as the app's `dev:full` script does (`apps/portfolio/package.json:37`). A later
+      entry's live check of a build names, in its own words, the folder `wrangler dev` serves, as 14's three.js checks
+      do (`wrangler dev --assets <its dist>`); 6a's entry stays as it is.
 - **Waits for Kane (K18, O11):** nothing at the head `465f0172` of this entry's pull request,
-  [#52](https://github.com/KaneNguyen03/kanenguyen-site/pull/52), which has not merged: O11 is answered for the seven
-  files as they are at that head, by Kane's answers K40 and K41 ([decisions](decisions.md#kanes-decisions)). What the
-  entry still waits for is its review. The coordinator's reading, 29 December 2026 (coordinator): his answer is for the
+  [#52](https://github.com/KaneNguyen03/kanenguyen-site/pull/52), which merged after its review ("As merged", above):
+  O11 is answered for the seven files as they are at that head, by Kane's answers K40 and K41
+  ([decisions](decisions.md#kanes-decisions)). The coordinator's reading, 29 December 2026 (coordinator): his answer is for the
   seven files as they are at `465f0172`, so a later head that holds the same seven files byte for byte, as after GitHub
   brings the branch up to date with `main`, needs no new answer, and a head that changes one of them does. A box he
   wants added, moved or dropped, or another choice for the face,
