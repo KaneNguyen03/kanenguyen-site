@@ -356,6 +356,32 @@ describe('the feeds', () => {
     });
 });
 
+describe("another app's translation on this app's post", () => {
+    beforeAll(async () => {
+        const shared = env;
+        await world();
+        await post('own', 'own', 'Own translation', 2);
+        await translation('own', 'Bản dịch của mình', 2);
+        await post('own-vi', 'own-vi', 'Bài tiếng Việt', 2, { language: 'vi' });
+        await translation('own-vi', 'Own English translation', 2, 'published', { language: 'en' });
+        await post('crossed', 'crossed', 'Crossed', 1);
+        await translation('crossed', 'OTHERAPP bản dịch', 1, 'published', { app_id: 'otta-web' });
+        await post('crossed-vi', 'crossed-vi', 'Bài khác', 1, { language: 'vi' });
+        await translation('crossed-vi', 'OTHERAPP translation', 1, 'published', { language: 'en', app_id: 'otta-web' });
+        return () => {
+            env = shared;
+        };
+    }, 60_000);
+
+    it.each([
+        ['/rss.xml', ['Crossed', 'Own English translation', 'Own translation']],
+        ['/vi/rss.xml', ['Bài khác', 'Bài tiếng Việt', 'Bản dịch của mình']],
+    ])("%s leaves it out, and keeps the post's own language and this app's translations", async (path, titles) => {
+        const { rss } = await read(path, 'application/rss+xml; charset=utf-8');
+        expect(rss.channel.item.map(({ title }: { title: string }) => title).sort(), path).toEqual(titles);
+    });
+});
+
 describe('a post whose "Hide from search engines (noindex)" switch is on', () => {
     const HIDDEN = ['/blog/hidden', '/vi/blog/hidden'];
     const SHOWN = ['/blog/shown', '/vi/blog/shown'];
