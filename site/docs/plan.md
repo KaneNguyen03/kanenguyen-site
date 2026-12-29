@@ -52,7 +52,7 @@ evidence behind each is in [what the trial settled](trial-findings.md) (F and R 
 | 26   | 11  | `docs(ops): deploy and cutover runbook`                                                   | 10c, 5     | 13, 19, 20, 21 |
 
 Entries that wait for Kane ([Open for Kane](decisions.md#open-for-kane)): 25 cannot merge before O4's thresholds,
-and cannot send C06b a post that cites a GitHub release before O22;
+and cannot send C06b a post that cites a GitHub release, or an address that redirects to one, before O22;
 10c cannot merge before O9; 11 cannot merge before O5, O7, O15 and O21; 19 cannot merge before O19, which
 shows Kane its wide drawings once they exist. O1, O2, O3, O13, O14, O16, O17 and O18 are answered (K22 to K26, and K28
 to K32), and so are O4's first half, the sources (K33), and O8, the second model and its budget (K34), so 8d, 9a and
@@ -2840,7 +2840,19 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
       out." (the fourth review, L-1b; the narrower cases are the third review's L-1);
     - a test that C13 reads a hexadecimal character reference with a capital `X`, "`&#X40zoe-dev`", which no test holds
       ([the third review of #51](https://github.com/KaneNguyen03/kanenguyen-site/pull/51#pullrequestreview-6537716473),
-      N1; 24, "As merged").
+      N1; 24, "As merged");
+    - a line in [`site/docs/writer.md`](writer.md), "Limits", on a `refused.json` of the wrong shape, beside the one on
+      a broken `wait.json`: "An object is not iterable: the stage throws before any request", and "A string adds its
+      letters as host names"
+      ([the first confirmation of #46](https://github.com/KaneNguyen03/kanenguyen-site/pull/46#pullrequestreview-6521720902),
+      "This round's additions, judged"). On `main` every stage reads the file as the script starts, outside the
+      stages' error handling (`site/writer/dry-run.mjs:33`, `:173-178`);
+    - a clause in the same "Limits", on a record in `robots.json`: it says that a stage that meets a host already
+      refused saves that host's robots.txt as unreadable over an earlier stage's record, and does not say it of a host
+      that is held. "A hold can make a same-date robots lookup fail and save over an earlier good record, so C01
+      refuses until a fresh read. That fails closed, and the remedy adds a rule: a limit."
+      ([the second review of #51](https://github.com/KaneNguyen03/kanenguyen-site/pull/51#pullrequestreview-6536116139),
+      N5; `site/writer/lib/fetch.mjs:199-209`, `:252-253`; `site/writer/dry-run.mjs:37`).
   - **The limits on the real runs** (coordinator, 28 December 2026; Kane may change them):
     - the key reaches the runs only as the path of the file Kane wrote (K38); no agent opens, prints or copies it;
     - at most 30 calls to the second model, and USD 1, for the whole entry;
@@ -2852,13 +2864,27 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
   thresholds Kane has not set (coordinator).
 - **Waits for Kane:** cannot start its real runs before the key file is on the build machine (K38), cannot send C06b
   a post that cites a GitHub release before O22, whether a release's text may go to the second model's provider as it
-  is, and cannot merge before O4's thresholds. A real run whose post cites no GitHub release sends no release's text,
-  since C06b sends only the sources a post cites, and does not wait for O22.
+  is, and cannot merge before O4's thresholds. The same holds for a post that cites an address on another listed host
+  that redirects to a release page, since C06b would send that release's text (coordinator;
+  [the confirmation of #54](https://github.com/KaneNguyen03/kanenguyen-site/pull/54#pullrequestreview-6540474346),
+  N1, which found no such redirect on any listed source and names it as a limit). The fetch stage follows a redirect, at
+  most 5 for an address, to any address that matches one enabled entry and that its host's robots.txt allows
+  (`site/writer/lib/fetch.mjs:244-276`), and stores the copy with the address asked and the final one
+  (`site/writer/lib/discover.mjs:52`). The check stage finds the copy by either address
+  (`site/writer/lib/checks.mjs:159-161`), and C06b is sent it (`:377-392`, `:412`) although C02 refuses the link ("cite
+  the final URL", `:171`), since C06b is asked first (`:451`, `:456`). A real run whose post cites neither sends no
+  release's text, since C06b sends only the sources a post cites, and does not wait for O22.
 - **May touch:** `site/writer/**`, `site/docs/writer.md`.
 - **Must not change:** `apps/**`, `packages/**`.
 - **Verification:** the three runs' reports in the comment, every measured value beside its threshold; every call to the
   second model made, with its usage and its cost, and their sums against the limits above; proof that nothing was
-  published; unit tests for any fix, run by the CI step 10a adds, with no model call.
+  published; unit tests for any fix, run by the CI step 10a adds, with no model call. This entry's brief asks that a
+  verification comment write a placeholder, `<slug>`, for each of a candidate's slugs, in both languages, since a slug
+  is the candidate's title in slug form (coordinator;
+  [the first review of #46](https://github.com/KaneNguyen03/kanenguyen-site/pull/46#pullrequestreview-6521397434),
+  N12; [the first review of #51](https://github.com/KaneNguyen03/kanenguyen-site/pull/51#pullrequestreview-6534461705),
+  N11; [the first review of #54](https://github.com/KaneNguyen03/kanenguyen-site/pull/54#pullrequestreview-6540336138),
+  N1).
 - **Size:** about 100 (estimate: the thresholds in `site/writer/config.json`, and a fix with its test for what the first
   real replies show, which cannot be counted before they come). 10a's estimate was about 550, and it merged at 2,165
   hand-written lines (10a, "Size"); 10b's was about 600, and it merged at 2,404 (10b, "Size").
@@ -3002,7 +3028,8 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
 - **Must not change:** `apps/**`, `packages/**`.
 - **Verification:** CI, with the unit tests run by the step 10a adds. Live, against a local Worker: a passing run publishes one post with the AI line
   in both languages and its sources; a failing run leaves a draft and its report; a second run the same day is
-  refused; the stop file stops the next run.
+  refused; the stop file stops the next run. This entry's brief asks, as 25's does, that a verification comment write
+  `<slug>` for each of a candidate's slugs (coordinator; 25, "Verification", which names the reviews).
 - **Size:** about 400 (estimate).
 
 ### 11. `docs(ops): deploy and cutover runbook`
