@@ -3399,6 +3399,134 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
   ([rules](rules.md#size)). The stage in 2D with its stills is one commit and the renderer the next, as 15a and 15b were
   two entries, so that each is read alone.
 
+### 30. `feat(home): the rest of the new home page, and what the old look leaves behind`
+
+- **Delivers:** parts 2, 3 and 5 to 9 of the finished draft (28 says what that is), in both schemes, on a wide window
+  and on a phone, in both languages; and the removal of what the old look left on the home page.
+  - **The parts it builds**, and where their words come from. `h`, `P` and the rule that the builder writes no words of
+    its own are 28's:
+
+    | Part | Words |
+    | ---- | ----- |
+    | 2 From 45 to 5 | `h.recordTitle`, `h.fullExperienceTimeline`, `h.impact[0]` |
+    | 3 Jobs | `h.impact[1]` to `[3]`; `P.workExperience` (`company`, `position`, `period`); `P.education` (`institution`, `degree`, `period`, `honors`); the project "Building Maintenance and Crack Monitoring System": `name`, `period`, and its `role` up to the dash; its link to `/projects`, `nav.projects`; the part's label `nav.experience` |
+    | 5 Loop | `h.shipTitle`, `h.shipSubtitle`, `h.shipSteps`, `h.builtWithAgents`; the names and `liveDemo` of Moon Rabbit Tea Garden and Neon Arcade |
+    | 6 Stack | `h.techStackTitle`, `h.techStackSubtitle`, `h.stackLayers.*.label` and `.proof`, but for Data `responsibilities[4]` of Poke Life v2, and for Cloud its `proof` without the first sentence; the technologies of each layer |
+    | 7 Certificates | `h.credentialsTitle`, `h.viewAllCredentials`; the first certificate marked `featured` with its `summary`, and the next three, from `apps/portfolio/src/kane/data/certifications.ts`; `education.verify` |
+    | 8 Writing | `h.technicalLabTitle`, `h.technicalLabSubtitle`, `h.allPosts`; the first three posts of `useBlogPosts()`: `title`, `excerpt`, `date`, two `tags` |
+    | 9 Contact | `h.heroStatus`, `h.heroWhere`, `h.ctaTitle`, `h.ctaBody`, `h.ctaSecondary`; `heroSection.downloadCv`; `P.personalInfo` (`email`, `name`, `github`, `linkedin`); `footer.allRightsReserved`; `nav.about`, `.projects`, `.experience`, `.education`, `.blog`, `.contact` |
+
+    The technologies of each layer are in neither the strings nor the data: they are the list `CLUSTERS` in
+    `TechStack.tsx:7-12`, which moves to the new part unchanged. "LinkedIn" and "GitHub" stay fixed text, as in
+    `Footer.tsx:20-21`. The year beside the name is the current one, as there. A post's link stays `/blog/<slug>`, as
+    today.
+  - **Changed strings**, in Vietnamese only, to sentence case. Only the home page reads any of the four:
+    - `home.fullExperienceTimeline`: "Xem Toàn Bộ Kinh Nghiệm" becomes "Xem toàn bộ kinh nghiệm";
+    - `home.techStackTitle`: "Công Nghệ Sử Dụng" becomes "Công nghệ sử dụng";
+    - `home.credentialsTitle`: "Chứng Chỉ" becomes "Chứng chỉ";
+    - `home.viewAllCredentials`: "Xem Tất Cả Chứng Chỉ" becomes "Xem tất cả chứng chỉ".
+
+    The education page's own "Chứng Chỉ" (`education.certificationsHeading`) is another key and stays.
+  - **The line of jobs.** O24 asks Kane how it is drawn: in equal parts, or to the scale of time. This entry builds the
+    one he chooses, and only that one.
+    - In equal parts: one part for each job, of one width, in the order of the draft; the project and the two degrees in
+      a row of their own below, not placed against the jobs.
+    - To the scale of time: every place is worked out from `period` by `parsePeriod` in
+      `apps/portfolio/src/kane/lib/experience.ts`, which that file then exports. It reads no period that ends in words,
+      as the degree still under way has: such a one is placed by its dates, with the words left on.
+    - Either way each item prints its `period` as the data has it, and the entry adds no text about time.
+  - **The slats of part 2** are drawn from `h.impact[0].value`: as many slats as the first number, and the second
+    number's in green. A value that does not read as two numbers with an arrow shows as plain text. The drawing is
+    hidden from a screen reader, which reads the value.
+  - **The objects of parts 5, 6, 7 and 9 are stills**, not a scene: one plate behind each layer's word and on the first
+    certificate, the four plates together in part 9, both in each scheme, and Moon Rabbit's and Neon Arcade's objects
+    cut out in part 5. They come from 28's tower and 29's worlds, made as 28 makes its stills. No three.js is asked for
+    by these parts.
+  - **The tower's four labels** (28) now go each to its own layer in part 6.
+- **What it replaces.** The home page's old sections go: `HomeImpactStats.tsx`, `HomeShipLoop.tsx`, `TechStack.tsx`,
+  `HomeCredentials.tsx`, `BlogSection.tsx`, `HomeCtaBand.tsx`, and `SectionHeading.tsx` and `MagneticButton.tsx`, which
+  only they and 28's and 29's removed files used. The home page's root stops loading what was there for them: `Footer`,
+  `index.css`, the three old font families and `MotionConfig`, and with it framer-motion.
+  - **What stays:** `Footer.tsx`, `Header.tsx`, `fonts.ts`, `CertificationCard.tsx`, `CountUp.tsx` and
+    `ProjectPlaceholder.tsx`, which other pages use, and the other pages' look.
+  - **`index.css`** loses the rules only the old home page used: `.section-padding`, `.surface`, `.stage`,
+    `.stage-halo`, `.gallery-stage`, `.status-dot` with its keyframes and its reduced-motion rule, and the `--stage-*`,
+    `--halo-opacity` and `--gallery-*` colours in both schemes. The builder shows by `grep` that no page left uses each
+    one before it goes.
+  - **Strings no code reads any more** go from the type and both languages: `home.heroSub`, `.stackHint`,
+    `.stackHintStatic`, `.sendRequest`, `.motionTargetStack`, `.recordEyebrow`, `.workEyebrow`, `.credentialsSubtitle`,
+    `.ctaEyebrow`, `.ctaPrimary`, the `tech` of each of `.stackLayers`, and `heroSection.awsBadge`, which nothing reads
+    on `main` either. Again shown by `grep`.
+- **The limits.** All of 28's hold, with the same checks. For these parts:
+  - **First load (C13)**, 192,081 bytes gzipped: the budget step, whose list for `index.html` now names no framer-motion
+    chunk, no `index.css`, and Archivo's files only. If a build cannot stay within it, the builder stops and tells the
+    coordinator.
+  - **Pictures:** none of these parts' stills is requested before `load`; each is asked for when it is within a screen
+    (check 1), and has its box from the start (check 6).
+  - **Motion:** the bead that goes round the loop and any other motion that starts by itself and does not end stop at
+    28's Pause button, which now also shows while the bead moves and no scene is live. Off screen the bead stops. The
+    slats light up once. With reduced motion nothing moves: the slats are lit and the bead stands still (checks 2 and
+    4).
+  - **Contrast** at 4.5:1 or more in both schemes, the words over a plate and over the ring included (check 5); **layout
+    shift** no worse than the parent's (check 6).
+  - **Fonts** from the site (K16, C26), and **its own HTML entry** with no framework script, stylesheet or provider.
+- **The draft's shortcuts this entry replaces:**
+  - the loop's words are one element for each letter: each word is one label for a screen reader, and its letters are
+    hidden from it;
+  - the places on the line of jobs and the two year labels on a phone are typed by hand: worked out from the data, or
+    not there, by O24's answer;
+  - the year beside the name, the links to LinkedIn and GitHub, and the lines of the last question are typed in: the
+    data's, and a break the browser balances;
+  - "Email me" goes to the contact page: a mail to `P.personalInfo.email`;
+  - it uses `subgrid`, which Chrome 111 to 116 do not have, `backdrop-filter` with a mask, and gradients in `oklch`:
+    each gets a plain form where it is missing, and the text stays readable without it;
+  - what 28 lists for the whole page.
+- **What could not be tested, and who tests it:** as in 28. The notes name the three style features above as the first
+  to look at in Safari and Firefox. Once the site is live (11) Kane looks at the whole page there, on his phone and with
+  a screen reader. Until then it is not verified.
+- **Depends on:** 29. **Runs beside:** 25, 26, 10c, 11 and 27: its paths are outside every glob of theirs ([the
+  check](#checking-the-may-touch-globs)). 11's first production deploy waits until this entry, 28 and 29 are merged.
+- **Waits for Kane:** it cannot start before O24, how the line of jobs is drawn. It cannot merge before O28, his look at
+  pictures of the built parts, with the whole page. A change he asks for is a new commit on the same branch, then O28
+  again for the new head.
+- **May touch:** `apps/portfolio/src/kane/homepage/**`, `apps/portfolio/src/kane/pages/HomePage.tsx`,
+  `apps/portfolio/src/kane/components/HomeImpactStats.tsx`, `apps/portfolio/src/kane/components/HomeShipLoop.tsx`,
+  `apps/portfolio/src/kane/components/TechStack.tsx`, `apps/portfolio/src/kane/components/HomeCredentials.tsx`,
+  `apps/portfolio/src/kane/components/BlogSection.tsx`, `apps/portfolio/src/kane/components/HomeCtaBand.tsx`,
+  `apps/portfolio/src/kane/components/SectionHeading.tsx`, `apps/portfolio/src/kane/components/MagneticButton.tsx`,
+  `apps/portfolio/src/kane/components/stack/**`, `apps/portfolio/src/kane/i18n/**`,
+  `apps/portfolio/src/kane/lib/experience.ts`, `apps/portfolio/src/kane/index.css`.
+- **Must not change:** every other path, as 28 lists them: `apps/portfolio/src/kane/data/**`,
+  `apps/portfolio/src/kane/assets/**`, `apps/portfolio/index.html`, every other page, `apps/portfolio/package.json` and
+  `pnpm-lock.yaml` among them. In the strings, no word but the four above, and no key but the ones named. The first
+  screen and the projects stay as 28 and 29 left them.
+- **Verification:**
+  - CI, with the budget step's lines for every page; the size count.
+  - The home look's checks (28), on the head against its parent, at each part this entry builds. Check 4 counts the
+    bead's running animations (`getAnimations()`) as it counts draws. Check 7's captures are of each part and of the
+    whole page, at 1440×900 and 390×844, in both schemes and both languages, the ones O28 shows Kane.
+  - The other pages: captures at 1440×900 and 390×844, in both schemes, are the parent's to the pixel, since `index.css`
+    lost rules.
+  - `ariaSnapshot()` of the whole page in both languages: one `h1`, a heading for each part in order, the four words of
+    the loop each read as one word, every link with a name and a new tab announced.
+  - Every link of the page answers on the local build, and each link to another host is the data's own. Every in-page
+    link lands below the bar.
+  - No word of the page is outside the strings, the data, `CLUSTERS` and 28's list of fixed texts: the builder lists the
+    page's texts in both languages, each with its key, in the comment.
+  - Red runs, made locally and never committed: `MotionConfig` put back in the root, so the budget step's list names
+    framer-motion; a still of part 6 loaded at once (check 1); the bead not passed the Pause button (check 4); a layer's
+    word in its plate's colour (check 5); a still's box without its size (check 6); a rule another page uses taken out
+    of `index.css`, so that page's capture differs; a loop word without its label, so the snapshot reads letters.
+- **Leaves:** what today's home page says and the finished draft does not: the line on how he works with agents under
+  the lead (`home.heroSub`) and the row of eight technologies there (`HeroSection.tsx:27`); each layer's short `tech`
+  line; Data's own `proof`, and the first sentence of Cloud's; the line under the certificates' title; the link to Poke
+  Life v2 beside the two games; the certificate's link on the first screen; and the footer's email, phone and place,
+  which the contact page has. None is put back without a word from Kane.
+- **Size:** about 850 lines added and about 720 removed. Estimate, as 28's: the seven parts about 430; the stylesheet
+  about 350, a third of it for narrower windows; the tests about 50; the calls about 20. Removed: the eight files' 601
+  lines, and about 120 of `index.css`, the strings and the root. The body gives the reason ([rules](rules.md#size)). The
+  parts go in by two or three commits, each part whole, and the removal is a commit of its own after them.
+
 ### 10c. `feat(writer): the AI line, publishing, and the scheduled start`
 
 - **Delivers:**
