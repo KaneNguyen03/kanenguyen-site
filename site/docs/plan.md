@@ -3429,7 +3429,7 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
     report table (`:51`, `:59`, `:93-100`). Until the key is set, each refuses a call before it reads the database
     (`:127-135`).
   - The feeds read the agent's record only when a post they list is the agent's
-    (`apps/portfolio/worker/lib/kane-feeds.ts:105`).
+    (`apps/portfolio/worker/lib/kane-feeds.ts:104`).
   - Without the author file, the public studio state shows no row of the writer's (10c, "Two facts") on a site that has
     no writer.
   Both are applied before the key is used. With the key set and no author record or switch, the routes that make, change
