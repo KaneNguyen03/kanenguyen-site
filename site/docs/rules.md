@@ -270,10 +270,14 @@ the zero-width characters, the soft hyphen, the byte-order mark, the joiners, di
 tags, the control characters from U+0080 to U+009F, and the spaces and blanks beyond ASCII, such as the no-break space:
 `v` in the script lists them. This reading lets any number of them stand between any two characters of a detail, but for
 the shapes [the list below](#evidence) names, and it only adds to what the other readings report. It prints the detail
-with those characters in it, an invisible one or a tab as it stands and every other control character as `?`, so a
-search of the file for the detail without them finds nothing. A part of the detail that is a match alone is printed as
-well, and a detail with such a character right beside it can be printed a second time, with what stands beyond that
-character. A tab is also what stands between two columns, so this reading takes the text between tabs cell by cell, and
+with those characters in it, an invisible one or a tab as it stands, several tabs in a row as one, and every other
+control character as `?`, so a search of the file for the detail without them finds nothing. One effect: a template file
+that holds a detail with several tabs in a row in it, and that a `Generated-by` commit copies, is a finding, because the
+printed text is not in the base file; with one tab it is not
+([the last review of #65](https://github.com/KaneNguyen03/kanenguyen-site/pull/65#pullrequestreview-6555165229), N1).
+A part of the detail that is a match alone is printed as well, and a detail with such a character right beside it can be
+printed a second time, with what stands beyond that character. A tab is also what stands between two columns, so
+this reading takes the text between tabs cell by cell, and
 then each two neighbouring cells with the tab between them. A tab between two harmless words, or a row of decimal
 numbers, is then no finding; but two neighbouring cells that make a private detail once the tab is out, such as the
 versions `10.1.2` and `11.0.3`, are one, because nothing tells them from a detail with a tab in it: write a space there.
@@ -342,7 +346,9 @@ What the scan does not catch, so the builder and the reviewer still read what th
 - a copy the scan wrote and cannot read back, as [above](#evidence);
 - some text is not missed but takes minutes: on a loaded machine, 2,000 rows of an allowed address, a tab and a name
   took 73 seconds, where the scan before pull request 65 took 0.8, and the time grows with the rows; each small binary
-  file took about 4 to 9 seconds, where it took under 1;
+  file took about 4 to 9 seconds, where it took under 1. Equal lines cost time too, because the scan drops them only
+  after its check against the allow-list: 200 equal rows of an allowed address, a tab and a name took 8.1 seconds, and
+  2.5 with the two steps swapped (the last review of #65, N2);
 - anything already pushed.
 
 ## Upstream files and site files
