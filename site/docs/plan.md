@@ -4150,7 +4150,8 @@ path can match two entries that run at the same time (12 beside 6a, 12 beside 6b
 and 9a to 27, 11 beside each of 25 and 10c, 26 beside each of 25, 10c, 11 and 27, and 28, 29 and 30 each beside
 25, 26, 10c, 11 and 27).
 This reads the globs from this page, takes today's paths from Git, maps the template's paths to `apps/portfolio` for
-what 2 creates, and adds the paths each later entry names as new. For the overlap it compares the globs themselves: a
+what 2 creates, and adds the paths each later entry names as new, which stay listed when a later entry removes the
+file. For the overlap it compares the globs themselves: a
 path matched by two globs starts with both their literal prefixes (the text before the first `*`, `?` or `[`), so if
 neither prefix starts with the other, no path, listed or not, can match both. Run from the repository root:
 
@@ -4177,8 +4178,9 @@ created = {
     "4": ["apps/portfolio/db/init.sql", "site/docs/database.md"],
     "12": ["site/update/apply.mjs", "site/docs/update.md", "OTTABASE_LOCAL.md", ".ottabase-upstream.json",
            ".github/workflows/site-ledger.yml"],
-    "6a": ["apps/portfolio/src/kane/entry.tsx", "apps/portfolio/app.html"],
-    "6b": ["apps/portfolio/scripts/first-load.mjs"],
+    "6a": ["apps/portfolio/src/kane/entry.tsx", "apps/portfolio/app.html",
+           "apps/portfolio/src/kane/components/HeroSection.tsx"],
+    "6b": ["apps/portfolio/scripts/first-load.mjs", "apps/portfolio/src/kane/components/HomeProjectTeaser.tsx"],
     "7a": [f"apps/portfolio/{n}.html" for n in ("about", "projects", "experience", "education")],
     "7b": ["apps/portfolio/contact.html", "apps/portfolio/404.html"],
     "15a": ["apps/portfolio/src/kane/components/gallery/WorkGallery.tsx"],
