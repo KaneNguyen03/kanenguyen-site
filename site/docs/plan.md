@@ -3202,7 +3202,8 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
     - The tower's rear half, the glass behind the large name included, is shaded around the name's letters
       (`components/stack/stackRenderer.ts:70-74`, `:160`, `:179`), which the finished draft does not have (the first
       review, N2).
-    - Check 5 reads the large name by its letters' own pixels, because with this look it fails in both schemes by entry
+    - Check 5 reads the large name by the pixels its letters cover and 2 px around them, the tower's front half left
+      out (the author's first comment, "Check 5, contrast"), because with this look it fails in both schemes by entry
       14's line-box method, which also reads parts of the tower that no letter touches (the first review, "Is the name
       readable, and is check 5's method honest?" and N4).
     - The first load of the home page is 171,443 bytes gzipped, and each of the eight other pages is 3,101 to 3,120
@@ -3216,8 +3217,9 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
   - **Its named limits**, each from the two reviews:
     - A pack that comes after the 2 seconds moves words, a layout shift of 0.0091 at 1440 and 0.0194 at 390 (the first
       review, N1; the second, N4).
-    - With the font held back, the bar's links move 10 px once at 1440 in English, a shift of 0.00028, a little above
-      what the page had before this entry (the second review, "Layout shift").
+    - With the font held back 1.5 seconds, the page shifts once, by 0.00028 at 1440 in English, where the bar's links
+      move 10 px, and by up to 0.00044 at 390 in Vietnamese; before this entry the page gave 0.00013 to 0.00016 on a
+      slow line (the second review, "Layout shift").
     - `/* @vite-ignore */` in `homepage/loadVietnamese.ts:20` has no reason beside it (the second review, N2), and
       stands as a directive the build tool reads (coordinator).
     - Not verified by anyone: Safari, Firefox, a real phone, a graphics card, a high-density screen, a screen reader
@@ -3386,7 +3388,8 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
   and parts of others. The body gives the reason ([rules](rules.md#size)): the removed files are read by their names and
   the moved strings by the `diff` above. The commits come in this order, each building and passing its tests, so that
   each is read alone: the font; the Vietnamese half; the bar and the first screen with its stills; the tower. It merged
-  at 4,229 lines by the count, 2,445 added and 1,784 removed, against the 1,200 and 1,650 above; the reason, as
+  at 4,229 lines by the count, 2,445 added and 1,784 removed, against the 1,200 and 1,650 above, and the
+  275 moved, which the count takes twice; the reason, as
   [#64](https://github.com/KaneNguyen03/kanenguyen-site/pull/64)'s body gives it: "The moved strings are 281 of
   them; the stylesheet has 680, one declaration a line; the renderer and the module it shares have 760."
 
