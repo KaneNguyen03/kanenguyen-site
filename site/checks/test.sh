@@ -438,6 +438,52 @@ us=en_US.UTF-8 rt="C, C.UTF-8 and en_US.UTF-8"
 fresh; printf 'a %s%s\n' "$tok" "$ea" > r7.txt; commit -m r7
 check "R7 a token with a letter outside ASCII right after it: the token alone, under $rt" 1 "$(for l in C C.UTF-8 $us; do echo "$id r7.txt: $tok"; done)" locales
 
+zw=$(printf '\342\200\213') cc=("$(printf '\001')" "$(printf '\t')" "$(printf '\013')" "$(printf '\033')" "$(printf '\177')")
+iv=("$zw" "$(printf '\342\200\215')" "$(printf '\302\255')" "$(printf '\357\273\277')")
+inside() { scan | sed "s/[?$(printf '\t')]//g; s/${iv[0]}//g; s/${iv[1]}//g; s/${iv[2]}//g; s/${iv[3]}//g" | grep -cxF -- "$id t.txt: $1"; }
+ll=169 sh=100 A16=$(printf 'A%.0s' $(seq 16)) j=0
+for s in "$a10" "$a192" "$a172" "${ll}.254.7.8" "${sh}.64.7.8" "$fd:" "$fe:" "$F1:" "$F2:" "/$v/" "/${hd##*/}/" "$person" "$hex" "$tok" \
+  "github_""pat_$A16$A16" "AK""IA$A16" "s""k-$A16$A16" "BEG""IN RSA PRIVATE"" KEY"; do
+  j=$((j + 1)); fresh
+  for ((i = 1; i < ${#s}; i++)); do
+    printf '%s\n' "a ${s:0:i}${cc[(i + j) % 5]}${s:i}" "b ${s:0:i}${iv[(i + j) % 4]}${s:i}"
+  done > t.txt
+  commit -m "t$j"
+  check "T$j a detail of ${#s} characters, kind $j, a control and an invisible character at each place inside: each whole" 0 $((2 * ${#s} - 2)) inside "$s"
+done
+c1=${cc[0]} tb=${cc[1]} es=${cc[3]}
+fresh; echo "host ${a10:0:4}$es${a10:4}" > a.txt; echo x > "x ${a172:0:5}$zw${a172:5}"; commit -m "seen at ${a192:0:9}$tb${a192:9} up"
+printf 'id\t%s%s%s\tup\n' "$h" "$zw" "$h" > "$t/t.md"
+check "T19 the same in a message, a path, a file and, right after a word and a tab, an argument: what is printed" 1 "$id message: ${a192:0:9}$tb${a192:9}
+$id a.txt: ${a10:0:4}?${a10:4}
+$id path: ${a172:0:5}$zw${a172:5}
+../t.md: $h$zw$h" scan ../t.md
+fresh; { printf '\0\0host %s%s%s\0\0' "${a10:0:4}" "$c1" "${a10:4}"; printf 'host %s%s%s' "${a172:0:5}" "$zw" "${a172:5}" | iconv -t UTF-16LE
+  printf 'host %s%s%s' "${a192:0:9}" "$es" "${a192:9}" | iconv -t UTF-32BE; } > t.bin; commit -m t20
+check "T20 in a binary, as 8-bit text, and as UTF-16LE and UTF-32BE text from an odd place on" 1 "$id t.bin: ${a10:0:4}?${a10:4}
+$id t.bin: ${a172:0:5}$zw${a172:5}
+$id t.bin: ${a192:0:9}?${a192:9}" scan
+fresh; { printf '%9000s\n' ''; printf 'host %s\0%s\n' "${a10:0:4}" "${a10:4}"; } > t.txt; commit -m t21
+check "T21 a NUL inside a detail, in a text file" 1 "$id t.txt: ${a10:0:4}?${a10:4}" scan
+fresh; printf '%s\n' "name${tb}value" "up${tb}/homes" "v${tb}$ten.5${tb}3.2${tb}7.1${tb}9" "$(seq -s "$tb" 10 60)" "Ann${tb}a${at}example.com${tb}up.dev" \
+  "1+t${at}users.noreply.github.com${tb}t" "${tb}${tb}key: value" "$ten.1.2$(printf '\r')" "noreply${at}anthropic.com$(printf '\r')" "${h:0:8}${tb}${h:0:8}" "$(seq -s "" 12)0${tb}$(seq -s "" 12)0" > t.txt; commit -m t22
+check "T22 tabs and carriage returns between harmless words, decimal numbers, integers and allowed addresses: nothing" 0 "" scan
+fresh; printf '%s\n' "${iv[3]}# Title" "a${zw}long${zw}word" "co${iv[2]}operate, $ten.1${iv[2]} and 3.2" "👩${iv[1]}💻 a${at}example.com$zw" \
+  "a${c1}b${at}example.com" "a$zw${at}x.test" "${es}[1mbold${es}[0m" > t.txt; commit -m t23
+check "T23 invisible and control characters in ordinary prose, and beside or in the name of an allowed address: nothing" 0 "" scan
+fresh; { printf '\0%s.1.2\0.3.4\0' "$ten"; printf 'mail a%s ' "${at}example.com" | iconv -t UTF-16LE; } > t.bin; commit -m t24
+check "T24 a binary: a NUL between two harmless strings, an allowed address in UTF-16LE: nothing" 0 "" scan
+fresh; echo "$ten.1.2${tb}11.0.3" > t.txt; commit -m t25
+check "T25 two version numbers that make a private address once the tab is out are reported (stated cost)" 1 "$id t.txt: $ten.1.2${tb}11.0" scan
+fresh; echo "$ten.1$tb.2$tb.3" > t.txt; commit -m t26
+check "T26 a detail cut by tabs at two places passes (stated limit)" 0 "" scan
+fresh; echo "s${ea}me${c1}one${at}corp-mail.dev" > t.txt; commit -m t27
+check "T27 an email address with a letter outside ASCII and a control character inside it: main's line, its ASCII part, the whole" 1 "$id t.txt: one${at}corp-mail.dev
+$id t.txt: me?one${at}corp-mail.dev
+$id t.txt: s${ea}me?one${at}corp-mail.dev" scan
+fresh; printf '\377b\001%s\200.\300\301\n' "$at" > "$t/t.md"
+check "T28 bytes of a picture, given as an argument, that look like an address only as bytes: nothing" 0 "" scan ../t.md
+
 git init -q -b main "$t/bare" && cd "$t/bare" && commit -m only
 check "X1 scan without origin/main" 2 '*' bash "$checks/scan.sh"
 check "X2 count without origin/main" 2 '*' bash "$checks/count.sh"
