@@ -1,0 +1,59 @@
+import { MotionConfig } from "framer-motion";
+import { StrictMode, useEffect, useState } from "react";
+import { createRoot } from "react-dom/client";
+import "../fonts";
+import "@fontsource-variable/archivo/wdth.css";
+import "./archivo.css";
+import Footer from "../components/Footer";
+import { whenIdleAfterLoad } from "../components/stack/StackScene";
+import { LanguageProvider, readStoredLanguage } from "../contexts/LanguageContext";
+import { ThemeProvider } from "../contexts/ThemeContext";
+import "../index.css";
+import HomePage from "../pages/HomePage";
+import Bar from "./Bar";
+import "./home.css";
+import { loadVietnamese } from "./loadVietnamese";
+
+const Home = () => {
+	const [live, setLive] = useState(false);
+	const [paused, setPaused] = useState(false);
+
+	useEffect(() => whenIdleAfterLoad(() => loadVietnamese().catch(() => {})), []);
+
+	return (
+		<MotionConfig reducedMotion="user">
+			<ThemeProvider>
+				<LanguageProvider loadVietnamese={loadVietnamese}>
+					<div className="flex min-h-screen flex-col">
+						<a href="#main" className="hm-skip" lang="en">
+							Skip to content
+						</a>
+						<Bar live={live} paused={paused} onPause={() => setPaused(!paused)} />
+						<main id="main" tabIndex={-1} className="flex flex-1 flex-col outline-none">
+							<div className="flex-1">
+								<HomePage live={live} paused={paused} onLiveChange={setLive} />
+							</div>
+						</main>
+						<Footer />
+						<div className="grain" aria-hidden="true" />
+					</div>
+				</LanguageProvider>
+			</ThemeProvider>
+		</MotionConfig>
+	);
+};
+
+const LONGEST_WAIT_MS = 2000;
+
+export async function mountHome() {
+	if (readStoredLanguage() === "vi")
+		await Promise.race([
+			loadVietnamese().catch(() => {}),
+			new Promise((resolve) => setTimeout(resolve, LONGEST_WAIT_MS)),
+		]);
+	createRoot(document.getElementById("root")!).render(
+		<StrictMode>
+			<Home />
+		</StrictMode>,
+	);
+}

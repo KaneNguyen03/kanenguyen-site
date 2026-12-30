@@ -2,10 +2,13 @@ import {
 	createContext,
 	useCallback,
 	useContext,
+	useEffect,
 	useLayoutEffect,
 	useMemo,
+	useReducer,
 	useState,
 } from "react";
+import { vietnamesePack } from "../i18n/pack";
 
 export type Language = "en" | "vi";
 
@@ -35,7 +38,7 @@ const canUseLocalStorage = (): boolean => {
 	return localStorageAvailable;
 };
 
-const readStoredLanguage = (): Language | null => {
+export const readStoredLanguage = (): Language | null => {
 	if (!canUseLocalStorage()) return null;
 	try {
 		const savedLanguage = window.localStorage.getItem("language");
@@ -56,10 +59,11 @@ const writeStoredLanguage = (language: Language) => {
 	}
 };
 
-export const LanguageProvider: React.FC<{ children: React.ReactNode }> = ({
-	children,
-}) => {
-	const [language, setLanguageState] = useState<Language>(() => {
+export const LanguageProvider: React.FC<{
+	children: React.ReactNode;
+	loadVietnamese?: (again?: boolean) => Promise<unknown>;
+}> = ({ children, loadVietnamese }) => {
+	const [choice, setChoice] = useState<Language>(() => {
 		if (typeof window !== "undefined") {
 			const storedLanguage = readStoredLanguage();
 			if (storedLanguage) return storedLanguage;
@@ -69,18 +73,38 @@ export const LanguageProvider: React.FC<{ children: React.ReactNode }> = ({
 		return "en";
 	});
 
+	const [, refresh] = useReducer((count: number) => count + 1, 0);
+	const language = choice === "vi" && !vietnamesePack() ? "en" : choice;
+
 	useLayoutEffect(() => {
 		document.documentElement.lang = language;
-		writeStoredLanguage(language);
-	}, [language]);
+		writeStoredLanguage(choice);
+	}, [language, choice]);
 
-	const setLanguage = useCallback((lang: Language) => {
-		setLanguageState(lang);
-	}, []);
+	const askForVietnamese = useCallback(
+		(again: boolean) => {
+			if (!vietnamesePack()) loadVietnamese?.(again).then(refresh, () => {});
+		},
+		[loadVietnamese],
+	);
 
-	const toggleLanguage = useCallback(() => {
-		setLanguageState((prev) => (prev === "en" ? "vi" : "en"));
-	}, []);
+	const setLanguage = useCallback(
+		(lang: Language) => {
+			setChoice(lang);
+			refresh();
+			if (lang === "vi") askForVietnamese(true);
+		},
+		[askForVietnamese],
+	);
+
+	useEffect(() => {
+		if (readStoredLanguage() === "vi") askForVietnamese(false);
+	}, [askForVietnamese]);
+
+	const toggleLanguage = useCallback(
+		() => setLanguage(language === "en" ? "vi" : "en"),
+		[language, setLanguage],
+	);
 
 	const value = useMemo(
 		() => ({ language, setLanguage, toggleLanguage }),

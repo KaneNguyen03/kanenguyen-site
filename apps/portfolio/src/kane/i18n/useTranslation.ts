@@ -1,7 +1,8 @@
 import { useLanguage } from "../contexts/LanguageContext";
-import { strings } from "./strings";
+import { vietnamesePack } from "./pack";
+import { en } from "./strings";
 
 export const useTranslation = () => {
 	const { language } = useLanguage();
-	return { t: strings[language], language };
+	return { t: (language === "vi" && vietnamesePack()?.strings) || en, language };
 };

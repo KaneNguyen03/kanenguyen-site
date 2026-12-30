@@ -6,6 +6,7 @@ import Footer from './components/Footer';
 import Header from './components/Header';
 import { LanguageProvider } from './contexts/LanguageContext';
 import { ThemeProvider } from './contexts/ThemeContext';
+import './i18n/pages.vi';
 import './index.css';
 
 function KanePage({ children }: { children: ReactNode }) {

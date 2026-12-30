@@ -1,4 +1,3 @@
-import { mount } from './mount';
-import HomePage from './pages/HomePage';
+import { mountHome } from './homepage/root';
 
-mount(<HomePage />);
+mountHome();
