@@ -1,8 +1,9 @@
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-async function start(loadVietnamese: () => Promise<unknown>) {
+async function start(loadVietnamese: (again?: boolean) => Promise<unknown>) {
     vi.resetModules();
+    Reflect.deleteProperty(globalThis, 'vietnamesePack');
     const [{ LanguageProvider, useLanguage }, { useTranslation }] = await Promise.all([
         import('../../contexts/LanguageContext'),
         import('../../i18n/useTranslation'),
@@ -57,6 +58,44 @@ describe('the home page and its Vietnamese pack', () => {
             await loadPack();
         });
         expect(load).toHaveBeenCalledTimes(2);
+        expect(shown()).toEqual(['Dự án', 'vi', 'vi']);
+    });
+
+    it.each(['en', 'vi'])('asks a new address at each press after a failure, with %s stored', async (stored) => {
+        window.localStorage.setItem('language', stored);
+        let down = true;
+        const requests = new Map<string, Promise<unknown>>();
+        const importLikeABrowser = (address: string) => {
+            if (!requests.has(address)) requests.set(address, down ? Promise.reject(new Error('offline')) : loadPack());
+            return requests.get(address)!;
+        };
+        const { createPackLoader } = await import('../loadVietnamese');
+        const load = createPackLoader(importLikeABrowser);
+        const quietly = () => act(() => load().catch(() => {}));
+        const press = () =>
+            act(async () => {
+                fireEvent.click(screen.getByText('VI'));
+                await Promise.allSettled(requests.values());
+            });
+        await start(load);
+        await quietly();
+        expect([requests.size, ...shown()]).toEqual([1, 'Projects', 'en', stored]);
+        await press();
+        expect([requests.size, ...shown()]).toEqual([2, 'Projects', 'en', 'vi']);
+        down = false;
+        await quietly();
+        expect(requests.size).toBe(2);
+        await press();
+        expect([requests.size, ...shown()]).toEqual([3, 'Dự án', 'vi', 'vi']);
+    });
+
+    it('shows a pack that came by another request as soon as VI is pressed', async () => {
+        window.localStorage.setItem('language', 'vi');
+        await start(() => Promise.reject(new Error('offline')));
+        await act(async () => {});
+        await loadPack();
+        expect(shown()).toEqual(['Projects', 'en', 'vi']);
+        fireEvent.click(screen.getByText('VI'));
         expect(shown()).toEqual(['Dự án', 'vi', 'vi']);
     });
 

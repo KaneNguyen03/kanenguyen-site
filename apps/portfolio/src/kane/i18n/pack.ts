@@ -8,10 +8,10 @@ interface VietnamesePack {
 	posts?: BlogPost[];
 }
 
-let pack: VietnamesePack | undefined;
+const page = globalThis as typeof globalThis & { vietnamesePack?: VietnamesePack };
 
-export const vietnamesePack = () => pack;
+export const vietnamesePack = () => page.vietnamesePack;
 
-export const addVietnamesePack = (next: VietnamesePack) => {
-	pack = next;
+export const addVietnamesePack = (pack: VietnamesePack) => {
+	page.vietnamesePack = pack;
 };

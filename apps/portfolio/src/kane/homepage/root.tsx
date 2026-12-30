@@ -12,8 +12,7 @@ import "../index.css";
 import HomePage from "../pages/HomePage";
 import Bar from "./Bar";
 import "./home.css";
-
-const loadVietnamese = () => import("../i18n/pack.vi");
+import { loadVietnamese } from "./loadVietnamese";
 
 const Home = () => {
 	const [live, setLive] = useState(false);

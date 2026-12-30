@@ -5,6 +5,7 @@ import {
 	useEffect,
 	useLayoutEffect,
 	useMemo,
+	useReducer,
 	useState,
 } from "react";
 import { vietnamesePack } from "../i18n/pack";
@@ -60,7 +61,7 @@ const writeStoredLanguage = (language: Language) => {
 
 export const LanguageProvider: React.FC<{
 	children: React.ReactNode;
-	loadVietnamese?: () => Promise<unknown>;
+	loadVietnamese?: (again?: boolean) => Promise<unknown>;
 }> = ({ children, loadVietnamese }) => {
 	const [choice, setChoice] = useState<Language>(() => {
 		if (typeof window !== "undefined") {
@@ -72,7 +73,7 @@ export const LanguageProvider: React.FC<{
 		return "en";
 	});
 
-	const [, setLoaded] = useState(false);
+	const [, refresh] = useReducer((count: number) => count + 1, 0);
 	const language = choice === "vi" && !vietnamesePack() ? "en" : choice;
 
 	useLayoutEffect(() => {
@@ -80,21 +81,25 @@ export const LanguageProvider: React.FC<{
 		writeStoredLanguage(choice);
 	}, [language, choice]);
 
-	const setLanguage = useCallback(
-		(lang: Language) => {
-			setChoice(lang);
-			if (lang === "vi" && !vietnamesePack())
-				loadVietnamese?.().then(
-					() => setLoaded(true),
-					() => {},
-				);
+	const askForVietnamese = useCallback(
+		(again: boolean) => {
+			if (!vietnamesePack()) loadVietnamese?.(again).then(refresh, () => {});
 		},
 		[loadVietnamese],
 	);
 
+	const setLanguage = useCallback(
+		(lang: Language) => {
+			setChoice(lang);
+			refresh();
+			if (lang === "vi") askForVietnamese(true);
+		},
+		[askForVietnamese],
+	);
+
 	useEffect(() => {
-		if (readStoredLanguage() === "vi") setLanguage("vi");
-	}, [setLanguage]);
+		if (readStoredLanguage() === "vi") askForVietnamese(false);
+	}, [askForVietnamese]);
 
 	const toggleLanguage = useCallback(
 		() => setLanguage(language === "en" ? "vi" : "en"),
