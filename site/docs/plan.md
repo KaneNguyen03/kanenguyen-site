@@ -58,8 +58,12 @@ evidence behind each is in [what the trial settled](trial-findings.md) (F and R 
 
 Entries that wait for Kane ([Open for Kane](decisions.md#open-for-kane)): 25 cannot merge before O4's thresholds,
 and cannot send C06b a post that cites a GitHub release, or an address that redirects to one (coordinator), before O22;
-10c cannot merge before O9; 27 cannot merge before O21; 28 cannot start before O23, and cannot merge before O25 and
-O26; 29 cannot merge before O27; 30 cannot start before O24, and cannot merge before O28; 11 waits for no answer of his:
+10c cannot merge before O9; 27 cannot merge before O21; 28 cannot merge before O26; 29 cannot merge before O27; 30
+cannot merge before O28; O23, O24 and O25 are answered (K49, K51 and K52), so 28 has started, on 29 December 2026, and
+its merge no longer waits for O25, nor 30's start for O24; what the list on Kane's tracking item named
+stays out (K50), and each of the eleven things that 30's "Leaves" holds beyond that list, named at K50, is put to him
+with the pictures of the entry that would drop it, 28, 29 or 30, before that entry merges (O26 to O28; coordinator);
+11, which has merged, waited for no answer of his:
 O5, O7 and O15 are answered (K46 to K48); 19 cannot merge before O19, which
 shows Kane its wide drawings once they exist. O1, O2, O3, O13, O14, O16, O17 and O18 are answered (K22 to K26, and K28
 to K32), and so are O4's first half, the sources (K33), and O8, the second model and its budget (K34), so 8d, 9a and
@@ -100,7 +104,8 @@ production before 13 is merged. The site goes live in 11, before the writer
 (K44); the writer's scheduled runs start after it, in 27, which may touch `site/docs/runbook.md` too and so starts after
 11, and after 10c. That first production deploy also waits until the entries of the home page's new look (K43), 28, 29
 and 30, are merged on `main` (coordinator). They run one after another, since all three may touch the home page's own
-folder and its page, and 28 starts once Kane has said yes to the finished draft (O23).
+folder and its page, and 28 started on 29 December 2026, once Kane had said yes to the finished draft (O23, answered:
+K49).
 
 ## Changes to the proposed order
 
@@ -342,7 +347,8 @@ hand-written lines as the [rules](rules.md#size) define them; they are estimates
   - Live: on an empty local database,
     `wrangler d1 execute OBCF_D1 --local --env production --file apps/portfolio/db/init.sql` exits 0; then `seed`,
     `create-owner` and `finalize` each answer 200 with at most 50 queries; the owner signs in with at most 50; the
-    counts are in the comment (the trial's were 28, 41, 6 and 21: F11).
+    counts are in the comment (the trial's were 28, 41, 6 and 21: F11). The 50 was the trial's figure for Free (F10);
+    Cloudflare gives 1,000 now ([database](database.md)).
   - A migration: drop one table from a copy, run the migration script, apply its file, and the readiness check reports
     the database up to date; a second run on the up-to-date copy writes only statements that change nothing.
 - **Leaves:** the run against the real account (5) and production steps (11).
@@ -3064,6 +3070,22 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
       green (the review of #55, N4, "a limit"). Read in the code, not run:
       `apps/portfolio/src/kane/__tests__/post-body-css.test.ts:13-18`, which that review does not name, counts the
       rules that hold `437px`, so it would fail at that value, but not at another width.
+  - **As merged ([#59](https://github.com/KaneNguyen03/kanenguyen-site/pull/59)):** as `804e3fce`, from the head
+    `f58f793c`, GitHub's merge of `main` into `4a6f78a3`, which
+    [the re-review of #59](https://github.com/KaneNguyen03/kanenguyen-site/pull/59#pullrequestreview-6550397675)
+    passed. Five limits of its tests, each a Note of
+    [the first review of #59](https://github.com/KaneNguyen03/kanenguyen-site/pull/59#pullrequestreview-6548596240):
+    - Two older cases still read only the first robots tag, so a second one, `index, follow`, on a post whose noindex
+      switch is on passes (N1; `kane-feeds.test.ts:187`, `:391`).
+    - The stray-alternate case renders only posts in both languages and refuses only an untyped or HTML link, so a stray
+      link on posts in one language, or one typed `application/xhtml+xml`, passes (N2; `blog-seo-inject.test.ts:189-195`).
+    - A second feed link typed `application/xml` or `application/json`, on posts alone or on the Vietnamese list alone,
+      is not counted (N3; `kane-feeds.test.ts:682`).
+    - The case of the tags a recorded order leaves out runs in English only, so name order under `/vi/` alone passes
+      (N4; `five-posts.test.tsx:144-149`).
+    - Three correct pages would fail: one with a second robots tag that holds only `max-image-preview:large`, a post's
+      page with an untyped `alternate stylesheet` link, and one with a link typed `application/rdf+xml` to data that is
+      no feed (N5; `kane-feeds.test.ts:577`, `:682`; `blog-seo-inject.test.ts:190-194`).
 - **Depends on:** nothing: the files it touches are on `main`. **Runs beside:** 25, 10c, 11, 27, 28, 29 and 30:
   its three files are outside every glob of theirs ([the check](#checking-the-may-touch-globs)).
 - **Waits for Kane:** nothing.
@@ -3079,7 +3101,7 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
   change its line names (the check taken out, the fixture removed, the tag or the link added, the value changed, the
   other tags put in name order): its new test fails for that reason, and passes again once the file is restored. The
   comment gives each red run. `git diff --name-only origin/main...HEAD` prints the three files and nothing else.
-- **Leaves:** the two limits above.
+- **Leaves:** the two limits above, and the five under "As merged".
 - **Size:** about 30 (estimate: a few lines for each of the six).
 
 ### 28. `feat(home): Archivo, the new colours, the bar and the first screen with its tower`
@@ -3207,7 +3229,10 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
     follows the visitor's own pointer and scroll goes on. The button shows only while a scene that moves by itself is
     live.
   - **Contrast:** every text at 4.5:1 or more in both schemes (check 5).
-  - **Layout shift:** no worse than `main`'s (check 6).
+  - **Layout shift:** no worse than `main`'s (check 6). With Vietnamese stored, the change of words after the page is
+    drawn may count as a shift where `main`'s first render does not, so this limit can ask for room reserved for both
+    languages ([the confirmation of
+    #61](https://github.com/KaneNguyen03/kanenguyen-site/pull/61#pullrequestreview-6547460737), N3).
   - **Fonts** from the site and never from another host (K16, C26), checked by the budget step.
   - **Its own HTML entry:** no framework script, stylesheet or provider on `/` (check 1's list).
 - **The draft's shortcuts this entry replaces:**
@@ -3241,10 +3266,13 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
   graphics card, Safari and Firefox, a high-DPI screen, and a screen reader. Until then they are listed as not verified.
 - **Depends on:** 15b, whose page it changes. **Runs beside:** 25, 26, 10c, 11 and 27: its paths are outside every glob
   of theirs ([the check](#checking-the-may-touch-globs)).
-- **Waits for Kane:** it cannot start before O23, his yes to the finished draft. It cannot merge before O26, his look at
-  pictures of the built part, or before O25, which holds only the name on the Vietnamese page: until its answer the
-  Vietnamese page shows `P.personalInfo.name`, as today. O25 asks about the name in large letters on the Vietnamese home
-  page's first screen, and no other place (coordinator). A new spelling is shown there only, from a string of the home
+- **Waits for Kane:** it cannot merge before O26, his look at pictures of the built part. O23, his yes to the finished
+  draft, is answered (K49), and this entry started on 29 December 2026. O25, which held only the name on the Vietnamese
+  page, is answered too (K52): the first screen shows `P.personalInfo.name` in both languages, as today, `home.heroName`
+  is not added, and nothing changes in the footer, the pages' titles or the about page. The next sentences, down to "in
+  two spellings", are the record of what O25 asked and of its other answer, which is not built. O25 asks
+  about the name in large letters on the Vietnamese home page's first screen, and no other place (coordinator). A new
+  spelling is shown there only, from a string of the home
   page's own, `home.heroName`, which is then added with today's spelling in English. The data does not change, since
   `personalInfo.name` also feeds the footer (`Footer.tsx:91`), the title, author, keywords and structured data of every
   page that uses `SEO` (`SEO.tsx:103`, `:110`, `:128`, `:150`) and the about page (`AboutPage.tsx:55`). Those keep the
@@ -3416,6 +3444,10 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
       1440×900 and at 390×844; never with reduced motion;
     - checks 2 to 5 at each of the four worlds at rest, as 28 counts it in the page's clock, at both sizes, and check 5
       in both languages; on the head the stage's `data-state` is `live` first, and a wait that runs out fails the place.
+      A wait of 5 true minutes for 125 frames needs 0.42 frames a second; heavier scenes may draw slower on the build
+      machine, and then the builder reports the rate ([the confirmation of
+      #61](https://github.com/KaneNguyen03/kanenguyen-site/pull/61#pullrequestreview-6547460737), N2); the wait stays as
+      28 has it.
       Check 4 also opens the large picture over each world: once the page has settled, the draws in 2 true seconds are
       0, and above 0 again after it closes;
     - check 6: the parent's stage is another one, so its box is not compared. At each world the head's stage is as high
@@ -3470,8 +3502,9 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
     - `home.viewAllCredentials`: "Xem Tất Cả Chứng Chỉ" becomes "Xem tất cả chứng chỉ".
 
     The education page's own "Chứng Chỉ" (`education.certificationsHeading`) is another key and stays.
-  - **The line of jobs.** O24 asks Kane how it is drawn: in equal parts, or to the scale of time. This entry builds the
-    one he chooses, and only that one.
+  - **The line of jobs.** O24 asked Kane how it is drawn: in equal parts, or to the scale of time. He chose equal parts
+    (K51). This entry builds the first of the two ways below, and only that one. The finished draft draws the line to
+    scale, and that is not built: the second way stays here as the record of what was asked.
     - In equal parts: one part for each job, of one width, in the order of the draft; the project and the two degrees in
       a row of their own below, not placed against the jobs.
     - To the scale of time: every place is worked out from `period` by `parsePeriod` in
@@ -3507,8 +3540,10 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
     Archivo's. The step prints built file names, and framer-motion and `index.css` show in none of them, on `main`
     either. So the files it lists for `index.html` are searched for two strings: one that only framer-motion holds, and
     one that only `index.css` holds and this entry leaves there, such as `--grid-dot`. Each is first shown present in
-    the parent's files, and then absent from the head's. If a build cannot stay within it, the builder stops and tells
-    the coordinator.
+    the parent's files, and then absent from the head's. The string for framer-motion must be one that `MotionConfig`'s
+    own code holds, and the red run shows a wrong choice ([the confirmation of
+    #61](https://github.com/KaneNguyen03/kanenguyen-site/pull/61#pullrequestreview-6547460737), N1). If a build
+    cannot stay within it, the builder stops and tells the coordinator.
   - **Pictures:** none of these parts' stills is requested before `load`; each is asked for when it is within a screen
     (check 1), and has its box from the start (check 6).
   - **Motion:** the bead that goes round the loop and any other motion that starts by itself and does not end stop at
@@ -3521,8 +3556,8 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
 - **The draft's shortcuts this entry replaces:**
   - the loop's words are one element for each letter: each word is one label for a screen reader, and its letters are
     hidden from it;
-  - the places on the line of jobs and the two year labels on a phone are typed by hand: worked out from the data, or
-    not there, by O24's answer;
+  - the places on the line of jobs and the two year labels on a phone are typed by hand: neither is there, since
+    the line is drawn in equal parts (O24, answered: K51);
   - the year beside the name, the links to LinkedIn and GitHub, and the lines of the last question are typed in: the
     data's, and a break the browser balances;
   - "Email me" goes to the contact page: a mail to `P.personalInfo.email`;
@@ -3534,9 +3569,9 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
   a screen reader. Until then it is not verified.
 - **Depends on:** 29. **Runs beside:** 25, 26, 10c, 11 and 27: its paths are outside every glob of theirs ([the
   check](#checking-the-may-touch-globs)). 11's first production deploy waits until this entry, 28 and 29 are merged.
-- **Waits for Kane:** it cannot start before O24, how the line of jobs is drawn. It cannot merge before O28, his look at
-  pictures of the built parts, with the whole page. A change he asks for is a new commit on the same branch, then O28
-  again for the new head.
+- **Waits for Kane:** it cannot merge before O28, his look at pictures of the built parts, with the whole page. O24, how
+  the line of jobs is drawn, is answered: in equal parts (K51). A change he asks for is a new commit on the same
+  branch, then O28 again for the new head.
 - **May touch:** `apps/portfolio/src/kane/homepage/**`, `apps/portfolio/src/kane/pages/HomePage.tsx`,
   `apps/portfolio/src/kane/components/HomeImpactStats.tsx`, `apps/portfolio/src/kane/components/HomeShipLoop.tsx`,
   `apps/portfolio/src/kane/components/TechStack.tsx`, `apps/portfolio/src/kane/components/HomeCredentials.tsx`,
@@ -3752,7 +3787,7 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
 - **Delivers:** `site/docs/runbook.md`, and its line in the [index](README.md), for a site with no writer (K44; what
   needs the writer is 27's): the resources (D1, KV, the rate-limiter ids, the Worker), the secrets and build variables,
   the writer's key left out, first setup through 4's SQL, the five posts' import, the deploy command, the custom
-  domain in `apps/portfolio/wrangler.jsonc`, moving `kanenguyen.com`'s name servers to Cloudflare (only Kane can, at the
+  domain, which the deploy of the runbook's step 8.7 binds with `--domain`, moving `kanenguyen.com`'s name servers to Cloudflare (only Kane can, at the
   registrar), keeping the old hosting for 14 days after the new site serves and then turning it off (K47; after
   a rollback, the 14 days count again from when the new site serves again (coordinator)), and rollback
   for each step (the previous Worker version; the old name servers while the old hosting still exists). Its first
@@ -3878,6 +3913,16 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
     session root sets again when the session changes (`apps/portfolio/src/lib/auth.ts:124-149`), and across tabs it
     listens only for the session's own key (`:162-163`). In that review's local run at `5afdda70` another tab showed the new label
     and still sent its old `X-Org-Id` until it reloaded.
+- **As merged ([#60](https://github.com/KaneNguyen03/kanenguyen-site/pull/60)):** as `79adc162`, from the head `2e4d1494`, which
+  [the third review of #60](https://github.com/KaneNguyen03/kanenguyen-site/pull/60#pullrequestreview-6550050126)
+  passed. It changed `site/docs/runbook.md` and `site/docs/README.md`, and nothing else.
+  - **No tracked configuration binds the custom domain**, and `apps/portfolio/wrangler.jsonc` did not change. This entry's first
+    text put the domain in that file. The runbook gives it with `--domain` on the command of step 8.7
+    ([the runbook](runbook.md#87-switch-cloudflare-only)), because a domain in the file would attach on the first
+    deploy, and a test pins the file's keys (`apps/portfolio/src/__tests__/wrangler-bindings.test.ts:39-46`;
+    [the first review of #60](https://github.com/KaneNguyen03/kanenguyen-site/pull/60#pullrequestreview-6547315355), item 8).
+  - A named limit: the runbook's words on Windows line ends in step 1.6 hold, and no build was made with such a file
+    (the third review of #60, N15).
 - **Depends on:** 5's result. It no longer waits for the writer's entries, 25 and 10c (K44). **Runs beside:** 13, which
   must be merged before the first production deploy; 19, 20, 21, 25, 10c and 26; 28, 29 and 30, which must be merged
   before it too.
@@ -3947,7 +3992,7 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
       "Not verified", for the limiter.)
     - Kane's own checks on his own devices, "once the site is live (11)": entries 6a, 14, 15a and 15b say what each is,
       and the runbook points to them there.
-- **Size:** a document, plus a few lines of configuration.
+- **Size:** a document. No line of configuration ("As merged", above).
 
 ### 27. `docs(ops): the runbook's second part, the writer on the live site`
 

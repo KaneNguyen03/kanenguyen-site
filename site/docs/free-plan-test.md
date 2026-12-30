@@ -103,7 +103,7 @@ Wrangler installed elsewhere on the machine is used. Paths in these commands are
    page that opens, and the page fills it from the address (`worker/bootstrap/pages.ts:1265-1266`). The page resumes at the first step that still has work
    (`worker/bootstrap/pages.ts:1843-1862`): after step 4 the Database step is already done (more than 5 tables), and so is Roles if the
    import seeded them (5 roles or more). If it opens on Database, stop: the import did not take, and pressing that
-   button would run `init` (183 queries in the trial, F10), so the test stops and the teardown runs. Otherwise Kane presses the remaining steps: Roles if shown
+   button would run `init` (183 queries in the trial, above the 50 it had for Free, which is out of date: F10), so the test stops and the teardown runs. Otherwise Kane presses the remaining steps: Roles if shown
    (`seed`), Owner, where he types his email and his own password (`worker/bootstrap/pages.ts:1133-1139`; the request carries them,
    `worker/bootstrap/routes.ts:528-552`), and Launch (`finalize`). Before Kane starts, the coordinator calls
    `GET <address>/__bootstrap__/api/status` with the `X-Bootstrap-Secret` header and records `bindings`: once the state

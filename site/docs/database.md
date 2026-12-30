@@ -1,12 +1,20 @@
 # The database: first setup and migrations
 
-On Cloudflare's Free plan a Worker request may send at most 50 D1 queries. The framework's own first setup sends 183 in
-one request (the setup page's Database step, `POST /__bootstrap__/api/init`, trial F10), and its migrator sends about
-125 even on a database that is already up to date (the admin page's Migrate button, `POST /api/ottaorm/init`, trial
-report section 3). So the schema reaches D1 as a SQL file applied from outside the Worker, with
-`wrangler d1 execute --file`, and only the setup steps that stay under 50 queries run inside it. Entry 4 built this;
-the Free-plan test (entry 5) and the runbook (entry 11) apply it to the real account. A builder or reviewer runs only the
-local steps (`--local`); every `--remote` command below is the runbook's.
+The schema reaches D1 as a SQL file applied from outside the Worker, with `wrangler d1 execute --file`; the setup steps
+after it, Roles, Owner and Launch, run inside the Worker. Entry 4 built it so when the trial had 50 as the most D1
+queries one Worker request may send on Cloudflare's Free plan (F10). The framework's own first setup sends 183 in one
+request (the setup page's Database step, `POST /__bootstrap__/api/init`, F10), and its migrator sends 125 on a
+database that is already up to date (the admin page's Migrate button, `POST /api/ottaorm/init`, F13).
+
+The figure of 50 is out of date: Cloudflare gives 1,000 queries for one Worker invocation on Free ([D1
+limits](https://developers.cloudflare.com/d1/platform/limits/), read on 29 December 2026), and both send fewer. The SQL
+file stays the way in for other reasons. Its import and the steps after it ran on a real account on Free ([the
+records](decisions.md#the-free-plan-tests-records-17-dec-2026)); the framework's own setup was not tried there. A
+migration's file can be read before it is applied. And neither button is one to press on the live site, for the reasons
+given [below](#which-init-each-procedure-uses).
+
+The Free-plan test (entry 5) and the runbook (entry 11) apply the file to the real account. A builder or reviewer runs
+only the local steps (`--local`); every `--remote` command below is the runbook's.
 
 Commands run in `apps/portfolio`, after `HUSKY=0 pnpm install --frozen-lockfile`, `pnpm build:pkg` and
 `pnpm otta build portfolio` (`wrangler dev --env production` serves `dist`), with `TURBO_TELEMETRY_DISABLED=1` and
@@ -21,10 +29,13 @@ config of [the Free-plan test](free-plan-test.md#names).
 | Writing a migration                | The migrator's, `POST /api/ottaorm/init`     | `wrangler dev` on a local copy of production's database                          | It does not wipe KV; it records package installs in the local one.  |
 | First setup and migrations in production | Neither                                 | `wrangler d1 execute --remote --file` applies the file; no init request is sent | Untouched by the file; setup's last step writes the platform state.  |
 
-Never press the setup page's Database step or the admin page's Migrate button on the live site: on Free each request
-stops at its 51st query, and the Database step wipes the live KV namespace (sessions, caches, rate counts) before it
-starts. Never run `pnpm db:push`: drizzle-kit plans to drop `organizations` and `scheduled_tasks`, which the Drizzle
-schema does not export (review of entry 2). No SQL here is produced or applied through drizzle-kit.
+Never press the setup page's Database step or the admin page's Migrate button on the live site. The Database step wipes
+the live KV namespace (sessions, caches, rate counts) before it starts (`apps/portfolio/worker/bootstrap/routes.ts:405`);
+once setup is done, the page no longer offers it. The Migrate button is refused there, since `MIGRATION_SECRET` is not
+set (`apps/portfolio/worker/lib/db-utils.ts:59-62`): leave it unset.
+
+Never run `pnpm db:push`: drizzle-kit plans to drop `organizations` and `scheduled_tasks`, which the Drizzle schema does
+not export (review of entry 2). No SQL here is produced or applied through drizzle-kit.
 
 ## What `db/init.sql` holds
 
