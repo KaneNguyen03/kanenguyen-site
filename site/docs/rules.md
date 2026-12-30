@@ -237,8 +237,8 @@ it cannot write whole in that folder, because a file-size limit cuts it or the f
 too, as `cannot read: its temporary copy`. But a copy of a text or a binary file that it wrote whole and then cannot
 read back is not told apart from one without a match: the scan can print no finding and exit 0, with only its tools'
 errors on stderr. The folder holds the last text it copied, the last binary file and the base
-lockfile; the scan removes it when it ends, but a SIGKILL to its process group, or a `umask` that takes away the owner's
-right to read, leaves it, with them.
+lockfile; the scan removes it when it ends, but a SIGKILL to its process group, or a `umask` that takes away only
+the owner's right to read, leaves it, with them.
 
 It reads the same whatever runs it, but for what bash takes from the caller before the scan's first line runs
 (`BASH_ENV`, exported functions, the options in `SHELLOPTS` and `BASHOPTS`, and bash's own variables such as `FUNCNEST`,
@@ -264,6 +264,25 @@ or system attributes file; it sets `diff.relative`, the `i18n` output encoding a
 own configuration cannot change those either. For the same reason it stops with status 2 in a repository git takes for
 another user's: the `safe.directory` that would let git read it lives where the scan does not look.
 
+It reads each text once more, for a detail of any kind with a character inside it that does not show: an ASCII control
+character other than a line break (a tab, an escape, a NUL, `0x7F`), or an invisible character beyond ASCII. Those are
+the zero-width characters, the soft hyphen, the byte-order mark, the joiners, direction marks, variation selectors and
+tags, the control characters from U+0080 to U+009F, and the spaces and blanks beyond ASCII, such as the no-break space:
+`v` in the script lists them. This reading lets any number of them stand between any two characters of a detail, but for
+the shapes [the list below](#evidence) names, and it only adds to what the other readings report. It prints the detail
+with those characters in it, an invisible one or a tab as it stands and every other control character as `?`, so a
+search of the file for the detail without them finds nothing. A part of the detail that is a match alone is printed as
+well, and a detail with such a character right beside it can be printed a second time, with what stands beyond that
+character. A tab is also what stands between two columns, so this reading takes the text between tabs cell by cell, and
+then each two neighbouring cells with the tab between them. A tab between two harmless words, or a row of decimal
+numbers, is then no finding; but two neighbouring cells that make a private detail once the tab is out, such as the
+versions `10.1.2` and `11.0.3`, are one, because nothing tells them from a detail with a tab in it: write a space there.
+The same holds for two neighbouring things with any other such character between them, among them a carriage return, a
+NUL in a text file or a no-break space. An address with such a character in it or beside it is not reported by this
+reading when every address the ASCII pattern finds inside it is allowed, and there is at least one, or when its whole
+domain is a name reserved for examples, as above. So a UTF-16 text file given as an argument with an allowed address in
+it is reported: a NUL stands between any two of its letters, and the ASCII pattern finds no address.
+
 It reads the path of every file a commit adds or replaces as well as its content, and an added line keeps its text
 whatever it starts with. The one path it does not read is that of a file a `Generated-by` commit adds or replaces under
 `apps/portfolio/` when the template has the same path under `apps/otta-web/` at the base commit: the scaffold keeps the
@@ -274,20 +293,28 @@ GitHub's merge it is not a finding to remove, and every other line still is. A c
 not read, because the copy check proves its files are their public sources: so the reviewer runs the copy check on every
 such commit. Binary files are read with `strings`, as ASCII text and as UTF-16 and UTF-32 text in both byte orders, from
 five characters on, in every commit of the branch, because a blob a later commit fixes is still pushed with the earlier
-one. Read so, UTF-16LE text at the start of a file, or right after a character beyond U+00FF (a byte-order mark among
-them), also gives its first string without its first character, so an allowed address there can be reported cut short,
-though the file holds no detail. A finding is removed from every unpushed commit that holds it, by rewriting that
-unpushed history, before the first push. Commits on a public branch are public for good: once pushed, the coordinator is
-told at once.
+one. The reading for characters that do not show takes the whole file, as bytes and converted from UTF-16 and UTF-32 in
+both byte orders, wherever the text starts; there a NUL ends a text, and an email address is matched in ASCII letters
+only. Read with `strings`, UTF-16LE text at the start of a file, or right after a character beyond U+00FF (a byte-order
+mark among them), also gives its first string without its first character, so an allowed address there can be reported
+cut short, though the file holds no detail. A finding is removed from every unpushed commit that holds it, by rewriting
+that unpushed history, before the first push. Commits on a public branch are public for good: once pushed, the
+coordinator is told at once.
 
 What the scan does not catch, so the builder and the reviewer still read what they publish:
 
 - text compressed inside a file: PNG `zTXt` and `iTXt` chunks, PDF streams, archives;
 - text drawn in an image;
 - a token or address split over two lines, or encoded (base64, URL encoding);
-- a private detail of any kind with an ASCII control character inside it (a tab, an escape, `0x7F`), or of any kind but an
-  email address with an invisible character beyond ASCII, such as a zero-width space, inside it: it is missed, or
-  reported cut short;
+- a private detail with a control or an invisible character inside it, [as above](#evidence), when tabs cut it at more
+  than one place, or two tabs stand at one place with another such character between them; when it is a 32-hex id of
+  digits only, which a row of numbers can look like; when such a character other than a tab is all that stands between
+  it and an allowed address, before it or after it, or another whole detail before it; when the character is a NUL in a
+  binary file; when the character is a single byte of an encoding such as Latin-1, unless it stands in an email address
+  in a text file; when the character stands in place of a space of a key heading; when it is an email address that also
+  holds a visible character beyond ASCII, on a line that is not valid UTF-8: it is missed, or reported cut short;
+- a private detail with any other character inside it: an ordinary space, a visible character (but for one beyond ASCII
+  in an email address), or a whole escape sequence, such as a colour code, of which only the escape itself does not show;
 - secrets with no fixed format: passwords, Cloudflare API tokens, most other tokens;
 - other personal data: names, phone numbers, postal addresses, private host names;
 - a 32-hex id with an ASCII letter, a digit or `_` right before or right after it, and an IPv6 address's `fc`, `fd` or
@@ -296,7 +323,7 @@ What the scan does not catch, so the builder and the reviewer still read what th
   `apps/portfolio/db/init.sql` each time it is made again with another `--at`;
 - in a file read with `strings` (a binary file, or one that the work tree's `.gitattributes`, the repository's
   `.git/info/attributes` or its `core.bigFileThreshold` marks as binary): an email address with a character beyond ASCII
-  in it, missed or reported cut short, since `strings` stops at that character;
+  in it, unless it is an invisible one, missed or reported cut short, since `strings` stops at that character;
 - an email address with characters beyond ASCII in it whose ASCII part around the `@` is an allowed address: a domain
   whose ASCII labels before the first label beyond ASCII end in an allowed name (`<E>@dev.test.<IDN>.vn`,
   `<E>@example.coméevil.dev`), a local part whose characters beyond ASCII stand right before `noreply` at Anthropic or
@@ -313,6 +340,9 @@ What the scan does not catch, so the builder and the reviewer still read what th
 - a TMPDIR whose path starts with `-` makes every read of its copies fail, and the scan prints nothing: give TMPDIR as
   an absolute path;
 - a copy the scan wrote and cannot read back, as [above](#evidence);
+- some text is not missed but takes minutes: on a loaded machine, 2,000 rows of an allowed address, a tab and a name
+  took 73 seconds, where the scan before pull request 65 took 0.8, and the time grows with the rows; each small binary
+  file took about 4 to 9 seconds, where it took under 1;
 - anything already pushed.
 
 ## Upstream files and site files
