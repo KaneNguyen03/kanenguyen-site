@@ -865,7 +865,7 @@ What the coordinator adds (coordinator):
 - K50's question was asked without a row of Open for Kane first, as those of K43 to K45 were. His answer covers the
   list on his tracking item, which the question stood under, and nothing else (coordinator). That list was shorter than
   [plan](plan.md) entry 30's "Leaves", which holds eleven things beyond it. Each is put to him with the pictures of the
-  entry that would drop it, before that entry merges (coordinator):
+  entry it is listed with here, before that entry merges (coordinator):
   - with 28's (O26), of the first screen, three: of the stack's card, its heading on screen; its hint; and, on a window
     of 1,100 px or less or while no scene runs, the names of the four layers there. They were put to him with 28's
     pictures, and he chose to leave them out (K54, numbers 10 to 12);
@@ -875,8 +875,11 @@ What the coordinator adds (coordinator):
     layer has; of the first certificate, its type, and the short name "AWS"; and, in the footer, the large "Kane
     Nguyen".
 
-  The three of 28 went from `main` with its merge. Until he has answered for the other eight, the builders build as the
-  finished draft has it, and none of the eight is gone from `main`.
+  The three of 28 went from `main` with its merge. So did the only place that showed the first sentence of Cloud's
+  `proof`, the panel of the stack's card; its string is still there, and the sentence is still put to him with 30's
+  pictures (coordinator). A comparison of 30 with its parent will not show that sentence missing, so it is named to him
+  in words (coordinator). Until he has answered for the other eight, the builders build as the finished draft has it,
+  and the other seven are still on the page on `main`.
   The same holds for whatever a builder finds beyond "Leaves" that today's home page has and its build would drop: it is
   put to him with that entry's pictures, before the entry merges (coordinator).
 - K51: how: [plan](plan.md) entry 30 draws the line of jobs in equal parts and not to the scale of time.

@@ -62,8 +62,8 @@ and cannot send C06b a post that cites a GitHub release, or an address that redi
 cannot merge before O28; O23 to O26 are answered (K49, K51, K52 and K53), and 28 has merged, on 30 December 2026; 29
 started that day, and 30's start no longer waits for O24; what the list on Kane's tracking item named
 stays out (K50); of the eleven things that 30's "Leaves" holds beyond that list, named at K50, the three that went with
-28's pictures stay out too (K54), and each of the other eight is put to him with the pictures of the entry that would
-drop it, 29 or 30, before that entry merges (O27 and O28; coordinator);
+28's pictures stay out too (K54), and each of the other eight is put to him with the pictures of 29 or 30, as K50's
+list gives them, before that entry merges (O27 and O28; coordinator);
 11, which has merged, waited for no answer of his:
 O5, O7 and O15 are answered (K46 to K48); 19 cannot merge before O19, which
 shows Kane its wide drawings once they exist. O1, O2, O3, O13, O14, O16, O17 and O18 are answered (K22 to K26, and K28
