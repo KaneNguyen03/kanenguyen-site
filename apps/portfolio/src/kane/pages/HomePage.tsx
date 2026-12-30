@@ -10,14 +10,19 @@ import FirstScreen from "../homepage/FirstScreen";
 import Worlds from "../homepage/Worlds";
 import { useTranslation } from "../i18n/useTranslation";
 
-const HomePage = (scene: ComponentProps<typeof FirstScreen>) => {
+interface HomePageProps extends ComponentProps<typeof FirstScreen> {
+	onWorldsLiveChange: (live: boolean) => void;
+	onHold: (held: boolean) => void;
+}
+
+const HomePage = ({ onWorldsLiveChange, onHold, ...tower }: HomePageProps) => {
 	const { t } = useTranslation();
 	return (
 		<>
 			<SEO description={t.seo.pages.home.description} />
-			<FirstScreen {...scene} />
+			<FirstScreen {...tower} />
 			<HomeImpactStats />
-			<Worlds />
+			<Worlds paused={tower.paused} held={tower.held} onLiveChange={onWorldsLiveChange} onHold={onHold} />
 			<HomeShipLoop />
 			<TechStack />
 			<HomeCredentials />

@@ -18,11 +18,11 @@ export const rgb = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i
 export const follow = (value: number, goal: number, rate: number, dt: number) =>
 	Math.abs(goal - value) < 0.002 ? goal : mix(value, goal, 1 - Math.exp(-rate * dt));
 
-export const place = (x: number, y: number, z: number, turn = 0) =>
+export const place = (x: number, y: number, z: number, turn: number | Rgb = 0, scale: number | Rgb = 1) =>
 	new Matrix4().compose(
 		new Vector3(x, y, z),
-		new Quaternion().setFromEuler(new Euler(0, turn, 0)),
-		new Vector3(1, 1, 1),
+		new Quaternion().setFromEuler(typeof turn === "number" ? new Euler(0, turn, 0) : new Euler(...turn)),
+		typeof scale === "number" ? new Vector3(scale, scale, scale) : new Vector3(...scale),
 	);
 
 export type Pace = "keep" | "lower" | "still";
@@ -103,10 +103,11 @@ export class Parts {
 	private normal: number[] = [];
 	private color: number[] = [];
 	private look: number[] = [];
+	private uv: number[] = [];
 	private index: number[] = [];
 
-	add(geometry: BufferGeometry, matrix: Matrix4, color: Rgb, glow = 0, clear = 0) {
-		const { position, normal } = geometry.attributes;
+	add(geometry: BufferGeometry, matrix: Matrix4, color: Rgb, glow = 0, kind = 0) {
+		const { position, normal, uv } = geometry.attributes;
 		const turn = new Matrix3().getNormalMatrix(matrix);
 		const first = this.position.length / 3;
 		const v = new Vector3();
@@ -114,7 +115,8 @@ export class Parts {
 			this.position.push(...v.fromBufferAttribute(position, i).applyMatrix4(matrix));
 			this.normal.push(...v.fromBufferAttribute(normal, i).applyMatrix3(turn).normalize());
 			this.color.push(...color);
-			this.look.push(glow, clear);
+			this.look.push(glow, kind);
+			this.uv.push(uv?.getX(i) ?? 0, uv?.getY(i) ?? 0);
 		}
 		const { index } = geometry;
 		for (let i = 0; i < (index?.count ?? position.count); i++) this.index.push(first + (index?.getX(i) ?? i));
@@ -137,6 +139,7 @@ export class Parts {
 		geometry.setAttribute("normal", new Float32BufferAttribute(this.normal, 3));
 		geometry.setAttribute("color", new Float32BufferAttribute(this.color, 3));
 		geometry.setAttribute("look", new Float32BufferAttribute(this.look, 2));
+		geometry.setAttribute("uv", new Float32BufferAttribute(this.uv, 2));
 		geometry.setIndex(this.index);
 		return geometry;
 	}

@@ -45,7 +45,7 @@ describe('Selected Work', () => {
         window.localStorage.setItem('language', language);
         render(
             <LanguageProvider>
-                <Worlds />
+                <Worlds paused={false} held={false} onLiveChange={() => {}} onHold={() => {}} />
             </LanguageProvider>,
         );
         const section = within(screen.getByRole('region', { name: title }));

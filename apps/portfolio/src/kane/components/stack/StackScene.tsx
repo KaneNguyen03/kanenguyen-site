@@ -60,11 +60,12 @@ interface StackSceneProps {
 	title: string;
 	labels: string[];
 	paused: boolean;
+	held: boolean;
 	live: boolean;
 	onLiveChange: (live: boolean) => void;
 }
 
-const StackScene = ({ name, title, labels, paused, live, onLiveChange }: StackSceneProps) => {
+const StackScene = ({ name, title, labels, paused, held, live, onLiveChange }: StackSceneProps) => {
 	const { theme } = useTheme();
 	const reduceMotion = usePrefersReducedMotion();
 	const compact = useCompactScene();
@@ -73,15 +74,16 @@ const StackScene = ({ name, title, labels, paused, live, onLiveChange }: StackSc
 	const glass = useRef<HTMLCanvasElement>(null);
 	const tags = useRef<HTMLUListElement>(null);
 	const handle = useRef<StackHandle | null>(null);
-	const latest = useRef({ theme, paused });
+	const latest = useRef({ theme, paused, held });
 	const [still, setStill] = useState(false);
 	const [canvasKey, setCanvasKey] = useState(0);
 
 	useEffect(() => {
-		latest.current = { theme, paused };
+		latest.current = { theme, paused, held };
 		handle.current?.setTheme(theme);
 		handle.current?.setPaused(paused);
-	}, [theme, paused]);
+		handle.current?.setHeld(held);
+	}, [theme, paused, held]);
 
 	useEffect(() => {
 		if (reduceMotion || tooSlow || !canRunScene()) {

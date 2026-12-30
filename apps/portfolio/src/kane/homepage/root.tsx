@@ -17,7 +17,9 @@ import { loadVietnamese } from "./loadVietnamese";
 
 const Home = () => {
 	const [live, setLive] = useState(false);
+	const [worldsLive, setWorldsLive] = useState(false);
 	const [paused, setPaused] = useState(false);
+	const [held, setHeld] = useState(false);
 
 	useEffect(() => whenIdleAfterLoad(() => loadVietnamese().catch(() => {})), []);
 
@@ -29,10 +31,17 @@ const Home = () => {
 						<a href="#main" className="hm-skip" lang="en">
 							Skip to content
 						</a>
-						<Bar live={live} paused={paused} onPause={() => setPaused(!paused)} />
+						<Bar live={live || worldsLive} paused={paused} onPause={() => setPaused(!paused)} />
 						<main id="main" tabIndex={-1} className="flex flex-1 flex-col outline-none">
 							<div className="flex-1">
-								<HomePage live={live} paused={paused} onLiveChange={setLive} />
+								<HomePage
+									live={live}
+									paused={paused}
+									held={held}
+									onLiveChange={setLive}
+									onWorldsLiveChange={setWorldsLive}
+									onHold={setHeld}
+								/>
 							</div>
 						</main>
 						<Footer />

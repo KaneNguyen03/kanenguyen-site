@@ -9,10 +9,11 @@ import Words from "./Words";
 interface FirstScreenProps {
 	live: boolean;
 	paused: boolean;
+	held: boolean;
 	onLiveChange: (live: boolean) => void;
 }
 
-const FirstScreen = ({ live, paused, onLiveChange }: FirstScreenProps) => {
+const FirstScreen = ({ live, paused, held, onLiveChange }: FirstScreenProps) => {
 	const { personalInfo } = usePortfolioData();
 	const { t } = useTranslation();
 	const nameRef = useRef<HTMLSpanElement>(null);
@@ -26,6 +27,7 @@ const FirstScreen = ({ live, paused, onLiveChange }: FirstScreenProps) => {
 				title={t.home.stackTitle}
 				labels={STACK_LAYERS.map((layer) => t.home.stackLayers[layer].label)}
 				paused={paused}
+				held={held}
 				live={live}
 				onLiveChange={onLiveChange}
 			/>

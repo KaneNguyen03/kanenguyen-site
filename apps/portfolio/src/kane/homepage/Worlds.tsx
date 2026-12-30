@@ -1,10 +1,11 @@
 import { type CSSProperties, Fragment, type MouseEvent, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
-import { useMedia, usePrefersReducedMotion, whenIdleAfterLoad } from "../components/stack/StackScene";
+import { canRunScene, useCompactScene, useMedia, usePrefersReducedMotion, whenIdleAfterLoad } from "../components/stack/StackScene";
 import { usePortfolioData } from "../data/portfolio";
 import { useTranslation } from "../i18n/useTranslation";
 import { Link } from "../router-shim";
 import Words from "./Words";
 import { SKIES, screensAt, turnAt, twoLines, type World } from "./stage";
+import type { WorldsHandle } from "./worldsRenderer";
 
 interface Featured {
 	name: string;
@@ -49,19 +50,35 @@ const Out = ({ href, label, about }: { href: string; label: string; about: strin
 	);
 };
 
-const Worlds = () => {
+let tooSlow = false;
+
+interface WorldsProps {
+	paused: boolean;
+	held: boolean;
+	onLiveChange: (live: boolean) => void;
+	onHold: (held: boolean) => void;
+}
+
+const Worlds = ({ paused, held, onLiveChange, onHold }: WorldsProps) => {
 	const { projects } = usePortfolioData();
 	const { t } = useTranslation();
 	const reduceMotion = usePrefersReducedMotion();
+	const compact = useCompactScene();
 	const pinned = !useMedia(NO_ROOM);
 	const section = useRef<HTMLElement>(null);
 	const stage = useRef<HTMLDivElement>(null);
+	const scene = useRef<HTMLDivElement>(null);
+	const canvas = useRef<HTMLCanvasElement>(null);
 	const list = useRef<HTMLOListElement>(null);
 	const full = useRef<HTMLDialogElement>(null);
+	const handle = useRef<WorldsHandle | null>(null);
 	const turn = useRef(0);
+	const latest = useRef({ paused, held });
 	const [front, setFront] = useState(0);
 	const [near, setNear] = useState(false);
 	const [asked, setAsked] = useState<number[]>([]);
+	const [state, setState] = useState<"poster" | "live" | "still">("poster");
+	const [canvasKey, setCanvasKey] = useState(0);
 	const [picture, setPicture] = useState<{ src: string; title: string } | null>(null);
 
 	const find = (name?: string) => projects.find((project) => project.name === name);
@@ -84,6 +101,12 @@ const Worlds = () => {
 		},
 		[pinned],
 	);
+
+	useEffect(() => {
+		latest.current = { paused, held };
+		handle.current?.setPaused(paused);
+		handle.current?.setHeld(held);
+	}, [paused, held]);
 
 	useEffect(() => {
 		let cancelSchedule = () => {};
@@ -143,6 +166,7 @@ const Worlds = () => {
 			started = true;
 			turn.current = jump ? to : turn.current + (to - turn.current) * (1 - Math.exp(-10 * seconds));
 			stage.current?.style.setProperty("--hm-turn", turn.current.toFixed(4));
+			handle.current?.setTurn(turn.current);
 			setFront(Math.round(turn.current));
 			last = jump ? 0 : now;
 			if (!jump) wake();
@@ -180,7 +204,63 @@ const Worlds = () => {
 
 	useEffect(() => {
 		if (picture) full.current?.showModal();
-	}, [picture]);
+		onHold(picture !== null);
+	}, [picture, onHold]);
+
+	useEffect(() => {
+		if (reduceMotion || !pinned || tooSlow) {
+			setState("still");
+			return;
+		}
+		if (!near) {
+			setState("poster");
+			return;
+		}
+		if (!canRunScene()) {
+			setState("still");
+			return;
+		}
+		let cancelled = false;
+		const teardown = () => {
+			if (cancelled) return;
+			cancelled = true;
+			onLiveChange(false);
+			setState("poster");
+			if (!handle.current) return;
+			handle.current.dispose();
+			handle.current = null;
+			setCanvasKey((key) => key + 1);
+		};
+		const giveUp = () => {
+			if (cancelled) return;
+			teardown();
+			setState("still");
+		};
+		import("./worldsRenderer")
+			.then(({ createWorlds }) => {
+				if (cancelled || !canvas.current || !scene.current || !list.current) return;
+				handle.current = createWorlds({
+					canvas: canvas.current,
+					container: scene.current,
+					titles: [...list.current.querySelectorAll<HTMLElement>(".hm-title")],
+					worlds: worlds.split(",") as World[],
+					turn: turn.current,
+					...latest.current,
+					compact,
+					onReady: () => {
+						setState("live");
+						onLiveChange(true);
+					},
+					onStop: (slow) => {
+						tooSlow ||= slow;
+						giveUp();
+					},
+				});
+				if (!handle.current) giveUp();
+			})
+			.catch(giveUp);
+		return teardown;
+	}, [near, reduceMotion, pinned, compact, worlds, onLiveChange]);
 
 	if (count === 0) return null;
 
@@ -203,8 +283,10 @@ const Worlds = () => {
 			<h2 id="work-title">
 				<span>{t.home.selectedWork}</span>
 			</h2>
-			<div ref={stage} className="hm-stage" data-scene="gallery" data-state="still">
-				<div className="hm-sky" aria-hidden="true" />
+			<div ref={stage} className="hm-stage" data-scene="gallery" data-state={state}>
+				<div ref={scene} className="hm-sky" aria-hidden="true">
+					<canvas key={canvasKey} ref={canvas} />
+				</div>
 				<div className="hm-intro">
 					<p>{t.home.selectedWorkSubtitle}</p>
 					<Link to="/projects" className="hm-link">
