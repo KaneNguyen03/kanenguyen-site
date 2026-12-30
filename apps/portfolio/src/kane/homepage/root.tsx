@@ -12,6 +12,7 @@ import "../index.css";
 import HomePage from "../pages/HomePage";
 import Bar from "./Bar";
 import "./home.css";
+import "./worlds.css";
 import { loadVietnamese } from "./loadVietnamese";
 
 const Home = () => {

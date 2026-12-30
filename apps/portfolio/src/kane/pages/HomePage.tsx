@@ -3,11 +3,11 @@ import BlogSection from "../components/BlogSection";
 import HomeCredentials from "../components/HomeCredentials";
 import HomeCtaBand from "../components/HomeCtaBand";
 import HomeImpactStats from "../components/HomeImpactStats";
-import HomeProjectTeaser from "../components/HomeProjectTeaser";
 import HomeShipLoop from "../components/HomeShipLoop";
 import SEO from "../components/SEO";
 import TechStack from "../components/TechStack";
 import FirstScreen from "../homepage/FirstScreen";
+import Worlds from "../homepage/Worlds";
 import { useTranslation } from "../i18n/useTranslation";
 
 const HomePage = (scene: ComponentProps<typeof FirstScreen>) => {
@@ -17,7 +17,7 @@ const HomePage = (scene: ComponentProps<typeof FirstScreen>) => {
 			<SEO description={t.seo.pages.home.description} />
 			<FirstScreen {...scene} />
 			<HomeImpactStats />
-			<HomeProjectTeaser />
+			<Worlds />
 			<HomeShipLoop />
 			<TechStack />
 			<HomeCredentials />

@@ -1,0 +1,62 @@
+import { fireEvent, render, screen, within } from '@testing-library/react';
+import { beforeAll, describe, expect, it, vi } from 'vitest';
+import { LanguageProvider } from '../../contexts/LanguageContext';
+import { turnAt, twoLines } from '../stage';
+import Worlds from '../Worlds';
+
+describe('the turn', () => {
+    it('rests at each project, whatever their number, and ends at the last', () => {
+        for (const count of [1, 3, 4, 5]) {
+            for (let i = 0; i < count; i++) expect(turnAt(i, count)).toBe(i);
+            expect(turnAt(-2, count)).toBe(0);
+            expect(turnAt(count + 2, count)).toBe(count - 1);
+        }
+    });
+
+    it('stands still at both ends of a screen and is half way in its middle', () => {
+        expect([turnAt(1.18, 4), turnAt(1.5, 4), turnAt(1.82, 4)].map((v) => Number(v.toFixed(6)))).toEqual([1, 1.5, 2]);
+    });
+});
+
+describe('a title', () => {
+    it.each([
+        ['B-eInvoice', ['B-eInvoice']],
+        ['Poke Life v2', ['Poke', 'Life v2']],
+        ['Neon Arcade', ['Neon', 'Arcade']],
+        ['Moon Rabbit Tea Garden', ['Moon Rabbit', 'Tea Garden']],
+    ])('%s stands on lines as even as its words allow', (title, lines) => {
+        expect(twoLines(title)).toEqual(lines);
+    });
+});
+
+describe('Selected Work', () => {
+    beforeAll(() => {
+        vi.stubGlobal('IntersectionObserver', class {
+            observe() {}
+            disconnect() {}
+        });
+        vi.stubGlobal('scrollTo', vi.fn());
+    });
+
+    it.each([
+        ['en', 'Selected Work', 'Read more'],
+        ['vi', 'Công việc tiêu biểu', 'Đọc thêm'],
+    ])('holds the text and links of all four projects, in %s', (language, title, more) => {
+        window.localStorage.setItem('language', language);
+        render(
+            <LanguageProvider>
+                <Worlds />
+            </LanguageProvider>,
+        );
+        const section = within(screen.getByRole('region', { name: title }));
+        const projects = ['B-eInvoice', 'Poke Life v2', 'Neon Arcade', 'Moon Rabbit Tea Garden'];
+        const headings = projects.map((name) => section.getByRole('heading', { level: 3, name }));
+        expect(section.getAllByRole('heading', { level: 3 })).toEqual(headings);
+        expect(section.getAllByRole('link', { name: new RegExp(`^${more}: `) }).map((a) => a.textContent)).toEqual(
+            projects.map((name) => `${more}: ${name}`),
+        );
+        expect(section.getAllByRole('img').every((picture) => !picture.hasAttribute('src'))).toBe(true);
+        fireEvent.focus(section.getByRole('link', { name: `${more}: Neon Arcade` }));
+        expect(window.scrollTo).toHaveBeenCalled();
+    });
+});

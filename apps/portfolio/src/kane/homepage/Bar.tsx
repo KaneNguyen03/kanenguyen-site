@@ -17,16 +17,26 @@ const Bar = ({ live, paused, onPause }: BarProps) => {
 	const { theme, toggleTheme } = useTheme();
 	const { language, setLanguage } = useLanguage();
 	const reduceMotion = usePrefersReducedMotion();
-	const [scrolled, setScrolled] = useState(false);
+	const [over, setOver] = useState("first");
 	const [open, setOpen] = useState(false);
 	const menu = useRef<HTMLElement>(null);
 	const button = useRef<HTMLButtonElement>(null);
 
 	useEffect(() => {
-		const read = () => setScrolled(window.scrollY > 8);
+		const read = () => {
+			const section = document.querySelector<HTMLElement>(".hm-worlds");
+			const box = section?.getBoundingClientRect();
+			const end = section?.dataset.pinned === "true" ? window.innerHeight - 24 : 32;
+			if (box && box.top <= 32 && box.bottom > end) setOver("stage");
+			else setOver(window.scrollY > 8 ? "page" : "first");
+		};
 		read();
 		window.addEventListener("scroll", read, { passive: true });
-		return () => window.removeEventListener("scroll", read);
+		window.addEventListener("resize", read);
+		return () => {
+			window.removeEventListener("scroll", read);
+			window.removeEventListener("resize", read);
+		};
 	}, []);
 
 	useEffect(() => {
@@ -61,7 +71,7 @@ const Bar = ({ live, paused, onPause }: BarProps) => {
 	];
 
 	return (
-		<header className="hm hm-bar" data-over={scrolled ? "page" : "first"}>
+		<header className="hm hm-bar" data-over={over}>
 			<a className="hm-who" href="#main">
 				Kane Nguyen
 			</a>

@@ -21,7 +21,7 @@ export function canRunScene(): boolean {
 	}
 }
 
-function useMedia(query: string): boolean {
+export function useMedia(query: string): boolean {
 	const [on, setOn] = useState(() => matches(query));
 	useEffect(() => {
 		const media = window.matchMedia(query);
