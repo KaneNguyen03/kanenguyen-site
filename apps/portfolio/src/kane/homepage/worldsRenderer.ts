@@ -385,7 +385,7 @@ const DISTANCE: Record<World, (parts: Parts, random: Random) => void> = {
 				const light = pill(0.16 + random() * 0.5, 0.05, 0.02, 0.009, 0.005, 2);
 				const aside = (random() - 0.5) * 0.4;
 				const at = place(x - Math.sin(angle) * 0.57 + aside, 0.4 + floor * 0.55, z + Math.cos(angle) * 0.57, -angle);
-				parts.add(light, at, rgb(random() < 0.5 ? "#e0529a" : "#5fb6c4"), 0.9);
+				parts.add(light, at, rgb(random() < 0.5 ? "#c2487f" : "#4c929e"), 0.9);
 			}
 		}
 	},

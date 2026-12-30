@@ -561,7 +561,9 @@ html:has(.hm-full[open]) {
 
 	[data-pinned="true"] .hm-sky::after,
 	[data-pinned="false"] .hm-still::after {
-		background: linear-gradient(0deg, rgb(8 6 14 / 0.76), transparent 60%);
+		background:
+			radial-gradient(circle at 60px 230px, rgb(8 6 14 / 0.4), transparent 200px),
+			linear-gradient(0deg, rgb(8 6 14 / 0.76), transparent 60%);
 	}
 
 	[data-pinned="true"] .hm-stage li {
