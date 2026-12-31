@@ -287,7 +287,13 @@ const Worlds = ({ paused, held, onLiveChange, onHold }: WorldsProps) => {
 			<h2 id="work-title">
 				<span>{t.home.selectedWork}</span>
 			</h2>
-			<div ref={stage} className="hm-stage" data-scene="gallery" data-state={state}>
+			<div
+				ref={stage}
+				className="hm-stage"
+				data-scene="gallery"
+				data-state={state}
+				style={{ "--hm-cap": SKIES[items[front].world].cap } as CSSProperties}
+			>
 				<div ref={scene} className="hm-sky" aria-hidden="true">
 					<canvas key={canvasKey} ref={canvas} />
 				</div>
@@ -303,7 +309,7 @@ const Worlds = ({ paused, held, onLiveChange, onHold }: WorldsProps) => {
 							key={name}
 							id={pinned ? undefined : slug(title)}
 							data-front={i === front}
-							style={{ "--hm-place": i } as CSSProperties}
+							style={{ "--hm-place": i, ...(!pinned && { "--hm-cap": SKIES[world].cap }) } as CSSProperties}
 							onFocus={() => pinned && i !== front && turnTo(i)}
 						>
 							<i
