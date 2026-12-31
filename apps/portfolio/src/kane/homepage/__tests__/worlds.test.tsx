@@ -82,6 +82,19 @@ describe('Selected Work', () => {
         expect(window.scrollTo).toHaveBeenCalled();
     });
 
+    it('asks for no scroll when a control takes the focus where there is no stage', () => {
+        const scrollIntoView = vi.fn();
+        vi.stubGlobal('scrollTo', scrollIntoView);
+        Element.prototype.scrollIntoView = scrollIntoView;
+        const resize = renderIn(false);
+        const link = screen.getByRole('link', { name: 'Read more: Neon Arcade' });
+        fireEvent.focus(link);
+        expect(scrollIntoView).not.toHaveBeenCalled();
+        resize(true);
+        fireEvent.focus(link);
+        expect(scrollIntoView).toHaveBeenCalledTimes(1);
+    });
+
     it('measures the titles again when the stage comes back', () => {
         const resize = renderIn(false);
         const title = screen.getByRole('heading', { level: 3, name: 'Neon Arcade' });

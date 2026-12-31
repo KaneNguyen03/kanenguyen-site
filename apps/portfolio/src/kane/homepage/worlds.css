@@ -415,6 +415,10 @@ html:has(.hm-full[open]) {
 	scroll-margin-top: 72px;
 }
 
+[data-pinned="false"] :is(a, button) {
+	scroll-margin-top: calc(var(--hm-bar) + 56px);
+}
+
 [data-pinned="false"] .hm-turns {
 	display: none;
 }

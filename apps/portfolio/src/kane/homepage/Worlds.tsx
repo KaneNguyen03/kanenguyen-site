@@ -304,7 +304,7 @@ const Worlds = ({ paused, held, onLiveChange, onHold }: WorldsProps) => {
 							id={pinned ? undefined : slug(title)}
 							data-front={i === front}
 							style={{ "--hm-place": i } as CSSProperties}
-							onFocus={() => i !== front && turnTo(i)}
+							onFocus={() => pinned && i !== front && turnTo(i)}
 						>
 							<i
 								className="hm-still"
