@@ -1,5 +1,5 @@
-import { fireEvent, render, screen, within } from '@testing-library/react';
-import { beforeAll, describe, expect, it, vi } from 'vitest';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { LanguageProvider } from '../../contexts/LanguageContext';
 import { turnAt, twoLines } from '../stage';
 import Worlds from '../Worlds';
@@ -30,6 +30,28 @@ describe('a title', () => {
 });
 
 describe('Selected Work', () => {
+    const usual = window.matchMedia;
+    afterEach(() => {
+        window.matchMedia = usual;
+        window.localStorage.clear();
+    });
+
+    function renderIn(room: boolean) {
+        const heights = Object.assign(new EventTarget(), { matches: !room });
+        const others = Object.assign(new EventTarget(), { matches: false });
+        window.matchMedia = ((query: string) => (query.includes('max-height') ? heights : others)) as never;
+        render(
+            <LanguageProvider>
+                <Worlds paused={false} held={false} onLiveChange={() => {}} onHold={() => {}} />
+            </LanguageProvider>,
+        );
+        return (next: boolean) =>
+            act(() => {
+                heights.matches = !next;
+                heights.dispatchEvent(new Event('change'));
+            });
+    }
+
     beforeAll(() => {
         vi.stubGlobal('IntersectionObserver', class {
             observe() {}
@@ -58,5 +80,14 @@ describe('Selected Work', () => {
         expect(section.getAllByRole('img').every((picture) => !picture.hasAttribute('src'))).toBe(true);
         fireEvent.focus(section.getByRole('link', { name: `${more}: Neon Arcade` }));
         expect(window.scrollTo).toHaveBeenCalled();
+    });
+
+    it('measures the titles again when the stage comes back', () => {
+        const resize = renderIn(false);
+        const title = screen.getByRole('heading', { level: 3, name: 'Neon Arcade' });
+        title.style.fontSize = '100px';
+        title.style.width = '520px';
+        resize(true);
+        expect(title.style.getPropertyValue('--hm-wide')).toBe('5.200');
     });
 });

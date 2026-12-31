@@ -144,7 +144,7 @@ const Worlds = ({ paused, held, onLiveChange, onHold }: WorldsProps) => {
 		fit();
 		document.fonts?.addEventListener("loadingdone", fit);
 		return () => document.fonts?.removeEventListener("loadingdone", fit);
-	}, [worlds]);
+	}, [worlds, pinned]);
 
 	useLayoutEffect(() => {
 		let frame = 0;
