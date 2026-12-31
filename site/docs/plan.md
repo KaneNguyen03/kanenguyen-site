@@ -58,11 +58,12 @@ evidence behind each is in [what the trial settled](trial-findings.md) (F and R 
 
 Entries that wait for Kane ([Open for Kane](decisions.md#open-for-kane)): 25 cannot merge before O4's thresholds,
 and cannot send C06b a post that cites a GitHub release, or an address that redirects to one (coordinator), before O22;
-10c cannot merge before O9; 27 cannot merge before O21; 28 cannot merge before O26; 29 cannot merge before O27; 30
-cannot merge before O28; O23, O24 and O25 are answered (K49, K51 and K52), so 28 has started, on 29 December 2026, and
-its merge no longer waits for O25, nor 30's start for O24; what the list on Kane's tracking item named
-stays out (K50), and each of the eleven things that 30's "Leaves" holds beyond that list, named at K50, is put to him
-with the pictures of the entry that would drop it, 28, 29 or 30, before that entry merges (O26 to O28; coordinator);
+10c cannot merge before O9; 27 cannot merge before O21; 29 cannot merge before O27; 30
+cannot merge before O28; O23 to O26 are answered (K49, K51, K52 and K53), and 28 has merged, on 30 December 2026; 29
+started that day, and 30's start no longer waits for O24; what the list on Kane's tracking item named
+stays out (K50); of the eleven things that 30's "Leaves" holds beyond that list, named at K50, the three that went with
+28's pictures stay out too (K54), and each of the other eight is put to him with the pictures of 29 or 30, as K50's
+list gives them, before that entry merges (O27 and O28; coordinator);
 11, which has merged, waited for no answer of his:
 O5, O7 and O15 are answered (K46 to K48); 19 cannot merge before O19, which
 shows Kane its wide drawings once they exist. O1, O2, O3, O13, O14, O16, O17 and O18 are answered (K22 to K26, and K28
@@ -103,9 +104,10 @@ for Kane holds up no other entry. That deploy is public at once, at the Worker's
 production before 13 is merged. The site goes live in 11, before the writer
 (K44); the writer's scheduled runs start after it, in 27, which may touch `site/docs/runbook.md` too and so starts after
 11, and after 10c. That first production deploy also waits until the entries of the home page's new look (K43), 28, 29
-and 30, are merged on `main` (coordinator). They run one after another, since all three may touch the home page's own
-folder and its page, and 28 started on 29 December 2026, once Kane had said yes to the finished draft (O23, answered:
-K49).
+and 30, are merged on `main`, and until a pull request of its own has closed the gap 28 left in the Vietnamese pack
+(28, "As merged") (coordinator). They run one after another, since all three may touch the home page's own
+folder and its page: 28 started on 29 December 2026, once Kane had said yes to the finished draft (O23, answered:
+K49), and merged on 30 December 2026; 29 started that day.
 
 ## Changes to the proposed order
 
@@ -3163,7 +3165,7 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
     sections.
   - **`index.html`.** What the page draws before its script is the new first screen: the same words it holds today, in
     the new type, colours and places, with the tower's still. Its title, description, canonical, Open Graph tags and its
-    theme script stay; `kane-feeds.test.ts:537` reads the title. The preload of `/kane-logo.webp` goes, since the new
+    theme script stay; `kane-feeds.test.ts:570` reads the title. The preload of `/kane-logo.webp` goes, since the new
     bar shows the name as text, and `theme-color` becomes the new dark ground, `#090f12` (both coordinator). Its other
     lines, the jobs, the projects and the links, stay in the HTML below the first screen for a reader with no script.
   - **The tower**, in three.js, as the draft's notes describe it under "The objects": four glass plates, their parts,
@@ -3185,6 +3187,47 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
       so it must not write `en` while it waits;
     - `mount.tsx` imports the pack statically, so the other pages behave as today; `vitest.setup.ts` does too, so no
       test changes.
+  - **As merged ([#64](https://github.com/KaneNguyen03/kanenguyen-site/pull/64)):** as `252fc2ac`, on 30 December 2026,
+    from the head `c4581251`, GitHub's merge of `main` into `71801f2b`, which
+    [the second review of #64](https://github.com/KaneNguyen03/kanenguyen-site/pull/64#pullrequestreview-6557556285)
+    passed; [the first](https://github.com/KaneNguyen03/kanenguyen-site/pull/64#pullrequestreview-6555134293)
+    read `d5979990`. Paths here are under `apps/portfolio/src/kane/`. How it came out, where the text above does not say
+    it:
+    - The Vietnamese pack is built as one file that imports nothing, which `homepage/loadVietnamese.ts` asks for (`:1`,
+      `:20`) and which hands itself to the page through one property of `globalThis` (`i18n/pack.ts:11-17`); after a
+      failed request a press on "VI" asks a new address, with no timer and no retry by itself
+      (`homepage/loadVietnamese.ts:7-17`, `contexts/LanguageContext.tsx:91-98`; the second review, "S1: closed").
+    - With Vietnamese stored, the page waits for the pack up to 2 seconds before it replaces the first HTML
+      (`homepage/root.tsx:46-58`).
+    - The tower's rear half, the glass behind the large name included, is shaded around the name's letters
+      (`components/stack/stackRenderer.ts:70-74`, `:160`, `:179`), which the finished draft does not have (the first
+      review, N2).
+    - Check 5 reads the large name by the pixels its letters cover and 2 px around them, the tower's front half left
+      out (the author's first comment, "Check 5, contrast"), because with this look it fails in both schemes by entry
+      14's line-box method, which also reads parts of the tower that no letter touches (the first review, "Is the name
+      readable, and is check 5's method honest?" and N4).
+    - The first load of the home page is 171,443 bytes gzipped, and each of the eight other pages is 3,101 to 3,120
+      above what it was (the second review, item 4), which the coordinator allowed up to 3,500 (coordinator).
+    - Going on from the home page to `/about` in Vietnamese loads 11.2 kB more than at `d5979990`, since the pack no
+      longer shares its texts with the other pages (the second review, "The fix, read as new work").
+    - The stills asked for before `load` are 77,932 bytes in the light scheme and 83,291 in the dark on a wide window,
+      against the ceiling of 120,000, and 29,093 and 32,238 on a phone, against 60,000
+      ([the author's first comment](https://github.com/KaneNguyen03/kanenguyen-site/pull/64#issuecomment-8204533078),
+      "The stills"; the first review, item 2).
+  - **Its named limits**, each from the two reviews:
+    - A pack that comes after the 2 seconds moves words, a layout shift of 0.0091 at 1440 and 0.0194 at 390 (the first
+      review, N1; the second, N4).
+    - With the font held back 1.5 seconds, the page shifts once, by 0.00028 at 1440 in English, where the bar's links
+      move 10 px, and by up to 0.00044 at 390 in Vietnamese; before this entry the page gave 0.00013 to 0.00016 on a
+      slow line (the second review, "Layout shift").
+    - `/* @vite-ignore */` in `homepage/loadVietnamese.ts:20` has no reason beside it (the second review, N2), and
+      stands as a directive the build tool reads (coordinator).
+    - Not verified by anyone: Safari, Firefox, a real phone, a graphics card, a high-density screen, a screen reader
+      (the second review, "Not verified, for a person").
+  - **One gap is open on `main`:** with Vietnamese stored, a pack that arrives after the first draw and before the
+    language provider's effect leaves the page in English until "VI" is pressed or the scene goes live
+    (`contexts/LanguageContext.tsx:84-102`; the second review, N1, found by reading and not run). A pull request of its
+    own closes it, and the first production deploy waits for that (coordinator).
 - **What it replaces and what stays** of what 14 built (K43 stands beside K21: the stack of four layers stays as the
   idea).
   - Removed: `HeroSection.tsx` and `StackPoster.tsx`, with the card, the layer buttons and their panel, "Send a
@@ -3266,7 +3309,11 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
   graphics card, Safari and Firefox, a high-DPI screen, and a screen reader. Until then they are listed as not verified.
 - **Depends on:** 15b, whose page it changes. **Runs beside:** 25, 26, 10c, 11 and 27: its paths are outside every glob
   of theirs ([the check](#checking-the-may-touch-globs)).
-- **Waits for Kane:** it cannot merge before O26, his look at pictures of the built part. O23, his yes to the finished
+- **Waits for Kane:** nothing: this entry has merged ("As merged", above). O26, his look at pictures of the built part,
+  is answered: yes, as in the pictures (K53), and the thirteen things of the old page that the new part does not have
+  stay out (K54). His yes was given on pictures of the build at `0ac8b08c`, and the coordinator reads it as covering the
+  head that merged ([decisions](decisions.md#kanes-decisions), under K54, says why; coordinator).
+  O23, his yes to the finished
   draft, is answered (K49), and this entry started on 29 December 2026. O25, which held only the name on the Vietnamese
   page, is answered too (K52): the first screen shows `P.personalInfo.name` in both languages, as today, `home.heroName`
   is not added, and nothing changes in the footer, the pages' titles or the about page. The next sentences, down to "in
@@ -3277,9 +3324,9 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
   `personalInfo.name` also feeds the footer (`Footer.tsx:91`), the title, author, keywords and structured data of every
   page that uses `SEO` (`SEO.tsx:103`, `:110`, `:128`, `:150`) and the about page (`AboutPage.tsx:55`). Those keep the
   name as it is until Kane says they follow, which the coordinator asks him if his answer is (b); until he has answered
-  that, the Vietnamese home page shows the name in two spellings. A change he asks for is a new commit on the same
-  branch, never a rewrite of pushed history, then O26 again for the new head. A later commit that changes how the part
-  looks is shown to him again.
+  that, the Vietnamese home page shows the name in two spellings. Under O26's (b), a change he asked for would have been
+  a new commit on the same branch, never a rewrite of pushed history, then O26 again for the new head. A later head that
+  shows another look goes to him again (coordinator).
 - **May touch:** `apps/portfolio/src/kane/homepage/**`, `apps/portfolio/src/kane/entry.tsx`,
   `apps/portfolio/src/kane/mount.tsx`, `apps/portfolio/src/kane/pages/HomePage.tsx`,
   `apps/portfolio/src/kane/components/HeroSection.tsx`, `apps/portfolio/src/kane/components/stack/**`,
@@ -3340,7 +3387,11 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
   50; the tests about 60. Removed: `HeroSection.tsx`'s 347 lines, `StackPoster.tsx`'s 55, `stackRenderer.ts`'s 1,008,
   and parts of others. The body gives the reason ([rules](rules.md#size)): the removed files are read by their names and
   the moved strings by the `diff` above. The commits come in this order, each building and passing its tests, so that
-  each is read alone: the font; the Vietnamese half; the bar and the first screen with its stills; the tower.
+  each is read alone: the font; the Vietnamese half; the bar and the first screen with its stills; the tower. It merged
+  at 4,229 lines by the count, 2,445 added and 1,784 removed, against the 1,200 and 1,650 above, and the
+  275 moved, which the count takes twice; the reason, as
+  [#64](https://github.com/KaneNguyen03/kanenguyen-site/pull/64)'s body gives it: "The moved strings are 281 of
+  them; the stylesheet has 680, one declaration a line; the renderer and the module it shares have 760."
 
 ### 29. `feat(home): the four projects as worlds the page turns through`
 
@@ -4102,7 +4153,8 @@ path can match two entries that run at the same time (12 beside 6a, 12 beside 6b
 and 9a to 27, 11 beside each of 25 and 10c, 26 beside each of 25, 10c, 11 and 27, and 28, 29 and 30 each beside
 25, 26, 10c, 11 and 27).
 This reads the globs from this page, takes today's paths from Git, maps the template's paths to `apps/portfolio` for
-what 2 creates, and adds the paths each later entry names as new. For the overlap it compares the globs themselves: a
+what 2 creates, and adds the paths each later entry names as new, which stay listed when a later entry removes the
+file. For the overlap it compares the globs themselves: a
 path matched by two globs starts with both their literal prefixes (the text before the first `*`, `?` or `[`), so if
 neither prefix starts with the other, no path, listed or not, can match both. Run from the repository root:
 
@@ -4129,8 +4181,9 @@ created = {
     "4": ["apps/portfolio/db/init.sql", "site/docs/database.md"],
     "12": ["site/update/apply.mjs", "site/docs/update.md", "OTTABASE_LOCAL.md", ".ottabase-upstream.json",
            ".github/workflows/site-ledger.yml"],
-    "6a": ["apps/portfolio/src/kane/entry.tsx", "apps/portfolio/app.html"],
-    "6b": ["apps/portfolio/scripts/first-load.mjs"],
+    "6a": ["apps/portfolio/src/kane/entry.tsx", "apps/portfolio/app.html",
+           "apps/portfolio/src/kane/components/HeroSection.tsx"],
+    "6b": ["apps/portfolio/scripts/first-load.mjs", "apps/portfolio/src/kane/components/HomeProjectTeaser.tsx"],
     "7a": [f"apps/portfolio/{n}.html" for n in ("about", "projects", "experience", "education")],
     "7b": ["apps/portfolio/contact.html", "apps/portfolio/404.html"],
     "15a": ["apps/portfolio/src/kane/components/gallery/WorkGallery.tsx"],

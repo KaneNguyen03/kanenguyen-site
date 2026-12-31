@@ -1,7 +1,9 @@
 import { act, fireEvent, render, screen } from '@testing-library/react';
+import { useLayoutEffect } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { addVietnamesePack, vietnamesePack } from '../../i18n/pack';
 
-async function start(loadVietnamese: (again?: boolean) => Promise<unknown>) {
+async function start(loadVietnamese: (again?: boolean) => Promise<unknown>, onDrawn = () => {}) {
     vi.resetModules();
     Reflect.deleteProperty(globalThis, 'vietnamesePack');
     const [{ LanguageProvider, useLanguage }, { useTranslation }] = await Promise.all([
@@ -18,10 +20,17 @@ async function start(loadVietnamese: (again?: boolean) => Promise<unknown>) {
             </>
         );
     }
+    function Drawn() {
+        useLayoutEffect(onDrawn, []);
+        return null;
+    }
     render(
-        <LanguageProvider loadVietnamese={loadVietnamese}>
-            <Page />
-        </LanguageProvider>,
+        <>
+            <LanguageProvider loadVietnamese={loadVietnamese}>
+                <Page />
+            </LanguageProvider>
+            <Drawn />
+        </>,
     );
 }
 
@@ -97,6 +106,25 @@ describe('the home page and its Vietnamese pack', () => {
         expect(shown()).toEqual(['Projects', 'en', 'vi']);
         fireEvent.click(screen.getByText('VI'));
         expect(shown()).toEqual(['Dự án', 'vi', 'vi']);
+    });
+
+    it.each([
+        ['vi', ['Dự án', 'vi', 'vi']],
+        ['en', ['Projects', 'en', 'en']],
+    ])('shows the stored %s when the pack comes between the draw and the effect', async (stored, expected) => {
+        window.localStorage.setItem('language', stored);
+        vi.resetModules();
+        await loadPack();
+        const pack = vietnamesePack()!;
+        const load = vi.fn(loadPack);
+        let drawn: unknown;
+        await start(load, () => {
+            drawn = shown();
+            addVietnamesePack(pack);
+        });
+        expect(drawn).toEqual(['Projects', 'en', stored]);
+        expect(shown()).toEqual(expected);
+        expect(load).not.toHaveBeenCalled();
     });
 
     it('asks for nothing while English is stored', async () => {
