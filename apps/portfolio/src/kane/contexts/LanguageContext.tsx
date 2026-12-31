@@ -98,7 +98,9 @@ export const LanguageProvider: React.FC<{
 	);
 
 	useEffect(() => {
-		if (readStoredLanguage() === "vi") askForVietnamese(false);
+		if (readStoredLanguage() !== "vi") return;
+		refresh();
+		askForVietnamese(false);
 	}, [askForVietnamese]);
 
 	const toggleLanguage = useCallback(
