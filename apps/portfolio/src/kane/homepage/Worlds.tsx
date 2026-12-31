@@ -23,7 +23,11 @@ const FEATURED: Featured[] = [
 	{ name: "Moon Rabbit Tea Garden – Cozy Idle Game in Unity", world: "garden", size: [1080, 564], playable: true },
 ];
 
-const NO_ROOM = "(max-height: 559.98px), (max-width: 820px) and (max-height: 619.98px)";
+const NO_ROOM = [
+	"(max-height: 559.98px)",
+	"(max-width: 820px) and (max-height: 619.98px)",
+	"(max-width: 350px) and (max-height: 639.98px)",
+].join();
 
 const TURN_MS = 800;
 

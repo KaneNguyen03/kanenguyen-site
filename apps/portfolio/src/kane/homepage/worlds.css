@@ -405,7 +405,7 @@ html:has(.hm-full[open]) {
 }
 
 [data-pinned="false"] .hm-stage {
-	padding: 72px 0 0;
+	padding: calc(72px + 1lh) 0 0;
 }
 
 [data-pinned="false"] > #work-title {
@@ -663,11 +663,13 @@ html:has(.hm-full[open]) {
 	}
 }
 
-@media (max-width: 350px) {
+@media (max-width: 374px) {
 	.hm-turns {
 		gap: 0;
 	}
+}
 
+@media (max-width: 350px) {
 	.hm-turns a {
 		min-width: 36px;
 	}
