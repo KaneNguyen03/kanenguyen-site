@@ -177,7 +177,7 @@
 [data-pinned="true"] .hm-intro::before {
 	top: calc(-1lh - 6px);
 	right: auto;
-	width: min(21em, 100%);
+	width: calc(min(21em, 100%) + 12px);
 }
 
 .hm-intro {
