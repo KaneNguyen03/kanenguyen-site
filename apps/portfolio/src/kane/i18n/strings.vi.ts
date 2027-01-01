@@ -31,7 +31,7 @@ export const { vi }: { vi: Strings } = {
 		},
 		home: {
 			selectedWork: "Công việc tiêu biểu",
-			selectedWorkSubtitle: "Nền tảng hóa đơn điện tử doanh nghiệp tôi từng làm ở Bizzi, và ba sản phẩm tôi làm cùng một đội coding agent.",
+			selectedWorkSubtitle: "Nền tảng hóa đơn điện tử doanh nghiệp tôi từng làm ở Bizzi, và hai sản phẩm tôi làm cùng một đội coding agent.",
 			viewAllProjects: "Xem tất cả dự án",
 			fullExperienceTimeline: "Xem Toàn Bộ Kinh Nghiệm",
 			techStackTitle: "Công Nghệ Sử Dụng",
@@ -111,7 +111,7 @@ export const { vi }: { vi: Strings } = {
 			],
 			shipEyebrow: "Cách tôi làm việc",
 			shipTitle: "Làm sản phẩm theo hướng AI",
-			shipSubtitle: "Mọi thay đổi đều đi qua cùng một vòng lặp. Moon Rabbit Tea Garden và Neon Arcade đều được làm theo cách này.",
+			shipSubtitle: "Mọi thay đổi đều đi qua cùng một vòng lặp. Neon Arcade và Poke Life v2 đều được làm theo cách này.",
 			shipSteps: [
 				{ title: "Brief", body: "Tôi viết brief và tiêu chí nghiệm thu cho từng issue." },
 				{ title: "Build", body: "Mỗi issue được giao cho một agent builder kèm brief viết sẵn. Các agent builder chạy trên nhiều model khác nhau." },

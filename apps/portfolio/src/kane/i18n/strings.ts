@@ -220,7 +220,7 @@ export const { en }: { en: Strings } = {
 		},
 		home: {
 			selectedWork: "Selected Work",
-			selectedWorkSubtitle: "The enterprise e-invoice platform I worked on at Bizzi, then three products I built with a team of coding agents.",
+			selectedWorkSubtitle: "The enterprise e-invoice platform I worked on at Bizzi, then two products I built with a team of coding agents.",
 			viewAllProjects: "View All Projects",
 			fullExperienceTimeline: "Full Experience Timeline",
 			techStackTitle: "Tech Stack",
@@ -300,7 +300,7 @@ export const { en }: { en: Strings } = {
 			],
 			shipEyebrow: "How I work",
 			shipTitle: "AI-driven delivery",
-			shipSubtitle: "Every change goes around the same loop. Moon Rabbit Tea Garden and Neon Arcade were both built this way.",
+			shipSubtitle: "Every change goes around the same loop. Neon Arcade and Poke Life v2 are both built this way.",
 			shipSteps: [
 				{ title: "Brief", body: "I write the brief and its acceptance checks, one issue at a time." },
 				{ title: "Build", body: "Each issue goes to a builder agent with the written brief. The builders run on different models." },
