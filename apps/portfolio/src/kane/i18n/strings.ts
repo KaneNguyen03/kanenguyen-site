@@ -302,8 +302,8 @@ export const { en }: { en: Strings } = {
 			shipTitle: "AI-driven delivery",
 			shipSubtitle: "Every change goes around the same loop. Neon Arcade and Poke Life v2 are both built this way.",
 			shipSteps: [
-				{ title: "Brief", body: "I write the brief and its acceptance checks, one issue at a time." },
-				{ title: "Build", body: "Each issue goes to a builder agent with the written brief. The builders run on different models." },
+				{ title: "Brief", body: "I write the brief and its acceptance checks, one task at a time." },
+				{ title: "Build", body: "Each task goes to a builder agent with the written brief. The builders run on different models." },
 				{ title: "Review", body: "A separate Claude Opus agent reviews the pull request on its own checkout and posts a pass or fail with evidence." },
 				{ title: "Gate", body: "Checks gate the merge. On Neon Arcade that is one check command: lint, a security scan, tests, a release build and a headless-browser check at four screen sizes." },
 			],
