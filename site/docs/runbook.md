@@ -42,6 +42,12 @@ Tick all of these. The first production deploy waits for every one.
 
 - [ ] Entry 13, the covered project pictures, is merged on `main`. (Done.)
 - [ ] The home page's new look (K43) is merged on `main`.
+- [ ] The list of projects (entry
+      [31](plan.md#31-featprojects-moon-rabbit-tea-garden-leaves-the-site-contact-sheet-joins-the-projects-page)) is
+      merged on `main`.
+- [ ] The tower's fault that entry
+      [28](plan.md#28-feathome-archivo-the-new-colours-the-bar-and-the-first-screen-with-its-tower) names is closed on
+      `main`.
 - [ ] The dependency audit was sorted on 29 December 2026. You run it again in step 1.5, on the commit you deploy.
 - [ ] `public.committedAt` in `.ottabase-upstream.json` is at most a month old. It says 22 December 2026 today. If it is
       older, an [update](update.md) lands first.
