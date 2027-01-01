@@ -21,7 +21,7 @@ export default function ProjectPlaceholder({ title, period, className }: Project
 					/>
 				))}
 			</svg>
-			<span className="relative font-mono text-[11px] uppercase tracking-[0.18em] text-muted">{period}</span>
+			<span className="relative max-w-[55%] font-mono text-[11px] uppercase tracking-[0.18em] text-muted">{period}</span>
 			<span className="display relative text-[clamp(2.25rem,5vw,4.25rem)] leading-none text-ink">{title}</span>
 		</div>
 	);
