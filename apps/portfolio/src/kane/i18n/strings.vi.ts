@@ -30,9 +30,9 @@ export const { vi }: { vi: Strings } = {
 			subject: "Tiêu đề",
 		},
 		home: {
-			selectedWork: "Công Việc Tiêu Biểu",
+			selectedWork: "Công việc tiêu biểu",
 			selectedWorkSubtitle: "Nền tảng hóa đơn điện tử doanh nghiệp tôi từng làm ở Bizzi, và ba sản phẩm tôi làm cùng một đội coding agent.",
-			viewAllProjects: "Xem Tất Cả Dự Án",
+			viewAllProjects: "Xem tất cả dự án",
 			fullExperienceTimeline: "Xem Toàn Bộ Kinh Nghiệm",
 			techStackTitle: "Công Nghệ Sử Dụng",
 			techStackSubtitle: "Công nghệ tôi làm việc hằng ngày",

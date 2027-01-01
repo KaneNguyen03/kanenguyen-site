@@ -3,21 +3,26 @@ import BlogSection from "../components/BlogSection";
 import HomeCredentials from "../components/HomeCredentials";
 import HomeCtaBand from "../components/HomeCtaBand";
 import HomeImpactStats from "../components/HomeImpactStats";
-import HomeProjectTeaser from "../components/HomeProjectTeaser";
 import HomeShipLoop from "../components/HomeShipLoop";
 import SEO from "../components/SEO";
 import TechStack from "../components/TechStack";
 import FirstScreen from "../homepage/FirstScreen";
+import Worlds from "../homepage/Worlds";
 import { useTranslation } from "../i18n/useTranslation";
 
-const HomePage = (scene: ComponentProps<typeof FirstScreen>) => {
+interface HomePageProps extends ComponentProps<typeof FirstScreen> {
+	onWorldsLiveChange: (live: boolean) => void;
+	onHold: (held: boolean) => void;
+}
+
+const HomePage = ({ onWorldsLiveChange, onHold, ...tower }: HomePageProps) => {
 	const { t } = useTranslation();
 	return (
 		<>
 			<SEO description={t.seo.pages.home.description} />
-			<FirstScreen {...scene} />
+			<FirstScreen {...tower} />
 			<HomeImpactStats />
-			<HomeProjectTeaser />
+			<Worlds paused={tower.paused} held={tower.held} onLiveChange={onWorldsLiveChange} onHold={onHold} />
 			<HomeShipLoop />
 			<TechStack />
 			<HomeCredentials />

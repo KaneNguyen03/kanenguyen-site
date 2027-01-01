@@ -26,6 +26,7 @@ import { LAYER_TINTS, STACK_LAYERS, type StackLayer, type StackTheme } from "./t
 export interface StackHandle {
 	setTheme(theme: StackTheme): void;
 	setPaused(paused: boolean): void;
+	setHeld(held: boolean): void;
 	dispose(): void;
 }
 
@@ -38,6 +39,7 @@ export interface StackOptions {
 	theme: StackTheme;
 	compact: boolean;
 	paused: boolean;
+	held: boolean;
 	onReady: () => void;
 	onStop: (tooSlow: boolean) => void;
 }
@@ -578,11 +580,12 @@ export function createStack(options: StackOptions): StackHandle | null {
 	const pace = createPace();
 	let ready = false;
 	let visible = true;
+	let held = options.held;
 	let frame = 0;
 	let last = 0;
 
 	const wake = () => {
-		if (ready && visible && !document.hidden && !frame) frame = requestAnimationFrame(tick);
+		if (ready && visible && !held && !document.hidden && !frame) frame = requestAnimationFrame(tick);
 	};
 	const rest = () => {
 		cancelAnimationFrame(frame);
@@ -666,6 +669,11 @@ export function createStack(options: StackOptions): StackHandle | null {
 		setPaused(next) {
 			paused = next;
 			wake();
+		},
+		setHeld(next) {
+			held = next;
+			if (held) rest();
+			else wake();
 		},
 		dispose() {
 			disposed = true;
