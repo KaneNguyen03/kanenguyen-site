@@ -3556,9 +3556,10 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
     - `assets/projectImages.ts` (`:10`, `:29`) and `assets/moon-rabbit-tea-garden.webp`;
     - the `garden` world: `homepage/Worlds.tsx:23`; `homepage/stage.ts:1` and `:7`; `homepage/worlds.css:134-136` and
       `:614-616`; in `homepage/worldsRenderer.ts` its object (`:306-351`), what stands behind it (`:392-412`), its turn
-      in `FACES` (`:415`), and what only it uses, the `MOON` surface (`:57`, `:125-128`, `:160`) and the import of
-      `CylinderGeometry` (`:5`); its two stills, `homepage/stills/garden-wide.avif` and `garden-phone.avif`; and its
-      cases in `homepage/__tests__/worlds.test.tsx` (`:26`, `:74`, and "all four" in the title at `:66`);
+      in `FACES` (`:415`), and what only it uses, the `MOON` surface (`:57`, `:125-128`, `:160`) with `vFacing`,
+      which only that surface reads (`:101`, `:108`, `:120`), and the import of `CylinderGeometry` (`:5`); its two
+      stills, `homepage/stills/garden-wide.avif` and `garden-phone.avif`; and its cases in
+      `homepage/__tests__/worlds.test.tsx` (`:26`, `:74`, and "all four" in the title at `:66`);
     - `components/HomeShipLoop.tsx:10`, the list of the links under "How I work";
     - `home.shipSubtitle`, in `i18n/strings.ts:303` and `i18n/strings.vi.ts:114`;
     - the text a reader with no script gets, `apps/portfolio/index.html:96`.
@@ -3576,13 +3577,13 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
     | the same, Vietnamese | "Moon Rabbit Tea Garden (Unity) và Neon Arcade (Rust + WebAssembly) đều được làm theo cách này." | "Neon Arcade (Rust + WebAssembly) và Poke Life v2 (NestJS + React) đều được làm theo cách này." |
     | `index.html:96`, English only | ", Moon Rabbit Tea Garden (Unity)." at its end | "." |
 
-  - **Contact Sheet gets a card on the projects page**, after Poke Life v2's in the data. It has no `image`, so the page
-    draws `ProjectPlaceholder`, as it does for Poke Life v2; `liveDemo` is empty; `github` is
+  - **Contact Sheet gets a card on the projects page**, after Poke Life v2's in the data (coordinator). It has no
+    `image`, so the page draws `ProjectPlaceholder`, as it does for Poke Life v2; `liveDemo` is empty; `github` is
     `https://github.com/KaneNguyen03/contact-sheet`. The card's own face shows the name, the period, the role and the
     technologies; the `responsibilities` show in the window its architecture button opens
     (`pages/ProjectsPage.tsx:124-149`, `components/ArchitectureModal.tsx`), which draws no diagram for it, as for Poke
-    Life v2. **These are its words, whole. The builder copies them and the reviewer compares them.** They were checked
-    against the repository at `bff0168c`:
+    Life v2. **These are its words, whole. The builder copies them and the reviewer compares them** (coordinator). They
+    were checked against the repository at `bff0168c`:
     - `name`, in both languages: "Contact Sheet – Street-Food Photo Search".
     - `period`: "Dec 2026 (in progress)"; in Vietnamese "Dec 2026 (đang phát triển)", with the month as that file writes
       its months.
@@ -3595,9 +3596,9 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
       diện và ra quyết định; agent builder làm lần lượt từng PR theo kế hoạch, và một agent review độc lập QA từng PR
       trước khi merge."
     - `responsibilities`, English:
-      1. "A collection of 4,000 openly licensed street-food photos, 3,850 of them searchable by words so far: full-text
-         search over titles and captions, with a gallery and a page for each photo. It runs on a local machine and is
-         not deployed yet."
+      1. "A collection of 4,000 openly licensed street-food photos. 3,850 of them are in a gallery, each with a page of
+         its own, and can be found by words: full-text search over titles and captions. It runs on a local machine and
+         is not deployed yet."
       2. "Still planned: search by meaning and by an example photo, fused with the word search into a hybrid search, and
          answers in plain language that cite their photos."
       3. "The evals came before the search: a golden set of 300 label queries, 300 paraphrased queries, 150 photo
@@ -3606,9 +3607,9 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
          a results file no longer matches the code."
       4. "Every photo carries its author and its licence, and a test fails on one without them."
     - `responsibilities`, Vietnamese:
-      1. "Bộ sưu tập 4.000 ảnh ẩm thực đường phố có giấy phép mở, hiện đã tìm được bằng từ khóa trên 3.850 ảnh: tìm kiếm
-         toàn văn trên tiêu đề và chú thích, kèm thư viện ảnh và trang riêng cho từng ảnh. Hiện chỉ chạy trên máy local,
-         chưa deploy."
+      1. "Bộ sưu tập 4.000 ảnh ẩm thực đường phố có giấy phép mở. 3.850 ảnh trong số đó có trong thư viện ảnh, mỗi ảnh
+         một trang riêng, và tìm được bằng từ khóa: tìm kiếm toàn văn trên tiêu đề và chú thích. Hiện chỉ chạy trên máy
+         local, chưa deploy."
       2. "Sắp tới: tìm theo ý nghĩa và tìm bằng ảnh mẫu, kết hợp với tìm theo từ khóa thành hybrid search, và trả lời
          bằng ngôn ngữ tự nhiên có dẫn nguồn là các bức ảnh."
       3. "Phần đánh giá (eval) được làm trước phần tìm kiếm: bộ golden dataset gồm 300 truy vấn theo nhãn, 300 truy vấn
@@ -3645,9 +3646,11 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
   - CI, with the budget step's lines for every page; the size count.
   - A search of `apps/portfolio/` for "Moon Rabbit", "moon-rabbit" and "moonRabbit", and for the word `garden`, finds
     nothing but the CV, if it is not replaced yet.
-  - The home look's checks (28), at the three worlds, with 29's differences; and the contrast of every text, still and
-    live, over the window sizes the fix of #68 was checked at: 20 windows of the review, every pair of the widths 320,
-    600, 820, 821, 1100, 1101 and 2560 with the heights 360, 559, 560, 619, 620, 900 and 1300, and 360×740 and 390×664
+  - The home look's checks (28), at the three worlds, with 29's differences, but that outside the part the page is the
+    parent's except for the line (`home.shipSubtitle`) and the links under "How I work"; and the contrast of every text,
+    still and live, over the window sizes the fix of #68 was checked at: 20 windows of the review, every pair of the
+    widths 320, 600, 820, 821, 1100, 1101 and 2560 with the heights 360, 559, 560, 619, 620, 900 and 1300, and 360×740
+    and 390×664
     ([the author's comment](https://github.com/KaneNguyen03/kanenguyen-site/pull/68#issuecomment-8277879468), "B1").
   - Each of the three worlds at rest is drawn as its parent draws it, but for the noise the parent has against itself
     and for what follows from the count: the places of the motes, which are drawn over the whole ring
@@ -4129,7 +4132,7 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
 - **Must not change:** every other path.
 - **Verification:** the reviewer follows the runbook on a fresh local database with local flags in place of
   `--remote`, through first setup, the posts' import and the first sign-in; every secret it names is read by the code
-  (`grep`); every forward step has its rollback; the first production deploy names 13's merge, the sorted audit
+  (`grep`); every forward step has its rollback; the first production deploy names 13's merge, the sorted audit,
   the merges of 28, 29 and 30, the home page's new look, the merge of 31, and the tower's fault of 28 closed, as its
   preconditions.
   The real run is done by Kane (K46), after merge. The runbook lists the live checks that run makes on the
