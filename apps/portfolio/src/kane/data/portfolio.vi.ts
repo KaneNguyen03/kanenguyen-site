@@ -159,6 +159,20 @@ export const portfolioDataVi: PortfolioData = {
 			github: "https://github.com/KaneNguyen03/poke-life",
 		},
 		{
+			name: "Contact Sheet – Street-Food Photo Search",
+			period: "Dec 2026 (đang phát triển)",
+			role: "Product owner điều phối một đội coding agent — tôi chốt phạm vi, duyệt kế hoạch cùng giao diện và ra quyết định; agent builder làm lần lượt từng PR theo kế hoạch, và một agent review độc lập QA từng PR trước khi merge.",
+			technologies: ["TypeScript", "React", "Vite", "Hono", "Cloudflare Workers", "D1 (SQLite FTS5)", "R2", "GitHub Actions"],
+			responsibilities: [
+				"Bộ sưu tập 4.000 ảnh ẩm thực đường phố có giấy phép mở. 3.850 ảnh trong số đó có trong thư viện ảnh, mỗi ảnh một trang riêng, và tìm được bằng từ khóa: tìm kiếm toàn văn trên tiêu đề và chú thích. Hiện chỉ chạy trên máy local, chưa deploy.",
+				"Sắp tới: tìm theo ý nghĩa và tìm bằng ảnh mẫu, kết hợp với tìm theo từ khóa thành hybrid search, và trả lời bằng ngôn ngữ tự nhiên có dẫn nguồn là các bức ảnh.",
+				"Phần đánh giá (eval) được làm trước phần tìm kiếm: bộ golden dataset gồm 300 truy vấn theo nhãn, 300 truy vấn diễn đạt lại, 150 truy vấn bằng ảnh và 65 ca hỏi đáp. Các phương pháp tìm kiếm được chấm bằng recall, nDCG và MRR kèm khoảng tin cậy 95%; các ca hỏi đáp có sẵn bộ kiểm tra cố định, chờ phần trả lời sẽ làm sau. CI báo lỗi khi file kết quả không còn khớp với code.",
+				"Ảnh nào cũng ghi rõ tác giả và giấy phép; thiếu một trong hai là test báo lỗi.",
+			],
+			liveDemo: "",
+			github: "https://github.com/KaneNguyen03/contact-sheet",
+		},
+		{
 			name: "TropicalPhim - Movie Streaming Application",
 			period: "2025",
 			role: "Lập trình viên Full-stack",
