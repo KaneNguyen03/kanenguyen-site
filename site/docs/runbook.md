@@ -51,12 +51,12 @@ Tick all of these. The first production deploy waits for every one.
       waited for (K61): it comes with a [later deploy](#a-later-deploy).
 - [ ] The list of projects (entry
       [31](plan.md#31-featprojects-moon-rabbit-tea-garden-leaves-the-site-contact-sheet-joins-the-projects-page)) is
-      merged: [pull request 70](https://github.com/KaneNguyen03/kanenguyen-site/pull/70) says **Merged**.
+      merged: [pull request 70](https://github.com/KaneNguyen03/kanenguyen-site/pull/70) says **Merged**. (Done.)
 - [ ] The tower's fault is closed on `main`: entry
       [28](plan.md#28-feathome-archivo-the-new-colours-the-bar-and-the-first-screen-with-its-tower) of the plan, under
       "As merged", says that it is closed, and by which pull request. While it says "One fault is open on `main`", wait.
 - [ ] The CV's new file is on `main`: [the file there](https://github.com/KaneNguyen03/kanenguyen-site/blob/main/apps/portfolio/src/kane/assets/Kane_Nguyen_CV.pdf)
-      shows Poke Life v2, and no Moon Rabbit Tea Garden.
+      shows Poke Life v2, and no Moon Rabbit Tea Garden. (Done.)
 - [ ] The dependency audit was sorted on 29 December 2026, and run again on 1 January 2027. (Done.) You run it once more
       in step 1.5, on the commit you deploy.
 - [ ] `public.committedAt` in [`.ottabase-upstream.json`](https://github.com/KaneNguyen03/kanenguyen-site/blob/main/.ottabase-upstream.json)
@@ -148,7 +148,8 @@ pnpm audit --prod
 - *See:* counts to compare with these, of 1 January 2027: 147 advisories, 13 low, 72 moderate, 56 high, 6 critical. It
   ends with an error status; that is how it reports. Write the counts down. Four of the high ones are new since
   29 December 2026, all in `ws` 8.13.0, which comes in with `@cloudflare/puppeteer`: GHSA-rx28-c24h-x234,
-  GHSA-w7p6-25gg-jppr, GHSA-25qv-j4h4-x525 and GHSA-8862-65x6-997w. They are sorted: the site does not ship the code they are about.
+  GHSA-w7p6-25gg-jppr, GHSA-25qv-j4h4-x525 and GHSA-8862-65x6-997w. They are sorted: the site does not ship
+  the code they are about.
 - *If not:* a high or critical advisory that was not there then is sorted before you deploy: does the site ship that
   code or not? Ask the coordinator, and stop here until it is answered. The four came within two days, so more can have
   come since. The [plan](plan.md), entry 11, holds the old sorting.

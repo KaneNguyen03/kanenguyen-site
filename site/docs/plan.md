@@ -60,13 +60,13 @@ evidence behind each is in [what the trial settled](trial-findings.md) (F and R 
 Entries that wait for Kane ([Open for Kane](decisions.md#open-for-kane)): 25 cannot merge before O4's thresholds,
 and cannot send C06b a post that cites a GitHub release, or an address that redirects to one (coordinator), before O22;
 10c cannot merge before O9; 27 cannot merge before O21; 30
-cannot merge before O28; O23 to O27 and O29 are answered (K49, K51, K52, K53, K56 with K57, and K60), so 31 waits for no
-answer now; 28 merged on 30 December 2026 and 29 on 1 January 2027; 30's start no longer waits for O24; what
+cannot merge before O28; O23 to O27 and O29 are answered (K49, K51, K52, K53, K56 with K57, and K60); 28
+merged on 30 December 2026, 29 on 1 January 2027 and 31 on 2 January 2027; 30's start no longer waits for O24; what
 the list on Kane's tracking item named stays out (K50), but for the link to Poke Life v2, which 30 brings back and O28
 names to Kane (coordinator); of the eleven things that 30's "Leaves" holds beyond that list, named at K50, the three
 that went with 28's pictures and the three that went with 29's stay out too (K54 and K55), and each of the other five is
-put to Kane with the pictures of 30, as K50's list gives them, before 30 merges, and so are five more that 30's builder
-found (30, "Leaves") (O28; coordinator);
+put to Kane with the pictures of 30, as K50's list gives them, before 30 merges, and so are the drawn details that 30's
+builder found (30, "Leaves") (O28; coordinator);
 11, which has merged, waited for no answer of his:
 O5, O7 and O15 are answered (K46 to K48); 19 cannot merge before O19, which
 shows Kane its wide drawings once they exist. O1, O2, O3, O13, O14, O16, O17 and O18 are answered (K22 to K26, and K28
@@ -113,8 +113,9 @@ new look (K61), which reaches the live site by the runbook's [later deploy](runb
 The four run one after another, 28, 29, 31 and then 30, since all
 four may touch the home page's own folder: 28 started on 29 December 2026, once Kane had said yes to the finished draft
 (O23, answered: K49), and merged on 30 December 2026; 29 started that day and merged on 1 January 2027; 31's pull
-request, [#70](https://github.com/KaneNguyen03/kanenguyen-site/pull/70), was opened that same day, after 29's merge; and
-30's builder may start once 31's pull request is open, and takes 31's merge in before its own first push (coordinator).
+request, [#70](https://github.com/KaneNguyen03/kanenguyen-site/pull/70), was opened that same day, after 29's merge, and
+merged on 2 January 2027; 30's builder could start once it was open, and takes its merge in before the first push of 30
+(coordinator).
 
 ## Changes to the proposed order
 
@@ -3655,22 +3656,51 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
 
     A line break inside a quotation above is this page's, not the text's. Contact Sheet is not deployed anywhere, so no
     word may suggest that a visitor can open it.
-  - **The CV file**, `assets/Kane_Nguyen_CV.pdf`, is replaced by the one of Kane's profile repository once that one no
-    longer names the project, byte for byte, in a `Copied-from` commit of its own ([rules](rules.md#size)); the one on
-    `main` is also older than the profile's (coordinator). If it is not ready when this entry is, the entry merges
-    without it and the file goes in a pull request of its own (coordinator). No agent writes a word of the CV in this
-    repository. In the new one Poke Life v2 takes the project's place (K62), and this site gets it once Kane has seen it
-    in the profile repository (coordinator). 11's first production deploy waits for the new file (coordinator).
+  - **The CV file**, `assets/Kane_Nguyen_CV.pdf`, is replaced by the one of Kane's profile repository, byte for byte, in
+    a `Copied-from` commit of its own ([rules](rules.md#size)); the one before it named the project, and was also older
+    than the profile's (coordinator). The entry allowed it a pull request of its own (coordinator), and it came so:
+    [#72](https://github.com/KaneNguyen03/kanenguyen-site/pull/72), merged on 2 January 2027 as `8278dc72`, brought
+    the profile's file at `c15ee3fa`, where Poke Life v2 takes the project's place (K62) and which Kane had seen (K63).
+    No agent writes a word of the CV in this repository.
+  - **As merged ([#70](https://github.com/KaneNguyen03/kanenguyen-site/pull/70)):** as `33054ae5`, on 2 January 2027,
+    from the head `aa7ba95e`, GitHub's merge of `main`, which brought the CV alone, into `f773525b`, which
+    [the review of #70](https://github.com/KaneNguyen03/kanenguyen-site/pull/70#pullrequestreview-6588079173)
+    passed with no condition. Paths here are under `apps/portfolio/src/kane/`. How it came out, where the text above
+    does not say it:
+    - Two more sentences changed than the four above (coordinator): in "How I work", the steps "Brief" and "Build" say
+      "task", in Vietnamese "việc", where they said "issue", since the repositories that stay do not work from issues.
+      Kane saw them (K60).
+    - One file outside "May touch" changed (coordinator): `components/ProjectPlaceholder.tsx:24`. The date on a card
+      without a picture breaks onto another line before it reaches the drawing; on a phone it ran across it.
+    - The contrast was read at twelve windows and not at the ones named under "Verification", and the whole test suite
+      was run once. The coordinator cut both: the second review of #68 had read the same stylesheet at 32 more windows,
+      and this entry only takes lines out of it ([the author's
+      comment](https://github.com/KaneNguyen03/kanenguyen-site/pull/70#issuecomment-8295953403), "Contrast, at twelve
+      windows" and "Tests, CI, scope").
+    - Neon Arcade is the last world now, and at 1440×900 it is drawn 0.47 px higher than before, as the fourth was (the
+      author's comment).
+    - Three effects on the projects page that nobody had named before the review (N1): at 1440 px Poke Life v2's card
+      stands in the other column; Neon Arcade's card is 48 px taller; and the filter "React" shows nine projects, not
+      eight. The coordinator named them to Kane on 2 January 2027, after K60 (coordinator).
+  - **Its named limits**, from that review:
+    - Poke Life v2's date also breaks at some widths where it stood just clear of the drawing before: 370 to 384 px in
+      English, 420 to 450 and 892 to 932 px in Vietnamese (N2).
+    - At 320 px with a scrollbar that takes room, the title "Contact Sheet" wraps and the last letter of "Contact"
+      touches the drawing, at 4.18:1 in the dark scheme (N3).
+    - A missing still does not stop the build, and the project put back in one language's data turns no test red, as
+      before (N4).
+    - Not verified by anyone: a graphics card, a real phone, Safari, Firefox, a high-density screen, a screen reader,
+      and the contrast while the worlds turn. Of the causes for no scene, data saver, `prefers-reduced-data` and 2 GB of
+      memory were not run again, nor was the slow-frame rule (the review and the author's comment, "Not verified").
 - **The limits:** all of 28's and 29's, with the same checks, now at three worlds.
 - **Depends on:** 29. **Runs beside:** 25, 26, 10c, 11 and 27: its paths are outside every glob of theirs ([the
   check](#checking-the-may-touch-globs)). It may touch the home page's own folder, as 30 may, so the two do not run at
-  the same time, and 30 depends on this entry too. 30's builder may still start once this entry's pull request is open,
-  and takes this entry's merge in before its own first push (coordinator). 11's first production deploy waits until
-  this entry is merged (coordinator).
-- **Waits for Kane:** nothing now. O29, Kane's look at the stage with three worlds and the projects page with the new
-  card, in pictures, and at the card's words and the changed sentences, is answered: yes, as in the pictures and as in
-  the words (K60), for the head `f773525b` of [#70](https://github.com/KaneNguyen03/kanenguyen-site/pull/70). A later
-  head that looks or reads otherwise goes to Kane again (coordinator).
+  the same time, and 30 depends on this entry too. 30's builder could start once this entry's pull request was open,
+  and takes this entry's merge in before its own first push (coordinator). 11's first production deploy waited for this
+  entry, which has merged (coordinator).
+- **Waits for Kane:** nothing: this entry has merged ("As merged", above). O29, Kane's look at the stage with three
+  worlds and the projects page with the new card, in pictures, and at the card's words and the changed sentences, is
+  answered: yes, as in the pictures and as in the words (K60), for the head `f773525b`.
 - **May touch:** `apps/portfolio/src/kane/homepage/**`, `apps/portfolio/src/kane/components/HomeShipLoop.tsx`,
   `apps/portfolio/src/kane/data/portfolio.en.ts`, `apps/portfolio/src/kane/data/portfolio.vi.ts`,
   `apps/portfolio/src/kane/i18n/strings.ts`, `apps/portfolio/src/kane/i18n/strings.vi.ts`,
@@ -3704,7 +3734,7 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
   (K59).
 - **Size:** about 45 lines added and about 145 removed. Estimate, from the lines named above: removed, the renderer's
   about 75, the two entries of the data with their imports 48, the stylesheet's 8, and the changed lines; added, the two
-  cards about 30, and the changed lines.
+  cards about 30, and the changed lines. It merged at 212 lines by the count, 54 added and 158 removed.
 
 ### 30. `feat(home): the rest of the new home page, and what the old look leaves behind`
 
@@ -3837,12 +3867,10 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
     the snapshot reads letters.
 - **Leaves:** what today's home page has and the finished draft does not. None is put back without a word from Kane.
   What stands here under the bar and the first screen left `main` with 28, and what stands under Selected Work left it
-  with 29. Five things were found by this entry's builder, and O28 names them to Kane in words (coordinator): the arrow
-  under "Everywhere", the icons and the line under "How I work", the square under "Stack" and the envelope under
-  "Contact".
-  - Everywhere: the numbers 01 to 06 beside the small headings, the parts that rise into view as the page scrolls, the
-    buttons that lean toward the pointer, and, in the parts this entry replaces, the arrow after each link that stays on
-    this site, but for the footer's list of pages, which has none.
+  with 29. The drawn details of the parts this entry replaces, which its builder found, stand last, and O28 names them
+  to Kane in words (coordinator).
+  - Everywhere: the numbers 01 to 06 beside the small headings, the parts that rise into view as the page scrolls, and
+    the buttons that lean toward the pointer.
   - Bar: links to the home, about, projects, experience, education, blog and contact pages; the new bar goes to the
     parts of this page. The footer reaches all of them but home, which is this page. The logo becomes the name as text.
   - First screen: the line on how he works with agents under the lead (`home.heroSub`); the row of eight technologies
@@ -3856,18 +3884,31 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
     the text on the report exports, whose place another of its texts takes; the second link to all projects, and the
     second link to the experience page. On a window of 1,100 px or less, also the line under the title
     (`home.selectedWorkSubtitle`).
-  - How I work: the small heading, which stays in the bar; the four icons on the steps; the line along the steps that
-    fills as the page scrolls. The link to Poke Life v2, which the finished draft leaves
+  - How I work: the small heading, which stays in the bar. The link to Poke Life v2, which the finished draft leaves
     out, comes back in part 5's row, and O28 names it to Kane in words as well as in the pictures (coordinator).
   - Stack: each layer's short `tech` line; Data's own `proof`; the first sentence of Cloud's; how many technologies each
-    layer has; the small coloured square before each layer's name. Its small heading stays in the bar.
+    layer has. Its small heading stays in the bar.
   - Certificates: the line under the title; of the first certificate, its four skills, its type and platform, the short
     name "AWS" and its "Featured" mark. The small heading stays in the bar.
   - Writing: the small heading, which stays in the bar.
-  - Contact: the "Get in touch" button to the contact page, which the footer's link reaches; the envelope on the email
-    button.
+  - Contact: the "Get in touch" button to the contact page, which the footer's link reaches.
   - Footer: his email, phone and place as text, which the contact page has; the three small headings; the large "Kane
     Nguyen"; the line on what the site is made with.
+  - Drawn details, by part; paths are under `apps/portfolio/src/kane/components/`, at `33054ae5`:
+    - every part's head: the thin line above it (`SectionHeading.tsx:25`);
+    - links that stay on this site: the small arrow after them, and at the end of each post (`HomeImpactStats.tsx:28`,
+      `HomeCredentials.tsx:72`, `BlogSection.tsx:28`, `:56`, `:64`);
+    - production record: the frame and ground of the four number cards (`HomeImpactStats.tsx:41`); the line above the
+      jobs (`:59`) and, on a window under 1,024 px, those between them (`:61`);
+    - How I work: the four icons in circles (`HomeShipLoop.tsx:61-63`); the line that fills with green as the page
+      scrolls (`:38-48`); the line above the two links (`:79`);
+    - Stack: the coloured square before each layer's name (`TechStack.tsx:33`); the line under each name (`:31`);
+    - Certificates: the first one's green frame and its lift when pointed at (`CertificationCard.tsx:22-23`), in whose
+      place the draft has a ground of warm colour; the line above its date (`:62`);
+    - Writing: the round frame of each tag (`BlogSection.tsx:51`);
+    - Contact: the card's frame (`HomeCtaBand.tsx:22`), its dotted grid (`:24`), its green glow (`:25-29`), the ring
+      that pulses round its status dot (`:32`), and the envelope on the email button (`:54`);
+    - footer: the line above it and the one above its last row (`Footer.tsx:25`, `:89`).
 - **Size:** about 850 lines added and about 720 removed. Estimate, as 28's: the seven parts about 430; the stylesheet
   about 350, a third of it for narrower windows; the tests about 50; the calls about 20. Removed: the eight files' 601
   lines, and about 120 of `index.css`, the strings and the root. The body gives the reason ([rules](rules.md#size)). The
