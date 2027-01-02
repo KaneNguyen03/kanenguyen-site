@@ -1,6 +1,9 @@
-import { act, render, screen } from '@testing-library/react';
+import { act, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { STACK_LAYERS } from '../../components/stack/types';
 import { LanguageProvider } from '../../contexts/LanguageContext';
+import { ThemeProvider } from '../../contexts/ThemeContext';
+import HomePage from '../../pages/HomePage';
 import Loop, { weave } from '../Loop';
 import Slats, { readSlats } from '../Slats';
 
@@ -69,5 +72,54 @@ describe('the loop', () => {
         expect(bead()).toBe('true');
         rerender(loop(true, true));
         expect(bead()).toBe('false');
+    });
+});
+
+describe('the whole page', () => {
+    const show = (language: string) => {
+        window.localStorage.setItem('language', language);
+        const quiet = () => {};
+        return render(
+            <ThemeProvider>
+                <LanguageProvider>
+                    <HomePage
+                        live={false}
+                        paused={false}
+                        held={false}
+                        loopSeen={false}
+                        onLiveChange={quiet}
+                        onWorldsLiveChange={quiet}
+                        onHold={quiet}
+                        onLoopSeen={quiet}
+                    />
+                </LanguageProvider>
+            </ThemeProvider>,
+        );
+    };
+
+    it.each([
+        ['en', ['Three years of production systems', 'Selected Work', 'AI-driven delivery', 'Tech Stack', 'Certifications', 'Technical Lab', "Let's build something that ships"], ['Brief', 'Build', 'Review', 'Gate']],
+        ['vi', ['Ba năm làm hệ thống production', 'Công việc tiêu biểu', 'Làm sản phẩm theo hướng AI', 'Công nghệ sử dụng', 'Chứng chỉ', 'Technical Lab', 'Cùng xây dựng sản phẩm thực sự ra mắt'], ['Brief', 'Build', 'Review', 'Cổng CI']],
+    ])('has one title, a heading for each part in order and four whole words in the loop, in %s', (language, parts, words) => {
+        show(language);
+        expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
+        expect(screen.getAllByRole('heading', { level: 2 }).map((heading) => heading.textContent)).toEqual(parts);
+        const loop = within(screen.getByRole('region', { name: parts[2] }));
+        expect(loop.getAllByRole('heading', { level: 3 })).toEqual(words.map((name) => loop.getByRole('heading', { level: 3, name })));
+    });
+
+    it('sends each of the tower\'s labels to its own layer', () => {
+        const { container } = show('en');
+        const links = [...container.querySelectorAll('.hm-tags a')].map((a) => a.getAttribute('href'));
+        expect(links).toEqual(STACK_LAYERS.map((layer) => `#stack-${layer}`));
+        for (const link of links) expect(container.querySelectorAll(link!)).toHaveLength(1);
+    });
+
+    it('asks for no still of its parts until one is near', () => {
+        const { container } = show('en');
+        const plates = [...container.querySelectorAll('.hm-plate')];
+        expect(plates.map((plate) => plate.getAttribute('data-plate'))).toEqual([...STACK_LAYERS, 'cloud', 'all']);
+        expect(plates.every((plate) => plate.getAttribute('data-near') === 'false')).toBe(true);
+        expect([...container.querySelectorAll('.hm-built img')].map((img) => img.hasAttribute('src'))).toEqual([false, false]);
     });
 });

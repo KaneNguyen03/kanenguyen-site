@@ -4,17 +4,18 @@ import { createRoot } from "react-dom/client";
 import "../fonts";
 import "@fontsource-variable/archivo/wdth.css";
 import "./archivo.css";
-import Footer from "../components/Footer";
 import { whenIdleAfterLoad } from "../components/stack/StackScene";
 import { LanguageProvider, readStoredLanguage } from "../contexts/LanguageContext";
 import { ThemeProvider } from "../contexts/ThemeContext";
 import "../index.css";
 import HomePage from "../pages/HomePage";
 import Bar from "./Bar";
+import { End } from "./Contact";
 import "./home.css";
 import "./worlds.css";
 import "./experience.css";
 import "./loop.css";
+import "./closing.css";
 import { loadVietnamese } from "./loadVietnamese";
 
 const Home = () => {
@@ -49,7 +50,7 @@ const Home = () => {
 								/>
 							</div>
 						</main>
-						<Footer />
+						<End />
 						<div className="grain" aria-hidden="true" />
 					</div>
 				</LanguageProvider>
