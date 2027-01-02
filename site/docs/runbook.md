@@ -54,7 +54,7 @@ Tick all of these. The first production deploy waits for every one.
       merged: [pull request 70](https://github.com/KaneNguyen03/kanenguyen-site/pull/70) says **Merged**. (Done.)
 - [ ] The tower's fault is closed on `main`: entry
       [28](plan.md#28-feathome-archivo-the-new-colours-the-bar-and-the-first-screen-with-its-tower) of the plan, under
-      "As merged", says that it is closed, and by which pull request. While it says "One fault is open on `main`", wait.
+      "As merged", says that it is closed, and by which pull request. (Done.)
 - [ ] The CV's new file is on `main`: [the file there](https://github.com/KaneNguyen03/kanenguyen-site/blob/main/apps/portfolio/src/kane/assets/Kane_Nguyen_CV.pdf)
       shows Poke Life v2, and no Moon Rabbit Tea Garden. (Done.)
 - [ ] The dependency audit was sorted on 29 December 2026, and run again on 1 January 2027. (Done.) You run it once more

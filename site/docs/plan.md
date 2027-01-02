@@ -106,9 +106,9 @@ for Kane holds up no other entry. That deploy is public at once, at the Worker's
 (`apps/portfolio/wrangler.jsonc` does not turn it off), so no build that holds the project pictures is deployed to
 production before 13 is merged. The site goes live in 11, before the writer
 (K44); the writer's scheduled runs start after it, in 27, which may touch `site/docs/runbook.md` too and so starts after
-11, and after 10c. That first production deploy also waits until 28 and 29, of the home page's new look (K43), and 31,
-the list of projects, are merged on `main`, until a pull request of its own has closed the tower's fault that 28 names
-(28, "As merged"), and until the CV's new file is on `main` (31) (coordinator). It does not wait for 30, the rest of the
+11, and after 10c. That first production deploy also waited for 28 and 29, of the home page's new look (K43), for 31,
+the list of projects, for the tower's fault that 28 names to be closed (28, "As merged"), and for the CV's new file (31)
+(coordinator); all of them are on `main` since 2 January 2027. It does not wait for 30, the rest of the
 new look (K61), which reaches the live site by the runbook's [later deploy](runbook.md#a-later-deploy) (coordinator).
 The four run one after another, 28, 29, 31 and then 30, since all
 four may touch the home page's own folder: 28 started on 29 December 2026, once Kane had said yes to the finished draft
@@ -3246,12 +3246,11 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
     `43f6fa68`, closed it: that effect now always draws the page once more before it asks for the pack
     (`contexts/LanguageContext.tsx:100-104`;
     [the review of #67](https://github.com/KaneNguyen03/kanenguyen-site/pull/67#pullrequestreview-6565185628)).
-  - **One fault is open on `main`:** the tower can go on drawing while it is off screen. A busy browser can hand the
-    tower's `IntersectionObserver` two entries at once, "in view" and then "out of view", and the scene reads only the
-    first of them (`components/stack/stackRenderer.ts:626-630`); the worlds' scene of 29 reads the last
-    ([the author's comment on #68 at
-    `d5d5dba0`](https://github.com/KaneNguyen03/kanenguyen-site/pull/68#issuecomment-8277879468), "Stops and Pause"). A
-    pull request of its own closes it before the first production deploy (coordinator).
+  - **The tower's fault is closed:** the tower could go on drawing while it was off screen, or stand still while it was in
+    view, because its scene read only the first of the entries a busy browser can hand its `IntersectionObserver` at
+    once; [#73](https://github.com/KaneNguyen03/kanenguyen-site/pull/73), merged on 2 January 2027 as `e143342f`, closed
+    it by reading the last (`components/stack/stackRenderer.ts:629-630`;
+    [the review of #73](https://github.com/KaneNguyen03/kanenguyen-site/pull/73#pullrequestreview-6588722967), item 2).
 - **What it replaces and what stays** of what 14 built (K43 stands beside K21: the stack of four layers stays as the
   idea).
   - Removed: `HeroSection.tsx` and `StackPoster.tsx`, with the card, the layer buttons and their panel, "Send a
@@ -4076,13 +4075,13 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
   production deploy of a build that holds the project pictures, and so everything after it, has a precondition: 13 is
   merged on `main` (K18). A deploy is public at once, at the Worker's
   `workers.dev` address, which `apps/portfolio/wrangler.jsonc` does not turn off. The first production
-  deploy has four more preconditions (coordinator): 28 and 29, of the home page's new look (K43), are merged on `main`,
-  as they are; 31, the list of projects, is merged on `main`; the tower's fault that 28 names under "As merged" is
-  closed on `main`; and the CV's new file is in `apps/portfolio/src/kane/assets/`, since the one there still names the
-  project that 31 removes. It does not wait for 30: Kane chose to go live before the rest of the new home page is built
-  in (K61), and 30 reaches the live site by the runbook's [later deploy](runbook.md#a-later-deploy) (coordinator). Until
-  then a visitor sees the new bar, first screen and projects; the production record between the first screen and the
-  projects, and everything below the projects, stay in the old type and colours. This entry's
+  deploy has four more preconditions (coordinator), all met since 2 January 2027: 28 and 29, of the home page's new look
+  (K43), are merged on `main`; 31, the list of projects, is merged on `main`; the tower's fault that 28 names under "As
+  merged" is closed on `main`; and the CV's new file is in `apps/portfolio/src/kane/assets/` (K63), since the one before
+  it named the project that 31 removed. It does not wait for 30: Kane chose to go live before the rest of the new home
+  page is built in (K61), and 30 reaches the live site by the runbook's [later deploy](runbook.md#a-later-deploy)
+  (coordinator). Until then a visitor sees the new bar, first screen and projects; the production record between the
+  first screen and the projects, and everything below the projects, stay in the old type and colours. This entry's
   pull request does not wait for them: it may touch no file of the home page. The runbook follows 5's outcome. If the
   upstream base is more than a month old, an update (12) lands first.
   Kane runs the production deploy and the cutover himself (K46), so the runbook is written for him to follow one step at

@@ -1067,9 +1067,9 @@ What the coordinator adds (coordinator):
   January 2027 as `33054ae5`, from that head with `main` merged in, which brought the CV alone.
 - K61: how: [plan](plan.md) entry 11. The first production deploy no longer waits for 30. It waits for 28, 29 and 31,
   for the tower's fault that 28 names to be closed, for the CV's new file in `apps/portfolio/src/kane/assets/`, and for
-  what it waited for before (coordinator). 30 reaches the live site by the runbook's
-  [later deploy](runbook.md#a-later-deploy) (coordinator). Nothing else of 30 changes: O28 still stands before its
-  merge.
+  what it waited for before (coordinator). Those but the last are done since 2 January 2027. 30 reaches the live site
+  by the runbook's [later deploy](runbook.md#a-later-deploy) (coordinator). Nothing else of 30 changes: O28 still
+  stands before its merge.
 - K62 is about the CV's source in Kane's profile repository. Here it meant that the site gets the new PDF once Kane has
   seen it there ([plan](plan.md) entry 31) (coordinator). Kane has, and the site has the file (K63).
 - K61's and K62's questions had not been written as rows of Open for Kane first, so rule 1 of
