@@ -150,7 +150,7 @@ const StackScene = ({ name, title, labels, paused, held, live, onLiveChange }: S
 			<ul ref={tags} className="hm-tags" aria-label={title}>
 				{STACK_LAYERS.map((layer, i) => (
 					<li key={layer}>
-						<a href="#stack-title">{labels[i]}</a>
+						<a href={`#stack-${layer}`}>{labels[i]}</a>
 					</li>
 				))}
 			</ul>

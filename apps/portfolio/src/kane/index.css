@@ -54,12 +54,6 @@
 	--layer-cloud: #92400e;
 	--grid-dot: rgb(15 23 42 / 0.09);
 	--grain-opacity: 0.03;
-	--stage-hi: #ffffff;
-	--stage-mid: #f3f6fa;
-	--stage-lo: #e2e8f0;
-	--halo-opacity: 0.5;
-	--gallery-hi: #f1f5f9;
-	--gallery-lo: #d9e1ec;
 }
 
 .dark {
@@ -83,12 +77,6 @@
 	--layer-cloud: #fbbf24;
 	--grid-dot: rgb(148 163 184 / 0.13);
 	--grain-opacity: 0.05;
-	--stage-hi: #15244a;
-	--stage-mid: #0a1426;
-	--stage-lo: #030712;
-	--halo-opacity: 0.55;
-	--gallery-hi: #111c36;
-	--gallery-lo: #040915;
 }
 
 @theme inline {
@@ -183,20 +171,12 @@
 		@apply mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8;
 	}
 
-	.section-padding {
-		@apply py-20 md:py-28;
-	}
-
 	.eyebrow {
 		@apply font-mono text-[11px] font-medium uppercase tracking-[0.18em] text-muted;
 	}
 
 	.display {
 		@apply font-display font-semibold tracking-[-0.035em];
-	}
-
-	.surface {
-		@apply rounded-2xl border border-line bg-paper-2;
 	}
 
 	.dot-grid {
@@ -219,22 +199,6 @@
 		background-size: 100% 1px;
 	}
 
-	.stage {
-		background: radial-gradient(120% 95% at 62% 34%, var(--stage-hi), var(--stage-mid) 48%, var(--stage-lo));
-	}
-
-	.stage-halo {
-		background:
-			radial-gradient(45% 32% at 12% 14%, color-mix(in srgb, var(--layer-interface) 40%, transparent), transparent 70%),
-			radial-gradient(45% 32% at 92% 52%, color-mix(in srgb, var(--layer-api) 34%, transparent), transparent 70%);
-		filter: blur(36px);
-		opacity: var(--halo-opacity);
-	}
-
-	.gallery-stage {
-		background: radial-gradient(130% 95% at 50% 28%, var(--gallery-hi), var(--gallery-lo));
-	}
-
 	.chip {
 		@apply inline-flex items-center rounded-full border border-line px-2.5 py-0.5 font-mono text-[11px] leading-5 text-muted;
 	}
@@ -255,35 +219,6 @@
 	mix-blend-mode: screen;
 }
 
-.status-dot {
-	position: relative;
-	display: inline-flex;
-	width: 8px;
-	height: 8px;
-	border-radius: 9999px;
-	background: var(--pass-fill);
-}
-
-.status-dot::after {
-	content: "";
-	position: absolute;
-	inset: -4px;
-	border-radius: inherit;
-	border: 1px solid var(--pass-fill);
-	animation: status-ping 2.4s var(--ease-orbit) infinite;
-}
-
-@keyframes status-ping {
-	from {
-		transform: scale(0.5);
-		opacity: 1;
-	}
-	to {
-		transform: scale(1.6);
-		opacity: 0;
-	}
-}
-
 .mermaid-diagram-container svg {
 	max-width: 100%;
 	height: auto;
@@ -301,10 +236,4 @@
 	background: var(--line-strong);
 	border-radius: 9999px;
 	border: 3px solid var(--paper);
-}
-
-@media (prefers-reduced-motion: reduce) {
-	.status-dot::after {
-		animation: none;
-	}
 }
