@@ -59,14 +59,14 @@ evidence behind each is in [what the trial settled](trial-findings.md) (F and R 
 
 Entries that wait for Kane ([Open for Kane](decisions.md#open-for-kane)): 25 cannot merge before O4's thresholds,
 and cannot send C06b a post that cites a GitHub release, or an address that redirects to one (coordinator), before O22;
-10c cannot merge before O9; 27 cannot merge before O21; 31 cannot merge before O29; 30
-cannot merge before O28; O23 to O27 are answered (K49, K51, K52, K53, and K56 with K57), and 28 has merged, on 30
-December 2026; 29 started that day, and its pull request,
-[#68](https://github.com/KaneNguyen03/kanenguyen-site/pull/68), is in review; 30's start no longer waits for O24; what
+10c cannot merge before O9; 27 cannot merge before O21; 30
+cannot merge before O28; O23 to O27 and O29 are answered (K49, K51, K52, K53, K56 with K57, and K60); 28
+merged on 30 December 2026, 29 on 1 January 2027 and 31 on 2 January 2027; 30's start no longer waits for O24; what
 the list on Kane's tracking item named stays out (K50), but for the link to Poke Life v2, which 30 brings back and O28
 names to Kane (coordinator); of the eleven things that 30's "Leaves" holds beyond that list, named at K50, the three
 that went with 28's pictures and the three that went with 29's stay out too (K54 and K55), and each of the other five is
-put to Kane with the pictures of 30, as K50's list gives them, before 30 merges (O28; coordinator);
+put to Kane with the pictures of 30, as K50's list gives them, before 30 merges, and so are the drawn details that 30's
+builder found (30, "Leaves") (O28; coordinator);
 11, which has merged, waited for no answer of his:
 O5, O7 and O15 are answered (K46 to K48); 19 cannot merge before O19, which
 shows Kane its wide drawings once they exist. O1, O2, O3, O13, O14, O16, O17 and O18 are answered (K22 to K26, and K28
@@ -106,12 +106,16 @@ for Kane holds up no other entry. That deploy is public at once, at the Worker's
 (`apps/portfolio/wrangler.jsonc` does not turn it off), so no build that holds the project pictures is deployed to
 production before 13 is merged. The site goes live in 11, before the writer
 (K44); the writer's scheduled runs start after it, in 27, which may touch `site/docs/runbook.md` too and so starts after
-11, and after 10c. That first production deploy also waits until the entries of the home page's new look (K43), 28, 29
-and 30, and 31, the list of projects, are merged on `main`, and until a pull request of its own has closed the tower's
-fault that 28 names (28, "As merged") (coordinator). The four run one after another, 28, 29, 31 and then 30, since all
+11, and after 10c. That first production deploy also waited for 28 and 29, of the home page's new look (K43), for 31,
+the list of projects, for the tower's fault that 28 names to be closed (28, "As merged"), and for the CV's new file (31)
+(coordinator); all of them are on `main` since 2 January 2027. It does not wait for 30, the rest of the
+new look (K61), which reaches the live site by the runbook's [later deploy](runbook.md#a-later-deploy) (coordinator).
+The four run one after another, 28, 29, 31 and then 30, since all
 four may touch the home page's own folder: 28 started on 29 December 2026, once Kane had said yes to the finished draft
-(O23, answered: K49), and merged on 30 December 2026; 29 started that day; 31 starts once 29 has merged; and 30's
-builder may start once 31's pull request is open, and takes 31's merge in before its own first push (coordinator).
+(O23, answered: K49), and merged on 30 December 2026; 29 started that day and merged on 1 January 2027; 31's pull
+request, [#70](https://github.com/KaneNguyen03/kanenguyen-site/pull/70), was opened that same day, after 29's merge, and
+merged on 2 January 2027; 30's builder could start once it was open, and takes its merge in before the first push of 30
+(coordinator).
 
 ## Changes to the proposed order
 
@@ -227,8 +231,9 @@ builder may start once 31's pull request is open, and takes 31's merge in before
   free numbers, as 16 to 27 did.
   - One after another, by the parts of the finished draft: the type, the colours and the first screen, which every other
     part stands on; the four projects, the heaviest part; then the rest, with the removal of the old look, which cannot
-    go before its last section does. Between them the home page is half old and half new on `main`, which no visitor
-    sees: the first production deploy waits for all three (coordinator).
+    go before its last section does. Between them the home page is half old and half new on `main`. The first production
+    deploy was to wait for all three, so that no visitor would see it so (coordinator); Kane then chose to go live
+    before 30 (K61), and until 30 is in, visitors do (11).
   - Their paths are outside every glob of 25, 26, 10c, 11 and 27, so they run beside each of them. They touch no picture
     in `apps/portfolio/src/kane/assets/`.
   - Entries 14, 15a and 15b stay as they are written, as the record of what merged.
@@ -3241,12 +3246,11 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
     `43f6fa68`, closed it: that effect now always draws the page once more before it asks for the pack
     (`contexts/LanguageContext.tsx:100-104`;
     [the review of #67](https://github.com/KaneNguyen03/kanenguyen-site/pull/67#pullrequestreview-6565185628)).
-  - **One fault is open on `main`:** the tower can go on drawing while it is off screen. A busy browser can hand the
-    tower's `IntersectionObserver` two entries at once, "in view" and then "out of view", and the scene reads only the
-    first of them (`components/stack/stackRenderer.ts:626-630`); the worlds' scene of 29 reads the last
-    ([the author's comment on #68 at
-    `d5d5dba0`](https://github.com/KaneNguyen03/kanenguyen-site/pull/68#issuecomment-8277879468), "Stops and Pause"). A
-    pull request of its own closes it before the first production deploy (coordinator).
+  - **The tower's fault is closed:** the tower could go on drawing while it was off screen, or stand still while it was in
+    view, because its scene read only the first of the entries a busy browser can hand its `IntersectionObserver` at
+    once; [#73](https://github.com/KaneNguyen03/kanenguyen-site/pull/73), merged on 2 January 2027 as `e143342f`, closed
+    it by reading the last (`components/stack/stackRenderer.ts:629-630`;
+    [the review of #73](https://github.com/KaneNguyen03/kanenguyen-site/pull/73#pullrequestreview-6588722967), item 2).
 - **What it replaces and what stays** of what 14 built (K43 stands beside K21: the stack of four layers stays as the
   idea).
   - Removed: `HeroSection.tsx` and `StackPoster.tsx`, with the card, the layer buttons and their panel, "Send a
@@ -3445,6 +3449,35 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
     stage keeps `data-scene="gallery"` and `data-state`, and the section `aria-labelledby="work-title"`, which the
     checks read.
   - **The bar** takes its light colours while the stage is under it.
+  - **As merged ([#68](https://github.com/KaneNguyen03/kanenguyen-site/pull/68)):** as `f7414249`, on 1 January 2027,
+    from the head `5908f929`, GitHub's merge of `main` into `d5d5dba0`, which
+    [the second review of #68](https://github.com/KaneNguyen03/kanenguyen-site/pull/68#pullrequestreview-6585325446)
+    passed on one condition, that Kane be told of the change of colour below;
+    [the first](https://github.com/KaneNguyen03/kanenguyen-site/pull/68#pullrequestreview-6574990251) failed
+    `99f5cd48`. Paths here are under `apps/portfolio/src/kane/homepage/`. How it came out, where the text above does not
+    say it:
+    - Each text over a world stands on a soft ground, which lowers whatever is brighter than one dark colour of that
+      world to that colour (`worlds.css:162`). Without it, text fell under 4.5:1 at 18 of the 20 windows the first
+      review read (B1). The lowest contrast by formula is 5.17:1, and the page's grain lowers it to 4.78 in the dark
+      scheme (the second review, N1).
+    - Half way through each turn all the grounds take the colour of the next world in one step (`Worlds.tsx:295`; the
+      second review, S1). Kane tried that very build on a phone before the yes of K57, and the coordinator named the
+      step to Kane afterwards (coordinator).
+    - For the same contrast, and otherwise than the finished draft: a soft shadow at the titles, stronger shades at the
+      sides, and objects about 7 % smaller on a wide window (#68's body, "Tradeoffs").
+    - The four also stand one under another on a window at most 820 px wide and less than 620 px high, or less than 640
+      at 350 px wide or less, where the longest text does not fit the stage (#68's body, "Tradeoffs").
+  - **Its named limits:**
+    - At 844×390, going back by keyboard, the second picture stands 9 of its 126 px under the bar (the second review,
+      N5).
+    - One frame is drawn behind the large picture when it is opened before the scene is ready (the first review, N1).
+    - A window that crosses the line between the two layouts keeps its scroll position, not its project; the scene is
+      built again at each crossing; and the bar can keep the other layout's colours until the next scroll (the first
+      review, N2).
+    - An address such as `/#neon-arcade`, opened from elsewhere, stays at the top of the page, as one such as
+      `/#work-title` did before (the first review, N4).
+    - Not verified by anyone: a graphics card, Safari, Firefox, a high-density screen, a screen reader, and the contrast
+      while the worlds turn (the second review, "Not verified"). The first five need a person who has them.
 - **What it replaces and what stays** of what 15a and 15b built (K21's idea stays: the four projects in three.js).
   - Removed: `HomeProjectTeaser.tsx`, `gallery/WorkGallery.tsx` and `gallery/galleryRenderer.ts`, with the rows, the
     column of texts beside a stage, the pictures hung as planes, and the drawn card of Poke Life v2.
@@ -3498,11 +3531,11 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
   build machine cannot show him how smooth it is.
 - **Depends on:** 28, whose root, bar, stylesheet and scene code it uses. **Runs beside:** 25, 26, 10c, 11 and 27: its
   paths are outside every glob of theirs ([the check](#checking-the-may-touch-globs)).
-- **Waits for Kane:** nothing now. O27, Kane's look at pictures of the built part and the try on a phone, is answered
+- **Waits for Kane:** nothing: this entry has merged ("As merged", above). O27, Kane's look at pictures of the built
+  part and the try on a phone, is answered
   with yes twice: on 31 December 2026 for `49df6453` (K56), and on 1 January 2027 for `d5d5dba0`, after the fix of the
   first review had changed the look (K57). The three things of today's Selected Work that K50's text gives to this entry
-  stay out (K55). The pull request, [#68](https://github.com/KaneNguyen03/kanenguyen-site/pull/68), is in review. A
-  later head that shows another look goes to Kane again (coordinator). This entry deploys nothing.
+  stay out (K55). This entry deploys nothing.
 - **May touch:** `apps/portfolio/src/kane/homepage/**`, `apps/portfolio/src/kane/pages/HomePage.tsx`,
   `apps/portfolio/src/kane/components/HomeProjectTeaser.tsx`, `apps/portfolio/src/kane/components/gallery/**`,
   `apps/portfolio/src/kane/components/stack/**`, `apps/portfolio/src/kane/i18n/strings.vi.ts`.
@@ -3544,7 +3577,9 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
   about 450, with its four objects and what stands behind them; the stage, its turn and the large picture about 200; the
   stylesheet about 130; the tests about 50; the calls and the shared module about 20. The body gives the reason
   ([rules](rules.md#size)). The stage in 2D with its stills is one commit and the renderer the next, as 15a and 15b were
-  two entries, so that each is read alone.
+  two entries, so that each is read alone. It merged at 3,039 lines by the count, 2,096 added and 943 removed; by
+  [#68](https://github.com/KaneNguyen03/kanenguyen-site/pull/68)'s body, the three removed files are 877 of them, the
+  stylesheet has 739, one declaration a line, and the renderer 711.
 
 ### 31. `feat(projects): Moon Rabbit Tea Garden leaves the site, Contact Sheet joins the projects page`
 
@@ -3620,20 +3655,51 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
 
     A line break inside a quotation above is this page's, not the text's. Contact Sheet is not deployed anywhere, so no
     word may suggest that a visitor can open it.
-  - **The CV file**, `assets/Kane_Nguyen_CV.pdf`, is replaced by the one of Kane's profile repository once that one no
-    longer names the project, byte for byte, in a `Copied-from` commit of its own ([rules](rules.md#size)); the one on
-    `main` is also older than the profile's (coordinator). If it is not ready when this entry is, the entry merges
-    without it and the file goes in a pull request of its own (coordinator). No agent writes a word of the CV in this
-    repository.
+  - **The CV file**, `assets/Kane_Nguyen_CV.pdf`, is replaced by the one of Kane's profile repository, byte for byte, in
+    a `Copied-from` commit of its own ([rules](rules.md#size)); the one before it named the project, and was also older
+    than the profile's (coordinator). The entry allowed it a pull request of its own (coordinator), and it came so:
+    [#72](https://github.com/KaneNguyen03/kanenguyen-site/pull/72), merged on 2 January 2027 as `8278dc72`, brought
+    the profile's file at `c15ee3fa`, where Poke Life v2 takes the project's place (K62) and which Kane had seen (K63).
+    No agent writes a word of the CV in this repository.
+  - **As merged ([#70](https://github.com/KaneNguyen03/kanenguyen-site/pull/70)):** as `33054ae5`, on 2 January 2027,
+    from the head `aa7ba95e`, GitHub's merge of `main`, which brought the CV alone, into `f773525b`, which
+    [the review of #70](https://github.com/KaneNguyen03/kanenguyen-site/pull/70#pullrequestreview-6588079173)
+    passed with no condition. Paths here are under `apps/portfolio/src/kane/`. How it came out, where the text above
+    does not say it:
+    - Two more sentences changed than the four above (coordinator): in "How I work", the steps "Brief" and "Build" say
+      "task", in Vietnamese "việc", where they said "issue", since the repositories that stay do not work from issues.
+      Kane saw them (K60).
+    - One file outside "May touch" changed (coordinator): `components/ProjectPlaceholder.tsx:24`. The date on a card
+      without a picture breaks onto another line before it reaches the drawing; on a phone it ran across it.
+    - The contrast was read at twelve windows and not at the ones named under "Verification", and the whole test suite
+      was run once. The coordinator cut both: the second review of #68 had read the same stylesheet at 32 more windows,
+      and this entry only takes lines out of it ([the author's
+      comment](https://github.com/KaneNguyen03/kanenguyen-site/pull/70#issuecomment-8295953403), "Contrast, at twelve
+      windows" and "Tests, CI, scope").
+    - Neon Arcade is the last world now, and at 1440×900 it is drawn 0.47 px higher than before, as the fourth was (the
+      author's comment).
+    - Three effects on the projects page that nobody had named before the review (N1): at 1440 px Poke Life v2's card
+      stands in the other column; Neon Arcade's card is 48 px taller; and the filter "React" shows nine projects, not
+      eight. The coordinator named them to Kane on 2 January 2027, after K60 (coordinator).
+  - **Its named limits**, from that review:
+    - Poke Life v2's date also breaks at some widths where it stood just clear of the drawing before: 370 to 384 px in
+      English, 420 to 450 and 892 to 932 px in Vietnamese (N2).
+    - At 320 px with a scrollbar that takes room, the title "Contact Sheet" wraps and the last letter of "Contact"
+      touches the drawing, at 4.18:1 in the dark scheme (N3).
+    - A missing still does not stop the build, and the project put back in one language's data turns no test red, as
+      before (N4).
+    - Not verified by anyone: a graphics card, a real phone, Safari, Firefox, a high-density screen, a screen reader,
+      and the contrast while the worlds turn. Of the causes for no scene, data saver, `prefers-reduced-data` and 2 GB of
+      memory were not run again, nor was the slow-frame rule (the review and the author's comment, "Not verified").
 - **The limits:** all of 28's and 29's, with the same checks, now at three worlds.
 - **Depends on:** 29. **Runs beside:** 25, 26, 10c, 11 and 27: its paths are outside every glob of theirs ([the
   check](#checking-the-may-touch-globs)). It may touch the home page's own folder, as 30 may, so the two do not run at
-  the same time, and 30 depends on this entry too. 30's builder may still start once this entry's pull request is open,
-  and takes this entry's merge in before its own first push (coordinator). 11's first production deploy waits until
-  this entry is merged (coordinator).
-- **Waits for Kane:** it cannot merge before O29: the stage with three worlds and the projects page with the new card,
-  in pictures, and the card's words and the changed sentences, in both languages. A change Kane asks for is a new commit
-  on the same branch, then O29 again for the new head.
+  the same time, and 30 depends on this entry too. 30's builder could start once this entry's pull request was open,
+  and takes this entry's merge in before its own first push (coordinator). 11's first production deploy waited for this
+  entry, which has merged (coordinator).
+- **Waits for Kane:** nothing: this entry has merged ("As merged", above). O29, Kane's look at the stage with three
+  worlds and the projects page with the new card, in pictures, and at the card's words and the changed sentences, is
+  answered: yes, as in the pictures and as in the words (K60), for the head `f773525b`.
 - **May touch:** `apps/portfolio/src/kane/homepage/**`, `apps/portfolio/src/kane/components/HomeShipLoop.tsx`,
   `apps/portfolio/src/kane/data/portfolio.en.ts`, `apps/portfolio/src/kane/data/portfolio.vi.ts`,
   `apps/portfolio/src/kane/i18n/strings.ts`, `apps/portfolio/src/kane/i18n/strings.vi.ts`,
@@ -3667,7 +3733,7 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
   (K59).
 - **Size:** about 45 lines added and about 145 removed. Estimate, from the lines named above: removed, the renderer's
   about 75, the two entries of the data with their imports 48, the stylesheet's 8, and the changed lines; added, the two
-  cards about 30, and the changed lines.
+  cards about 30, and the changed lines. It merged at 212 lines by the count, 54 added and 158 removed.
 
 ### 30. `feat(home): the rest of the new home page, and what the old look leaves behind`
 
@@ -3760,10 +3826,11 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
     each gets a plain form where it is missing, and the text stays readable without it;
   - what 28 lists for the whole page.
 - **What could not be tested, and who tests it:** as in 28. The notes name the three style features above as the first
-  to look at in Safari and Firefox. Once the site is live (11) Kane looks at the whole page there, on his phone and with
-  a screen reader. Until then it is not verified.
+  to look at in Safari and Firefox. Once a [later deploy](runbook.md#a-later-deploy) has put this entry on the live site,
+  Kane looks at the whole page there, on his phone and with a screen reader. Until then it is not verified.
 - **Depends on:** 29 and 31. **Runs beside:** 25, 26, 10c, 11 and 27: its paths are outside every glob of theirs ([the
-  check](#checking-the-may-touch-globs)). 11's first production deploy waits until this entry, 28, 29 and 31 are merged.
+  check](#checking-the-may-touch-globs)). 11's first production deploy does not wait for this entry (K61), which reaches
+  the live site by the runbook's [later deploy](runbook.md#a-later-deploy) (coordinator).
 - **Waits for Kane:** it cannot merge before O28, his look at pictures of the built parts, with the whole page. O24, how
   the line of jobs is drawn, is answered: in equal parts (K51). A change he asks for is a new commit on the same
   branch, then O28 again for the new head.
@@ -3798,8 +3865,9 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
     rule another page uses taken out of `index.css`, so that page's capture differs; a loop word without its label, so
     the snapshot reads letters.
 - **Leaves:** what today's home page has and the finished draft does not. None is put back without a word from Kane.
-  What stands here under the bar and the first screen left `main` with 28, and what stands under Selected Work goes
-  with 29.
+  What stands here under the bar and the first screen left `main` with 28, and what stands under Selected Work left it
+  with 29. The drawn details of the parts this entry replaces, which its builder found, stand last, and O28 names them
+  to Kane in words (coordinator).
   - Everywhere: the numbers 01 to 06 beside the small headings, the parts that rise into view as the page scrolls, and
     the buttons that lean toward the pointer.
   - Bar: links to the home, about, projects, experience, education, blog and contact pages; the new bar goes to the
@@ -3825,6 +3893,21 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
   - Contact: the "Get in touch" button to the contact page, which the footer's link reaches.
   - Footer: his email, phone and place as text, which the contact page has; the three small headings; the large "Kane
     Nguyen"; the line on what the site is made with.
+  - Drawn details, by part; paths are under `apps/portfolio/src/kane/components/`, at `33054ae5`:
+    - every part's head: the thin line above it (`SectionHeading.tsx:25`);
+    - links that stay on this site: the small arrow after them, and at the end of each post (`HomeImpactStats.tsx:28`,
+      `HomeCredentials.tsx:72`, `BlogSection.tsx:28`, `:56`, `:64`);
+    - production record: the frame and ground of the four number cards (`HomeImpactStats.tsx:41`); the line above the
+      jobs (`:59`) and, on a window under 1,024 px, those between them (`:61`);
+    - How I work: the four icons in circles (`HomeShipLoop.tsx:61-63`); the line that fills with green as the page
+      scrolls (`:38-48`); the line above the two links (`:79`);
+    - Stack: the coloured square before each layer's name (`TechStack.tsx:33`); the line under each name (`:31`);
+    - Certificates: the first one's green frame and its lift when pointed at (`CertificationCard.tsx:22-23`), in whose
+      place the draft has a ground of warm colour; the line above its date (`:62`);
+    - Writing: the round frame of each tag (`BlogSection.tsx:51`);
+    - Contact: the card's frame (`HomeCtaBand.tsx:22`), its dotted grid (`:24`), its green glow (`:25-29`), the ring
+      that pulses round its status dot (`:32`), and the envelope on the email button (`:54`);
+    - footer: the line above it and the one above its last row (`Footer.tsx:25`, `:89`).
 - **Size:** about 850 lines added and about 720 removed. Estimate, as 28's: the seven parts about 430; the stylesheet
   about 350, a third of it for narrower windows; the tests about 50; the calls about 20. Removed: the eight files' 601
   lines, and about 120 of `index.css`, the strings and the root. The body gives the reason ([rules](rules.md#size)). The
@@ -3992,10 +4075,13 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
   production deploy of a build that holds the project pictures, and so everything after it, has a precondition: 13 is
   merged on `main` (K18). A deploy is public at once, at the Worker's
   `workers.dev` address, which `apps/portfolio/wrangler.jsonc` does not turn off. The first production
-  deploy has three more preconditions: 28, 29 and 30, the home page's new look (K43), are merged on `main`, since the
-  coordinator reads "the new site goes up first" (K44) as the new site with its new look (coordinator); 31, the list of
-  projects, is merged on `main` (coordinator); and the tower's fault that 28 names under "As merged" is closed on
-  `main` (coordinator). This entry's
+  deploy has four more preconditions (coordinator), all met since 2 January 2027: 28 and 29, of the home page's new look
+  (K43), are merged on `main`; 31, the list of projects, is merged on `main`; the tower's fault that 28 names under "As
+  merged" is closed on `main`; and the CV's new file is in `apps/portfolio/src/kane/assets/` (K63), since the one before
+  it named the project that 31 removed. It does not wait for 30: Kane chose to go live before the rest of the new home
+  page is built in (K61), and 30 reaches the live site by the runbook's [later deploy](runbook.md#a-later-deploy)
+  (coordinator). Until then a visitor sees the new bar, first screen and projects; the production record between the
+  first screen and the projects, and everything below the projects, stay in the old type and colours. This entry's
   pull request does not wait for them: it may touch no file of the home page. The runbook follows 5's outcome. If the
   upstream base is more than a month old, an update (12) lands first.
   Kane runs the production deploy and the cutover himself (K46), so the runbook is written for him to follow one step at
@@ -4041,7 +4127,10 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
     sign-in mail (the line on SMTP below). It did not sort the moderate and the low ones, and it holds for the lockfile and the
     code at `e16d5d45`, not for a later change to either. Before the first production deploy, `pnpm audit --prod`
     is run again at the head that is deployed, its counts are set beside these, and a high or critical advisory that is
-    new is sorted before the deploy (coordinator).
+    new is sorted before the deploy (coordinator). The coordinator's run of 1 January 2027, at `f7414249`, gave 147, 13
+    low, 72 moderate, 56 high and 6 critical, with nothing gone or changed, and its four new high ones, which the
+    runbook's step 1.5 names, are all in `ws` 8.13.0, of which the site ships one stub that only throws, by the build of
+    29 December 2026, since no build was made for this run.
   - Set no secret for mail, bind no mail provider, and leave `EMAIL_PROVIDER` unset (coordinator; C35). The secrets that
     [first setup](database.md#first-setup) names are `AUTH_SECRET`, `AUTH_URL` and `BOOTSTRAP_OWNER_SECRET`, and no
     entry gives the site a mail provider. So no sign-in link and no reset mail goes out: the sign-in link route answers
@@ -4124,8 +4213,8 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
   - A named limit: the runbook's words on Windows line ends in step 1.6 hold, and no build was made with such a file
     (the third review of #60, N15).
 - **Depends on:** 5's result. It no longer waits for the writer's entries, 25 and 10c (K44). **Runs beside:** 13, which
-  must be merged before the first production deploy; 19, 20, 21, 25, 10c and 26; 28, 29, 31 and 30, which must be
-  merged before it too.
+  must be merged before the first production deploy; 19, 20, 21, 25, 10c and 26; 28, 29 and 31, which must be merged
+  before it too; and 30, for which it does not wait (K61).
 - **Waits for Kane:** nothing. O5 (who deploys) is answered: Kane (K46). O7 (when the old hosting goes) is answered: after 14
   days (K47). O15 (upstream's `e3ffde69`) is answered: it is left out (K48). O6 is answered: the Free plan (K15).
 - **May touch:** `site/docs/runbook.md`, `site/docs/README.md`, `apps/portfolio/wrangler.jsonc`.
@@ -4133,8 +4222,8 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
 - **Verification:** the reviewer follows the runbook on a fresh local database with local flags in place of
   `--remote`, through first setup, the posts' import and the first sign-in; every secret it names is read by the code
   (`grep`); every forward step has its rollback; the first production deploy names 13's merge, the sorted audit,
-  the merges of 28, 29 and 30, the home page's new look, the merge of 31, and the tower's fault of 28 closed, as its
-  preconditions.
+  the merges of 28 and 29, of the home page's new look, the merge of 31, the tower's fault of 28 closed, and the CV's
+  new file, as its preconditions.
   The real run is done by Kane (K46), after merge. The runbook lists the live checks that run makes on the
   deployed site, each recorded with its result:
   - A media file uploaded in the admin: which organization it lands in, and whether the public site shows it. By the
@@ -4192,7 +4281,8 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
       ([The author's verification of #39](https://github.com/KaneNguyen03/kanenguyen-site/pull/39#issuecomment-8076755364),
       "Not verified", for the limiter.)
     - Kane's own checks on his own devices, "once the site is live (11)": entries 6a, 14, 15a and 15b say what each is,
-      and the runbook points to them there.
+      and the runbook points to them there. 28 and 29 have replaced what 14, 15a and 15b built, so it now points to
+      6a, 28 and 29, and asks for the check again after the deploy that brings 30 (coordinator).
 - **Size:** a document. No line of configuration ("As merged", above).
 
 ### 27. `docs(ops): the runbook's second part, the writer on the live site`

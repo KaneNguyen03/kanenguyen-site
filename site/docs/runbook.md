@@ -9,6 +9,9 @@ There are two deploys, days apart if you like:
    still shows the old site. You look at the new one there.
 2. Part 8 moves `kanenguyen.com`. Nothing before step 8.7 can attach the domain.
 
+One thing may be done out of order: steps 8.1 to 8.4 need nothing of parts 1 to 7. You may do them first, on another
+day, since 8.3 can take up to two days. After part 7, part 8 then goes on at 8.5.
+
 **How to read a step.** *See* is what must appear. *If not* is what to do otherwise. *Stop here?* says whether you can
 walk away. Each step carries one of three marks:
 
@@ -40,20 +43,29 @@ walk away. Each step carries one of three marks:
 
 Tick all of these. The first production deploy waits for every one.
 
-- [ ] Entry 13, the covered project pictures, is merged on `main`. (Done.)
-- [ ] The home page's new look (K43) is merged on `main`.
+- [ ] Entry 13, the covered project pictures, is merged:
+      [pull request 52](https://github.com/KaneNguyen03/kanenguyen-site/pull/52) says **Merged**. (Done.)
+- [ ] The first two parts of the home page's new look (K43), entries 28 and 29, are merged: [pull request
+      64](https://github.com/KaneNguyen03/kanenguyen-site/pull/64) and [pull request
+      68](https://github.com/KaneNguyen03/kanenguyen-site/pull/68) say **Merged**. (Done.) The third, entry 30, is not
+      waited for (K61): it comes with a [later deploy](#a-later-deploy).
 - [ ] The list of projects (entry
       [31](plan.md#31-featprojects-moon-rabbit-tea-garden-leaves-the-site-contact-sheet-joins-the-projects-page)) is
-      merged on `main`.
-- [ ] The tower's fault that entry
-      [28](plan.md#28-feathome-archivo-the-new-colours-the-bar-and-the-first-screen-with-its-tower) names is closed on
-      `main`.
-- [ ] The dependency audit was sorted on 29 December 2026. You run it again in step 1.5, on the commit you deploy.
-- [ ] `public.committedAt` in `.ottabase-upstream.json` is at most a month old. It says 22 December 2026 today. If it is
-      older, an [update](update.md) lands first.
-- [ ] The checks `portfolio` and `ledger` are green on the pull request merged last.
-- [ ] You have Node 24, pnpm 10.27.0, Git and `openssl`, and you use your own terminal, not a script or an agent's: some
-      commands ask you a question only in a real terminal, and answer it themselves elsewhere.
+      merged: [pull request 70](https://github.com/KaneNguyen03/kanenguyen-site/pull/70) says **Merged**. (Done.)
+- [ ] The tower's fault is closed on `main`: entry
+      [28](plan.md#28-feathome-archivo-the-new-colours-the-bar-and-the-first-screen-with-its-tower) of the plan, under
+      "As merged", says that it is closed, and by which pull request. (Done.)
+- [ ] The CV's new file is on `main`: [the file there](https://github.com/KaneNguyen03/kanenguyen-site/blob/main/apps/portfolio/src/kane/assets/Kane_Nguyen_CV.pdf)
+      shows Poke Life v2, and no Moon Rabbit Tea Garden. (Done.)
+- [ ] The dependency audit was sorted on 29 December 2026, and run again on 1 January 2027. (Done.) You run it once more
+      in step 1.5, on the commit you deploy.
+- [ ] `public.committedAt` in [`.ottabase-upstream.json`](https://github.com/KaneNguyen03/kanenguyen-site/blob/main/.ottabase-upstream.json)
+      is at most a month old. It says 22 December 2026 today. If it is older, an [update](update.md) lands first.
+- [ ] The checks `portfolio` and `ledger` passed on the pull request merged last. The newest merge in [the commits of
+      `main`](https://github.com/KaneNguyen03/kanenguyen-site/commits/main) names it by its number. On its page, the
+      line that says it was merged also says that the checks passed; **View details** beside it lists the two.
+- [ ] You have Git and `openssl`, and you use your own terminal, not a script or an agent's: some commands ask you a
+      question only in a real terminal, and answer it themselves elsewhere. Node 24 and pnpm 10.27.0 come in step 1.2.
 - [ ] You can sign in to Cloudflare, to the registrar of `kanenguyen.com`, to wherever its DNS is served today, and to
       the old hosting.
 - [ ] You have a password manager, and a private folder outside the repository, called the run folder here. Write in it
@@ -61,7 +73,8 @@ Tick all of these. The first production deploy waits for every one.
 
 ## 1. Get the code and build it
 
-Nothing in this part leaves your machine. You can stop anywhere, and undo it all by deleting the folder.
+Nothing in this part leaves your machine. You can stop anywhere, and undo it all by deleting the folder, and the tools'
+folder if you made one in 1.2.
 
 ### 1.1 Make a clean checkout (Tried, but for the `git clone`)
 
@@ -77,7 +90,7 @@ git log -1 --format='%H %s'
 - *See:* `git status` prints nothing; the last line is the newest merge on `main`. Write that commit down.
 - *If not:* delete the folder and clone again.
 
-### 1.2 Check the tools (Tried)
+### 1.2 Check the tools (the check Tried; the lines for a Mac not tried)
 
 ```sh
 node --version
@@ -85,7 +98,29 @@ pnpm --version
 ```
 
 - *See:* `v24.` and something; `10.27.0`.
-- *If not:* install those versions first.
+- *If not:* on a Mac with Apple silicon, use the lines below. On another machine, install those versions first.
+
+These lines put both tools in a folder of their own, and leave any Node you have as it is. (Not tried: nobody has run
+them on a Mac. The long number is the sum that [nodejs.org publishes](https://nodejs.org/dist/v24.24.0/SHASUMS256.txt)
+for this file.) Give them one at a time:
+
+```sh
+mkdir -p ~/kanenguyen-tools && cd ~/kanenguyen-tools
+curl -fsSLO https://nodejs.org/dist/v24.24.0/node-v24.24.0-darwin-arm64.tar.gz
+echo "a729e07b7a04780eaf657544ab0a6d6c25a64a06f835cbc4caf50d9fe4126e14  node-v24.24.0-darwin-arm64.tar.gz" | shasum -a 256 -c -
+tar -xzf node-v24.24.0-darwin-arm64.tar.gz
+export PATH="$HOME/kanenguyen-tools/node-v24.24.0-darwin-arm64/bin:$HOME/kanenguyen-tools/pnpm/bin:$PATH"
+npm install -g --prefix "$HOME/kanenguyen-tools/pnpm" pnpm@10.27.0
+```
+
+- *See:* the third line prints `node-v24.24.0-darwin-arm64.tar.gz: OK`. The second line is silent while it downloads
+  53 MB; the fourth and fifth print nothing. After the last, type `cd -` to go back to the folder of 1.1, and do the
+  check at the top of this step again.
+- *If not:* if the third line does not say `OK`, do not go on: delete the file and download it again. If it fails twice,
+  stop.
+- **Give the `export PATH` line again in each new terminal**, on a later day and in part 8 too. Without it the terminal
+  finds the Node you had before, or no pnpm.
+- *Undo:* delete the folder `kanenguyen-tools` in your home folder.
 
 ### 1.3 Quiet the tools for this terminal (Tried)
 
@@ -110,11 +145,14 @@ HUSKY=0 pnpm install --frozen-lockfile
 pnpm audit --prod
 ```
 
-- *See:* counts to compare with these, of 29 December 2026: 143 advisories, 13 low, 72 moderate, 52 high, 6 critical. It
-  ends with an error status; that is how it reports. Write the counts down.
+- *See:* counts to compare with these, of 1 January 2027: 147 advisories, 13 low, 72 moderate, 56 high, 6 critical. It
+  ends with an error status; that is how it reports. Write the counts down. Four of the high ones are new since
+  29 December 2026, all in `ws` 8.13.0, which comes in with `@cloudflare/puppeteer`: GHSA-rx28-c24h-x234,
+  GHSA-w7p6-25gg-jppr, GHSA-25qv-j4h4-x525 and GHSA-8862-65x6-997w. They are sorted: the site does not ship
+  the code they are about.
 - *If not:* a high or critical advisory that was not there then is sorted before you deploy: does the site ship that
-  code or not? Ask the coordinator, and stop here until it is answered. The [plan](plan.md), entry 11, holds the old
-  sorting.
+  code or not? Ask the coordinator, and stop here until it is answered. The four came within two days, so more can have
+  come since. The [plan](plan.md), entry 11, holds the old sorting.
 
 ### 1.6 Build (A and B Tried, with made-up values and `--concurrency=1`; C Tried on a real build)
 
@@ -454,10 +492,13 @@ pnpm exec wrangler d1 execute ottabase-portfolio-db --remote --env production --
 
 ### 7.1 Walk through it (Cloudflare only)
 
-Open every page of the menu, in both languages and both themes, on the computer and on your phone.
+Open every page, from the links at the foot of the home page, in both languages and both themes, on the computer and on
+your phone.
 
-- *See:* the site you want people to see.
-- *If not:* do not go to part 8. A fix is a pull request, then a [later deploy](#a-later-deploy).
+- *See:* the site you want people to see. Until entry 30 is in, the production record between the first screen and the
+  projects, and everything below the projects, are in the old type and colours: that is expected (K61). The other
+  pages keep their present look.
+- *If not:* do not go on to 8.5. A fix is a pull request, then a [later deploy](#a-later-deploy).
 
 The pages' own hidden addresses, the sitemap and the feeds already say `https://kanenguyen.com`, though that name still
 serves the old site. That is intended.
@@ -481,6 +522,9 @@ The order here keeps a quick way back. First Cloudflare takes over the domain's 
 site. Only then does one command switch the site. You can stop after any step but 8.7, which 8.8 checks at once; after
 8.2 only for less than 28 days.
 
+Steps 8.1 to 8.4 need nothing of parts 1 to 7, and may be done first, on another day. From section 0 they need only the
+sign-ins and the run folder. If you have done them already, go on at 8.5.
+
 ### 8.1 Write down how the domain works today (not tried: no network)
 
 ```sh
@@ -502,8 +546,8 @@ cannot list names it is not asked for. Note whether `www` exists, and which of t
 
 ### 8.2 Add the domain to Cloudflare (Dashboard)
 
-Add `kanenguyen.com` to the same account, on the Free plan. Cloudflare reads the present records and shows a list.
-Compare it line by line with 8.1. Add what is missing, **mail (`MX`) and `TXT` records above all**. Then set **every**
+Add `kanenguyen.com` to the account of 2.1, or, if you do this step first, to the one you will sign in to there, on the
+Free plan. Cloudflare reads the present records and shows a list. Compare it line by line with 8.1. Add what is missing, **mail (`MX`) and `TXT` records above all**. Then set **every**
 `A`, `AAAA` and `CNAME` record to **DNS only** (a grey cloud), the mail ones too. Cloudflare turns its proxy on for a
 new domain by itself ([proxy status](https://developers.cloudflare.com/dns/proxy-status/)), and mail does not pass that
 proxy: the name an `MX` record points to must be DNS only ([email
@@ -541,9 +585,13 @@ for all records ([minimize downtime](https://developers.cloudflare.com/fundament
 In Cloudflare, under the domain's SSL/TLS, Edge Certificates.
 
 - *See:* a certificate for `kanenguyen.com`, active.
-- *If not:* wait; do not go on without it.
+- *If not:* wait; do not go on to 8.5 without it.
 
 ### 8.5 Check that nothing moved since part 7 (Tried)
+
+In a new terminal, first give the `export PATH` line of 1.2, if you used it, and the line of 1.3. Then go to the app's
+folder: `cd`, a space, and the path of `kanenguyen-deploy/apps/portfolio` where you made it in 1.1. If you logged out of
+Cloudflare since, sign in again as in 2.1: 8.7 needs it.
 
 ```sh
 git status --porcelain .
@@ -641,7 +689,7 @@ earlier version of the new site.
 
 | What went wrong                                  | Go to                                                                               |
 | ------------------------------------------------ | ----------------------------------------------------------------------------------- |
-| Setup failed half way, before part 8             | [Start again](#start-again-from-empty)                                              |
+| Setup failed half way, before step 8.7           | [Start again](#start-again-from-empty)                                              |
 | The posts are wrong                              | [Take the five posts out](#take-the-five-posts-out)                                 |
 | A later deploy broke the site                    | [Go back to the previous version](#go-back-to-the-previous-version)                 |
 | The new site is broken on `kanenguyen.com`       | [Give the domain back to the old site](#give-the-domain-back-to-the-old-site)       |
@@ -650,7 +698,7 @@ earlier version of the new site.
 
 ### Start again from empty
 
-Only before part 8, while the database holds nothing you want to keep. **It deletes the database for good.** (The
+Only before step 8.7, while the database holds nothing you want to keep. **It deletes the database for good.** (The
 commands Cloudflare only; the result Tried.)
 
 1. Delete the database. The two flags make Wrangler read the id in your file; without them it would look for a
@@ -685,9 +733,9 @@ pnpm exec wrangler d1 execute ottabase-portfolio-db --remote --env production --
 ### Go back to the previous version
 
 (Cloudflare only.) For a deploy after the first. The first has nothing before it: there, give the domain back, or before
-part 8 use the undo of 4.1.
+step 8.7 use the undo of 4.1.
 
-1. Take the good version you wrote down last: in a later deploy, in 8.10, or before part 8 in 7.3. Do not simply take
+1. Take the good version you wrote down last: in a later deploy, in 8.10, or before step 8.7 in 7.3. Do not simply take
    the one before: a change of a secret also makes a version. All of these were written down after 5.5, so no secret
    needs a change afterwards. One of 7.3 still holds the `workers.dev` address in `AUTH_URL`: leave it, since sign-in
    with the password works all the same.
@@ -828,7 +876,7 @@ password twice: at least 8 characters, with a small letter, a capital, a digit a
 
 - *See:* `Password updated successfully.`, then the sign-in page, where the new password works.
 - *If not:* `Reset token is invalid or expired`: the address is mistyped or the link is used up. Do B and C again. A
-  refused password does not use up the link. Before part 8, use the `workers.dev` address in place of
+  refused password does not use up the link. Before step 8.7, use the `workers.dev` address in place of
   `https://kanenguyen.com`.
 - *Undo:* none is needed. To cancel an unused link, wait out the hour. Close the terminal when you are done.
 
@@ -845,12 +893,16 @@ is written here, so keep its recovery codes.
 3. Do 2.6, then the command of 4.1. It needs no `--domain`: the domain stays attached. It can ask the question about
    `via the script API` of 8.7: answer it as there.
 4. Look at the site, and write down the new good version and its commit (7.3).
+5. After the deploy that brings entry 30, make live check 10 again, with what entry
+   [30](plan.md#30-feathome-the-rest-of-the-new-home-page-and-what-the-old-look-leaves-behind) lists under "What could
+   not be tested".
 
 ## The live checks
 
-Make them twice: in 7.2 at the `workers.dev` address, and in 8.10 at `https://kanenguyen.com`. Copy the table into the
-run folder and write there the date, the address and what you saw. None is a gate: write down a miss, tell the
-coordinator, and decide yourself whether to go on.
+Make them twice: in 7.2 at the `workers.dev` address, and in 8.10 at `https://kanenguyen.com`; check 10 once more after
+the [later deploy](#a-later-deploy) that brings entry 30. Copy the table into the run folder and write there the date,
+the address and what you saw. None is a gate: write down a miss, tell the coordinator, and decide yourself whether to go
+on.
 
 In the terminal, first set the address you are checking, with no `/` at the end. Type it in place of the dots:
 
@@ -869,7 +921,7 @@ SITE="..."
 | 7  | The five posts, both languages, both themes, also on a screen of high pixel density                      | From 1024 px of width the wide drawing, below it the narrow one, whole.                                                                                                                                                       |
 | 8  | The admin in your own browser                                                                          | It opens in **Platform**, lists the five posts, and looks right.                                                                                                                                                              |
 | 9  | An upload in the admin's Media Library                                                                 | Expected: refused with 503, `STORAGE_UNAVAILABLE`, since the site has no file storage (C6). If it works after all, write down which organization holds the file and whether the public site shows it.                          |
-| 10 | The home page on your own devices, as entries [6a](plan.md#6a-feathome-kanes-home-page-as-its-own-html-entry-its-fonts-from-the-site), [14](plan.md#14-feathome-the-lit-stack-in-the-hero), [15a](plan.md#15a-feathome-selected-work-on-a-sticky-stage-beside-its-texts-on-a-desktop) and [15b](plan.md#15b-feathome-the-project-gallery-in-threejs-on-that-stage) ask, and the new look's own entries | Smooth at your screen's rate, in both themes; your phone and a touch tablet; Safari and Firefox; a screen of high pixel density; a screen reader.                                                                              |
+| 10 | The home page on your own devices, as entries [6a](plan.md#6a-feathome-kanes-home-page-as-its-own-html-entry-its-fonts-from-the-site), [28](plan.md#28-feathome-archivo-the-new-colours-the-bar-and-the-first-screen-with-its-tower) and [29](plan.md#29-feathome-the-four-projects-as-worlds-the-page-turns-through) ask, for what stands there now | Smooth at your screen's rate, in both themes; your phone and a touch tablet; Safari and Firefox; a screen of high pixel density; a screen reader.                                                                              |
 | 11 | The contact page, only at `https://kanenguyen.com`: send yourself one message through the form. Not tried by anyone: no agent sends mail | The page says `Message sent!`, no mail program opens, and the message arrives in your mailbox. If your mail program opens, the build lacks the values of 1.6 A. If the page says `Failed to send.`, the values are there, and EmailJS refused or could not be reached. |
 
 L1 (Tried):
