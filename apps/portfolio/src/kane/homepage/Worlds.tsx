@@ -20,7 +20,6 @@ const FEATURED: Featured[] = [
 	{ name: "B-eInvoice – AP Automation for Enterprises", world: "paper", size: [1590, 776], text: 1 },
 	{ name: "Poke Life v2 – Agent-built Rebuild", world: "bowl", size: [1600, 843], pictured: "Poke Life Food Management" },
 	{ name: "Neon Arcade – Rust + WebAssembly Game Hub", world: "arcade", size: [1600, 835], playable: true },
-	{ name: "Moon Rabbit Tea Garden – Cozy Idle Game in Unity", world: "garden", size: [1080, 564], playable: true },
 ];
 
 const NO_ROOM = [

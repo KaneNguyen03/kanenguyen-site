@@ -1,5 +1,5 @@
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
-import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { LanguageProvider } from '../../contexts/LanguageContext';
 import { turnAt, twoLines } from '../stage';
 import Worlds from '../Worlds';
@@ -23,7 +23,6 @@ describe('a title', () => {
         ['B-eInvoice', ['B-eInvoice']],
         ['Poke Life v2', ['Poke', 'Life v2']],
         ['Neon Arcade', ['Neon', 'Arcade']],
-        ['Moon Rabbit Tea Garden', ['Moon Rabbit', 'Tea Garden']],
     ])('%s stands on lines as even as its words allow', (title, lines) => {
         expect(twoLines(title)).toEqual(lines);
     });
@@ -31,7 +30,10 @@ describe('a title', () => {
 
 describe('Selected Work', () => {
     const usual = window.matchMedia;
+    const { scrollIntoView: usualScroll } = Element.prototype;
     afterEach(() => {
+        vi.unstubAllGlobals();
+        Element.prototype.scrollIntoView = usualScroll;
         window.matchMedia = usual;
         window.localStorage.clear();
     });
@@ -52,7 +54,7 @@ describe('Selected Work', () => {
             });
     }
 
-    beforeAll(() => {
+    beforeEach(() => {
         vi.stubGlobal('IntersectionObserver', class {
             observe() {}
             disconnect() {}
@@ -63,7 +65,7 @@ describe('Selected Work', () => {
     it.each([
         ['en', 'Selected Work', 'Read more'],
         ['vi', 'Công việc tiêu biểu', 'Đọc thêm'],
-    ])('holds the text and links of all four projects, in %s', (language, title, more) => {
+    ])('holds the text and links of all three projects, in %s', (language, title, more) => {
         window.localStorage.setItem('language', language);
         render(
             <LanguageProvider>
@@ -71,7 +73,7 @@ describe('Selected Work', () => {
             </LanguageProvider>,
         );
         const section = within(screen.getByRole('region', { name: title }));
-        const projects = ['B-eInvoice', 'Poke Life v2', 'Neon Arcade', 'Moon Rabbit Tea Garden'];
+        const projects = ['B-eInvoice', 'Poke Life v2', 'Neon Arcade'];
         const headings = projects.map((name) => section.getByRole('heading', { level: 3, name }));
         expect(section.getAllByRole('heading', { level: 3 })).toEqual(headings);
         expect(section.getAllByRole('link', { name: new RegExp(`^${more}: `) }).map((a) => a.textContent)).toEqual(

@@ -6,7 +6,6 @@ import {
 	fptAcademyImage,
 	ipaCompaniesImage,
 	ipaLoginImage,
-	moonRabbitTeaGardenImage,
 	neonArcadeImage,
 	pokeLifeImage,
 	proofnImage,
@@ -30,7 +29,7 @@ export const portfolioDataVi: PortfolioData = {
 		tagline:
 			"Senior Fullstack Engineer, AI-driven: tôi phụ trách tính năng từ đầu đến cuối và làm ra sản phẩm bằng cách điều phối cả một đội coding agent: agent builder viết code, một agent Claude Opus độc lập review, và chỉ merge khi CI đã qua. Ba năm làm fintech và SaaS trên production, AWS Certified Solutions Architect.",
 		objective:
-			"Senior Fullstack Engineer, AI-driven. Tôi phụ trách tính năng từ đầu đến cuối và làm sản phẩm bằng cách điều phối một đội coding agent chạy trên nhiều model khác nhau: tôi viết brief và tiêu chí nghiệm thu, các agent builder viết code, một agent Claude Opus độc lập review và QA từng thay đổi trước khi merge, và CI là chốt chặn cuối cùng. Moon Rabbit Tea Garden (Unity) và Neon Arcade (Rust + WebAssembly) đều được làm theo cách này. Phía sau là 3 năm kinh nghiệm thực chiến xây dựng microservices, GraphQL API và pipeline dữ liệu lớn cùng các đội ngũ ở Việt Nam, Singapore và Hàn Quốc — gần nhất là ở Bizzi (11/2025 – 11/2026), nơi tôi duy trì và mở rộng nền tảng IPA xử lý hơn 4 triệu hóa đơn điện tử mỗi tháng cho các doanh nghiệp FMCG hàng đầu Việt Nam: Masan Consumer, Wincommerce, GS25 và KingFoodMart. Tốt nghiệp loại Giỏi tại Đại học FPT.",
+			"Senior Fullstack Engineer, AI-driven. Tôi phụ trách tính năng từ đầu đến cuối và làm sản phẩm bằng cách điều phối một đội coding agent chạy trên nhiều model khác nhau: tôi viết brief và tiêu chí nghiệm thu, các agent builder viết code, một agent Claude Opus độc lập review và QA từng thay đổi trước khi merge, và CI là chốt chặn cuối cùng. Neon Arcade (Rust + WebAssembly) và Poke Life v2 (NestJS + React) đều được làm theo cách này. Phía sau là 3 năm kinh nghiệm thực chiến xây dựng microservices, GraphQL API và pipeline dữ liệu lớn cùng các đội ngũ ở Việt Nam, Singapore và Hàn Quốc — gần nhất là ở Bizzi (11/2025 – 11/2026), nơi tôi duy trì và mở rộng nền tảng IPA xử lý hơn 4 triệu hóa đơn điện tử mỗi tháng cho các doanh nghiệp FMCG hàng đầu Việt Nam: Masan Consumer, Wincommerce, GS25 và KingFoodMart. Tốt nghiệp loại Giỏi tại Đại học FPT.",
 	},
 	education: [
 		{
@@ -144,29 +143,6 @@ export const portfolioDataVi: PortfolioData = {
 			image: neonArcadeImage,
 		},
 		{
-			name: "Moon Rabbit Tea Garden – Cozy Idle Game in Unity",
-			period: "Nov 2026",
-			role: "Product owner điều phối một đội coding agent — agent builder viết code, một agent Claude Opus độc lập QA trước khi merge.",
-			technologies: [
-				"Unity",
-				"C#",
-				"URP",
-				"NUnit",
-				"WebGL",
-				"GitHub Actions",
-			],
-			responsibilities: [
-				"Game idle nhẹ nhàng cho điện thoại, có tiếng Việt và tiếng Anh: những chú thỏ trăng trông coi vườn trà và mochi, các trạm vẫn sinh lợi khi người chơi vắng mặt, và khu vườn lớn dần. Chơi được ngay trên trình duyệt (WebGPU, dự phòng WebGL 2).",
-				"Mỗi issue được giao cho một agent builder kèm brief viết sẵn; một agent Claude Opus khác QA pull request trên checkout riêng và ghi kết quả đạt hay không đạt kèm bằng chứng trước khi merge.",
-				"GitHub Actions chạy bộ kiểm tra quy tắc của dự án (số vi phạm tồn đọng không được tăng) và test core bằng C# thuần không cần Unity ở mỗi lần push và pull request; test EditMode của Unity chạy qua một hàng đợi Unity dùng chung.",
-				"Luật chơi (kinh tế, lưu game, nhiệm vụ) viết bằng C# thuần, không phụ thuộc Unity, nên build và test được ngoài engine.",
-				"Các quyết định kiến trúc được ghi lại thành ADR, viết ngược từ code.",
-			],
-			liveDemo: "https://kanenguyen03.github.io/moon-rabbit-tea-garden/",
-			github: "https://github.com/KaneNguyen03/moon-rabbit-tea-garden",
-			image: moonRabbitTeaGardenImage,
-		},
-		{
 			name: "Poke Life v2 – Agent-built Rebuild",
 			period: "2026 (đang phát triển)",
 			role: "Product owner điều phối một đội coding agent — tôi chốt phạm vi, duyệt kế hoạch và ra quyết định; agent builder làm lần lượt từng PR theo kế hoạch, và một agent review độc lập QA từng PR trước khi merge.",
@@ -181,6 +157,20 @@ export const portfolioDataVi: PortfolioData = {
 			],
 			liveDemo: "",
 			github: "https://github.com/KaneNguyen03/poke-life",
+		},
+		{
+			name: "Contact Sheet – Street-Food Photo Search",
+			period: "Dec 2026 (đang phát triển)",
+			role: "Product owner điều phối một đội coding agent — tôi chốt phạm vi, duyệt kế hoạch cùng giao diện và ra quyết định; agent builder làm lần lượt từng PR theo kế hoạch, và một agent review độc lập QA từng PR trước khi merge.",
+			technologies: ["TypeScript", "React", "Vite", "Hono", "Cloudflare Workers", "D1 (SQLite FTS5)", "R2", "GitHub Actions"],
+			responsibilities: [
+				"Bộ sưu tập 4.000 ảnh ẩm thực đường phố có giấy phép mở. 3.850 ảnh trong số đó có trong thư viện ảnh, mỗi ảnh một trang riêng, và tìm được bằng từ khóa: tìm kiếm toàn văn trên tiêu đề và chú thích. Hiện chỉ chạy trên máy local, chưa deploy.",
+				"Sắp tới: tìm theo ý nghĩa và tìm bằng ảnh mẫu, kết hợp với tìm theo từ khóa thành hybrid search, và trả lời bằng ngôn ngữ tự nhiên có dẫn nguồn là các bức ảnh.",
+				"Phần đánh giá (eval) được làm trước phần tìm kiếm: bộ golden dataset gồm 300 truy vấn theo nhãn, 300 truy vấn diễn đạt lại, 150 truy vấn bằng ảnh và 65 ca hỏi đáp. Các phương pháp tìm kiếm được chấm bằng recall, nDCG và MRR kèm khoảng tin cậy 95%; các ca hỏi đáp có sẵn bộ kiểm tra cố định, chờ phần trả lời sẽ làm sau. CI báo lỗi khi file kết quả không còn khớp với code.",
+				"Ảnh nào cũng ghi rõ tác giả và giấy phép; thiếu một trong hai là test báo lỗi.",
+			],
+			liveDemo: "",
+			github: "https://github.com/KaneNguyen03/contact-sheet",
 		},
 		{
 			name: "TropicalPhim - Movie Streaming Application",

@@ -31,7 +31,7 @@ export const { vi }: { vi: Strings } = {
 		},
 		home: {
 			selectedWork: "Công việc tiêu biểu",
-			selectedWorkSubtitle: "Nền tảng hóa đơn điện tử doanh nghiệp tôi từng làm ở Bizzi, và ba sản phẩm tôi làm cùng một đội coding agent.",
+			selectedWorkSubtitle: "Nền tảng hóa đơn điện tử doanh nghiệp tôi từng làm ở Bizzi, và hai sản phẩm tôi làm cùng một đội coding agent.",
 			viewAllProjects: "Xem tất cả dự án",
 			fullExperienceTimeline: "Xem Toàn Bộ Kinh Nghiệm",
 			techStackTitle: "Công Nghệ Sử Dụng",
@@ -111,10 +111,10 @@ export const { vi }: { vi: Strings } = {
 			],
 			shipEyebrow: "Cách tôi làm việc",
 			shipTitle: "Làm sản phẩm theo hướng AI",
-			shipSubtitle: "Mọi thay đổi đều đi qua cùng một vòng lặp. Moon Rabbit Tea Garden và Neon Arcade đều được làm theo cách này.",
+			shipSubtitle: "Mọi thay đổi đều đi qua cùng một vòng lặp. Neon Arcade và Poke Life v2 đều được làm theo cách này.",
 			shipSteps: [
-				{ title: "Brief", body: "Tôi viết brief và tiêu chí nghiệm thu cho từng issue." },
-				{ title: "Build", body: "Mỗi issue được giao cho một agent builder kèm brief viết sẵn. Các agent builder chạy trên nhiều model khác nhau." },
+				{ title: "Brief", body: "Tôi viết brief và tiêu chí nghiệm thu cho từng việc." },
+				{ title: "Build", body: "Mỗi việc được giao cho một agent builder kèm brief viết sẵn. Các agent builder chạy trên nhiều model khác nhau." },
 				{ title: "Review", body: "Một agent Claude Opus khác review pull request trên một bản checkout riêng, rồi ghi kết quả đạt hay không đạt kèm bằng chứng." },
 				{ title: "Cổng CI", body: "Cổng CI chặn merge cho đến khi mọi bước kiểm tra đều qua. Với Neon Arcade, đó là một lệnh kiểm tra duy nhất gồm lint, quét bảo mật, test, build release và kiểm tra bằng trình duyệt headless ở bốn kích thước màn hình." },
 			],
