@@ -34,7 +34,7 @@ export const { vi }: { vi: Strings } = {
 			selectedWorkSubtitle: "Nền tảng hóa đơn điện tử doanh nghiệp tôi từng làm ở Bizzi, và hai sản phẩm tôi làm cùng một đội coding agent.",
 			viewAllProjects: "Xem tất cả dự án",
 			fullExperienceTimeline: "Xem toàn bộ kinh nghiệm",
-			techStackTitle: "Công Nghệ Sử Dụng",
+			techStackTitle: "Công nghệ sử dụng",
 			techStackSubtitle: "Công nghệ tôi làm việc hằng ngày",
 			technicalLabTitle: "Technical Lab",
 			technicalLabSubtitle: "Ghi chú, phân tích chuyên sâu và các quyết định kiến trúc",

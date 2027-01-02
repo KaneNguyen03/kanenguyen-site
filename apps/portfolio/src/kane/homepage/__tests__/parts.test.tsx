@@ -1,5 +1,7 @@
 import { act, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { LanguageProvider } from '../../contexts/LanguageContext';
+import Loop, { weave } from '../Loop';
 import Slats, { readSlats } from '../Slats';
 
 type Watched = { at: Element; tell: (inView: boolean) => void };
@@ -40,5 +42,32 @@ describe('the slats', () => {
         const { container } = render(<Slats value={value} />);
         expect(container.querySelector('svg')).toBeNull();
         expect(screen.getByText(value)).not.toHaveClass('hm-sr');
+    });
+});
+
+describe('the loop', () => {
+    it('lets a narrow letter pass under the ring, and never two together', () => {
+        const under = (word: string) => weave(word).map(({ letter, under }) => (under ? letter : '-')).join('');
+        expect(['Brief', 'Build', 'Gate', 'Cổng CI'].map(under)).toEqual(['--i--', '-u-l-', '--t-', '------I']);
+    });
+
+    it('moves its bead while it is in view and the page is not paused', () => {
+        const onSeen = vi.fn();
+        const loop = (seen: boolean, paused: boolean) => (
+            <LanguageProvider>
+                <Loop seen={seen} paused={paused} onSeen={onSeen} />
+            </LanguageProvider>
+        );
+        const { container, rerender } = render(loop(false, false));
+        const bead = () => container.querySelector('.hm-bead')?.getAttribute('data-moves');
+        const place = watched.find(({ at }) => at.className === 'hm-loop');
+        place?.tell(true);
+        place?.tell(false);
+        expect(onSeen.mock.calls).toEqual([[true], [false]]);
+        expect(bead()).toBe('false');
+        rerender(loop(true, false));
+        expect(bead()).toBe('true');
+        rerender(loop(true, true));
+        expect(bead()).toBe('false');
     });
 });

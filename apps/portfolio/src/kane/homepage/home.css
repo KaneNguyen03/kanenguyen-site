@@ -41,7 +41,7 @@
 	}
 }
 
-:is(#record-title, #work-title, #ship-title, #stack-title, #credentials-title, #writing-title, #cta-title) {
+:is(#record-title, #work-title, #ship-title, #stack-title, #credentials-title, #writing-title, #cta-title, .hm-layers li) {
 	scroll-margin-top: calc(var(--hm-bar) + 48px);
 }
 
