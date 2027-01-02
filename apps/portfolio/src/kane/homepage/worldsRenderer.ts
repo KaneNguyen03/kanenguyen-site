@@ -2,7 +2,6 @@ import {
 	AdditiveBlending,
 	BufferAttribute,
 	BufferGeometry,
-	CylinderGeometry,
 	DoubleSide,
 	ExtrudeGeometry,
 	Group,
@@ -54,7 +53,7 @@ const EYE = 1.55;
 const START = 3;
 const PHONE = 820;
 
-const [MOON, SCREEN, LINES, LIT, STRIPES] = [1, 2, 3, 4, 5];
+const [SCREEN, LINES, LIT, STRIPES] = [1, 2, 3, 4];
 
 const SKY = `
 	uniform vec2 uSize;
@@ -98,14 +97,13 @@ const VERTEX = `
 	attribute vec2 look;
 	attribute vec3 color;
 	uniform float uTime, uMirror;
-	varying vec3 vWorld, vLocal, vFacing, vNormal, vColor;
+	varying vec3 vWorld, vLocal, vNormal, vColor;
 	varying vec2 vLook, vUv;
 	void main() {
 		vec4 world = modelMatrix * vec4(position, 1.);
 		world.x += uMirror * .05 * sin(world.y * 11. + uTime * 1.3);
 		vWorld = world.xyz;
 		vLocal = position;
-		vFacing = normal;
 		vNormal = mat3(modelMatrix) * normal;
 		vColor = color;
 		vLook = look;
@@ -117,14 +115,10 @@ const VERTEX = `
 const SOLID = `${AIR}
 	uniform vec3 uKey, uSun, uLight, uEye;
 	uniform float uMirror;
-	varying vec3 vWorld, vLocal, vFacing, vNormal, vColor;
+	varying vec3 vWorld, vLocal, vNormal, vColor;
 	varying vec2 vLook, vUv;
 	bool is(int kind) {
 		return int(vLook.y + .5) == kind;
-	}
-	vec3 moon(vec3 c) {
-		vec3 n = normalize(vFacing);
-		return c * mix(.72, 1.06, smoothstep(.36, .62, clouds(n.xy * 2.3 + 3.))) * (.93 + .12 * clouds(n.yx * 5.1 + 9.));
 	}
 	vec3 screen() {
 		vec2 grid = vUv * vec2(22., 30.), cell = floor(grid), gap = step(.12, fract(grid));
@@ -157,8 +151,7 @@ const SOLID = `${AIR}
 	void main() {
 		vec3 view = normalize(uEye - vWorld), n = normalize(vNormal), own = vColor;
 		if (!gl_FrontFacing) n = -n;
-		if (is(${MOON})) own = moon(own);
-		else if (is(${SCREEN})) own = screen();
+		if (is(${SCREEN})) own = screen();
 		else if (is(${LINES})) own *= 1. - .42 * lines();
 		else if (is(${STRIPES})) own *= .72 + .28 * smoothstep(.12, .34, abs(fract(vLocal.y * 8.) - .5));
 		vec3 c = own * (mix(vec3(.24, .22, .27), vec3(.62, .61, .66), n.y * .5 + .5) + uKey * max(dot(n, uSun), 0.));
@@ -303,52 +296,6 @@ const OBJECTS: Record<World, () => Parts> = {
 			parts.add(pill(0.12, 0.03, 0.02, 0.009, 0.005, 2), place(x, 0.62, 0.81), rgb("#ffe07a"), 1);
 		return parts;
 	},
-	garden() {
-		const parts = new Parts();
-		const round = ball(40, 26);
-		const [fur, pink] = ["#fffaf0", "#f3a9a0"];
-		const egg = (at: Rgb, size: Rgb, color: string, glow = 0.24, tiltX = 0, tiltZ = 0) =>
-			parts.add(round, place(...at, [tiltX, 0, tiltZ], size), rgb(color), glow);
-		parts.add(ball(72, 48), place(0.42, 2.12, -0.95, 0, 1.52), rgb("#fff1c9"), 0.94, MOON);
-		egg([-0.2, 0.3, 0.45], [0.98, 0.3, 0.78], "#bfe0b0", 0.12);
-		egg([-0.2, 1.04, 0.4], [0.56, 0.62, 0.52], fur);
-		egg([-0.2, 1.82, 0.55], [0.46, 0.42, 0.42], fur);
-		egg([0.36, 0.8, 0.02], [0.2, 0.2, 0.2], fur);
-		for (const side of [-1, 1]) {
-			const x = -0.2 + side * 0.22;
-			const lean = side < 0 ? 0.2 : -0.24;
-			egg([side < 0 ? x : 0.04, 2.5, 0.46], [0.125, 0.52, 0.085], fur, 0.24, -0.12, lean);
-			egg([side < 0 ? x : 0.045, 2.5, 0.535], [0.06, 0.4, 0.03], pink, 0.2, -0.12, lean);
-			egg([-0.2 + side * 0.32, 0.62, 0.78], [0.24, 0.15, 0.34], fur);
-			egg([-0.2 + side * 0.2, 1.26, 0.86], [0.13, 0.12, 0.2], fur, 0.24, 0.5);
-			egg([-0.2 + side * 0.16, 1.88, 0.94], [0.045, 0.06, 0.03], "#2a1d1a");
-			egg([-0.2 + side * 0.27, 1.74, 0.87], [0.08, 0.05, 0.03], pink, 0.25);
-		}
-		egg([-0.2, 1.77, 0.975], [0.035, 0.025, 0.02], pink, 0.3);
-		const cup = vectors([[0.01, 0], [0.09, 0], [0.1, 0.03], [0.17, 0.09], [0.2, 0.2], [0.18, 0.2], [0.15, 0.1], [0.01, 0.07]]);
-		parts
-			.add(new LatheGeometry(cup, 32), place(-0.2, 1.22, 1.02, [0.12, 0, 0]), rgb("#4fa58a"), 0.15)
-			.add(new CylinderGeometry(0.175, 0.175, 0.01, 28), place(-0.2, 1.39, 1.035, [0.12, 0, 0]), rgb("#c9f08a"), 0.8);
-		for (const [x, y, z, color] of [
-			[1.12, 0.2, 0.72, "#fdeee6"],
-			[1.52, 0.2, 0.6, "#cfe6b4"],
-			[1.3, 0.2, 1.02, "#f7c3c6"],
-			[1.31, 0.53, 0.78, fur],
-		] as const)
-			egg([x, y, z], [0.235, 0.19, 0.235], color, 0.18);
-		const leaf = (x: number, y: number, z: number, size: number, tiltX: number, tiltZ: number) =>
-			egg([x, y, z], [0.075 * size, 0.24 * size, 0.03], "#7fc58c", 0.14, tiltX, tiltZ);
-		for (const [at, [x, z]] of [[-1.5, 0.2], [-1.78, -0.1], [-1.28, -0.25]].entries()) {
-			const height = 1.25 + 0.45 * at;
-			parts.rod(new Vector3(x, 0, z), new Vector3(x + 0.06, height, z), 0.018, rgb("#4d8f66"));
-			for (let i = 0; i < 6; i++) {
-				const right = i % 2;
-				leaf(x + (right ? 0.16 : -0.1), 0.32 + (i * height) / 6.4, z + 0.04, 1.05 - i * 0.06, 0.2, right ? -0.9 : 0.9);
-			}
-			leaf(x + 0.06, height + 0.18, z, 0.9, 0, 0);
-		}
-		return parts;
-	},
 };
 
 const DISTANCE: Record<World, (parts: Parts, random: Random) => void> = {
@@ -389,30 +336,9 @@ const DISTANCE: Record<World, (parts: Parts, random: Random) => void> = {
 			}
 		}
 	},
-	garden(parts, random) {
-		for (let row = 0; row < 4; row++)
-			for (let i = 0; i < 13; i++) {
-				const angle = -0.69 + i * 0.115 + 0.05 * (row % 2);
-				if (Math.abs(angle) < 0.1 && row < 1) continue;
-				const size = 0.62 + 0.25 * random();
-				const [x, z] = onRing(angle, 11.5 + row * 3.6);
-				parts.add(ball(16, 10), place(x, size * 0.3, z, random(), [size * 1.25, size * 0.72, size]), rgb("#4fa079"));
-			}
-		for (const [angle, radius, y] of [
-			[-0.33, 12, 3.3],
-			[0.3, 13, 3.9],
-			[0.2, 19, 6],
-			[-0.19, 18, 5.3],
-		]) {
-			const [x, z] = onRing(angle, radius);
-			parts
-				.add(ball(20, 14), place(x, y, z, 0, [0.3, 0.36, 0.3]), rgb("#ffc873"), 0.95)
-				.rod(new Vector3(x, y + 0.36, z), new Vector3(x, y + 0.6, z), 0.02, rgb("#ffe2ad"), 0.5);
-		}
-	},
 };
 
-const FACES: Record<World, number> = { paper: 0, bowl: 0, arcade: -0.5, garden: 0.06 };
+const FACES: Record<World, number> = { paper: 0, bowl: 0, arcade: -0.5 };
 
 export function createWorlds(options: WorldsOptions): WorldsHandle | null {
 	const { canvas, container, titles, worlds, compact } = options;

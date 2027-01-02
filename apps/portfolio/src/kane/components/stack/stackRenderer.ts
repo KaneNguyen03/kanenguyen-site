@@ -626,8 +626,8 @@ export function createStack(options: StackOptions): StackHandle | null {
 		e.preventDefault();
 		options.onStop(false);
 	};
-	const seen = new IntersectionObserver(([entry]) => {
-		visible = entry.isIntersecting;
+	const seen = new IntersectionObserver((entries) => {
+		visible = entries[entries.length - 1].isIntersecting;
 		if (visible) wake();
 		else rest();
 	});

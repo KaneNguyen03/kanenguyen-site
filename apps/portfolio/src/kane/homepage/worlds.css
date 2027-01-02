@@ -131,10 +131,6 @@
 	background-image: url("./stills/arcade-wide.avif");
 }
 
-[data-asked="true"][data-world="garden"] {
-	background-image: url("./stills/garden-wide.avif");
-}
-
 [data-pinned="true"] :is(.hm-sky, .hm-still) {
 	height: 100lvh;
 }
@@ -609,10 +605,6 @@ html:has(.hm-full[open]) {
 
 	[data-asked="true"][data-world="arcade"] {
 		background-image: url("./stills/arcade-phone.avif");
-	}
-
-	[data-asked="true"][data-world="garden"] {
-		background-image: url("./stills/garden-phone.avif");
 	}
 
 	[data-pinned="true"] .hm-sky::after,

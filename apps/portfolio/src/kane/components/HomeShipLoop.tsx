@@ -7,7 +7,7 @@ import { EASING } from "../lib/motion";
 import SectionHeading from "./SectionHeading";
 
 const STEP_ICONS = [FileText, Bot, ShieldCheck, GitMerge];
-const BUILT_THIS_WAY = ["Moon Rabbit Tea Garden", "Neon Arcade", "Poke Life v2"];
+const BUILT_THIS_WAY = ["Neon Arcade", "Poke Life v2"];
 
 const HomeShipLoop = memo(() => {
 	const { t } = useTranslation();
