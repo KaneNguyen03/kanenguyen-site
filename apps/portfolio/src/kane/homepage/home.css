@@ -41,6 +41,120 @@
 	}
 }
 
+@layer hm-base {
+	*,
+	::before,
+	::after,
+	::backdrop {
+		box-sizing: border-box;
+		margin: 0;
+		padding: 0;
+		border: 0 solid;
+	}
+
+	html {
+		line-height: 1.5;
+		tab-size: 4;
+		scrollbar-gutter: stable;
+		scroll-behavior: smooth;
+		-webkit-text-size-adjust: 100%;
+		-webkit-tap-highlight-color: transparent;
+	}
+
+	html.dark {
+		color-scheme: dark;
+	}
+
+	body {
+		line-height: inherit;
+		overflow-x: clip;
+		color: var(--hm-ink);
+		background: var(--hm-bg);
+		transition: background-color 0.4s ease, color 0.4s ease;
+	}
+
+	h1,
+	h2,
+	h3 {
+		font-size: inherit;
+		font-weight: inherit;
+		text-wrap: balance;
+	}
+
+	p {
+		text-wrap: pretty;
+	}
+
+	ol,
+	ul {
+		list-style: none;
+	}
+
+	a {
+		color: inherit;
+		text-decoration: inherit;
+	}
+
+	button {
+		font: inherit;
+		letter-spacing: inherit;
+		color: inherit;
+		border-radius: 0;
+		background: transparent;
+		cursor: pointer;
+	}
+
+	a,
+	button {
+		transition: color 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, opacity 0.2s ease;
+	}
+
+	svg,
+	img,
+	canvas {
+		display: block;
+		vertical-align: middle;
+	}
+
+	img {
+		max-width: 100%;
+		height: auto;
+	}
+
+	#main {
+		outline: none;
+	}
+
+	::selection {
+		background: var(--hm-go);
+		color: var(--hm-on-go);
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		html {
+			scroll-behavior: auto;
+		}
+	}
+}
+
+html:root:root {
+	background: var(--hm-bg);
+}
+
+::-webkit-scrollbar {
+	width: 10px;
+}
+
+::-webkit-scrollbar-track {
+	background: var(--hm-bg);
+}
+
+::-webkit-scrollbar-thumb {
+	background: color-mix(in srgb, var(--hm-ink) 28%, transparent);
+	border: 3px solid var(--hm-bg);
+	border-radius: 9999px;
+}
+
 :is(#record-title, #work-title, #ship-title, #stack-title, #credentials-title, #writing-title, #cta-title, .hm-layers li) {
 	scroll-margin-top: calc(var(--hm-bar) + 48px);
 }
