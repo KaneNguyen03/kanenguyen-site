@@ -194,9 +194,9 @@
 }
 
 .hm-asked .hm-plate {
-	left: calc(7.75 * var(--hm-size));
+	left: calc(7.87 * var(--hm-size));
 	top: 50%;
-	width: calc(2.35 * var(--hm-size));
+	width: calc(2.2 * var(--hm-size));
 	aspect-ratio: 760 / 596;
 	translate: 0 -50%;
 }

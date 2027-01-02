@@ -99,7 +99,7 @@
 }
 
 .dark .hm-ring {
-	--hm-shine: rgb(255 255 255 / 0.18);
+	--hm-shine: rgb(255 255 255 / 0.13);
 }
 
 .dark .hm-front .hm-air {
@@ -107,8 +107,8 @@
 }
 
 .hm-blur {
-	-webkit-backdrop-filter: blur(2px);
-	backdrop-filter: blur(2px);
+	-webkit-backdrop-filter: blur(calc(var(--hm-size) * 0.01));
+	backdrop-filter: blur(calc(var(--hm-size) * 0.01));
 }
 
 @supports (mask-composite: exclude) or (-webkit-mask-composite: xor) {
@@ -165,7 +165,7 @@
 }
 
 .dark .hm-ring .hm-gloss {
-	opacity: 0.3;
+	opacity: 0.24;
 }
 
 .hm-ring .hm-gloss-in {
@@ -421,8 +421,8 @@
 	top: 50%;
 	width: 2.5em;
 	translate: 0 -58%;
-	-webkit-mask: linear-gradient(90deg, rgb(0 0 0 / 0.3) 0.3em, #000 0.5em);
-	mask: linear-gradient(90deg, rgb(0 0 0 / 0.3) 0.3em, #000 0.5em);
+	-webkit-mask: linear-gradient(90deg, rgb(0 0 0 / 0.18) 0.36em, #000 0.56em);
+	mask: linear-gradient(90deg, rgb(0 0 0 / 0.18) 0.36em, #000 0.56em);
 }
 
 .hm-tech {
