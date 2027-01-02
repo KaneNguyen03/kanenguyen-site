@@ -3474,6 +3474,8 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
     - A window that crosses the line between the two layouts keeps its scroll position, not its project; the scene is
       built again at each crossing; and the bar can keep the other layout's colours until the next scroll (the first
       review, N2).
+    - An address such as `/#neon-arcade`, opened from elsewhere, stays at the top of the page, as one such as
+      `/#work-title` did before (the first review, N4).
     - Not verified by anyone: a graphics card, Safari, Firefox, a high-density screen, a screen reader, and the contrast
       while the worlds turn (the second review, "Not verified"). The first five need a person who has them.
 - **What it replaces and what stays** of what 15a and 15b built (K21's idea stays: the four projects in three.js).

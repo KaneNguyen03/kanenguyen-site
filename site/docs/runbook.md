@@ -61,8 +61,9 @@ Tick all of these. The first production deploy waits for every one.
       in step 1.5, on the commit you deploy.
 - [ ] `public.committedAt` in [`.ottabase-upstream.json`](https://github.com/KaneNguyen03/kanenguyen-site/blob/main/.ottabase-upstream.json)
       is at most a month old. It says 22 December 2026 today. If it is older, an [update](update.md) lands first.
-- [ ] The checks `portfolio` and `ledger` are green at the bottom of the pull request merged last. The newest merge in
-      [the commits of `main`](https://github.com/KaneNguyen03/kanenguyen-site/commits/main) names it by its number.
+- [ ] The checks `portfolio` and `ledger` passed on the pull request merged last. The newest merge in [the commits of
+      `main`](https://github.com/KaneNguyen03/kanenguyen-site/commits/main) names it by its number. On its page, the
+      line that says it was merged also says that the checks passed; **View details** beside it lists the two.
 - [ ] You have Git and `openssl`, and you use your own terminal, not a script or an agent's: some commands ask you a
       question only in a real terminal, and answer it themselves elsewhere. Node 24 and pnpm 10.27.0 come in step 1.2.
 - [ ] You can sign in to Cloudflare, to the registrar of `kanenguyen.com`, to wherever its DNS is served today, and to
@@ -112,8 +113,9 @@ export PATH="$HOME/kanenguyen-tools/node-v24.24.0-darwin-arm64/bin:$HOME/kanengu
 npm install -g --prefix "$HOME/kanenguyen-tools/pnpm" pnpm@10.27.0
 ```
 
-- *See:* the third line prints `node-v24.24.0-darwin-arm64.tar.gz: OK`. After the last, type `cd -` to go back to the
-  folder of 1.1, and do the check at the top of this step again.
+- *See:* the third line prints `node-v24.24.0-darwin-arm64.tar.gz: OK`. The second line is silent while it downloads
+  53 MB; the fourth and fifth print nothing. After the last, type `cd -` to go back to the folder of 1.1, and do the
+  check at the top of this step again.
 - *If not:* if the third line does not say `OK`, do not go on: delete the file and download it again. If it fails twice,
   stop.
 - **Give the `export PATH` line again in each new terminal**, on a later day and in part 8 too. Without it the terminal
@@ -144,9 +146,9 @@ pnpm audit --prod
 ```
 
 - *See:* counts to compare with these, of 1 January 2027: 147 advisories, 13 low, 72 moderate, 56 high, 6 critical. It
-  ends with an error status; that is how it reports. Write the counts down. Four of the high ones were new that day, all
-  in `ws` 8.13.0, which comes in with `@cloudflare/puppeteer`: GHSA-rx28-c24h-x234, GHSA-w7p6-25gg-jppr,
-  GHSA-25qv-j4h4-x525 and GHSA-8862-65x6-997w. They are sorted: the site does not ship the code they are about.
+  ends with an error status; that is how it reports. Write the counts down. Four of the high ones are new since
+  29 December 2026, all in `ws` 8.13.0, which comes in with `@cloudflare/puppeteer`: GHSA-rx28-c24h-x234,
+  GHSA-w7p6-25gg-jppr, GHSA-25qv-j4h4-x525 and GHSA-8862-65x6-997w. They are sorted: the site does not ship the code they are about.
 - *If not:* a high or critical advisory that was not there then is sorted before you deploy: does the site ship that
   code or not? Ask the coordinator, and stop here until it is answered. The four came within two days, so more can have
   come since. The [plan](plan.md), entry 11, holds the old sorting.
@@ -493,7 +495,8 @@ Open every page, from the links at the foot of the home page, in both languages 
 your phone.
 
 - *See:* the site you want people to see. Until entry 30 is in, the production record between the first screen and the
-  projects, and everything below the projects, are in the old type and colours: that is expected (K61).
+  projects, and everything below the projects, are in the old type and colours: that is expected (K61). The other
+  pages keep their present look.
 - *If not:* do not go on to 8.5. A fix is a pull request, then a [later deploy](#a-later-deploy).
 
 The pages' own hidden addresses, the sitemap and the feeds already say `https://kanenguyen.com`, though that name still
@@ -584,6 +587,10 @@ In Cloudflare, under the domain's SSL/TLS, Edge Certificates.
 - *If not:* wait; do not go on to 8.5 without it.
 
 ### 8.5 Check that nothing moved since part 7 (Tried)
+
+In a new terminal, first give the `export PATH` line of 1.2, if you used it, and the line of 1.3. Then go to the app's
+folder: `cd`, a space, and the path of `kanenguyen-deploy/apps/portfolio` where you made it in 1.1. If you logged out of
+Cloudflare since, sign in again as in 2.1: 8.7 needs it.
 
 ```sh
 git status --porcelain .
