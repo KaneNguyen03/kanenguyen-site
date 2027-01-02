@@ -489,9 +489,11 @@ pnpm exec wrangler d1 execute ottabase-portfolio-db --remote --env production --
 
 ### 7.1 Walk through it (Cloudflare only)
 
-Open every page of the menu, in both languages and both themes, on the computer and on your phone.
+Open every page, from the links at the foot of the home page, in both languages and both themes, on the computer and on
+your phone.
 
-- *See:* the site you want people to see.
+- *See:* the site you want people to see. Until entry 30 is in, the production record between the first screen and the
+  projects, and everything below the projects, are in the old type and colours: that is expected (K61).
 - *If not:* do not go on to 8.5. A fix is a pull request, then a [later deploy](#a-later-deploy).
 
 The pages' own hidden addresses, the sitemap and the feeds already say `https://kanenguyen.com`, though that name still
@@ -883,12 +885,16 @@ is written here, so keep its recovery codes.
 3. Do 2.6, then the command of 4.1. It needs no `--domain`: the domain stays attached. It can ask the question about
    `via the script API` of 8.7: answer it as there.
 4. Look at the site, and write down the new good version and its commit (7.3).
+5. After the deploy that brings entry 30, make live check 10 again, with what entry
+   [30](plan.md#30-feathome-the-rest-of-the-new-home-page-and-what-the-old-look-leaves-behind) lists under "What could
+   not be tested".
 
 ## The live checks
 
-Make them twice: in 7.2 at the `workers.dev` address, and in 8.10 at `https://kanenguyen.com`. Copy the table into the
-run folder and write there the date, the address and what you saw. None is a gate: write down a miss, tell the
-coordinator, and decide yourself whether to go on.
+Make them twice: in 7.2 at the `workers.dev` address, and in 8.10 at `https://kanenguyen.com`; check 10 once more after
+the [later deploy](#a-later-deploy) that brings entry 30. Copy the table into the run folder and write there the date,
+the address and what you saw. None is a gate: write down a miss, tell the coordinator, and decide yourself whether to go
+on.
 
 In the terminal, first set the address you are checking, with no `/` at the end. Type it in place of the dots:
 
@@ -907,7 +913,7 @@ SITE="..."
 | 7  | The five posts, both languages, both themes, also on a screen of high pixel density                      | From 1024 px of width the wide drawing, below it the narrow one, whole.                                                                                                                                                       |
 | 8  | The admin in your own browser                                                                          | It opens in **Platform**, lists the five posts, and looks right.                                                                                                                                                              |
 | 9  | An upload in the admin's Media Library                                                                 | Expected: refused with 503, `STORAGE_UNAVAILABLE`, since the site has no file storage (C6). If it works after all, write down which organization holds the file and whether the public site shows it.                          |
-| 10 | The home page on your own devices, as entries [6a](plan.md#6a-feathome-kanes-home-page-as-its-own-html-entry-its-fonts-from-the-site), [14](plan.md#14-feathome-the-lit-stack-in-the-hero), [15a](plan.md#15a-feathome-selected-work-on-a-sticky-stage-beside-its-texts-on-a-desktop) and [15b](plan.md#15b-feathome-the-project-gallery-in-threejs-on-that-stage) ask, and the new look's own entries | Smooth at your screen's rate, in both themes; your phone and a touch tablet; Safari and Firefox; a screen of high pixel density; a screen reader.                                                                              |
+| 10 | The home page on your own devices, as entries [6a](plan.md#6a-feathome-kanes-home-page-as-its-own-html-entry-its-fonts-from-the-site), [28](plan.md#28-feathome-archivo-the-new-colours-the-bar-and-the-first-screen-with-its-tower) and [29](plan.md#29-feathome-the-four-projects-as-worlds-the-page-turns-through) ask, for what stands there now | Smooth at your screen's rate, in both themes; your phone and a touch tablet; Safari and Firefox; a screen of high pixel density; a screen reader.                                                                              |
 | 11 | The contact page, only at `https://kanenguyen.com`: send yourself one message through the form. Not tried by anyone: no agent sends mail | The page says `Message sent!`, no mail program opens, and the message arrives in your mailbox. If your mail program opens, the build lacks the values of 1.6 A. If the page says `Failed to send.`, the values are there, and EmailJS refused or could not be reached. |
 
 L1 (Tried):

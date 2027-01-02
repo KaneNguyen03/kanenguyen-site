@@ -3840,7 +3840,7 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
   "Contact".
   - Everywhere: the numbers 01 to 06 beside the small headings, the parts that rise into view as the page scrolls, the
     buttons that lean toward the pointer, and, in the parts this entry replaces, the arrow after each link that stays on
-    this site.
+    this site, but for the footer's list of pages, which has none.
   - Bar: links to the home, about, projects, experience, education, blog and contact pages; the new bar goes to the
     parts of this page. The footer reaches all of them but home, which is this page. The logo becomes the name as text.
   - First screen: the line on how he works with agents under the lead (`home.heroSub`); the row of eight technologies
@@ -4038,8 +4038,8 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
   closed on `main`; and the CV's new file is in `apps/portfolio/src/kane/assets/`, since the one there still names the
   project that 31 removes. It does not wait for 30: Kane chose to go live before the rest of the new home page is built
   in (K61), and 30 reaches the live site by the runbook's [later deploy](runbook.md#a-later-deploy) (coordinator). Until
-  then a visitor sees the new bar, first screen and projects, and the rest of the home page, the figures between the
-  first screen and the projects and everything below the projects, in the old type and colours. This entry's
+  then a visitor sees the new bar, first screen and projects; the production record between the first screen and the
+  projects, and everything below the projects, stay in the old type and colours. This entry's
   pull request does not wait for them: it may touch no file of the home page. The runbook follows 5's outcome. If the
   upstream base is more than a month old, an update (12) lands first.
   Kane runs the production deploy and the cutover himself (K46), so the runbook is written for him to follow one step at
@@ -4239,7 +4239,8 @@ from a clean checkout of `main` at 4's merge commit, never from a builder's work
       ([The author's verification of #39](https://github.com/KaneNguyen03/kanenguyen-site/pull/39#issuecomment-8076755364),
       "Not verified", for the limiter.)
     - Kane's own checks on his own devices, "once the site is live (11)": entries 6a, 14, 15a and 15b say what each is,
-      and the runbook points to them there.
+      and the runbook points to them there. 28 and 29 have replaced what 14, 15a and 15b built, so it now points to
+      6a, 28 and 29, and asks for the check again after the deploy that brings 30 (coordinator).
 - **Size:** a document. No line of configuration ("As merged", above).
 
 ### 27. `docs(ops): the runbook's second part, the writer on the live site`
