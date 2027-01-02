@@ -772,9 +772,9 @@ What the coordinator adds (coordinator):
   and 28 started on 29 December 2026.
   The limits that hold for them are on this page: C13, K16 with C26, K40 and K41.
 - K44: how: [plan](plan.md) entry 11, the cutover, no longer depends on 10c and keeps what a site with no writer needs;
-  a new entry, 27, which depends on 10c and on 11, takes what needs the writer, and O21 with it. The coordinator reads
-  "the new site" as the site with its new look, so the first production deploy waits until 28, 29 and 30, which build
-  that look, are merged on `main`; 11's pull request does not.
+  a new entry, 27, which depends on 10c and on 11, takes what needs the writer, and O21 with it. The coordinator read
+  "the new site" as the site with its whole new look, so the first production deploy was to wait for 28, 29 and 30,
+  which build that look. Since K61 it waits for 28 and 29 and no longer for 30. 11's pull request waited for none.
 - Neither question had been written as a row of Open for Kane first, so rule 1 of
   [questions for Kane](rules.md#questions-for-kane) was skipped for them too.
 
@@ -864,7 +864,7 @@ What the coordinator adds (coordinator):
 - K49: [plan](plan.md) entry 28 started on 29 December 2026.
 - K50's question was asked without a row of Open for Kane first, as those of K43 to K45 were. His answer covers the
   list on his tracking item, which the question stood under, and nothing else (coordinator). That list was shorter than
-  [plan](plan.md) entry 30's "Leaves", which holds eleven things beyond it. Each is put to him with the pictures of the
+  [plan](plan.md) entry 30's "Leaves", which then held eleven things beyond it. Each is put to him with the pictures of the
   entry it is listed with here, before that entry merges (coordinator):
   - with 28's (O26), of the first screen, three: of the stack's card, its heading on screen; its hint; and, on a window
     of 1,100 px or less or while no scene runs, the names of the four layers there. They were put to him with 28's
@@ -880,9 +880,10 @@ What the coordinator adds (coordinator):
   `proof`, the panel of the stack's card; its string is still there, and the sentence is still put to him with 30's
   pictures (coordinator). A comparison of 30 with its parent will not show that sentence missing, so it is named to him
   in words (coordinator). Until Kane has answered for the five of 30, the builders build as the finished draft has it,
-  and the other four of them are still on the page on `main`; the three of 29 leave it when 29 merges.
+  and the other four of them are still on the page on `main`; the three of 29 left it when 29 merged.
   The same holds for whatever a builder finds beyond "Leaves" that today's home page has and its build would drop: it is
-  put to him with that entry's pictures, before the entry merges (coordinator).
+  put to him with that entry's pictures, before the entry merges (coordinator). 30's builder found five such things,
+  which "Leaves" now holds and O28 names.
 - K51: how: [plan](plan.md) entry 30 draws the line of jobs in equal parts and not to the scale of time.
 - K52: how: [plan](plan.md) entry 28's first screen shows `personalInfo.name` in both languages, and `home.heroName` is
   not added. Nothing changes in the footer, the pages' titles or the about page.
@@ -956,8 +957,8 @@ What the coordinator adds (coordinator):
   [questions for Kane](rules.md#questions-for-kane) was skipped for it.
 
 Kane's answers of 31 December 2026 and 1 January 2027 to three questions on the four projects as worlds that entry 29
-builds, in its pull request, [#68](https://github.com/KaneNguyen03/kanenguyen-site/pull/68). The questions are the
-coordinator's wording, as they were put to Kane; the choices are Kane's.
+builds, in its pull request, [#68](https://github.com/KaneNguyen03/kanenguyen-site/pull/68); it merged on 1 January
+2027, as `f7414249`. The questions are the coordinator's wording, as they were put to Kane; the choices are Kane's.
 
 | #   | Date        | Question (the coordinator's) | Kane's choice | English gloss |
 | --- | ----------- | ---------------------------- | ------------- | ------------- |
@@ -1013,11 +1014,62 @@ a quotation (coordinator).
 
 What the coordinator adds (coordinator):
 
-- K58 and K59: how: [plan](plan.md) entry 31, whose pictures and words O29 shows Kane before it merges. The world for
+- K58 and K59: how: [plan](plan.md) entry 31, whose pictures and words O29 showed Kane (K60). The world for
   Contact Sheet is not planned by any entry now; it is an entry of its own once the demo is public.
 - K58: the home page's stage then shows three projects, and nothing takes the fourth place now. In entry 30, Poke Life
   v2 takes the place the project had in part 5.
 - K58 and K59: 11's first production deploy waits for entry 31.
+
+Kane's answers of 2 January 2027 to three questions: on what entry 31 builds, in its pull request,
+[#70](https://github.com/KaneNguyen03/kanenguyen-site/pull/70); on when the site goes live; and on the CV. The questions
+are the coordinator's wording, as they were put to Kane; the choices are Kane's.
+
+| #   | Date       | Question (the coordinator's) | Kane's choice | English gloss |
+| --- | ---------- | ---------------------------- | ------------- | ------------- |
+| K60 | 2 Jan 2027 | "Khối ba dự án, thẻ Contact Sheet và các câu đổi, như ảnh và chữ ở trên: đưa lên site được chưa?" | "Được, như ảnh và như chữ" | Yes, as in the pictures and as in the words. |
+| K61 | 2 Jan 2027 | "Cho site lên sớm với nửa dưới trang chủ còn giao diện cũ (hai ảnh ở tin trước), hay chờ đủ trang chủ mới?" | "Lên sớm, khoảng 3/1; phần còn lại thay sau" | Go live early, about 3 January; the rest is replaced later. |
+| K62 | 2 Jan 2027 | "CV: thay Moon Rabbit bằng Poke Life v2, và cho tôi cài rendercv vào môi trường tạm để dựng lại PDF?" | "Được, gửi tôi xem trước khi gộp" | Yes, send it to me to look at before it is merged. |
+
+The questions in English: the part with the three projects, the Contact Sheet card and the changed sentences, as in the
+pictures and the words above: may they go on the site now? Let the site go live early with the lower half of the home
+page still in the old look (two pictures in the message before), or wait for the whole new home page? The CV: put Poke
+Life v2 in Moon Rabbit's place, and may I install rendercv in a temporary environment to build the PDF again? All three
+were asked on Kane's tracking item at 04:10 on 2 January 2027, UTC+7, and answered there at 07:36.
+
+What Kane had seen, in the coordinator's account (coordinator): before K60's answer, eight pictures of #70's head
+`f773525b`, and in full the card's words in both languages and the changed sentences in Vietnamese, with the note that
+the English ones change the same way. That list named two choices as the coordinator's: Poke Life v2 stands where the
+project that leaves was the example of work with coding agents, and "issue" becomes "task" in two steps of "How I work".
+Before K61's, two pictures of the home page's lower half as it stands, and two of what entry 30 puts there.
+
+The options, each a label with no detail of its own, quoted as the item showed them, with an English gloss after each;
+the recommendation was the coordinator's:
+
+| #   | Options shown | Recommended |
+| --- | ------------- | ----------- |
+| K60 | (a) "Được, như ảnh và như chữ": yes, as in the pictures and as in the words; (b) "Chưa, tôi muốn đổi vài chỗ (ghi bên dưới)": not yet, I want to change a few places (written below) | (a) |
+| K61 | (a) "Lên sớm, khoảng 3/1; phần còn lại thay sau": go live early, about 3 January; the rest is replaced later; (b) "Chờ đủ trang chủ mới, khoảng 4 đến 5/1": wait for the whole new home page, about 4 to 5 January | (a) |
+| K62 | (a) "Được, gửi tôi xem trước khi gộp": yes, send it to me to look at before it is merged; (b) "Chỉ bỏ Moon Rabbit, không thay gì; được cài": only take Moon Rabbit out, put nothing in its place; the install is allowed; (c) "Để nguyên CV": leave the CV as it is | (a) |
+
+What the coordinator adds (coordinator):
+
+- K60 to K62 chose the item's recommendations. All three were asked together, and they are a row each, as K36 to K38
+  are.
+- K60 answers O29 with its option (a), and the row leaves Open for Kane. O29, as the row held it, asked whether the home
+  page's stage with three worlds and the projects page with Contact Sheet's card, as entry 31 builds them, shown in
+  pictures, and the card's words and the changed sentences, in both languages, may go on the site: (a) yes, as shown;
+  (b) a change, named by place and language, made on the same branch and shown to Kane again. Its recommendation was
+  none beyond showing them.
+- K60: a later head of #70 that looks or reads otherwise goes to Kane again (coordinator).
+- K61: how: [plan](plan.md) entry 11. The first production deploy no longer waits for 30. It waits for 28, 29 and 31,
+  for the tower's fault that 28 names to be closed, for the CV's new file in `apps/portfolio/src/kane/assets/`, and for
+  what it waited for before (coordinator). 30 reaches the live site by the runbook's
+  [later deploy](runbook.md#a-later-deploy) (coordinator). Nothing else of 30 changes: O28 still stands before its
+  merge.
+- K62 is about the CV's source in Kane's profile repository. Here it means that the site gets the new PDF once Kane has
+  seen it there ([plan](plan.md) entry 31) (coordinator).
+- K61's and K62's questions had not been written as rows of Open for Kane first, so rule 1 of
+  [questions for Kane](rules.md#questions-for-kane) was skipped for them.
 
 ### The Free-plan test's records, 17 Dec 2026
 
@@ -1155,8 +1207,7 @@ recommendation.
 | O9 | Where does the writer's message about each run go?                                               | (a) the scheduler's own notice of the run; (b) email; (c) a chat Kane already uses.                                                                                            | (a): no new account or key.                                                                                                                                                                                                  | When 10c is briefed         | 10c cannot merge                                                      |
 | O21 | May 27's run publish one test post on the deployed site for a time, to try on the real D1 the largest post the writer's routes take? [The review of #44](https://github.com/KaneNguyen03/kanenguyen-site/pull/44#pullrequestreview-6519615806) measured, on a local D1 at `ba7b3026` only, a fingerprint of 1,566,486 bytes for a post and a translation each sent at 256 KiB with apostrophes ([plan](plan.md) entry 9b). | (a) yes: published, and taken down at once. 27's run comes after 11's (K44), so `kanenguyen.com` then points at the new site, and while the post is live it is public there and at the Worker's own `workers.dev` address: on its own page; in the English and Vietnamese blog lists, which read the blog API's list (`apps/portfolio/src/kane/pages/BlogPage.tsx:19`), and that list takes every published post of the site, with no organization filter in platform mode (`packages/ottablog/src/router/handlers.ts:748-752`, `:1767-1773`); in `/rss.xml` and `/vi/rss.xml` (`apps/portfolio/worker/lib/kane-feeds.ts:76-111`, `:165-166`); in `/sitemap.xml`, unless it is sent with `noIndex` (`:43-72`, `:64`, `:164`); and in the blog API's own list, feed and sitemap (`packages/ottablog/src/router/router.ts:39-42`; the same review's local run). The feeds and the sitemap name its address under `https://kanenguyen.com` (`kane-feeds.ts:34`; `apps/portfolio/worker/lib/blog-seo-inject.ts:4`), and are sent with `Cache-Control: public, max-age=3600` (`kane-feeds.ts:174`). (b) no: nothing is published for a test, and the fingerprint's size stays a figure measured on a local D1, a named limit of entries 9b and 27. (c) no test post on the site: the same publish is tried against a second database and Worker made for the check and removed after it, which is a change on his Cloudflare account. | (b). If the real D1 refused that value, in the read that takes the fingerprint or in the write that binds it (`apps/portfolio/worker/routes/blog-writer.ts:363-365`, `:404-416`), the publish would answer 500 `BLOG_WRITER_FAILED` (`:432-433`, `:174-180`) and put nothing live: each runs as one D1 batch, and an error in it is thrown on to the route (`packages/ottaorm/src/base/BaseModel.ts:1887-1893`; `packages/db/src/drizzle/drizzle-d1.ts:81-95`); a batch's writes commit or roll back together ([D1's reference](https://developers.cloudflare.com/d1/worker-api/d1-database/#batch)), so the post and its translation stay drafts with their report, as 9b's test shows for a statement refused inside the batch (`apps/portfolio/worker/routes/__tests__/blog-writer.test.ts:517-538`). That is a failed day (plan entry 10c), not a post live that its report does not cover. | When 27 is briefed | 27 cannot merge |
 | O22 | A post that cites a GitHub release is checked by the second model (C06b) against that release's text: for each source a post cites, C06b sends the stored copy's title, publisher, publication date and extracted text (`site/writer/lib/claims.mjs:49`, `site/writer/lib/content.mjs:238-242`), and for a release that copy is the release's own page on `github.com` ([plan](plan.md) entry 24). The same happens when a post cites an address on another listed host that redirects to a release page: the fetcher follows a redirect to any address the list allows (`site/writer/lib/fetch.mjs:244-276`), and C06b is sent the copy it reached although C02 refuses the link (`site/writer/lib/checks.mjs:159-161`, `:171`, `:377-392`, `:451-456`); [the confirmation of #54](https://github.com/KaneNguyen03/kanenguyen-site/pull/54#pullrequestreview-6540474346) names this as a limit, and found no such redirect on any listed source (N1). A release's text names its contributors by their handles, and some by a name without a handle, such as a commit author's in parentheses. May that text be sent to the second model's provider as it is? | (a) yes, as it is: it is text GitHub already publishes, and the writer's own check (C13) refuses a post whose title, excerpt or prose outside its code blocks names a handle that a release it cites holds, with the exceptions in `writer.md`, "Limits"; a name without a handle passes C13, so a post can still name a contributor that way, which the text above K36's question said the writer would not do ([the confirmation of #49](https://github.com/KaneNguyen03/kanenguyen-site/pull/49#pullrequestreview-6524037660), N-d; [plan](plan.md) entry 24, "No contributor is named"); (b) yes, with the handles taken out of the text before it is sent, which is a change in entry 25; a name without a handle would still be sent, and would still pass C13, as under (a); (c) no: posts that cite a GitHub release are not checked by the second model, so the writer does not write from releases until this changes. | (a). | When 25 is briefed | 25 cannot send the second model a post that cites a GitHub release, or an address that redirects to one (coordinator); its other real runs can |
-| O28 | The other parts of the new home page, and the whole page with them, as entry 30 builds them, shown the same way: may they go on his site? Two things are named to Kane in words as well: part 5 links to Poke Life v2, which the finished draft leaves out (K50); and the first sentence of Cloud's `proof`, which the finished draft leaves out too, and which no page has shown since 28 (the text under K50). | (a) yes, as shown; (b) a change, named by part, theme, language and width, made on the same branch and shown to him again; (c) not this: the home page keeps what `main` shows there, and the pull request is closed without a merge. | None beyond showing them. | When 30's pictures are made and CI is green | 30 cannot merge |
-| O29 | The home page's stage with three worlds, without Moon Rabbit Tea Garden, and the projects page with Contact Sheet's card, as entry 31 builds them, shown in pictures; and the card's words and the changed sentences, in both languages: may they go on the site? | (a) yes, as shown; (b) a change, named by place and language, made on the same branch and shown to Kane again. | None beyond showing them. | When 31's pictures are made and CI is green | 31 cannot merge |
+| O28 | The other parts of the new home page, and the whole page with them, as entry 30 builds them, shown the same way: may they go on his site? Seven things are named to Kane in words as well: part 5 links to Poke Life v2, which the finished draft leaves out (K50); the first sentence of Cloud's `proof`, which the finished draft leaves out too, and which no page has shown since 28 (the text under K50); and five things of today's home page that the finished draft does not have ([plan](plan.md) entry 30, "Leaves"): the four icons on the steps of "How I work"; the line there that fills as the page scrolls; the small coloured square before each layer's name in "Stack"; the envelope on the email button of "Contact"; and the arrow after each link that stays on this site. | (a) yes, as shown; (b) a change, named by part, theme, language and width, made on the same branch and shown to him again; (c) not this: the home page keeps what `main` shows there, and the pull request is closed without a merge. | None beyond showing them. | When 30's pictures are made and CI is green | 30 cannot merge |
 
 ## The coordinator's choices (Kane may change any)
 
