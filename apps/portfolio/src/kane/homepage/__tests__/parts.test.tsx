@@ -37,14 +37,15 @@ describe('the slats', () => {
         expect(container.querySelectorAll('.hm-slats > g[style]')).toHaveLength(45);
         expect(container.querySelectorAll('.hm-slats > .hm-kept')).toHaveLength(5);
         expect(container.querySelector('.hm-slats')).toHaveAttribute('aria-hidden', 'true');
-        expect(screen.getByText('45 → 5 phút')).toHaveClass('hm-sr');
+        expect(container.querySelector('.hm-sr')).toHaveTextContent('45 → 5 phút');
     });
 
     it.each(['4M+ / mo', '45', '5 → 45 min', '45 → 0 min', '45 to 5 min', '1000 → 5 min'])('%s is plain text', (value) => {
         expect(readSlats(value)).toBeNull();
         const { container } = render(<Slats value={value} />);
         expect(container.querySelector('svg')).toBeNull();
-        expect(screen.getByText(value)).not.toHaveClass('hm-sr');
+        expect(container.querySelector('.hm-sr')).toBeNull();
+        expect(container).toHaveTextContent(value);
     });
 });
 

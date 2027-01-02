@@ -1,5 +1,6 @@
 import { type CSSProperties, useEffect, useRef, useState } from "react";
 import { useMedia } from "../components/stack/StackScene";
+import Words from "./Words";
 
 export function readSlats(value: string) {
 	const [, was, now, unit] = value.match(/^(\d+)\s*→\s*(\d+)\s*(\D*)$/) ?? [];
@@ -26,7 +27,12 @@ const Slats = ({ value }: { value: string }) => {
 		return () => watch.disconnect();
 	}, []);
 
-	if (!read) return <strong className="hm-plain">{value}</strong>;
+	if (!read)
+		return (
+			<strong className="hm-plain">
+				<Words text={value} />
+			</strong>
+		);
 
 	const { was, now, unit, count, left } = read;
 	const [width, height] = tall ? [350, 480] : [1360, 400];
@@ -45,7 +51,9 @@ const Slats = ({ value }: { value: string }) => {
 
 	return (
 		<>
-			<strong className="hm-sr">{value}</strong>
+			<strong className="hm-sr">
+				<Words text={value} />
+			</strong>
 			<svg
 				ref={drawing}
 				className="hm-slats"
